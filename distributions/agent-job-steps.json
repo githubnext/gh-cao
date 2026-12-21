@@ -1,0 +1,116 @@
+{
+  "family": "per-step exponential (sub-second steps) or log-normal (steps >= 0.9 s, cv<1) durations; bounded empirical quantile tables for job queue, pickup and completion tail",
+  "parameters": {
+    "shape_one_share": 0.512,
+    "steps_per_shape": {
+      "one": 61,
+      "two": 63
+    },
+    "queue_s_p0_p5_p25_p50_p75_p95_p100": [
+      5,
+      5,
+      6,
+      6,
+      7,
+      18,
+      22
+    ],
+    "pickup_s": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "tail_s": [
+      1,
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "heavy_step_mean_s_cv": {
+      "Checkout repository": [
+        16.2,
+        0.24
+      ],
+      "Download container images": [
+        16.6,
+        0.18
+      ],
+      "Start MCP Gateway": [
+        11.7,
+        0.25
+      ],
+      "Setup Scripts": [
+        7.3,
+        0.12
+      ],
+      "Install Copilot CLI": [
+        6.9,
+        0.76
+      ],
+      "Checkout actions folder": [
+        5.1,
+        0.55
+      ]
+    }
+  },
+  "quantiles": {
+    "pre_agent_s": {
+      "p5": 65,
+      "p25": 72,
+      "p50": 78,
+      "p75": 82,
+      "p95": 96
+    },
+    "post_agent_s": {
+      "p5": 8,
+      "p25": 9,
+      "p50": 11,
+      "p75": 12,
+      "p95": 13
+    },
+    "job_queue_s": {
+      "p50": 6,
+      "p95": 18
+    },
+    "tail_s": {
+      "p50": 3,
+      "p95": 6
+    }
+  },
+  "sample_size": 43,
+  "evidence_window": {
+    "start": "2026-12-21T04:38:00Z",
+    "end": "2026-12-21T09:22:00Z",
+    "basis": "completed Copilot agent jobs with full step inventories"
+  },
+  "goodness_of_fit": {
+    "method": "two-sample KS against 2972 simulated successful attempts",
+    "pre_agent": 0.055,
+    "post_agent": 0.026,
+    "queue": 0.109,
+    "tail": 0.11
+  },
+  "simulator": {
+    "before": "no steps; zero-duration job",
+    "after_pre_agent_p50_p95_s": [
+      78,
+      94
+    ],
+    "after_post_agent_p50_p95_s": [
+      10.5,
+      13.6
+    ]
+  },
+  "source_repositories": [
+    "one canonical public gh-aw upstream; coordinate omitted"
+  ],
+  "fitted_at": "2026-12-21T10:30:00Z",
+  "run_id": "50775350935"
+}

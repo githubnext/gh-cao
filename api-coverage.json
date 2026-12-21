@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha": "c89fdddf757bafb76afa9dc64e8edc654a895ca8",
-  "run_id": "50697775101",
+  "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+  "run_id": "50775350935",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -327,7 +327,7 @@
         "server/internal/collectnative/jobs.go",
         "internal/cli/evidence_release.go"
       ],
-      "coverage": "Exact repository/run/attempt scope, page/per_page, total_count, ETag/304, 404/405 and quota/faults. One modeled agent job per producing attempt with distinct job IDs across attempts and the same head SHA. Cancelled rerun attempt 2 lists no jobs. No calibrated runner timing or full step inventory. Run 50694804545: successful attempts list the whole fitted gh-aw job chain (6/8/9 jobs, fitted durations and gaps inside the session window, labels, runner group). Steps, runner names and non-success chains remain missing.",
+      "coverage": "Exact repository/run/attempt scope, page/per_page, total_count, ETag/304, 404/405 and quota/faults. One modeled agent job per producing attempt with distinct job IDs across attempts and the same head SHA. Cancelled rerun attempt 2 lists no jobs. No calibrated runner timing or full step inventory. Run 50694804545: successful attempts list the whole fitted gh-aw job chain (6/8/9 jobs, fitted durations and gaps inside the session window, labels, runner group). Steps, runner names and non-success chains remain missing. Run 50775350935 (proposed): successful attempts carry a fitted runner step inventory (61 or 63 steps, whole-second clocks, GitHub post-step numbering) with the agent step on the session window, queue/pickup/tail clocks; non-success attempts and ~2% low-slack successes keep steps unmodeled. Other runner jobs still missing (attempt-job-chain).",
       "backlog_id": "attempt-job-topology",
       "simulator_sources": [
         "server/internal/simulator/api.go",
@@ -954,5 +954,5 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "50697775101"
+  "last_run_id": "50775350935"
 }

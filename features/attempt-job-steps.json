@@ -1,0 +1,32 @@
+{
+  "id": "attempt-job-steps",
+  "kind": "api-surface",
+  "run_id": "50775350935",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate runner step inventories in attempt jobs",
+  "notes": "server/internal/simulator/history_job_steps.go; PCG stream 0x6a6f6273746570 per attempt. Successful attempts only; agent step uses the exact session window; job created/started/completed derive from fitted queue/pickup/tail. Real data had no PR file-count evidence, so pull-files stays todo.",
+  "before": {
+    "steps": 0,
+    "job_duration_s": 0
+  },
+  "after": {
+    "steps": [
+      61,
+      63
+    ],
+    "pre_agent_s_p50_p95": [
+      78,
+      94
+    ],
+    "post_agent_s_p50_p95": [
+      10.5,
+      13.6
+    ]
+  },
+  "history": [
+    {
+      "run_id": "50775350935",
+      "outcome": "proposed"
+    }
+  ]
+}

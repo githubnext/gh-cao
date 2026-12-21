@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50751885220",
+  "run_id": "50775350935",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50751885220: realism github-graphql-used-baseline proposed. Next run should be api-surface (issue-search, pull-files, attempt-job-steps), then realism (safe-output-job-anchor, job-chain-failed-runs).",
+  "last_kind": "api-surface",
+  "notes": "Run 50775350935: api-surface attempt-job-steps proposed (github-resource-quota merged as #22814; attempt-job-chain was never merged and is back to todo). Next run should be realism: attempt-job-chain (non-agent jobs; steps now exist for the agent job), safe-output-job-anchor, job-chain-failed-runs; then api-surface pull-files, issue-search.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -301,9 +301,9 @@
       "id": "github-resource-quota",
       "kind": "api-surface",
       "title": "Simulate GET /rate_limit resources and per-resource budgets",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
-      "evidence": "Real /rate_limit snapshots list 15 resources; simulator served only core and charged search/graphql to core.",
+      "evidence": "Real /rate_limit snapshots list 15 resources; simulator served only core and charged search/graphql to core. Merged in #22814.",
       "pr": "[simulator-realism] Serve independent GitHub rate-limit resources"
     },
     {
@@ -1490,20 +1490,22 @@
       "id": "attempt-job-chain",
       "kind": "realism",
       "title": "Simulate the fitted gh-aw attempt job chain",
-      "status": "done",
+      "status": "todo",
       "priority": 90,
-      "evidence": "41 successful attempts of 4 gh-aw workflows, 2026-12-20: topologies 15 base / 21 evals / 5 prefilter+evals; simulator listed one zero-len...",
-      "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
+      "evidence": "41 successful attempts of 4 gh-aw workflows, 2026-12-20: topologies 15 base / 21 evals / 5 prefilter+evals; simulator listed one zero-len... Run 50775350935: no pull request or code on main (history_jobs.go still models only the agent job); re-propose.",
+      "pr": null,
       "run_id": "50694804545"
     },
     {
       "id": "attempt-job-steps",
       "kind": "api-surface",
       "title": "Add runner step inventories to simulated attempt jobs",
-      "status": "todo",
+      "status": "done",
       "priority": 60,
-      "evidence": "Real jobs carry 7-61 steps (Set up job ... Complete job) with second-resolution clocks; chain run left steps unmodeled.",
-      "pr": null
+      "evidence": "43 completed Copilot agent jobs, 2026-12-21; steps 61/63 per job, pre-agent setup p50/p95 78/96 s sim 78/94 s, post 11/14 s sim 10/14 s; KS<=0.11.",
+      "pr": "[simulator-realism] Simulate runner step inventories in attempt jobs",
+      "run_id": "50775350935",
+      "outcome": "proposed"
     },
     {
       "id": "safe-output-job-anchor",
@@ -1550,6 +1552,33 @@
       "status": "todo",
       "priority": 45,
       "evidence": "Snapshots reset after 60 s for source_import, dependency_snapshots, dependency_sbom as well as search/code_search/autofix; artifact applies it only to limit<=30.",
+      "pr": null
+    },
+    {
+      "id": "attempt-job-steps-failed-attempts",
+      "kind": "realism",
+      "title": "Model runner steps for failed, timed-out and cancelled agent attempts",
+      "status": "todo",
+      "priority": 58,
+      "evidence": "Steps are only modeled for successful attempts because non-success sessions start at run start; setup cannot precede them without moving session clocks. Only 1 real failed agent job in this window; needs more evidence (failing step conclusion, skipped tail steps).",
+      "pr": null
+    },
+    {
+      "id": "attempt-job-steps-engine-cohorts",
+      "kind": "realism",
+      "title": "Add Pi and Node.js workflow shapes to simulated job step inventories",
+      "status": "todo",
+      "priority": 40,
+      "evidence": "4 of 47 real agent jobs use a Pi CLI shape with Node.js setup and 60 or 70 steps; the simulator models only the two Copilot shapes (22 and 21 of 43).",
+      "pr": null
+    },
+    {
+      "id": "attempt-job-steps-low-slack",
+      "kind": "realism",
+      "title": "Place setup steps for issue-publishing runs with under 30 s of pre-session slack",
+      "status": "todo",
+      "priority": 42,
+      "evidence": "About 2% of successful simulated runs publish an issue almost immediately and leave no room for setup before the session; they keep an unmodeled step list.",
       "pr": null
     }
   ]
