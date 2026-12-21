@@ -1267,6 +1267,47 @@ describe('data view renderer', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
+  it('presents card template timestamps with the human-friendly format used by the table', () => {
+    const latestCard = authoritativeDashboard.dashboard['card-templates'].find(
+      (/** @type {{ id: string }} */ template) => template.id === 'workflow-latest'
+    );
+    const latestRunAt = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+    const rendered = renderDataView('table', {
+      pageId: 'workflows',
+      title: 'Workflows',
+      view: {
+        mark: 'table',
+        controls: 'interactive',
+        'lazy-list': true,
+        layout: 'full-view',
+        encoding: {
+          columns: [
+            { field: 'workflow-name', type: 'nominal', title: 'Workflow' },
+            { field: 'workflow-role', type: 'nominal', title: 'Role' },
+            { field: 'latest-run-at', type: 'temporal', title: 'Latest run', format: 'human-friendly-timestamp' }
+          ]
+        }
+      },
+      sourceName: 'workflow-list',
+      rows: [{ 'workflow-name': 'Simulated', 'workflow-role': 'standalone', 'latest-run-at': latestRunAt }],
+      cardTemplates: { 'workflow-latest': latestCard },
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: (rows) => rows,
+      buildChartPoints: () => [],
+      prepareChartPoints: () => [],
+      toText: String
+    });
+
+    const tableTime = rendered?.querySelector('tbody td[data-field="latest-run-at"] time');
+    const cardTime = rendered?.querySelector('[data-mobile-card-list] .issue-list-card-meta time');
+    expect(tableTime?.textContent).toBe('3 hours ago');
+    expect(cardTime?.textContent).toBe(tableTime?.textContent);
+    expect(cardTime?.getAttribute('datetime')).toBe(latestRunAt);
+    expect(rendered?.querySelector('[data-mobile-card-list]')?.textContent).not.toContain(latestRunAt);
+  });
+
   it('forgets early continuation pages once cached rows exceed the memory threshold for large tables', async () => {
     const intersect = stubIntersectionObserver();
     const pageCount = 3;
