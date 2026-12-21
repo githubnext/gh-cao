@@ -102,7 +102,7 @@ func TestHistoryGitHubUsageMatchesFittedDistribution(t *testing.T) {
 	const samples = 20000
 	start := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
 	counts := map[string]map[int]int{"success": {}, "failure": {}}
-	var firstUsed []int
+	var firstUsed, graphql []int
 	for id := range samples {
 		for conclusion := range counts {
 			rows := githubUsageRows(t, historyGitHubUsage(githubUsageRun(int64(id+1), conclusion), 17, start, start.Add(6*time.Minute)))
@@ -115,6 +115,12 @@ func TestHistoryGitHubUsageMatchesFittedDistribution(t *testing.T) {
 			counts[conclusion][headers]++
 			if conclusion == "success" {
 				firstUsed = append(firstUsed, rows[0].Used)
+				for _, row := range rows {
+					if row.Resource == "graphql" && row.Operation == "report_failed_jobs_after" {
+						graphql = append(graphql, row.Used)
+						break
+					}
+				}
 			}
 		}
 	}
@@ -158,6 +164,20 @@ func TestHistoryGitHubUsageMatchesFittedDistribution(t *testing.T) {
 	slices.Sort(firstUsed)
 	if p50 := firstUsed[len(firstUsed)/2]; p50 < 1000 || p50 > 1350 {
 		t.Fatalf("first core used p50 = %d, want 1,170 within 15%%", p50)
+	}
+	// Observed graphql used at the closing snapshot (n=89): p5/p50/p95 38/148/353, max 562.
+	slices.Sort(graphql)
+	for _, want := range []struct {
+		p    float64
+		used float64
+	}{{0.05, 38}, {0.25, 86}, {0.5, 148}, {0.75, 218}, {0.95, 353}} {
+		got := float64(graphql[int(want.p*float64(len(graphql)))])
+		if got < want.used*0.85 || got > want.used*1.15 {
+			t.Errorf("graphql used p%.0f = %.0f, want %.0f within 15%%", want.p*100, got, want.used)
+		}
+	}
+	if graphql[0] < 9 || graphql[len(graphql)-1] > 562 {
+		t.Errorf("graphql used %d..%d escapes the observed support 9..562", graphql[0], graphql[len(graphql)-1])
 	}
 }
 

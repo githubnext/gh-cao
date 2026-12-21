@@ -25,10 +25,13 @@ import (
 //     observed enterprise values (core 15,000, graphql 10,000, search 30).
 //   - Only core, graphql and search were ever consumed in the sample. GraphQL
 //     "used" at the first snapshot of an attempt reflects other jobs sharing
-//     the token: n=47, p5 36, p25 75, p50 161, p75 190, p95 257, max 344. A
-//     log-normal does not fit (KS 0.21 because attempts share windows and values
-//     repeat), so a bounded empirical quantile table is interpolated instead.
-//     Each GraphQL window draws its baseline from a dedicated PCG stream.
+//     the token: n=89 first snapshots from two consecutive windows (47 from
+//     2026-12-20T08:00Z-2026-12-21T00:00Z and 42 from 2026-12-21T01:47Z-07:02Z),
+//     p5 38, p25 86, p50 148, p75 218, p95 353, min 9, max 562. A log-normal does
+//     not fit (KS 0.21 because attempts share windows and values repeat), so a
+//     bounded empirical quantile table is interpolated instead. Each GraphQL
+//     window draws its baseline from a dedicated PCG stream, and the usage
+//     artifact's snapshots draw from the same table so both surfaces agree.
 type rateLimitResource struct {
 	name   string
 	limit  int
@@ -48,14 +51,11 @@ var rateLimitResources = [...]rateLimitResource{
 // graphqlBaselineQuantiles is the bounded empirical quantile table of GraphQL
 // units already used by other consumers of the token when a window opens.
 var graphqlBaselineQuantiles = [...]struct{ p, used float64 }{
-	{0, 9}, {0.05, 36}, {0.25, 75}, {0.5, 161}, {0.75, 190}, {0.95, 257}, {1, 344},
+	{0, 9}, {0.05, 38}, {0.1, 49}, {0.25, 86}, {0.5, 148}, {0.75, 218}, {0.9, 322}, {0.95, 353}, {1, 562},
 }
 
-// graphqlBaseline is the deterministic GraphQL usage by other consumers in one
-// window. Its PCG stream is separate from every other simulator draw.
-func graphqlBaseline(seed, window int64) int {
-	rng := rand.New(rand.NewPCG(uint64(seed)^0x9a3f71c5, uint64(window))) // #nosec G115,G404 -- reproducible simulation, not security.
-	u := rng.Float64()
+// graphqlBaselineAt interpolates the fitted table at cumulative probability u.
+func graphqlBaselineAt(u float64) int {
 	table := graphqlBaselineQuantiles
 	for i := 1; i < len(table); i++ {
 		if u <= table[i].p {
@@ -64,6 +64,13 @@ func graphqlBaseline(seed, window int64) int {
 		}
 	}
 	return int(table[len(table)-1].used)
+}
+
+// graphqlBaseline is the deterministic GraphQL usage by other consumers in one
+// window. Its PCG stream is separate from every other simulator draw.
+func graphqlBaseline(seed, window int64) int {
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x9a3f71c5, uint64(window))) // #nosec G115,G404 -- reproducible simulation, not security.
+	return graphqlBaselineAt(rng.Float64())
 }
 
 // resourceQuota holds the budgets of every non-core resource. Only search and
