@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-runs-tab-text-filter-repository-load-more",
+  "area": "audit-events",
+  "task": "Open an audit event, go to its Runs tab, filter Related runs by one repository name, load more rows and compare the matching count with the direct audits source",
+  "persona": "Platform engineer narrowing a collection-coverage audit event to one repository",
+  "expected": "Filter shows only that repository rows; after Load more the count equals the audit observations for that repository; the loaded-results label is honest about unloaded rows",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-entity-route",
+    "path": "direct-hash-route-runs-tab-text-filter-load-more",
+    "data_condition": "one-observation-per-run-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-insights-runs-drilldown",
+  "status": "active",
+  "created_run_id": "50697440066",
+  "runs": [
+    {
+      "run_id": "50697440066",
+      "source_sha": "b2e2e99d6e13fc95a8312c0aa15ec74bbfba0af2",
+      "evaluated_at": "2026-12-21-00-08-12",
+      "outcome": "pass",
+      "note": "Filter repo-00002 showed 22 of 22 loaded then 28 after Load more, equal to $audits (28); label says more not yet loaded by design; no error spans."
+    }
+  ]
+}

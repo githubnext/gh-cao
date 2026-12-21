@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "workflow-runs-tab-drilldown-lazy-table",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50448670978",
   "runs": [
     {

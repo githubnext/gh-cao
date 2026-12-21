@@ -81,6 +81,13 @@
       "evaluated_at": "2026-12-19-01-45-00",
       "outcome": "blocked",
       "note": "Replay: header 28->12 at 3d but pie stays 28 (workflow-runtime-route lacks time binding); fragment workflow-runs.json outside allowed-files; navigation-induced canceled-query error spans fixed separately."
+    },
+    {
+      "run_id": "50697440066",
+      "source_sha": "b2e2e99d6e13fc95a8312c0aa15ec74bbfba0af2",
+      "evaluated_at": "2026-12-21-00-08-12",
+      "outcome": "blocked",
+      "note": "Replay: 3d header 12 runs but Run health pie still 28 and Recent AIC narrows to 10 runs; summary query lacks time binding in workflow-runs.json (dashboard-fragments, outside allowed-files); horizon panel opens via data-status trigger; no error spans."
     }
   ]
 }
