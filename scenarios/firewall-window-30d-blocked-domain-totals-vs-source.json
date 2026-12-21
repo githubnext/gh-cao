@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-window-30d-blocked-domain-totals-vs-source",
+  "area": "firewall",
+  "task": "On Firewall switch the window 1h, 24h, 30d, 1h and compare Most blocked domains chart and table totals with a direct firewall-observations query",
+  "persona": "SecOps engineer reviewing blocked egress over a month",
+  "expected": "Per-domain blocked totals match denied request counts in the source for each window",
+  "dimensions": {
+    "time_window": "switch-1h-24h-30d-1h",
+    "entity": "firewall-blocked-domain-totals",
+    "path": "header-window-select-on-firewall",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-window-switch-blocked-totals-match-source",
+  "status": "active",
+  "created_run_id": "50794720067",
+  "runs": [
+    {
+      "run_id": "50794720067",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-12-15-00",
+      "outcome": "pass",
+      "note": "Totals match source in all windows (27 at 30d, 3 at 24h/1h); chart bars alphabetical vs table by count (fragment outside allowed-files); no error spans."
+    }
+  ]
+}
