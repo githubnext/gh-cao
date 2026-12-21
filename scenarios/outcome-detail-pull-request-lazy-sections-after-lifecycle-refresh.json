@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-pull-request-lazy-sections-after-lifecycle-refresh",
+  "area": "outcome-detail",
+  "task": "From a workflow Reports tab open the pull-request safe output, read its delivery and adoption on Outcome detail, scroll to the lazy Outcome discussion and metadata sections, and compare retained output counts with the Issues page",
+  "persona": "Release manager auditing whether the agent-authored pull request was merged",
+  "expected": "PR shows Delivered with adoption consistent with the retained PR state; lazy sections load on scroll; per-workflow output totals equal Issues page issues plus pull requests",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "pull-request-outcome-lazy-sections",
+    "path": "workflow-reports-tab-to-outcome-detail-scroll",
+    "data_condition": "single-open-pull-request-after-lifecycle-refresh"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "outcome-detail-reports-route-drilldown",
+  "status": "active",
+  "created_run_id": "50789863925",
+  "runs": [
+    {
+      "run_id": "50789863925",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-11-45-00",
+      "outcome": "pass",
+      "note": "PR 61 open/pending matches source; lazy sections render after scroll; outputs 14 = 5+3+6; no error spans."
+    }
+  ]
+}

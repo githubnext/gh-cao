@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-06-55-00",
       "outcome": "fixed",
       "note": "Simulator gap: all outputs were open so adoption was always pending; deterministic human dispositions added; after fix 3 accepted/3 rejected/8 pending and Issues panel shows closed reasons; lifecycle refresh needs the 2h repair interval (verified with 2m); no error spans."
+    },
+    {
+      "run_id": "50789863925",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-11-45-00",
+      "outcome": "pass",
+      "note": "Replay: with 2m repair interval Issues shows 7 open/3 completed/3 not planned and Reports adoption (2/2/1, 0/1/2, 1/0/5) matches direct source; before refresh status is Unknown (expected); no error spans besides probe 400."
     }
   ]
 }
