@@ -111,12 +111,11 @@ safe-outputs:
     allowed-files:
       - "docs/dashboard-data-architecture.md"
 pre-agent-steps:
-  - name: Install documentation dependencies and pinned compiler
+  - name: Install documentation dependencies
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       set -euo pipefail
       npm ci --ignore-scripts
-      npm run install:gh-aw
       node_modules/.bin/playwright install --with-deps chromium
   - name: Validate documentation baseline
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
@@ -242,8 +241,11 @@ Never change scope, retention, credentials, feature enablement or deployments.
 
 ## Validation and output
 
-After a material edit run `git diff --check`, `npm run docs:build`, and
-`npm run compile`. Compilation is a dry run; never emit or commit lock changes.
+After a material edit run `git diff --check` and `npm run docs:build`.
+Workflow compilation is not one of this worker's checks: the guide is not a
+workflow source, the agent sandbox has no gh-aw compiler, and pull-request CI
+compiles workflows. Do not run `npm run compile` or `gh aw`, and do not treat
+their absence as incomplete validation.
 Then run `node_modules/.bin/playwright test --config=tests/playwright/configs/docs.config.mjs tests/e2e/docs-visuals.spec.mjs --grep "data architecture"`.
 This renders every diagram in the built guide at desktop and mobile widths in
 both themes and checks syntax, accessible descriptions and page overflow.

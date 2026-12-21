@@ -75,7 +75,6 @@ test("database architecture publication is admission-gated and documentation-onl
   assert.equal(output["fallback-as-issue"], false);
   assert.equal(output["protected-files"], "blocked");
   assert.match(source, /npm run docs:build/);
-  assert.match(source, /npm run compile/);
   assert.match(source, /--grep "data architecture"/);
   assert.match(source, /Failed, missing, skipped, or incomplete validation blocks a PR/);
   assert.match(source, /date\/version-only churn/);

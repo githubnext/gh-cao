@@ -974,7 +974,9 @@ Go server data profile SHALL:
   owner maintenance SHALL provision retained history, the current day, and 14
   upcoming days, and expire only whole days ending at or before each configured
   retention cutoff, dropping linked partitions before their Runs; runtime
-  SHALL validate the provisioned window without DDL, and weekly layouts SHALL
+  SHALL validate retained history, the current day, and 13 upcoming days
+  without DDL, so an open after UTC midnight does not wait for that day's
+  maintenance, and weekly layouts SHALL
   require fresh canonical storage without removing operational audit history;
 * serve the built dashboard and its query API over HTTP on loopback by default,
   or HTTPS only when the operator provides a certificate and key;

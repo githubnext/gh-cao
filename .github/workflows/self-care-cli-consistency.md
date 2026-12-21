@@ -186,7 +186,9 @@ Before editing, run the focused existing tests for the selected behavior to esta
 - JavaScript or package/script changes: `npm run lint`, `npm run typecheck:cao`, and the focused Node test suites for affected CLI commands and callers.
 - Root Go CLI changes: `gofmt` on changed Go files, `golangci-lint run ./cmd/... ./internal/... ./dashboard`, and `make check`. Verify `gh cao` help/version and affected offline commands without Node.js on `PATH`.
 - Server Go entry-point changes: `gofmt` on changed Go files; from `server/`, run `golangci-lint run ./...`, `go vet ./...`, and `go test ./...`. Run root Go checks too if moving commands between Go modules.
-- Shell changes: `bash -n` and `shellcheck` on changed shell scripts. Documentation changes under `docs/`: `npm run docs:build`. Any Markdown changes: `npm run compile`.
+- Shell changes: `bash -n` and `shellcheck` on changed shell scripts. Documentation changes under `docs/`: `npm run docs:build`.
+
+Workflow compilation is not one of this worker's checks: it cannot edit workflow sources, the agent sandbox has no gh-aw compiler, and pull-request CI compiles workflows. Do not run `npm run compile` or `gh aw`, and do not treat their absence as a blocker.
 
 Missing tooling, incomplete inventory/caller evidence, baseline failures, or failed required checks are blockers, not permission to skip validation. Review the final diff for unrelated edits and secrets.
 

@@ -278,7 +278,9 @@ provision a fresh canonical schema or database and re-ingest authoritative
 inputs. There is no in-place conversion. Preserve separately owned operational
 audit, queue, and revocation state.
 
-Runtime startup verifies the complete expected partition window without DDL.
+Runtime startup verifies the retained days, the current day and 13 future days
+without DDL; maintenance provisions one future day more, so a start after UTC
+midnight does not wait for that day's maintenance.
 Missing schema, statistics capability/grant, or partitions fail startup with an
 operator action. Long-running processes do not repair partitions: alert on any
 missed/failed daily maintenance job and repair before the 14-day runway is

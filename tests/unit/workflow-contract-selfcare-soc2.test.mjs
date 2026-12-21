@@ -156,7 +156,7 @@ test("SOC2 duplicate guards retain bounded reporting if a PR appears after activ
 
 test("SOC2 validation and records distinguish proposal from operating effectiveness", () => {
   assert.match(source, /Run each\nreproduction on the unchanged baseline and after the fix/);
-  for (const command of ["go -C server vet ./...", "golangci-lint fmt --diff", "golangci-lint run ./...", "npm run compile"]) {
+  for (const command of ["go -C server vet ./...", "golangci-lint fmt --diff", "golangci-lint run ./..."]) {
     assert.ok(source.includes(command), command);
   }
   assert.match(source, /affected-package tests including race detection/);

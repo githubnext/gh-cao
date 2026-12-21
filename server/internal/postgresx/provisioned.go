@@ -87,7 +87,7 @@ func (s *Store) checkProvisionedPartitions(ctx context.Context, now time.Time, r
 	}
 	start := dayStart(now.AddDate(0, 0, -retention))
 	linkedStart := dayStart(now.AddDate(0, 0, -linkedRetention))
-	end := dayStart(now).AddDate(0, 0, futureRunDays+1)
+	end := futureWindowEnd(now, requiredFutureRunDays)
 	for at := start; at.Before(end); at = at.AddDate(0, 0, 1) {
 		for _, table := range partitionTables {
 			if table != "runs" && at.Before(linkedStart) {
