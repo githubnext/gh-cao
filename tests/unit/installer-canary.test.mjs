@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { installerCanaryMatrix, checkCanaryWorkflowRuns, checkCanaryJobs } from "../../scripts/installer-canary.mjs";
+import { installerCanaryMatrix, checkCanaryWorkflowRuns, checkCanaryJobs, smokeChecks } from "../../scripts/installer-canary.mjs";
 
 const releases = [
   { tag_name: "v3.0.0", prerelease: false, draft: true },
@@ -13,9 +13,10 @@ const releases = [
 ];
 
 test("release canary retains all 16 real-release platform/channel/scenario combinations", () => {
-  const { include } = installerCanaryMatrix(releases);
+  const { include, skipped } = installerCanaryMatrix(releases, "v1.9.0");
   assert.equal(include.length, 16);
-  assert.deepEqual(installerCanaryMatrix([...releases].reverse()), { include });
+  assert.deepEqual(skipped, []);
+  assert.deepEqual(installerCanaryMatrix([...releases].reverse(), "v1.9.0"), { include, skipped });
   assert.equal(new Set(include.map(({ os, channel, scenario }) => `${os}/${channel}/${scenario}`)).size, 16);
   for (const row of include) {
     const current = row.channel === "stable" ? "v2.0.0" : "v2.1.0-rc.2";
@@ -23,8 +24,24 @@ test("release canary retains all 16 real-release platform/channel/scenario combi
     assert.equal(row.required, row.scenario === "newer" ? previous : current);
     assert.equal(row.preinstalled, row.scenario === "missing" ? "" : row.scenario === "outdated" ? previous : current);
   }
-  assert.throws(() => installerCanaryMatrix([]), /two published stable/);
-  assert.throws(() => installerCanaryMatrix(releases.filter((release) => !release.prerelease)), /two published prerelease/);
+  assert.throws(() => installerCanaryMatrix([], "v1.9.0"), /two published stable/);
+  assert.throws(() => installerCanaryMatrix(releases.filter((release) => !release.prerelease), "v1.9.0"), /two published prerelease/);
+});
+
+test("release canary skips a channel whose latest release is below the installer's minimum gh-aw", () => {
+  const { include, skipped } = installerCanaryMatrix(releases, "v2.1.0-rc.1");
+  assert.equal(include.length, 8);
+  assert.ok(include.every((row) => row.channel === "prerelease"));
+  assert.deepEqual(skipped, ["stable (latest v2.0.0 is older than the required v2.1.0-rc.1)"]);
+  assert.throws(() => installerCanaryMatrix(releases, "v2.1.0"), /No gh-aw release channel satisfies/);
+  assert.throws(() => installerCanaryMatrix(releases, undefined), /minimum gh-aw version/);
+});
+
+test("deployed smoke requires jobs that its workflows still declare", () => {
+  for (const [workflow, patterns] of smokeChecks) {
+    const names = [...readFileSync(`.github/workflows/${workflow}`, "utf8").matchAll(/^    name: (.+)$/gm)].map((match) => match[1].trim());
+    for (const pattern of patterns) assert.ok(names.some((name) => pattern.test(name)), `${workflow} declares ${pattern}`);
+  }
 });
 
 const now = Date.parse("2026-10-22T18:00:00Z");
