@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "governance-direct-route-without-admin-capability",
+  "area": "governance",
+  "task": "Open the hash route for Governance to review gh-aw compiler defaults for a repository scope",
+  "persona": "Platform administrator trying to review inherited gh-aw compiler defaults from a bookmarked link",
+  "expected": "The admin-gated Governance page is omitted from navigation and the direct link degrades to an available page without errors or failed API calls",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "governance-defaults",
+    "path": "direct-hash-route",
+    "data_condition": "no-admin-capability-local-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "commands-page-direct-route-without-cli-queue",
+  "status": "active",
+  "created_run_id": "50755059757",
+  "runs": [
+    {
+      "run_id": "50755059757",
+      "source_sha": "766b6a62491c634de67c7eda8aefe7f515f173e1",
+      "evaluated_at": "2026-12-21-08-15-00",
+      "outcome": "expected-empty",
+      "note": "Governance requires admin capability; absent from nav; #page-governance renders Overview; no error spans or logs."
+    }
+  ]
+}
