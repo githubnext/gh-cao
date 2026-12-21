@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-back-navigation-change-pattern-keeps-fields",
+  "area": "wizard",
+  "task": "In the Workflow wizard pick PR Review, fill purpose and success criteria, go Back to step 1, switch to Documentation Updater, advance and generate the prompt",
+  "persona": "Platform engineer drafting an agentic workflow",
+  "expected": "Step-2 text is retained, safe-output defaults follow the new pattern, and the preview names only Documentation Updater",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-pattern-switch",
+    "path": "wizard-step-back-pattern-change-forward-generate",
+    "data_condition": "interaction-only-pattern-change-after-input"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-dependency-monitor-engine-claude-prompt",
+  "status": "active",
+  "created_run_id": "50704891232",
+  "runs": [
+    {
+      "run_id": "50704891232",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-40-00",
+      "outcome": "pass",
+      "note": "Fields retained, create-pull-request preselected, preview shows Documentation Updater only; no error spans."
+    }
+  ]
+}

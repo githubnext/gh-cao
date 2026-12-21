@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-19-11-20-00",
       "outcome": "fixed",
       "note": "Replay at 8x12 profile: 1h empty message held; cost-per-success bars blank because simulator sessions lacked workflow.job_result; added it; bars render at 1w/24h."
+    },
+    {
+      "run_id": "50704891232",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-01-40-00",
+      "outcome": "pass",
+      "note": "Replay at 3x4: 1w chart renders; 24h and 1h show declared empty message; fix held; no error spans."
     }
   ]
 }
