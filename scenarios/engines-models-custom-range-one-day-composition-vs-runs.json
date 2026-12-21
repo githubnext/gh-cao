@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-13-10-00",
       "outcome": "blocked",
       "note": "Counts 11 (day) and 70 (1w) and avg AIC match $runs; chart description still says Seven-day sample under a one-day range (operations.json fragment, outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "50751297901",
+      "source_sha": "766b6a62491c634de67c7eda8aefe7f515f173e1",
+      "evaluated_at": "2026-12-21-07-55-00",
+      "outcome": "blocked",
+      "note": "Replay: sampled runs (9 of 12 in the day) and avg AIC follow the pinned range; chart description still says Seven-day sample under a one-day range (operations.json fragment, outside allowed-files); no error spans."
     }
   ]
 }

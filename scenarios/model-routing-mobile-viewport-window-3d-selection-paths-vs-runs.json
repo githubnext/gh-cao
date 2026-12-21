@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-mobile-viewport-window-3d-selection-paths-vs-runs",
+  "area": "model-routing",
+  "task": "On a 390px mobile viewport open Model routing, switch the header window to 3 days and compare the total runs in How models were chosen with the Runs source for the same window",
+  "persona": "On-call platform engineer checking model routing from a phone",
+  "expected": "Routing run total follows the 3-day window and equals the number of runs in that window; no horizontal overflow or error banner",
+  "dimensions": {
+    "time_window": "switch-custom-1d-to-3d",
+    "entity": "routing-selection-path-totals",
+    "path": "direct-hash-route-model-routing-mobile",
+    "data_condition": "mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-scope-time-bounds-vs-header-horizon",
+  "status": "active",
+  "created_run_id": "50751297901",
+  "runs": [
+    {
+      "run_id": "50751297901",
+      "source_sha": "766b6a62491c634de67c7eda8aefe7f515f173e1",
+      "evaluated_at": "2026-12-21-07-55-00",
+      "outcome": "pass",
+      "note": "1-day custom range showed 12 runs, 3d showed 36 = direct runs source count; no horizontal overflow; no error spans; only extension/update 404 console noise."
+    }
+  ]
+}

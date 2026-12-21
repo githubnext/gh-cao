@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-custom-automation-optional-goal-prompt",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50519914659",
   "runs": [
     {
