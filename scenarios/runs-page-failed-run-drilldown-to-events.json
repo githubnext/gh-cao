@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-19-06-55-00",
       "outcome": "blocked",
       "note": "Replay: Runs table/cards still link only to external GitHub run URL; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50784550494",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-11-10-00",
+      "outcome": "blocked",
+      "note": "Replay: Runs table/cards still link only to external GitHub run URL; fragment outside allowed-files; no error spans."
     }
   ]
 }
