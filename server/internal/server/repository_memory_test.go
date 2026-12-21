@@ -243,3 +243,64 @@ func repositoryMemoryArtifact(t *testing.T, manifest []byte, fileID string, cont
 	}
 	return directory
 }
+
+// The dashboard aborts in-flight requests whenever the user navigates away, so
+// a canceled memory request is routine and must not look like a server fault.
+func TestRepositoryMemoryHandlersTreatClientCancellationAsAbandoned(t *testing.T) {
+	exporter := installRateLimitTestTracer(t)
+	app := &App{}
+	for name, call := range map[string]func(http.ResponseWriter, *http.Request){
+		"list":    app.repositoryMemoryCampaign,
+		"content": app.repositoryMemoryContent,
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			ctx, span := telemetry.Tracer().Start(ctx, "GET /api/v1/memory/"+name)
+			cancel()
+			response := httptest.NewRecorder()
+			request := httptest.NewRequestWithContext(ctx, http.MethodGet,
+				"/api/v1/memory/security-review/content?path=notes%2Fcontext.md", nil)
+			request.SetPathValue("campaign", "security-review")
+			call(response, request)
+			span.End()
+			if response.Code != statusClientClosedRequest || response.Body.Len() != 0 {
+				t.Fatalf("canceled request = %d %q", response.Code, response.Body.String())
+			}
+			attrs := spanAttributes(findSpan(t, exporter.GetSpans(), "GET /api/v1/memory/"+name).Attributes)
+			if attrs["cao_dashboard.request.outcome"] != "canceled" {
+				t.Fatalf("canceled request span attributes = %v", attrs)
+			}
+		})
+	}
+}
+
+func TestRepositoryMemoryDeadlineStaysUnavailable(t *testing.T) {
+	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
+	defer cancel()
+	response := httptest.NewRecorder()
+	writeRepositoryMemoryError(ctx, response, ctx.Err())
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("timed-out request = %d", response.Code)
+	}
+}
+
+func TestWriteErrorOnlyReportsCancellationAsAbandonedForServerErrors(t *testing.T) {
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	for _, testCase := range []struct {
+		name   string
+		ctx    context.Context
+		status int
+		want   int
+	}{
+		{"canceled server error", canceled, http.StatusServiceUnavailable, statusClientClosedRequest},
+		{"canceled client error", canceled, http.StatusBadRequest, http.StatusBadRequest},
+		{"live server error", t.Context(), http.StatusServiceUnavailable, http.StatusServiceUnavailable},
+	} {
+		response := httptest.NewRecorder()
+		writeError(testCase.ctx, response, testCase.status, "failed")
+		if response.Code != testCase.want {
+			t.Errorf("%s = %d, want %d", testCase.name, response.Code, testCase.want)
+		}
+	}
+}

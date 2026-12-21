@@ -163,6 +163,12 @@ func (a *App) enforceRateLimit(
 	defer cancel()
 	result, err := a.services.RequestLimiter.TakeRateLimitToken(ctx, key, policy.capacity, policy.window)
 	if err != nil {
+		if queryAbandoned(request.Context()) {
+			// The client left while the limiter was being consulted; the limiter
+			// itself did not fail, so skip the outage log.
+			writeClientAbandoned(request.Context(), response)
+			return
+		}
 		serverLog.PrintfContext(request.Context(), "rate limit unavailable policy=%s", policy.name)
 		writeRateLimitFailure(response, request, policy, result, http.StatusServiceUnavailable)
 		return
