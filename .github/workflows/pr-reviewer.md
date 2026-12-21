@@ -35,19 +35,6 @@ network:
 # The validator commands need the environment CI gives them: a Postgres with
 # partition-heavy fixtures, the dashboard site dependencies, a native dashboard
 # build and the pinned gh-aw compiler.
-services:
-  postgres:
-    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
-    env:
-      POSTGRES_DB: cao_contracts
-      POSTGRES_HOST_AUTH_METHOD: trust
-    # No published port: only the runner steps below use it, through the
-    # container's bridge address; the agent never reaches it.
-    options: >-
-      --health-cmd "pg_isready -U postgres -d cao_contracts"
-      --health-interval 2s
-      --health-timeout 2s
-      --health-retries 30
 steps:
   - name: Checkout repository
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -70,21 +57,26 @@ steps:
         go.sum
         server/go.sum
         internal/dashboardquery/go.sum
-  - name: Prepare partition-heavy PostgreSQL fixtures
-    id: postgres-fixtures
-    env:
-      POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+  # Dashboard fixtures accept only numeric-loopback PostgreSQL. A job service
+  # with a published port would need the docker-sudo-iptables agent runtime, so
+  # the validators get a disposable container that is removed before the agent
+  # starts.
+  - name: Start disposable PostgreSQL
+    id: postgres
     run: |
-      docker exec "$POSTGRES_CONTAINER" psql -U postgres -d cao_contracts -c 'ALTER SYSTEM SET max_locks_per_transaction=512'
-      docker restart "$POSTGRES_CONTAINER"
-      for ((attempt = 1; attempt <= 30; attempt++)); do
-        if docker exec "$POSTGRES_CONTAINER" pg_isready -U postgres -d cao_contracts; then break; fi
+      container="$(docker run --detach --rm --publish 127.0.0.1::5432 \
+        --env POSTGRES_DB=cao_contracts --env POSTGRES_HOST_AUTH_METHOD=trust \
+        postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea \
+        -c max_locks_per_transaction=512)"
+      echo "container=$container" >> "$GITHUB_OUTPUT"
+      # TCP readiness: the entrypoint's initialization server listens only on its socket.
+      for ((attempt = 1; attempt <= 60; attempt++)); do
+        if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d cao_contracts; then break; fi
         sleep 1
       done
-      docker exec "$POSTGRES_CONTAINER" pg_isready -U postgres -d cao_contracts
-      # Read the address after the restart, which can reassign it.
-      postgres_host="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$POSTGRES_CONTAINER")"
-      echo "host=$postgres_host" >> "$GITHUB_OUTPUT"
+      docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d cao_contracts
+      port="$(docker port "$container" 5432/tcp | head -n 1)"
+      echo "port=${port##*:}" >> "$GITHUB_OUTPUT"
   - name: Build native dashboard contracts
     run: |
       mkdir -p .tmp
@@ -95,7 +87,7 @@ steps:
   - name: Run all validator commands
     shell: bash
     env:
-      POSTGRES_URL: postgresql://postgres@${{ steps.postgres-fixtures.outputs.host }}:5432/cao_contracts?sslmode=disable
+      POSTGRES_URL: postgresql://postgres@127.0.0.1:${{ steps.postgres.outputs.port }}/cao_contracts?sslmode=disable
       CAO_DASHBOARD_EXECUTABLE: ${{ github.workspace }}/.tmp/cao-dashboard
     run: |
       set -euo pipefail
@@ -127,6 +119,11 @@ steps:
         .passed = ([.checks[] | select(.status == 0)] | length)
       ' "$SUMMARY" > "${SUMMARY}.tmp"
       mv "${SUMMARY}.tmp" "$SUMMARY"
+  - name: Remove disposable PostgreSQL
+    if: always() && steps.postgres.outputs.container != ''
+    env:
+      POSTGRES_CONTAINER: ${{ steps.postgres.outputs.container }}
+    run: docker rm --force "$POSTGRES_CONTAINER"
 safe-outputs:
   create-pull-request-review-comment:
     max: 20
