@@ -93,6 +93,8 @@ permissions:
   issues: read
 
 strict: true
+model-routing:
+  adaptive: true
 
 network:
   allowed:
