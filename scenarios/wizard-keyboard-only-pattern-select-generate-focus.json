@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-keyboard-only-pattern-select-generate-focus",
+  "area": "wizard",
+  "task": "Using only the keyboard, pick Daily Test Improver in the Workflow wizard, type the purpose and success criteria, advance to step 3, press Generate and dismiss the prompt preview with Escape",
+  "persona": "Keyboard-only platform engineer authoring a workflow prompt",
+  "expected": "Focus follows each step, Generate opens the prompt preview with focus inside it, the prompt contains the typed text, and Escape closes it returning focus to Generate",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-keyboard-flow",
+    "path": "wizard-keyboard-tab-enter-escape",
+    "data_condition": "interaction-only-keyboard-desktop"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-back-navigation-change-pattern-keeps-fields",
+  "status": "active",
+  "created_run_id": "50804875328",
+  "runs": [
+    {
+      "run_id": "50804875328",
+      "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
+      "evaluated_at": "2026-12-21-13-20-00",
+      "outcome": "pass",
+      "note": "Enter on pattern advances to step 2 and focuses first field; Generate moves focus to Close preview; prompt includes typed text; Escape returns focus to Generate; no console or API errors; no error spans."
+    }
+  ]
+}
