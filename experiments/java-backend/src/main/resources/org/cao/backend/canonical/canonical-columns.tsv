@@ -1,0 +1,200 @@
+# Read-only derivation of server/internal/postgresx/schema.gen.go and schema.sql (TypeSpec server/spec/storage.tsp).
+# Collections: campaigns, repositories, workflows, runs. Columns: collection, field, column, kind, sql, required
+campaigns	aiCreditAllowance	ai_credit_allowance	numeric	NUMERIC	false
+campaigns	campaignLink	campaign_link_object	object	BOOLEAN	false
+campaigns	campaignLink.relation	campaign_link_relation		TEXT	false
+campaigns	campaignLink.href	campaign_link_href		TEXT	false
+campaigns	campaignLink.label	campaign_link_label		TEXT	false
+campaigns	currentVersion	current_version		TEXT	false
+campaigns	description	description		TEXT	false
+campaigns	enabled	enabled	boolean	BOOLEAN	false
+campaigns	experimental	experimental	boolean	BOOLEAN	false
+campaigns	icon	icon		TEXT	false
+campaigns	id	id		TEXT	true
+campaigns	inventoryWarnings	inventory_warnings	numeric	BIGINT	false
+campaigns	maxRepositories	max_repositories	numeric	BIGINT	false
+campaigns	minVersion	min_version		TEXT	false
+campaigns	mode	mode		TEXT	false
+campaigns	monthlyAiCreditBudget	monthly_ai_credit_budget	numeric	NUMERIC	false
+campaigns	name	name		TEXT	false
+campaigns	observedAt	observed_at	timestamp	TIMESTAMPTZ	false
+campaigns	readme	readme		TEXT	false
+campaigns	readmePath	readme_path		TEXT	false
+campaigns	rolloutPercent	rollout_percent	numeric	NUMERIC	false
+campaigns	slug	slug		TEXT	false
+campaigns	sourceCoordinate	source_coordinate		TEXT	false
+campaigns	updateState	update_state		TEXT	false
+campaigns	version	version		TEXT	false
+campaigns	workerCount	worker_count	numeric	BIGINT	false
+repositories	id	id		TEXT	true
+repositories	name	name		TEXT	false
+repositories	observedAt	observed_at	timestamp	TIMESTAMPTZ	false
+repositories	organizationLink	organization_link_object	object	BOOLEAN	false
+repositories	organizationLink.relation	organization_link_relation		TEXT	false
+repositories	organizationLink.href	organization_link_href		TEXT	false
+repositories	organizationLink.label	organization_link_label		TEXT	false
+repositories	owner	owner		TEXT	false
+repositories	repositoryLink	repository_link_object	object	BOOLEAN	false
+repositories	repositoryLink.relation	repository_link_relation		TEXT	false
+repositories	repositoryLink.href	repository_link_href		TEXT	false
+repositories	repositoryLink.label	repository_link_label		TEXT	false
+repositories	rolloutMode	rollout_mode		TEXT	false
+repositories	lifecycle	lifecycle		TEXT	false
+repositories	visibility	visibility		TEXT	false
+workflows	admissionReason	admission_reason		TEXT	false
+workflows	admissionStatus	admission_status		TEXT	false
+workflows	campaignId	campaign_id		TEXT	false
+workflows	createdAt	created_at	timestamp	TIMESTAMPTZ	false
+workflows	externalLink	external_link_object	object	BOOLEAN	false
+workflows	externalLink.relation	external_link_relation		TEXT	false
+workflows	externalLink.href	external_link_href		TEXT	false
+workflows	externalLink.label	external_link_label		TEXT	false
+workflows	ghAwCurrentVersion	gh_aw_current_version		TEXT	false
+workflows	ghAwInventoryVersion	gh_aw_inventory_version		TEXT	false
+workflows	ghAwInventoryVersionObservedAt	gh_aw_inventory_version_observed_at	timestamp	TIMESTAMPTZ	false
+workflows	ghAwInventoryUpdateState	gh_aw_inventory_update_state		TEXT	false
+workflows	ghAwRunVersion	gh_aw_run_version		TEXT	false
+workflows	ghAwRunVersionObservedAt	gh_aw_run_version_observed_at	timestamp	TIMESTAMPTZ	false
+workflows	ghAwRunVersionRunId	gh_aw_run_version_run_id		TEXT	false
+workflows	ghAwUpdateState	gh_aw_update_state		TEXT	false
+workflows	ghAwVersion	gh_aw_version		TEXT	false
+workflows	ghAwVersionSource	gh_aw_version_source		TEXT	false
+workflows	githubId	github_id		TEXT	false
+workflows	id	id		TEXT	true
+workflows	inventoryReady	inventory_ready	boolean	BOOLEAN	false
+workflows	maxAiCredits	max_ai_credits	numeric	NUMERIC	false
+workflows	name	name		TEXT	false
+workflows	observedAt	observed_at	timestamp	TIMESTAMPTZ	false
+workflows	organizationLink	organization_link_object	object	BOOLEAN	false
+workflows	organizationLink.relation	organization_link_relation		TEXT	false
+workflows	organizationLink.href	organization_link_href		TEXT	false
+workflows	organizationLink.label	organization_link_label		TEXT	false
+workflows	path	path		TEXT	false
+workflows	registryState	registry_state		TEXT	false
+workflows	repositoryId	repository_id		TEXT	false
+workflows	repositoryLink	repository_link_object	object	BOOLEAN	false
+workflows	repositoryLink.relation	repository_link_relation		TEXT	false
+workflows	repositoryLink.href	repository_link_href		TEXT	false
+workflows	repositoryLink.label	repository_link_label		TEXT	false
+workflows	role	role		TEXT	false
+workflows	rolloutMode	rollout_mode		TEXT	false
+workflows	sourceCoordinate	source_coordinate		TEXT	false
+workflows	sourceCurrentVersion	source_current_version		TEXT	false
+workflows	sourceKind	source_kind		TEXT	false
+workflows	sourceUpdateState	source_update_state		TEXT	false
+workflows	sourceVersion	source_version		TEXT	false
+workflows	state	state		TEXT	false
+workflows	updatedAt	updated_at	timestamp	TIMESTAMPTZ	false
+workflows	workflowLink	workflow_link_object	object	BOOLEAN	false
+workflows	workflowLink.relation	workflow_link_relation		TEXT	false
+workflows	workflowLink.href	workflow_link_href		TEXT	false
+workflows	workflowLink.label	workflow_link_label		TEXT	false
+runs	routingAggregateVersion	routing_aggregate_version	numeric	BIGINT	false
+runs	routingState	routing_state		TEXT	false
+runs	routingSelectedModel	routing_selected_model		TEXT	false
+runs	routingSelectedEffort	routing_selected_effort		TEXT	false
+runs	routingGoal	routing_goal		TEXT	false
+runs	routingConfiguredMode	routing_configured_mode		TEXT	false
+runs	routingMode	routing_mode		TEXT	false
+runs	routingStatus	routing_status		TEXT	false
+runs	routingAwfVersion	routing_awf_version		TEXT	false
+runs	routingSessionClock	routing_session_clock	numeric	NUMERIC	false
+runs	routingSelectionCount	routing_selection_count	numeric	BIGINT	false
+runs	routingFailureCount	routing_failure_count	numeric	BIGINT	false
+runs	routingDegraded	routing_degraded	boolean	BOOLEAN	false
+runs	routingConfigurationConflict	routing_configuration_conflict	boolean	BOOLEAN	false
+runs	routingWarnings	routing_warnings	numeric	BIGINT	false
+runs	routingAgentResult	routing_agent_result		TEXT	false
+runs	routingFlaggedRequests	routing_flagged_requests	numeric	BIGINT	false
+runs	routingDeviatedRequests	routing_deviated_requests	numeric	BIGINT	false
+runs	routingCompleteAic	routing_complete_aic	numeric	NUMERIC	false
+runs	routingMainAic	routing_main_aic	numeric	NUMERIC	false
+runs	routingBaselineModel	routing_baseline_model		TEXT	false
+runs	routingBaselineAic	routing_baseline_aic	numeric	NUMERIC	false
+runs	routingBaselineComplete	routing_baseline_complete	boolean	BOOLEAN	false
+runs	routingFailureCodes	routing_failure_codes		TEXT	false
+runs	routingDeviationCodes	routing_deviation_codes		TEXT	false
+runs	routingResolutionCodes	routing_resolution_codes		TEXT	false
+runs	routingUpstreamCodes	routing_upstream_codes		TEXT	false
+runs	routingCandidateCoverage	routing_candidate_coverage		TEXT	false
+runs	routingTaskType	routing_task_type		TEXT	false
+runs	routingScope	routing_scope		TEXT	false
+runs	routingComplexity	routing_complexity		TEXT	false
+runs	routingSelectionSource	routing_selection_source		TEXT	false
+runs	routingAdaptiveRole	routing_adaptive_role		TEXT	false
+runs	routingAdaptiveIncumbent	routing_adaptive_incumbent		TEXT	false
+runs	routingAdaptiveSteered	routing_adaptive_steered	boolean	BOOLEAN	false
+runs	routingAdaptiveCohort	routing_adaptive_cohort		TEXT	false
+runs	actionMinutes	action_minutes	numeric	NUMERIC	false
+runs	admissionReason	admission_reason		TEXT	false
+runs	admissionStatus	admission_status		TEXT	false
+runs	agentId	agent_id		TEXT	false
+runs	agentRuntime	agent_runtime		TEXT	false
+runs	agentVersion	agent_version		TEXT	false
+runs	aicTotal	aic_total	numeric	NUMERIC	false
+runs	attempt	attempt	numeric	BIGINT	false
+runs	branch	branch		TEXT	false
+runs	cacheReadTokens	cache_read_tokens	numeric	BIGINT	false
+runs	cacheWriteTokens	cache_write_tokens	numeric	BIGINT	false
+runs	classification	classification		TEXT	false
+runs	completedAt	completed_at	timestamp	TIMESTAMPTZ	false
+runs	conclusion	conclusion		TEXT	false
+runs	createdAt	created_at	timestamp	TIMESTAMPTZ	false
+runs	duration	duration		TEXT	false
+runs	engine	engine		TEXT	false
+runs	engineId	engine_id		TEXT	false
+runs	engineVersion	engine_version		TEXT	false
+runs	errorCount	error_count	numeric	BIGINT	false
+runs	event	event		TEXT	false
+runs	failureDetail	failure_detail		TEXT	false
+runs	failureJob	failure_job		TEXT	false
+runs	failureKind	failure_kind		TEXT	false
+runs	failureLog	failure_log		TEXT	false
+runs	failureMessage	failure_message		TEXT	false
+runs	failureStep	failure_step		TEXT	false
+runs	firewallVersion	firewall_version		TEXT	false
+runs	gatewayVersion	gateway_version		TEXT	false
+runs	ghAwVersion	gh_aw_version		TEXT	false
+runs	githubApiCalls	github_api_calls	numeric	BIGINT	false
+runs	githubRunId	github_run_id		TEXT	false
+runs	headSha	head_sha		TEXT	false
+runs	id	id		TEXT	true
+runs	inputTokens	input_tokens	numeric	BIGINT	false
+runs	modelId	model_id		TEXT	false
+runs	organizationLink	organization_link_object	object	BOOLEAN	false
+runs	organizationLink.relation	organization_link_relation		TEXT	false
+runs	organizationLink.href	organization_link_href		TEXT	false
+runs	organizationLink.label	organization_link_label		TEXT	false
+runs	outputTokens	output_tokens	numeric	BIGINT	false
+runs	owner	owner		TEXT	false
+runs	reasoningTokens	reasoning_tokens	numeric	BIGINT	false
+runs	repository	repository		TEXT	false
+runs	repositoryId	repository_id		TEXT	false
+runs	repositoryLink	repository_link_object	object	BOOLEAN	false
+runs	repositoryLink.relation	repository_link_relation		TEXT	false
+runs	repositoryLink.href	repository_link_href		TEXT	false
+runs	repositoryLink.label	repository_link_label		TEXT	false
+runs	requestedModel	requested_model		TEXT	false
+runs	resolvedModel	resolved_model		TEXT	false
+runs	resource	resource		TEXT	false
+runs	resourceResetAt	resource_reset_at	timestamp	TIMESTAMPTZ	false
+runs	resourceWaitHours	resource_wait_hours	numeric	NUMERIC	false
+runs	rolloutMode	rollout_mode		TEXT	false
+runs	runLink	run_link_object	object	BOOLEAN	false
+runs	runLink.relation	run_link_relation		TEXT	false
+runs	runLink.href	run_link_href		TEXT	false
+runs	runLink.label	run_link_label		TEXT	false
+runs	safeItemsCount	safe_items_count	numeric	BIGINT	false
+runs	startedAt	started_at	timestamp	TIMESTAMPTZ	false
+runs	status	status		TEXT	false
+runs	targetRepository	target_repository		TEXT	false
+runs	terminalOutcome	terminal_outcome		TEXT	false
+runs	terminalOutcomeDetail	terminal_outcome_detail		TEXT	false
+runs	title	title		TEXT	false
+runs	updatedAt	updated_at	timestamp	TIMESTAMPTZ	false
+runs	workflowId	workflow_id		TEXT	false
+runs	workflowLink	workflow_link_object	object	BOOLEAN	false
+runs	workflowLink.relation	workflow_link_relation		TEXT	false
+runs	workflowLink.href	workflow_link_href		TEXT	false
+runs	workflowLink.label	workflow_link_label		TEXT	false
+runs	workflowPath	workflow_path		TEXT	false

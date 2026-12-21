@@ -11,7 +11,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
 import java.util.Map;
+import org.cao.backend.canonical.CanonicalBootstrap;
+import org.cao.backend.canonical.PostgresCanonicalStore;
 import org.cao.backend.operational.OperationalBootstrap;
 import org.cao.backend.operational.OperationalStoreException;
 import org.cao.backend.operational.PostgresEndpoint;
@@ -55,6 +58,33 @@ class PostgresServiceStateTest {
             } finally {
                 server.stop(1);
                 store.close();
+            }
+        }
+    }
+
+    @Test
+    void readinessTurnsAvailableOnlyAfterVerifiedPublication() throws Exception {
+        try (TestPostgres pg = TestPostgres.start()) {
+            PostgresEndpoint endpoint = pg.endpoint();
+            OperationalBootstrap.provision(endpoint, "hosted-dashboard");
+            CanonicalBootstrap.provision(endpoint, "hosted-dashboard");
+            PostgresOperationalStore operational = PostgresOperationalStore.open(endpoint, "hosted-dashboard");
+            PostgresCanonicalStore canonical = PostgresCanonicalStore.open(endpoint, "hosted-dashboard");
+            ApiServer server = new ApiServer(new ServerConfig("127.0.0.1", 0, 1),
+                new PostgresServiceState(operational, canonical));
+            server.start();
+            try {
+                JsonNode before = get(server, "/api/readiness", 503);
+                assertTrue(before.get("data").get("rebuildRequired").asBoolean());
+                Path fixture = Path.of("src/test/resources/org/cao/backend/canonical/snapshot");
+                canonical.ingest(fixture, false);
+                JsonNode after = get(server, "/api/readiness", 200);
+                assertTrue(after.get("ready").asBoolean());
+                assertEquals("2026-09-23T18:01:00Z", after.get("data").get("evaluatedAt").asText());
+                assertEquals("healthy", get(server, "/api/health", 200).get("status").asText());
+            } finally {
+                server.stop(1);
+                operational.close();
             }
         }
     }

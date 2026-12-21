@@ -1,19 +1,28 @@
 package org.cao.backend.http;
 
 import java.util.Optional;
+import org.cao.backend.canonical.CanonicalStore;
+import org.cao.backend.canonical.CanonicalStoreException;
+import org.cao.backend.canonical.CanonicalState;
 import org.cao.backend.operational.OperationalStoreException;
 import org.cao.backend.operational.PostgresOperationalStore;
 
 /**
  * Readiness facts backed by a real operational PostgreSQL store. Connectivity is probed on every
  * call, so a lost database turns health and readiness unavailable immediately. Canonical data does
- * not exist in this implementation yet, so it is always reported unavailable.
+ * is reported only from a configured canonical store's published revision; otherwise unavailable.
  */
 public final class PostgresServiceState implements ServiceState {
     private final PostgresOperationalStore store;
+    private final CanonicalStore canonical;
 
     public PostgresServiceState(PostgresOperationalStore store) {
+        this(store, null);
+    }
+
+    public PostgresServiceState(PostgresOperationalStore store, CanonicalStore canonical) {
         this.store = store;
+        this.canonical = canonical;
     }
 
     @Override
@@ -28,6 +37,15 @@ public final class PostgresServiceState implements ServiceState {
 
     @Override
     public Data data() {
-        return new Data(false, false, Optional.empty());
+        if (canonical == null) {
+            return new Data(false, false, Optional.empty());
+        }
+        try {
+            CanonicalState state = canonical.state();
+            return state.ready() ? new Data(true, false, Optional.of(state.evaluatedAt()))
+                : new Data(false, true, Optional.empty());
+        } catch (CanonicalStoreException e) {
+            return new Data(false, true, Optional.empty());
+        }
     }
 }

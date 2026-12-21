@@ -1,11 +1,11 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
-Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
+Source SHA: `071b9b99ea68cecade26b74ef207ef7188c7f7c9` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Governing contracts: `specs/dashboard-data.md` §5.2 (Go server profile), INV-006/007/009, §§16, 19, 36 and `specs/server-ingestion.md` §1–2 (snapshot profile) for the canonical slice; `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
 `specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
 `.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 82 tests, 0 failures, 0 skipped; baseline at this SHA was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -26,9 +26,14 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
 | `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| `specs/dashboard-data.md` §5.2 snapshot ingestion, INV-007/009, §36 (canonical campaigns/repositories/workflows/runs only) | `canonical` package: `Snapshot` verifies `payload-hashes.json` (safe names, SHA-256, raw-activity rejected, run shard required), every shard hash (twice: before and against the parsed bytes), envelope/metadata/record-count/phase rules, symlink and traversal refusal. `DataRevision` is byte-compatible with Go `directoryRevision` (asserted against a value produced by running the verbatim Go function over the shared `server/testdata/deployed-subset` fixture). `RowBinder` binds typed columns from a read-only derivation of the TypeSpec registry (`canonical-columns.tsv`, digest pinned in `cao_contract`): missing vs null presence bitmap, int64/decimal/boolean/timestamp type checks, scalar link expansion, owner/repository coordinate conflicts, campaign-slug derivation, required ids and parents. `PostgresCanonicalStore` replaces a namespace in one transaction under a `cao_state` row lock, deferrable FKs forced at commit time, revision bump, `evaluatedAt` = latest evidence instant; unchanged data revision is a no-op; any failure rolls back and the prior publication stays active. `CanonicalBootstrap` (owner) provisions schema/namespace and grants runtime SELECT/INSERT/DELETE only; runtime opens pre-provisioned state and fails on a missing namespace or contract mismatch (tested over a real loopback PostgreSQL 18, including role privileges and namespace isolation) |
+| `/api/health`, `/api/readiness` `DataState` | With a canonical store configured, `data.available`/`evaluatedAt` come from the published revision; before first publication `rebuildRequired=true` and 503. Packaged-jar smoke on 127.0.0.1: 503 before `CanonicalMain ingest`, 200 after, re-ingest reported `unchanged` |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
 ## Partial
+
+- Canonical slice covers only `campaigns`, `repositories`, `workflows`, `runs`. A snapshot with any other collection shard (e.g. the full Go fixture's record shard) or non-empty inventory rows is refused explicitly, never dropped. Not implemented: run-owned records, inventory rows, repository-memory manifests (refused if `memory/` exists), `cao_quality`, audit curation, run-attempt/newer-attempt precedence (§19, RUN-001), retention, daily partitions (single default partition), `cao_sample_*` statistical projections, accounting tables, the daily-run-counts projection, `run-bundles`, native collection. The physical schema is a subset created by Java; it is not interchangeable with the Go-provisioned schema (contract digest differs by design). Memory-revision for the absent-manifest case is a hard-coded constant, verified against the Go value.
+- `canonical-columns.tsv` is a manual-run derivation of Go `schema.gen.go`/`schema.sql`; no automated drift check against `server/spec/storage.tsp` exists yet. Go toolchain was unavailable here (toolchain download denied), so Go tests were not run; only the pure `directoryRevision` function was executed standalone.
 
 - Operational adapter covers only the `AuditLog` service and its tables. Capabilities in health/readiness remain `unsupported` because no other operational service (cache, limiter, sessions, revocations, leases, queue, quota, CLI commands) exists; the Go `Audit` capability has no field in the OpenAPI `OperationalCapabilities`.
 - Audit: no `admin.rebuild.*` lifecycle callers, no atomic audited operations, no evidence-reader/retention role provisioning (`operational-grants.sql` is only mirrored for the audit grants in tests), no `RetainAudit` Java wrapper (retention SQL is exercised directly), no connection pool (bounded per-call connections, max 4), no cancellation propagation beyond JDBC query timeouts, and the fixed default capacity config is the only accepted one.
@@ -44,8 +49,8 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 
 Orchestrator/standalone effective records, standalone workflows and operations,
 `inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
-exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
-execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
+exact-SHA policy fetch, canonical records beyond the four collections above, Dashboard Language
+execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), container image build verification.
 
 ## Blocked
 
@@ -53,7 +58,6 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 ## Next bounded slice
 
-Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
-bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+Ingest the run-owned record collections (`audits`, `domains`, `tools`, `skills`, `friction`, `issues`) plus `cao_quality`
+with their `runs` parent FKs and §19 newer-attempt precedence, so the full `deployed-subset` fixture ingests; or start the
+Dashboard Language validator over the stored collections. Orchestrator/standalone effective records remain the alternative.

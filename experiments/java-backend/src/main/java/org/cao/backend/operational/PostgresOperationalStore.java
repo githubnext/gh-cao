@@ -50,7 +50,7 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
     }
 
     /** Validates {@code namespace}, shared with the Go adapter's name rules. */
-    static String requireNamespace(String namespace) {
+    public static String requireNamespace(String namespace) {
         if (namespace == null || namespace.isBlank() || namespace.length() > 1024
             || namespace.indexOf('\0') >= 0) {
             throw new OperationalStoreException("empty, oversized, or NUL-containing namespace");

@@ -26,6 +26,18 @@ The fail-closed policy/authority kernel for the control-plane subset of
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
   Other routes return 404.
+- `canonical` package: verified snapshot ingestion (`specs/dashboard-data.md` §5.2) of `campaigns`, `repositories`,
+  `workflows` and `runs` into a separate PostgreSQL canonical namespace; atomic replace, idempotent by data revision,
+  tampered/unsafe/unimplemented snapshots refused. With `CAO_POSTGRES_URL` set, `/api/readiness` reports `data.available`
+  only after a publication. Operator commands (owner credentials to provision, runtime credentials to ingest):
+
+  ```sh
+  CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain provision
+  CAO_POSTGRES_URL=postgres://runtime@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain ingest SNAPSHOT_DIR
+  ```
+
+  The runtime role needs SELECT on `cao_contract`, SELECT/UPDATE on `cao_state` and SELECT/INSERT/DELETE on the four
+  tables (`CanonicalBootstrap.grantRuntime`). `CAO_DATABASE_NAMESPACE` selects the canonical namespace.
 - `Dockerfile`: non-root, provider-neutral; no data or credentials baked in.
 
 Provision (schema owner only, once) then run (after `verify`):
