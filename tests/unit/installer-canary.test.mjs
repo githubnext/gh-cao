@@ -33,6 +33,9 @@ test("release canary skips a channel whose latest release is below the installer
   assert.equal(include.length, 8);
   assert.ok(include.every((row) => row.channel === "prerelease"));
   assert.deepEqual(skipped, ["stable (latest v2.0.0 is older than the required v2.1.0-rc.1)"]);
+  const atMinimum = installerCanaryMatrix(releases, "v2.0.0");
+  assert.equal(atMinimum.include.length, 16, "a channel whose latest release equals the minimum is kept");
+  assert.deepEqual(atMinimum.skipped, []);
   assert.throws(() => installerCanaryMatrix(releases, "v2.1.0"), /No gh-aw release channel satisfies/);
   assert.throws(() => installerCanaryMatrix(releases, undefined), /minimum gh-aw version/);
 });
