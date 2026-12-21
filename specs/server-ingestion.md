@@ -233,7 +233,10 @@ Successful builds MUST use the shared operational TTL cache, keyed by builder
 version, API origin, App identity, repository and revision, with a bounded
 cross-replica lease and cache recheck before acquisition. Failures MUST NOT be
 cached; contention, cache errors and invalid cached evidence MUST fail explicitly.
-Cache hits MUST retain App repository visibility checks and immutable pinning.
+The cache is disposable: an explicit `operational.ErrCapacity` rejection while
+storing an already validated build MUST NOT fail that build. The resolver MUST
+return the uncached snapshot and log the skipped admission, and every other
+cache write error MUST still fail explicitly. Cache hits MUST retain App repository visibility checks and immutable pinning.
 Programmatic callers MAY provide immutable reviewed bytes directly instead.
 Replacing the shared configuration MUST use
 the explicit expected-digest CAS; replicas MUST NOT choose a newer configuration
