@@ -79,6 +79,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       try {
         const { include, skipped } = installerCanaryMatrix(releases, minimum);
         for (const channel of skipped) console.error(`Skipping gh-aw channel ${channel}`);
+        if (skipped.length && process.env.GITHUB_STEP_SUMMARY) {
+          const { appendFileSync } = await import("node:fs");
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `### Skipped gh-aw release channels\n\n${skipped.map((channel) => `- ${channel}\n`).join("")}`);
+        }
         console.log(JSON.stringify({ include }));
         break;
       } catch (error) {
