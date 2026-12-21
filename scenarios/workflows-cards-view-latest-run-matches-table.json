@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-cards-view-latest-run-matches-table",
+  "area": "workflows",
+  "task": "On Workflows switch the view-mode toggle from Chart to Cards to Table and compare the Latest run value of each workflow in Cards and Table",
+  "persona": "On-call engineer scanning workflow freshness with the Cards view",
+  "expected": "Cards present Latest run with the same human-friendly time as the table",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflows-inventory-cards",
+    "path": "workflows-view-mode-toggle-chart-cards-table",
+    "data_condition": "default-simulator-orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-cards-view-columns-match-table-after-view-toggle",
+  "status": "active",
+  "created_run_id": "50710651005",
+  "runs": [
+    {
+      "run_id": "50710651005",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-02-12-00",
+      "outcome": "fixed",
+      "note": "Cards showed raw ISO Latest run (2026-12-21T01:19:25Z) vs table '1 hour ago': card templates declare format without type, so cell-display skipped temporal formatting; now formats; unit test added; Mode omitted from cards (template in fragments, outside allowed-files); no error spans."
+    }
+  ]
+}

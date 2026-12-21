@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-18-05-25-00",
       "outcome": "fixed",
       "note": "Static tables rendered inert Status/Conclusion selects (28/28 rows after choosing failure); data-view no longer passes filter fields for controls=static; verified after restart; unit test added."
+    },
+    {
+      "run_id": "50710651005",
+      "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
+      "evaluated_at": "2026-12-21-02-12-00",
+      "outcome": "fixed",
+      "note": "Replay: static Runs table has 0 filter controls and 28 rows = 28 runs; fix held; no error spans."
     }
   ]
 }
