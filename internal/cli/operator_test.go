@@ -199,8 +199,10 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 		{[]string{"queries", "--dashboard", "custom.json"}, []string{"queries", "--dashboard", "custom.json"}},
 		{[]string{"query-info", "cost-by-campaign", "--json"}, []string{"query-info", "cost-by-campaign", "--json"}},
 		{[]string{"prompt", "campaign-runs", "--param", "campaign=one,two", "--param", "label=a=b"}, []string{"prompt", "campaign-runs", "--param", "campaign=one,two", "--param", "label=a=b"}},
+		{[]string{"query", "campaign-runs", "--param", "campaign=one", "--limit", "5"}, []string{"query", "campaign-runs", "--limit", "5", "--param", "campaign=one"}},
 		{[]string{"query", "--postgres-url", "postgres://127.0.0.1/cao", "--stdin"}, []string{"query", "--postgres-url", "postgres://127.0.0.1/cao", "--stdin"}},
 		{[]string{"query", "--collection", "runs", "--where", "status=failure", "--where", "workflowId=a,b"}, []string{"query", "--collection", "runs", "--where", "status=failure", "--where", "workflowId=a,b"}},
+		{[]string{"query", "--collection", "runs", "--id", "run:one"}, []string{"query", "--collection", "runs", "--id", "run:one"}},
 		{[]string{"gh", "runs", "-R", "owner/repo", "-w", "activity", "-s", "failure", "-L", "5"}, []string{"gh", "runs", "--limit", "5", "--repo", "owner/repo", "--status", "failure", "--workflow", "activity"}},
 		{[]string{"gh", "prs", "--since", "2026-09-01"}, []string{"gh", "prs", "--since", "2026-09-01"}},
 		{[]string{"computation", "runtime-health", "--campaign", "example", "--diagnose"}, []string{"computation", "runtime-health", "--campaign", "example", "--diagnose"}},
@@ -238,6 +240,10 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 func TestOperatorInvalidInputDoesNotExecute(t *testing.T) {
 	for _, args := range [][]string{
 		{"setup", "extra"}, {"setup", "--unknown"}, {"query-info"}, {"prompt"},
+		{"query", "one", "two"}, {"query", "--id", "campaign-runs"},
+		{"query", "--id="}, {"query", "--collection=", "--id", "campaign-runs"},
+		{"query", "campaign-runs", "--id", "run:one"},
+		{"query", "campaign-runs", "--collection", "runs", "--id", "run:one"},
 		{"download", "--url", "one", "--url", "two"}, {"query", "--stdin", "--collection", "runs"},
 		{"query", "--stdin", "--where", "x=y"}, {"query", "--stdin", "--limit", "5"},
 		{"gh", "runs", "extra"}, {"gh", "issues", "--status", "open"},

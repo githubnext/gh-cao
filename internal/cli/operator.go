@@ -46,10 +46,22 @@ query PostgreSQL with --postgres-url or CAO_POSTGRES_URL.`
 	prompt := operatorCommand("prompt QUERY_ID", "Render a reviewed query as an agent prompt", cobra.ExactArgs(1), []operatorFlag{dashboardFlag, databaseFlag, paramFlag}, execute)
 	query := operatorCommand("query [QUERY_ID]", "Query the local canonical snapshot", cobra.MaximumNArgs(1), []operatorFlag{
 		databaseFlag, dashboardFlag, paramFlag,
-		textFlag("collection", "Canonical collection name"), textFlag("id", "Record or named query identifier"),
+		textFlag("collection", "Canonical collection name"), textFlag("id", "Canonical record identifier (requires --collection)"),
 		{name: "where", description: "Canonical FIELD=VALUE predicate (repeatable)", repeat: true},
 		textFlag("limit", "Maximum result count"), boolFlag("stdin", "Read a Dashboard Language query from stdin"),
 	}, execute)
+	query.PreRunE = func(cmd *cobra.Command, args []string) error {
+		if !cmd.Flags().Changed("id") {
+			return nil
+		}
+		if len(args) > 0 {
+			return fmt.Errorf("--id cannot be combined with a named query")
+		}
+		if nativeString(cmd, "collection") == "" {
+			return fmt.Errorf("--id requires --collection COLLECTION; pass QUERY_ID as a positional argument for a named query")
+		}
+		return nil
+	}
 	query.MarkFlagsMutuallyExclusive("stdin", "collection")
 	query.MarkFlagsMutuallyExclusive("stdin", "id")
 	query.MarkFlagsMutuallyExclusive("stdin", "where")
