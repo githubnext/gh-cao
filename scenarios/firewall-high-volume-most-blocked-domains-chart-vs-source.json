@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-high-volume-most-blocked-domains-chart-vs-source",
+  "area": "firewall",
+  "task": "On Firewall at high volume read the Most blocked domains chart and ranked list, then aggregate denied request counts per domain from the firewall-observations source and compare",
+  "persona": "Security engineer ranking egress domains blocked by the firewall",
+  "expected": "Chart bars are ordered by blocked requests descending and counts match the direct firewall-observations denied totals",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "firewall-most-blocked-domains-chart",
+    "path": "direct-hash-route-firewall",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "firewall-blocked-egress-triage-default",
+  "status": "active",
+  "created_run_id": "50948661387",
+  "runs": [
+    {
+      "run_id": "50948661387",
+      "source_sha": "2826d4b4ed35af98bc5bd87ba8168149b16b0c2d",
+      "evaluated_at": "2026-12-22-02-10-00",
+      "outcome": "blocked",
+      "note": "Counts match source (156 denied total) and legend is ranked, but chart bars are alphabetical (no view order-by in controls.json, outside allowed-files); 503s only from PG OOM-kill recovery."
+    }
+  ]
+}

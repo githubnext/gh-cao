@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-21-10-40-33",
       "outcome": "blocked",
       "note": "Replay at 10x16: chart still ordered by repo name (5,11,2) not events; fix is controls.json fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "50948661387",
+      "source_sha": "2826d4b4ed35af98bc5bd87ba8168149b16b0c2d",
+      "evaluated_at": "2026-12-22-02-10-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: chart still alphabetical (5,11,6,8) vs table 11,8,6,5; totals match audits; fix is controls.json view order-by outside allowed-files; PG backend OOM-killed once (environment)."
     }
   ]
 }
