@@ -1,0 +1,20 @@
+{
+  "family": "lognormal-rounded",
+  "parameters": {
+    "mu": 1.25,
+    "sigma": 1,
+    "max": 3000
+  },
+  "quantiles": {
+    "p5": 1,
+    "p25": 2,
+    "p50": 3.5,
+    "p75": 7,
+    "p95": 18
+  },
+  "sample_size": 0,
+  "evidence_window": "none (unfitted prior)",
+  "source_repositories": [],
+  "fitted_at": "2026-12-23",
+  "run_id": "50967825881"
+}

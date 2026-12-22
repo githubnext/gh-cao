@@ -1,0 +1,14 @@
+{
+  "id": "pull-files",
+  "kind": "api-surface",
+  "run_id": "50967825881",
+  "outcome": "proposed",
+  "pr": "Simulate pull request file lists",
+  "notes": "history_pull_files.go; PCG stream 0x70756c6c66696c keyed by seed and PR number; log-normal count prior (unfitted), shared latent with per-file size (scale exp(-0.7z)). Follow-up: pull-file-count-fit, head/base SHA and node_id on pull detail.",
+  "history": [
+    {
+      "run_id": "50967825881",
+      "outcome": "proposed"
+    }
+  ]
+}

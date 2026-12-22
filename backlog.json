@@ -407,10 +407,10 @@
       "id": "pull-files",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}/files",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "No file list for native value evidence, including page/per_page.",
-      "pr": null
+      "evidence": "No file list for native value evidence, including page/per_page. Run 50967825881: implemented in history_pull_files.go; unfitted prior.",
+      "pr": "Simulate pull request file lists"
     },
     {
       "id": "release-by-tag",
@@ -1356,7 +1356,7 @@
       "id": "attempt-job-chain",
       "kind": "realism",
       "title": "Simulate the fitted gh-aw attempt job chain",
-      "status": "in-progress",
+      "status": "done",
       "priority": 90,
       "evidence": "81 attempts (41 on 2026-12-20 + 40 job inventories on 2026-12-21..22): topologies 28 base/35 evals/18 prefilter; non-agent job duration quantile tables; chain spans existing run windows. Draws within 8% of tables; windows unchanged (143/220 s p50).",
       "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
@@ -1464,6 +1464,15 @@
       "status": "todo",
       "priority": 45,
       "evidence": "Non-agent jobs list no steps; real pre_activation has Set up job / Checkout actions folder / Setup Scripts / checks / post steps.",
+      "pr": null
+    },
+    {
+      "id": "pull-file-count-fit",
+      "kind": "realism",
+      "title": "Fit pull request file count and per-file line sizes to real diff evidence",
+      "status": "todo",
+      "priority": 57,
+      "evidence": "pull-files uses an unfitted log-normal prior (mu 1.25, sigma 1.0); no diff statistics in mined gh aw logs. Fit when PR metadata (changed_files, additions, deletions) is available.",
       "pr": null
     }
   ]
