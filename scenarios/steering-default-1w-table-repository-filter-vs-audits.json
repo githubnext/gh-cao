@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-default-1w-table-repository-filter-vs-audits",
+  "area": "steering",
+  "task": "On Steering at the default 1w horizon read the steering types shares, switch to Table view, filter rows by one repository and by a non-matching text, and compare with a direct audits query for firewall.steering events",
+  "persona": "Platform engineer checking which repository workflows get steering warnings",
+  "expected": "Shares, ranking and table rows per repository match the audits source; filter narrows rows and no-match shows an honest empty message",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "steering-table-per-repository",
+    "path": "steering-chart-to-table-text-filter",
+    "data_condition": "default-simulator-events-in-window"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-window-narrow-empty-state",
+  "status": "active",
+  "created_run_id": "51179423124",
+  "runs": [
+    {
+      "run_id": "51179423124",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-22-15-00",
+      "outcome": "pass",
+      "note": "Chart 3 time/2 tokens (60/40), ranking repo-00001 3/repo-00002 2 and table rows match direct audits; filter and no-match correct; no error spans; stale column summaries under filter appear by design."
+    }
+  ]
+}
