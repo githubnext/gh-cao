@@ -20,13 +20,6 @@
   "created_run_id": "48593094668",
   "runs": [
     {
-      "run_id": "48593094668",
-      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
-      "evaluated_at": "2026-12-10-16-58-00",
-      "outcome": "blocked",
-      "note": "Header 28->12 runs at 3d but daily-observations pie stays 28 (workflow-runtime-health-summary lacks day-bucket selection); fix is in dashboard-fragments/workflow-runs.json, outside allowed-files; no error spans."
-    },
-    {
       "run_id": "48699207469",
       "source_sha": "28cfa7f891f3f419bea9408b20ef8ee0d120d8cb",
       "evaluated_at": "2026-12-11-03-12-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-21-00-08-12",
       "outcome": "blocked",
       "note": "Replay: 3d header 12 runs but Run health pie still 28 and Recent AIC narrows to 10 runs; summary query lacks time binding in workflow-runs.json (dashboard-fragments, outside allowed-files); horizon panel opens via data-status trigger; no error spans."
+    },
+    {
+      "run_id": "50963017773",
+      "source_sha": "67535e8a032b68fcac2877cb196b72ba19bc5b1d",
+      "evaluated_at": "2026-12-22-04-05-00",
+      "outcome": "blocked",
+      "note": "Replay: 3d header 12 runs but Run health pie still 28 (workflow-runtime-health-summary lacks time binding; fragment workflow-runs.json outside allowed-files); no error spans."
     }
   ]
 }

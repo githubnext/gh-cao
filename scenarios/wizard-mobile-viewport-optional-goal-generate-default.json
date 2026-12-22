@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-pr-iteration-loop-goal-trigger-defaults-prompt-preview",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50958018766",
   "runs": [
     {

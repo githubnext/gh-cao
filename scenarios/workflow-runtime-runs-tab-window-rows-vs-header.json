@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-runs-tab-window-rows-vs-header",
+  "area": "workflows",
+  "task": "On one workflow's runtime page open the Runs tab, switch the horizon 1w, 3d and 24h and compare table rows and run charts with the header run count and the runs source",
+  "persona": "SRE drilling from a workflow's runtime health into its run list",
+  "expected": "Runs tab rows and plotted observations equal the runs in the selected window",
+  "dimensions": {
+    "time_window": "switch-1w-3d-24h",
+    "entity": "workflow-runs-tab",
+    "path": "workflow-runtime-to-runs-tab-window-select",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runtime-health-window-3d-daily-observations",
+  "status": "active",
+  "created_run_id": "50963017773",
+  "runs": [
+    {
+      "run_id": "50963017773",
+      "source_sha": "67535e8a032b68fcac2877cb196b72ba19bc5b1d",
+      "evaluated_at": "2026-12-22-04-05-00",
+      "outcome": "pass",
+      "note": "Rows 28/12/4 at 1w/3d/24h equal direct runs counts; chart plotted+not plotted = rows; no error spans."
+    }
+  ]
+}
