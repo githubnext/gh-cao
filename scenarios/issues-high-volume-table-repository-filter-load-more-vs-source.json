@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-high-volume-table-repository-filter-load-more-vs-source",
+  "area": "issues",
+  "task": "On Issues at high volume read the top-repositories pie and status split, switch to Table view, filter to one repository and load more rows, then compare with direct issues source rows",
+  "persona": "Engineering manager reviewing issue safe outputs across a ten-repository fleet",
+  "expected": "Pie counts and table rows agree with issue-only safe_output.result rows from the issues source; filtered table is honest about rows not yet loaded",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "issues-top-repositories-table-filter",
+    "path": "issues-chart-to-table-view-filter-load-more",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "issues-table-repository-facet-filter",
+  "status": "active",
+  "created_run_id": "51154425781",
+  "runs": [
+    {
+      "run_id": "51154425781",
+      "source_sha": "ba305eee3bfc7593a86886c0c03f14601ee8d43b",
+      "evaluated_at": "2026-12-22-20-20-00",
+      "outcome": "pass",
+      "note": "Pie counts match direct issues source (PRs excluded); status Unknown on cold start by design; filtered table honest about not-yet-loaded rows; no error spans."
+    }
+  ]
+}

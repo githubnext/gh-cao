@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-22-02-10-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: chart still alphabetical (5,11,6,8) vs table 11,8,6,5; totals match audits; fix is controls.json view order-by outside allowed-files; PG backend OOM-killed once (environment)."
+    },
+    {
+      "run_id": "51154425781",
+      "source_sha": "ba305eee3bfc7593a86886c0c03f14601ee8d43b",
+      "evaluated_at": "2026-12-22-20-20-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: totals match direct firewall.steering audits (68); chart still alphabetical by repository; fix is controls.json view order-by outside allowed-files; no error spans."
     }
   ]
 }
