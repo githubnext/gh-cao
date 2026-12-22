@@ -101,7 +101,8 @@ func TestHistoryAttemptChainMatchesFittedQuantiles(t *testing.T) {
 		t.Fatalf("only %d of %d modeled attempts carry a chain", len(samples), successes)
 	}
 	durations := map[int][]float64{}
-	var pre, post []float64
+	pre := make([]float64, 0, len(samples))
+	post := make([]float64, 0, len(samples))
 	var base, evals, prefilter float64
 	for _, sample := range samples {
 		for _, job := range sample.jobs {

@@ -253,8 +253,9 @@ func TestHistoryPullFileCountMatchesPrior(t *testing.T) {
 			t.Fatalf("%s share %.3f, want %.2f", name, share, want)
 		}
 	}
-	cov := sizeCorr.xy/sizeCorr.n - sizeCorr.x/sizeCorr.n*sizeCorr.y/sizeCorr.n
-	corr := cov / math.Sqrt((sizeCorr.xx/sizeCorr.n-math.Pow(sizeCorr.x/sizeCorr.n, 2))*(sizeCorr.yy/sizeCorr.n-math.Pow(sizeCorr.y/sizeCorr.n, 2)))
+	meanX, meanY := sizeCorr.x/sizeCorr.n, sizeCorr.y/sizeCorr.n
+	cov := sizeCorr.xy/sizeCorr.n - meanX*meanY
+	corr := cov / math.Sqrt((sizeCorr.xx/sizeCorr.n-meanX*meanX)*(sizeCorr.yy/sizeCorr.n-meanY*meanY))
 	t.Logf("corr(log files, log lines per file) = %.3f", corr)
 	if corr > -0.1 {
 		t.Fatalf("files and lines per file must share the latent size draw, corr %.3f", corr)
