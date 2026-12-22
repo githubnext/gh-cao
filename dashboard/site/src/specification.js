@@ -5,7 +5,7 @@
 import octiconNames from './octicon-names.json' with { type: 'json' };
 import { DASHBOARD_QUERY_LIMITS } from './data/queries/declarative.js';
 import { GITHUB_QUERY_SOURCE_FIELDS } from './data/github-query-sources.js';
-import { FIELD_DEFINITION_KEYS } from './render-specification.js';
+import { FIELD_DEFINITION_KEYS, SOURCELESS_VIEW_ELEMENTS } from './render-specification.js';
 export { FIELD_DEFINITION_KEYS, MAX_TREEMAP_LEAVES, ROLLOUT_MODE_VALUES, TEMPORAL_FIELD_NAMES } from './render-specification.js';
 export {
   OUTCOME_DETAIL_SECTION_BODY_VALUES,
@@ -122,11 +122,7 @@ export const VIEW_ELEMENT_VALUES = [
   'all-campaign-memory',
   'link-button-list',
   'markdown',
-  'command-terminal',
-  'storage-info',
-  'inventory-sync',
-  'environment-defaults',
-  'prompt-wizard'
+  ...SOURCELESS_VIEW_ELEMENTS
 ];
 export const VIEW_CHART_VALUES = ['area', 'bar', 'dot', 'heatmap', 'histogram', 'horizontal-bar', 'line', 'pie', 'scatter', 'swimlane', 'treemap'];
 export const TREEMAP_KEYS = ['method', 'ratio', 'padding'];

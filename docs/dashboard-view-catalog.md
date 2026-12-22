@@ -141,6 +141,7 @@ Named elements own specialized DOM, accessibility, interaction, local state, and
 | `factory-header` | Presents campaign status, retained-output context, work in motion, and weekly rhythm. |
 | `factory-floor` | Presents linked repository, run, dispatch, and value stations. |
 | `all-campaign-memory` | Browses every campaign repository-memory branch in place without route navigation. |
+| `work-queue-browser` | Shows declared native gh-aw queue settings and `work-queue` branch records without replay. Shares file-viewer UI with Memory, not its data. |
 | `link-button-list` | Presents one source as an inset grouped list of Octicon navigation rows with disclosure chevrons. |
 | `markdown` | Presents retained Markdown from a declared source field with safe repository-relative links. |
 | `command-terminal` | Replays and follows durable local CLI output by command ID, with explicit Cancel and Retry actions through the data worker; detachment never cancels execution. |

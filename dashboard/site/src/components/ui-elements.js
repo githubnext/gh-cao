@@ -171,6 +171,10 @@ const LAZY_ELEMENT_RENDERERS = new Map([
     () => import('./campaign-memory.js'),
     ({ renderAllCampaignMemory }, context) => renderAllCampaignMemory(context)
   )],
+  ['work-queue-browser-lazy', lazyElementRenderer(
+    () => import('./work-queue-browser.js'),
+    ({ renderWorkQueueBrowser }) => renderWorkQueueBrowser()
+  )],
   ['measure-history-lazy', lazyElementRenderer(
     () => import('./measure-history.js'),
     ({ renderBoundMeasureHistory }, context) => renderBoundMeasureHistory(context)

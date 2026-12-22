@@ -840,6 +840,18 @@
       ]
     },
     {
+      "id": "work-queues",
+      "title": "Work queues",
+      "description": "Browse declared queue settings and retained ledger records without replaying or running the queue.",
+      "intent": "Inspect the control repository's explicitly declared gh-aw work queues and retained ledger.",
+      "subject": "Declared gh-aw work queues and retained records for the configured control repository.",
+      "objective": "Inspect queue settings and recorded activity without replaying or running the queue.",
+      "acceptance": "Preserve repository and ledger commit provenance; distinguish missing declarations, unpublished branches, and unavailable evidence.",
+      "experimental": false,
+      "parameters": [],
+      "queries": []
+    },
+    {
       "id": "campaign-runs",
       "title": "Campaign",
       "description": "Identify the selected campaign run that most requires investigation.",

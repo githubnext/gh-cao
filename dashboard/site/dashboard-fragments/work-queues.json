@@ -1,0 +1,27 @@
+{
+  "pages": [
+    {
+      "id": "work-queues",
+      "kind": "custom",
+      "intent": "Inspect the control repository's explicitly declared gh-aw work queues and retained ledger.",
+      "subject": "Declared gh-aw work queues and retained records for the configured control repository.",
+      "objective": "Inspect queue settings and recorded activity without replaying or running the queue.",
+      "acceptance": "Preserve repository and ledger commit provenance; distinguish missing declarations, unpublished branches, and unavailable evidence.",
+      "title": "Work queues",
+      "icon": "list-unordered",
+      "class-name": "memory-page",
+      "description": "Browse declared queue settings and retained ledger records without replaying or running the queue.",
+      "views": [
+        {
+          "id": "work-queue-browser",
+          "title": "Work queue explorer",
+          "description": "Uses the shared repository file viewer for on-demand work queue files outside canonical dashboard data. Ledger rows are retained records, not reconstructed queue state.",
+          "data": { "sources": [] },
+          "mark": "element",
+          "element": "work-queue-browser",
+          "layout": "full-view"
+        }
+      ]
+    }
+  ]
+}

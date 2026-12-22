@@ -10,6 +10,7 @@ import "./auth.tsp";
 import "./canonical.tsp";
 import "./github.tsp";
 import "./memory.tsp";
+import "./work-queue.tsp";
 import "./operations.tsp";
 import "./value.tsp";
 import "./mcp.tsp";

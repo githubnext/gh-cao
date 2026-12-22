@@ -56,6 +56,7 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/sessionarchiveblob"
 	"github.com/githubnext/gh-cao/server/internal/telemetry"
 	"github.com/githubnext/gh-cao/server/internal/tokenbroker"
+	"github.com/githubnext/gh-cao/server/internal/workqueue"
 )
 
 var serverLog = logger.New("cao:server")
@@ -149,6 +150,7 @@ type App struct {
 	canonical        canonicalService
 	reconciler       Reconciler
 	memory           *repositorymemory.RemoteResolver
+	workQueue        *workqueue.Resolver
 	webhookProviders webhookProviders
 	webhooks         githubwebhook.Service
 	webhookOnce      sync.Once
@@ -352,6 +354,7 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 	reconciler := config.Reconciler
 	var quota *githubquota.Service
 	var memoryResolver *repositorymemory.RemoteResolver
+	var workQueueResolver *workqueue.Resolver
 	if err := validateProfileExclusivity(config); err != nil {
 		return nil, err
 	}
@@ -363,13 +366,20 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 		quota = collector.quota
 		reconciler = collector
 		if !config.Collector.AdmitOnly {
+			governor := &githubapp.Budget{
+				Store: services.RateLimits, Metadata: services.Collection, Floor: config.Collector.RateLimitFloor, Cost: 1,
+			}
 			memoryResolver = &repositorymemory.RemoteResolver{
-				Cache:         repositoryMemoryServices{Cache: services.Cache, LeaseStore: services.Leases},
-				Installations: collector.enrollment,
-				Source:        collector.client,
-				Governor: &githubapp.Budget{
-					Store: services.RateLimits, Metadata: services.Collection, Floor: config.Collector.RateLimitFloor, Cost: 1,
-				},
+				Cache:             repositoryMemoryServices{Cache: services.Cache, LeaseStore: services.Leases},
+				Installations:     collector.enrollment,
+				Source:            collector.client,
+				Governor:          governor,
+				ControlRepository: config.Collector.ControlRepository,
+			}
+			workQueueResolver = &workqueue.Resolver{
+				InstallationFor:   collector.enrollment.InstallationFor,
+				Source:            collector.client,
+				Budget:            githubapp.ReadBudget{Governor: governor, Probe: collector.client.RateLimit},
 				ControlRepository: config.Collector.ControlRepository,
 			}
 		}
@@ -408,6 +418,7 @@ func New(ctx context.Context, store operational.Store, config Config) (*App, err
 		services:    services,
 		database:    config.Database, databaseQueries: databaseQueries, config: config, accessToken: accessToken, oauth: oauth, hub: newEventHub(),
 		canonical: canonicalService{store: config.Database, definitions: databaseQueries}, reconciler: reconciler, memory: memoryResolver,
+		workQueue:        workQueueResolver,
 		webhookProviders: providers, actionsToken: actionsToken, actionsActor: actionsActor,
 		quota: quota, drain: make(chan struct{}),
 	}
@@ -848,6 +859,7 @@ func (a *App) Handler() http.Handler {
 	register("GET /api/v1/diagnostics", a.diagnostics)
 	register("GET /api/v1/memory/{campaign}", a.repositoryMemoryCampaign)
 	register("GET /api/v1/memory/{campaign}/content", a.repositoryMemoryContent)
+	register("GET /api/v1/work-queue", a.workQueueSnapshot)
 	register("POST /api/v1/refresh", a.refresh)
 	if a.oauth == nil {
 		register("POST /api/v1/ingestion/start", a.startIngestion)

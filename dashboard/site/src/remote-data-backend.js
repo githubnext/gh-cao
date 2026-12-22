@@ -386,6 +386,14 @@ export function queryRemoteRepositoryMemory(campaign, path, signal) {
 }
 
 /**
+ * @param {AbortSignal} signal
+ * @returns {Promise<{repository: string, declaration: string, ledger: {commit: string, content: string} | null} | null>}
+ */
+export function queryRemoteWorkQueue(signal) {
+  return apiRequest("/api/v1/work-queue", {}, signal);
+}
+
+/**
  * @param {(revision: number, healthRevision: number | null) => void} onRevision
  * @param {(error: Error) => void} [onError]
  */

@@ -4,6 +4,39 @@ import { assert, authoritativeDashboard, buildPresenterModuleUrl, expect, expect
 registerSmokeRoutes();
 
 for (const width of [1440, 390]) {
+  test(`Work queues opens retained evidence with the memory viewer at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/api/v1/work-queue', async (route) => {
+      expect(route.request().method()).toBe('GET');
+      await route.fulfill({ json: {
+        repository: 'owner/control',
+        declaration: '{"pools":{"daily":{}}}',
+        ledger: { commit: 'abcdef012345', content: '{"operation":"checkpoint"}\n' }
+      } });
+    });
+    await page.setContent(`
+      <meta name="dashboard-data-backend" content="server-http">
+      <div id="root"></div>
+      <script type="module">
+        import { renderDashboard } from ${JSON.stringify(buildPresenterModuleUrl())};
+        window.location.hash = '#page-work-queues';
+        document.querySelector('#root').append(renderDashboard({ document: ${JSON.stringify(authoritativeDashboard)}, sources: {} }));
+      </script>
+    `);
+    const explorer = page.getByRole('region', { name: 'Work queue explorer' });
+    await expect(explorer.getByRole('button', { name: 'Queue configuration' })).toBeVisible();
+    await explorer.getByRole('button', { name: 'Queue ledger' }).click();
+    await expect(explorer.getByRole('tabpanel', { name: 'Raw' })).toContainText('"operation": "checkpoint"');
+    await explorer.getByRole('tab', { name: 'Table' }).click();
+    await expect(explorer.getByRole('cell', { name: 'checkpoint' })).toBeVisible();
+    if (width < 700) {
+      await page.goBack();
+      await expect(explorer.getByRole('button', { name: 'Queue ledger' })).toBeFocused();
+    }
+  });
+}
+
+for (const width of [1440, 390]) {
   test(`Value graph mode shows entry type and status plots at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const names = new Set([
@@ -1294,7 +1327,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(cleanNavigation).toHaveText(['Overview', 'Marketplace']);
   await expect(data.locator('summary')).toHaveText('Data');
   await data.locator('summary').click();
-  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory']);
+  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory', 'Work queues']);
   await expect(data.getByRole('link', { name: 'Value', exact: true })).toHaveCount(1);
   await expect(data.getByRole('link', { name: 'Friction', exact: true })).toHaveCount(1);
   await expect(evolutionSection.locator('summary')).toHaveText('Evolution');

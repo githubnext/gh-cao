@@ -14,6 +14,7 @@ import { resolveReusablePageViews } from './validator-state.js';
 import { createDebug } from './debug.js';
 import { ChartLayerError, resolveChartLayers } from './chart-layer-specification.js';
 import { MAX_TREEMAP_LEAVES, TREEMAP_KEYS, TREEMAP_METHOD_VALUES, SCATTER_KEYS } from './specification.js';
+import { SOURCELESS_VIEW_ELEMENTS } from './render-specification.js';
 
 /** @typedef {import('./validator.js').ValidationError} ValidationError */
 
@@ -944,7 +945,7 @@ export function validateView(view, viewNode, path, viewIds, errors) {
       ));
     }
     if (view.mark === 'element') {
-      if (!(typeof view.element === 'string' && ['command-terminal', 'storage-info', 'inventory-sync', 'environment-defaults', 'prompt-wizard'].includes(view.element) && Array.isArray(view.data.sources) && view.data.sources.length === 0)) {
+      if (!(typeof view.element === 'string' && SOURCELESS_VIEW_ELEMENTS.includes(view.element) && Array.isArray(view.data.sources) && view.data.sources.length === 0)) {
         validateSourceSequence(view.data.sources, `${path}.data.sources`, errors);
       }
       if (view.data.source !== undefined) {
