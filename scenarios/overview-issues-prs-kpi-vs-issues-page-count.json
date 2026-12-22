@@ -20,13 +20,6 @@
   "created_run_id": "48586301283",
   "runs": [
     {
-      "run_id": "48938652262",
-      "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
-      "evaluated_at": "2026-12-12-06-25-00",
-      "outcome": "blocked",
-      "note": "Replay: KPI 12 during backfill then 14 vs Issues page 13 (PR excluded, no note); issues state still 100% Unknown; fragments outside allowed-files; no error spans."
-    },
-    {
       "run_id": "48957815783",
       "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
       "evaluated_at": "2026-12-12-09-45-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-22-18-05-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) and status 100% Unknown persist; issue state arrives only via lifecycle repair at the hourly reconcile; KPI fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "51185551188",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-22-40-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) and issue state 100% Unknown persist (lifecycle repair only at installation reconcile, before runs exist on cold start); KPI fragment outside allowed-files; no error spans."
     }
   ]
 }

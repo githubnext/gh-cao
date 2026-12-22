@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-inventory-table-sort-and-search-vs-workflows-source",
+  "area": "workflows",
+  "task": "On Workflows switch to Table view, sort by Latest run status, search by workflow-name and repository text, then a term that matches nothing, and compare rows with the workflows source",
+  "persona": "Platform engineer locating a specific workflow across repositories in the inventory",
+  "expected": "Table rows equal the workflows source (6); sort reorders rows; search narrows rows and a no-match term shows an honest empty state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflows-inventory-table",
+    "path": "workflows-view-toggle-to-table-sort-and-search",
+    "data_condition": "default-simulator-orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-facet-combination-no-match",
+  "status": "active",
+  "created_run_id": "51185551188",
+  "runs": [
+    {
+      "run_id": "51185551188",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-22-40-00",
+      "outcome": "pass",
+      "note": "Table 6 rows = $workflows 6; sort by Latest run toggles order; search narrows to 3/1/0 results; Table is the third state of the view toggle (Chart default); no error spans."
+    }
+  ]
+}
