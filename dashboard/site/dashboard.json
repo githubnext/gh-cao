@@ -1536,6 +1536,7 @@
           "workflows",
           "campaigns",
           "runs",
+          "work-queues",
           "issues",
           "cost",
           "value",

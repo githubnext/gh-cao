@@ -1020,6 +1020,21 @@
       ]
     },
     {
+      "id": "work-queues",
+      "title": "Work queues",
+      "description": "Compare retained work queue activity and average completion times across repositories, independent of the run horizon.",
+      "intent": "Compare queued work, claim attempts, completions and elapsed time across repositories.",
+      "subject": "The latest retained work queue ledger for each active repository.",
+      "objective": "Identify queues where claims and completed work differ.",
+      "acceptance": "Count observed queues, work items, claim attempts and completed items. Exclude unreadable queues and cancellations from completions.",
+      "experimental": false,
+      "parameters": [],
+      "queries": [
+        "observed-work-queues",
+        "work-queue-activity"
+      ]
+    },
+    {
       "id": "marketplace",
       "title": "Marketplace",
       "description": "Find a campaign package that addresses a specific CAO operational need.",
@@ -6505,6 +6520,67 @@
         "requirements": [
           "runs",
           "workflows"
+        ]
+      }
+    },
+    {
+      "id": "observed-work-queues",
+      "subject": "Latest retained work queue inventory per active repository.",
+      "objective": "Identify the repositories contributing to queue totals.",
+      "acceptance": "Include only observed ledgers with all three counters, preserving measured zeros.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "repository-work-queues"
+      ],
+      "used-by-pages": [
+        "work-queues"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repository-work-queues"
+        ]
+      }
+    },
+    {
+      "id": "work-queue-totals",
+      "subject": "Aggregate retained activity across observed repository queues.",
+      "objective": "Compare work volume, claim attempts and finished work.",
+      "acceptance": "Count each observed repository once and sum retained counters. Do not infer finishes from run conclusions.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "observed-work-queues"
+      ],
+      "used-by-pages": [],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repository-work-queues"
+        ]
+      }
+    },
+    {
+      "id": "work-queue-activity",
+      "subject": "Retained work queue counts and mean elapsed seconds for timed completions.",
+      "objective": "Distinguish time before the completing claim from time spent finishing work.",
+      "acceptance": "Weight each timed completion equally. Missing timestamps do not reduce the activity counts or imply zero latency.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "work-queue-totals"
+      ],
+      "used-by-pages": [
+        "work-queues"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repository-work-queues"
         ]
       }
     },

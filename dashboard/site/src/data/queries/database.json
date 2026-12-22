@@ -513,6 +513,24 @@
     ]
   },
   {
+    "name": "repository-work-queues",
+    "stores": ["repositories"],
+    "from": "$repositories",
+    "filter": { "predicates": [{ "field": "lifecycle", "in": [null, "active"] }] },
+    "select": [
+      { "field": "owner", "as": "organization" },
+      { "field": "name", "as": "repository" },
+      { "field": "workQueueStatus", "as": "work-queue-status" },
+      { "field": "workQueueItems", "as": "work-queue-items" },
+      { "field": "workQueueClaims", "as": "work-queue-claims" },
+      { "field": "workQueueFinished", "as": "work-queue-finished" },
+      { "field": "workQueueTimed", "as": "work-queue-timed" },
+      { "field": "workQueueWaitSeconds", "as": "work-queue-wait-seconds" },
+      { "field": "workQueueProcessingSeconds", "as": "work-queue-processing-seconds" },
+      { "field": "observedAt", "as": "observed-at" }
+    ]
+  },
+  {
     "name": "workflow-subject-page",
     "stores": ["workflows"],
     "from": "$workflows",

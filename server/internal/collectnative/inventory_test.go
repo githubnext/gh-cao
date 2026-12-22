@@ -59,6 +59,15 @@ func inventoryTestGitHub(t *testing.T, partial bool) (GitHub, *atomic.Int64) {
 		switch r.URL.Path {
 		case "/repos/octo/api":
 			_, _ = fmt.Fprint(w, `{"full_name":"octo/api","visibility":"private","default_branch":"main"}`)
+		case "/repos/octo/api/contents/work-queue.jsonl":
+			if r.URL.Query().Get("ref") != "work-queue" || r.Header.Get("Accept") != "application/vnd.github.raw+json" {
+				t.Error("expected raw ledger from work-queue branch")
+			}
+			if partial {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			_, _ = fmt.Fprintln(w, `{"version":6,"id":"a","previous":null,"operations":[{"kind":"Work","work_id":"w"}]}`)
 		case "/repos/octo/api/commits/main":
 			_, _ = fmt.Fprintf(w, `{"sha":"%s"}`, strings.Repeat("c", 40))
 		case "/repos/github/gh-aw/releases":
@@ -100,8 +109,12 @@ func TestNativeInventorySourceBoundNoSubprocess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requests.Load() != 5 || len(evidence.Sources["repositories"].Rows) != 1 || len(evidence.Sources["workflows"].Rows) != 2 {
+	if requests.Load() != 6 || len(evidence.Sources["repositories"].Rows) != 1 || len(evidence.Sources["workflows"].Rows) != 2 {
 		t.Fatalf("scope or bounded acquisition changed: %d %+v", requests.Load(), evidence.Sources)
+	}
+	repo := evidence.Sources["repositories"].Rows[0]
+	if repo["work-queue-status"] != "observed" || repo["work-queue-items"] != 1 || repo["work-queue-claims"] != 0 || repo["work-queue-finished"] != 0 {
+		t.Fatalf("missing ledger activity: %v", repo)
 	}
 	workflow := evidence.Sources["workflows"].Rows[1]
 	if workflow["workflow-role"] != "worker" || workflow["campaign"] != "security" ||

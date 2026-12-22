@@ -1,0 +1,12 @@
+{
+  "page": "work-queues",
+  "view": "work-queue-activity",
+  "repositories": [
+    { "id": "repository:octo%2Fapi", "owner": "octo", "name": "api", "workQueueStatus": "observed", "workQueueItems": 12, "workQueueClaims": 14, "workQueueFinished": 9, "workQueueTimed": 7, "workQueueWaitSeconds": 14, "workQueueProcessingSeconds": 70 },
+    { "id": "repository:octo%2Fweb", "owner": "octo", "name": "web", "workQueueStatus": "observed", "workQueueItems": 3, "workQueueClaims": 2, "workQueueFinished": 1, "workQueueTimed": 1, "workQueueWaitSeconds": 18, "workQueueProcessingSeconds": 26 },
+    { "id": "repository:octo%2Fempty", "owner": "octo", "name": "empty", "workQueueStatus": "observed", "workQueueItems": 0, "workQueueClaims": 0, "workQueueFinished": 0, "workQueueTimed": 0, "workQueueWaitSeconds": 0, "workQueueProcessingSeconds": 0 },
+    { "id": "repository:octo%2Fmissing", "owner": "octo", "name": "missing", "workQueueStatus": "unavailable", "workQueueItems": 8, "workQueueClaims": 7, "workQueueFinished": 6 },
+    { "id": "repository:octo%2Fold", "owner": "octo", "name": "old", "lifecycle": "archived", "workQueueStatus": "observed", "workQueueItems": 2, "workQueueClaims": 1, "workQueueFinished": 0 }
+  ],
+  "expected": { "queues": 3, "items": 15, "claims": 16, "finished": 10, "timed": 8, "avg-wait": 4, "avg-processing": 12, "avg-total": 16 }
+}

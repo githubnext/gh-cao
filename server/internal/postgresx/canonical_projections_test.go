@@ -18,11 +18,65 @@ func canonicalProjectionDefinitions(t *testing.T) []query.Definition {
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	var definitions []query.Definition
 	if err := json.Unmarshal(content, &definitions); err != nil {
 		t.Fatal(err)
 	}
 	return definitions
+}
+
+func TestWorkQueueActivity(t *testing.T) {
+	store, _ := nativeTestStore(t)
+	var fixture struct {
+		Repositories []model.Row
+		View         string
+		Expected     model.Row
+	}
+	var fragment struct{ Queries []query.Definition }
+	for path, target := range map[string]any{
+		"test/fixtures/work-queue-contract.json": &fixture,
+		"dashboard-fragments/operations.json":    &fragment,
+	} {
+		data, err := os.ReadFile("../../../dashboard/site/" + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, target); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writer, err := store.BeginIngestion(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writer.Abort(t.Context())
+	for _, row := range fixture.Repositories {
+		if err := writer.Append(t.Context(), "$repositories", row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := writer.Publish(t.Context(), "work-queues"); err != nil {
+		t.Fatal(err)
+	}
+	definitions := append(canonicalProjectionDefinitions(t), fragment.Queries...)
+	results, _, err := store.ExecuteSQLPlan(t.Context(), definitions, []string{fixture.View})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := results[fixture.View].Rows
+	if len(rows) != 1 {
+		t.Fatalf("expected one aggregate: %v", rows)
+	}
+	for field, want := range fixture.Expected {
+		got := rows[0][field]
+		if number, ok := got.(json.Number); ok {
+			got, err = number.Float64()
+		}
+		if err != nil || got != want {
+			t.Fatalf("%s: got %v, want %v", field, got, want)
+		}
+	}
 }
 
 func TestCanonicalProjectionsCompileWithoutReportSources(t *testing.T) {

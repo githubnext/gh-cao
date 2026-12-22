@@ -48,6 +48,13 @@ model repositories {
   /** Collector-maintained lifecycle; absent means active for snapshot ingestion. */
   lifecycle?: string;
   visibility?: string;
+  workQueueStatus?: string;
+  workQueueItems?: int64;
+  workQueueClaims?: int64;
+  workQueueFinished?: int64;
+  workQueueTimed?: int64;
+  workQueueWaitSeconds?: decimal;
+  workQueueProcessingSeconds?: decimal;
 }
 
 /** Query-minimal workflow inventory; raw ghAwMetadata and ghAwManifest remain upstream. */
