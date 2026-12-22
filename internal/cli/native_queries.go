@@ -20,8 +20,6 @@ func nativeQuery(cmd *cobra.Command, args []string) (err error) {
 	id := ""
 	if len(args) > 0 {
 		id = args[0]
-	} else if nativeString(cmd, "collection") == "" && !nativeBool(cmd, "stdin") {
-		id = nativeString(cmd, "id")
 	}
 	if err := requireNativeSnapshot(cmd, id != ""); err != nil {
 		return err
@@ -51,9 +49,6 @@ func nativeQuery(cmd *cobra.Command, args []string) (err error) {
 		}
 		result, err := catalog.runQuery(cmd.Context(), db, id, parameters, limit)
 		if err != nil {
-			if len(args) == 0 && strings.HasPrefix(err.Error(), "Unknown dashboard query") {
-				return fmt.Errorf("%w; pass --collection COLLECTION to read one canonical record by id", err)
-			}
 			return err
 		}
 		return printJSON(cmd, result)
