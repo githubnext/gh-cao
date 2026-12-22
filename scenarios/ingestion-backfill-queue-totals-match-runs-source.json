@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-backfill-queue-totals-match-runs-source",
+  "area": "ingestion-health",
+  "task": "Open Ingestion and compare database table counts, observed daily runs and the collection workload panel with the ingestion health API after the simulator backfill",
+  "persona": "Platform engineer checking the synthetic collector finished admitting history",
+  "expected": "Runs table count equals the sum of observed daily runs and backfill admitted equals the queued run tasks, with the backfill state explained",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "backfill-admitted-vs-runs-count",
+    "path": "navigation-ingestion-then-health-api",
+    "data_condition": "backfill-terminal-collecting-phase"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "ingestion-health-fleet-coverage-default",
+  "status": "active",
+  "created_run_id": "50985031591",
+  "runs": [
+    {
+      "run_id": "50985031591",
+      "source_sha": "60828b0f85e0d5c8e7968a5ce701b9d0562b79cc",
+      "evaluated_at": "2026-12-22-06-15-00",
+      "outcome": "expected-empty",
+      "note": "84 runs = sum of daily runs; admitted 3 = queued run tasks; collecting is the terminal phase; runs-per-ingestion empty on native collector; no error spans."
+    }
+  ]
+}
