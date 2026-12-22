@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queues-fleet-totals-no-declared-queues",
+  "area": "work-queues",
+  "task": "From the sidebar open Work queues, read the fleet queue totals and press Show details for the per-repository table",
+  "persona": "Platform SRE reading fleet work queue throughput",
+  "expected": "Totals for observed queues, or an honest empty state when no repository ledger is observed",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "fleet-work-queue-totals",
+    "path": "sidebar-work-queues-show-details",
+    "data_condition": "no-declared-work-queues-status-unavailable"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "work-queue-explorer-control-repository-default",
+  "status": "active",
+  "created_run_id": "51141511898",
+  "runs": [
+    {
+      "run_id": "51141511898",
+      "source_sha": "ba305eee3bfc7593a86886c0c03f14601ee8d43b",
+      "evaluated_at": "2026-12-22-19-30-00",
+      "outcome": "expected-empty",
+      "note": "$repository-work-queues has 3 rows all unavailable; page shows honest empty states; simulator declares no work queues; no error spans."
+    }
+  ]
+}
