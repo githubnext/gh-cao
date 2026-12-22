@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-failed-run-answer-vs-run-events-and-source",
+  "area": "experiments-evals-graders",
+  "task": "On Evals and Graders find a failed run, compare its answer/status with the run event timeline, and check the answer distribution against the eval-observations source",
+  "persona": "SRE correlating a failed run with its eval and grader verdicts",
+  "expected": "Failed run shows NO / failed on Evals and Graders and Fail in its event timeline; per-repository distribution percentages match the source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "failed-run-eval-and-grader",
+    "path": "evals-graders-to-run-events-direct-route",
+    "data_condition": "failures-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "evals-answer-facet-filter-counts-match-source",
+  "status": "active",
+  "created_run_id": "50971899347",
+  "runs": [
+    {
+      "run_id": "50971899347",
+      "source_sha": "f6392b6d16f10df7124f73ac573f8b5dbe86e8e1",
+      "evaluated_at": "2026-12-22-04-55-00",
+      "outcome": "pass",
+      "note": "Run 3 NO/failed/Fail consistent; distribution 75.0/16.7/8.3 matches source; Run cells link only to GitHub (known); no error spans."
+    }
+  ]
+}

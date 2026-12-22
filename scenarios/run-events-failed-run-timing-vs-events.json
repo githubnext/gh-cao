@@ -67,6 +67,13 @@
       "evaluated_at": "2026-12-20-22-50-00",
       "outcome": "fixed",
       "note": "Replay: 15/31 failed/skipped runs had a closing job-listing rate-limit event 2-3s after run end (late listing past completion for runs that end with their session); simulator now clamps it to run completion and orders it last; 31/31 runs end at last event after reset; unit test added; no error spans."
+    },
+    {
+      "run_id": "50971899347",
+      "source_sha": "f6392b6d16f10df7124f73ac573f8b5dbe86e8e1",
+      "evaluated_at": "2026-12-22-04-55-00",
+      "outcome": "fixed",
+      "note": "Replay after attempt-job-chain simulator change: 0/31 failed/skipped runs with zero minutes or events past run end; run 3 timeline correct; no new error spans. In-app link from Runs to events still absent (outside boundary)."
     }
   ]
 }
