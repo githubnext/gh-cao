@@ -56,7 +56,6 @@ safe-outputs:
       - "architecture/README.md"
       - "architecture/layouts/index.likec4.snap"
       - "ARCHITECTURE.md"
-      - "docs/*.md"
       - "docs/**/*.md"
   report-failure-as-issue: false
   report-incomplete:

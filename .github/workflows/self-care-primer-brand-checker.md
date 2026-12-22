@@ -94,7 +94,6 @@ safe-outputs:
     if-no-changes: ignore
     allowed-files:
       - "dashboard/site/index.html"
-      - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/**/*.js"
 mcp-servers:

@@ -118,7 +118,6 @@ safe-outputs:
     protected-files: fallback-to-issue
     max-patch-files: 3
     allowed-files:
-      - "docs/*.md"
       - "docs/**/*.md"
 
 pre-agent-steps:

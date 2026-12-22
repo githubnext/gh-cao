@@ -115,9 +115,7 @@ safe-outputs:
     protected-files: fallback-to-issue
     max-patch-files: 8
     allowed-files:
-      - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
-      - "dashboard/site/src/*.mjs"
       - "dashboard/site/src/**/*.mjs"
       - "dashboard/site/test/**/*.js"
       - "dashboard/site/test/**/*.mjs"

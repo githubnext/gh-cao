@@ -28,7 +28,6 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
     "architecture/README.md",
     "architecture/layouts/index.likec4.snap",
     "ARCHITECTURE.md",
-    "docs/*.md",
     "docs/**/*.md",
   ]);
   assert.equal(config["safe-outputs"]["report-incomplete"]["create-issue"], false);

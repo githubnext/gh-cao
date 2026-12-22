@@ -403,7 +403,7 @@ test("SelfCare code improvement preserves its focused dashboard component missio
   assert.match(source, /campaign: self-care/);
   assert.match(source, /worker: code-improvement/);
   assert.match(source, /safe_output_mode` is `live`/);
-  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\.js"\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
+  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
   assertDashboardE2EEnvironment(source);
   assert.equal(source.split(liveGuard).length - 1, 7);
 });

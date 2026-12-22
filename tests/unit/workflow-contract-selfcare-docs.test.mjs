@@ -254,7 +254,7 @@ test("SelfCare docs maintainer uses daily merged-change and ADR evidence", () =>
   assert.match(source, /Clear it when a merged, provenance-verified `self-care-docs-maintainer` pull request cites every pending/);
   assert.match(source, /documentation was fixed independently or the correction is no longer necessary/);
   assert.match(source, /clear the pending evidence while retaining its advanced cursors/);
-  assert.match(source, /allowed-files:\n\s+- "docs\/\*\.md"\n\s+- "docs\/\*\*\/\*\.md"/);
+  assert.match(source, /allowed-files:\n\s+- "docs\/\*\*\/\*\.md"/);
   assert.match(source, /draft: true/);
   assert.match(source, /npm run docs:build/);
   assert.match(source, /Call `create_pull_request` exactly once/);
