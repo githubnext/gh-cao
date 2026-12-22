@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "50991850090",
+  "run_id": "51102928405",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -549,11 +549,11 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/issues/{number}/timeline",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "server/internal/collect/projector_remote_value_history.go"
       ],
-      "coverage": "The history API returns 404 for timeline reads; no page/per_page or attributed event shapes.",
+      "coverage": "History GET for synthetic safe-output issues: page/per_page (default 30, max 100, next Link), strong ETag/304, quota/faults, 400 on unsupported query, 404 for unknown/non-issue, 405 for mutation. Events: labeled, assigned (Copilot), copilot_work_started, cross-referenced (real synthetic PR), copilot_work_finished, closed (matches issue detail). Timing prior unfitted. No commented/subscribed/unlabeled events; PR timelines 404.",
       "backlog_id": "issue-timeline"
     },
     {
@@ -954,6 +954,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "50981375644",
-  "note": "Run 50991850090: no endpoint change (realism run); job-chain/safe_outputs timing only."
+  "last_run_id": "51102928405",
+  "note": "Run 51102928405: added issue timeline for synthetic issues."
 }

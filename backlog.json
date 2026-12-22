@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50991850090",
+  "run_id": "51102928405",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50991850090: realism safe-output-job-anchor proposed (create_issue delivery inside the safe_outputs job; 16/16 real, 8% before). issue-search is merged on main (marked done). Next run should be api-surface. Realism follow-ups: issue-producer-elapsed-cohort (new), job-chain-window-fit (fresh: pre_activation duration uncorrelated with run-to-agent window r=-0.12, activation r=0.66 n=49; sim inflates pre_activation p50 +28%/p95 +35% vs real 23/36.6 s), revision-group-tail-cohorts, uas-fresh-input-warm-workloads. API follow-ups: actions-variables, workflow-dispatch-shape, issue-timeline.",
+  "last_kind": "api-surface",
+  "notes": "Run 51102928405: api-surface issue-timeline proposed (GET /issues/{n}/timeline for synthetic issues; unfitted prior). Mining ok (github/gh-aw, ~50 sessions) but no new realism feature taken. Next run should be realism: issue-producer-elapsed-cohort, job-chain-window-fit, revision-group-tail-cohorts. API follow-ups: actions-variables, workflow-dispatch-shape, collaborator-permission.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -340,10 +340,12 @@
       "id": "issue-timeline",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/issues/{number}/timeline",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "No timeline with page/per_page or attributed event shapes.",
-      "pr": null
+      "evidence": "Before: 404 for 58/58 sampled issues; after 200 with labeled/assigned/copilot_work_*/cross-referenced/closed events consistent with issue detail and PR reads. Timing params are an unfitted prior (no timeline evidence mined).",
+      "pr": "[simulator-realism] Serve synthetic safe-output issue timelines",
+      "run_id": "51102928405",
+      "outcome": "proposed"
     },
     {
       "id": "job-logs",
@@ -1380,10 +1382,10 @@
       "id": "safe-output-job-anchor",
       "kind": "realism",
       "title": "Place synthetic issue/PR publication inside the safe_outputs job window",
-      "status": "in-progress",
+      "status": "done",
       "priority": 58,
       "evidence": "Fresh n=16 create_issue deliveries all inside the safe_outputs window (since start p50 22.6 s, until end p50 3.8 s, until run end p50 96 s); simulator had 48/613 inside, median 69 s before the job start. Now 613/613.",
-      "pr": "[simulator-realism] Anchor synthetic issue delivery inside the safe_outputs job",
+      "pr": "[simulator-realism] Anchor synthetic issue delivery inside the safe_outputs job (#22859)",
       "run_id": "50991850090",
       "outcome": "proposed"
     },
@@ -1495,6 +1497,15 @@
       "status": "todo",
       "priority": 60,
       "evidence": "Fresh create_issue runs (n=16) have elapsed p5/p50/p95 505/573/654 s and delivery vs elapsed Pearson 0.95; the simulator issue producers have elapsed p50/p95 640/1064 s, so anchored delivery since creation is 525/715 s vs pooled 462/549 s (n=44). Needs workload-cohort elapsed, not a pooled tail.",
+      "pr": null
+    },
+    {
+      "id": "issue-timeline-fit",
+      "kind": "realism",
+      "title": "Fit issue timeline assignment share and lags",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Timeline prior is unfitted: need real issue timelines (assign share, assigned/started/finished lags).",
       "pr": null
     }
   ]

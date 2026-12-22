@@ -1,0 +1,22 @@
+{
+  "id": "issue-timeline",
+  "kind": "api-surface",
+  "run_id": "51102928405",
+  "outcome": "proposed",
+  "goodness_of_fit": "n/a (unfitted prior; statistical test asserts the prior's own quantiles within 15%)",
+  "parameters": {
+    "assign_share": 0.25,
+    "assign_lag_median_s": 6,
+    "assign_sigma": 0.7,
+    "start_median_s": 25,
+    "start_sigma": 0.6,
+    "finish_median_s": 420,
+    "finish_sigma": 0.8
+  },
+  "history": [
+    {
+      "run_id": "51102928405",
+      "outcome": "proposed"
+    }
+  ]
+}
