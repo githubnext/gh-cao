@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-table-sort-opened-repository-vs-source",
+  "area": "issues",
+  "task": "On Issues sort the retained issues table by Repository and Opened in both directions and compare the row order with the direct issues source",
+  "persona": "Triage lead scanning the oldest and newest issues opened by gh-aw safe outputs",
+  "expected": "Each header toggle sets aria-sort and reorders all rows; Opened order matches observed-at in the issues source; repository grouping is contiguous",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "issues-table-column-sort",
+    "path": "table-header-sort-toggle",
+    "data_condition": "default-simulator-13-issues"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-table-repository-facet-filter",
+  "status": "active",
+  "created_run_id": "50991311565",
+  "runs": [
+    {
+      "run_id": "50991311565",
+      "source_sha": "60828b0f85e0d5c8e7968a5ce701b9d0562b79cc",
+      "evaluated_at": "2026-12-22-06-50-00",
+      "outcome": "pass",
+      "note": "13 rows; Repository and Opened asc/desc reorder and Opened asc equals observed-at order in $issues; no error spans; extension/update 404 is hosted-by-design console noise."
+    }
+  ]
+}
