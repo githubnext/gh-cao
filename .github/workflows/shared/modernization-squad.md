@@ -1,4 +1,9 @@
 ---
+permissions:
+  pull-requests: read
+  issues: read
+  contents: read
+  actions: read
 engine:
   id: copilot
   agent: squad

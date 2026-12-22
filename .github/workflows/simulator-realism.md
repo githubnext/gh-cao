@@ -80,7 +80,7 @@ safe-outputs:
     report-as-issue: false
 pre-agent-steps:
   - name: Set up Go
-    uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+    uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
     with:
       go-version-file: server/go.mod
       cache-dependency-path: server/go.sum
@@ -97,8 +97,8 @@ pre-agent-steps:
       set -u
       root=/tmp/gh-aw/agent/simulator-realism
       mkdir -p "$root/evidence" "$root/logs"
-      # githubnext/gh-aw redirects to github/gh-aw; mine each canonical repository once.
-      for repo in github/gh-aw githubnext/gh-aw; do
+      # github/gh-aw redirects to github/gh-aw; mine each canonical repository once.
+      for repo in github/gh-aw github/gh-aw; do
         canonical="$(gh repo view "$repo" --json nameWithOwner --jq .nameWithOwner 2>/dev/null || echo "$repo")"
         slug="${canonical//\//__}"
         if [ -e "$root/logs/$slug.json" ]; then
