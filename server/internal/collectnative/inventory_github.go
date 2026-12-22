@@ -168,6 +168,10 @@ func (g GitHub) BuildInventory(ctx context.Context, scope EnrollmentScope, snaps
 		queueSource := g
 		queueSource.Limits.Bytes = min(g.Limits.Bytes, 2*declaration.MaxBytes)
 		config, err := queueSource.inventoryContent(ctx, scope.InstallationID, scope.Repository, declaration.Path, commit.SHA)
+		totalBytes += len(config)
+		if totalBytes > InventoryMaxBytes || errors.Is(err, ErrCapacity) {
+			return evidence, ErrCapacity
+		}
 		if ctx.Err() != nil {
 			return evidence, ctx.Err()
 		}

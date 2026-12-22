@@ -10,6 +10,24 @@ import (
 	"github.com/githubnext/gh-cao/server/internal/workqueue"
 )
 
+func TestWorkQueueInvalidSelectionDoesNotDefaultToControl(t *testing.T) {
+	app := &App{workQueue: &workqueue.Resolver{
+		ControlRepository: "owner/control",
+		InstallationFor: func(_ context.Context, repo string) (int64, error) {
+			t.Fatalf("unexpected lookup for %q", repo)
+			return 0, nil
+		},
+	}}
+	for _, query := range []string{"repository=", "repository=%zz", "repository=owner/a&repository=owner/b"} {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/work-queue?"+query, nil)
+		recorder := httptest.NewRecorder()
+		app.workQueueSnapshot(recorder, req)
+		if recorder.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d, want 400", query, recorder.Code)
+		}
+	}
+}
+
 func TestWorkQueueOtherRepositoryRequiresExactReadAccess(t *testing.T) {
 	for _, tt := range []struct {
 		name, metadata string

@@ -22,7 +22,7 @@ export function renderWorkQueueBrowser(context) {
   const name = context?.sourceNames[0];
   if (name && context) {
     const source = bindFactorySources(context.sources, [name], context, {
-      requestMissingSources: false, preserveSubscribedSources: true
+      requestMissingSources: false, preserveSubscribedSources: context.sourcesSubscribed === true
     })[name];
     render(inventory, () => [
       h('label', null, 'Repository ',

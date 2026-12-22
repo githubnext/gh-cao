@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWorkQueueBrowser } from '../../src/components/work-queue-browser.js';
+import { resetSourceStore } from '../../src/source-store.js';
 import { DataRequestWorker } from '../data-request-worker.js';
 
 const queue = vi.hoisted(() => vi.fn());
@@ -14,12 +15,39 @@ beforeEach(() => {
   vi.stubGlobal('Worker', DataRequestWorker);
 });
 afterEach(() => {
+  resetSourceStore();
   queue.mockReset();
   document.body.replaceChildren();
   vi.unstubAllGlobals();
 });
 
 describe('work queue explorer', () => {
+  it('uses the current inventory when a standalone view is mounted again', () => {
+    queue.mockResolvedValue(null);
+    const mount = (/** @type {string} */ repository) => renderWorkQueueBrowser({
+      pageId: 'work-queues', title: 'Work queues', headingTag: 'h3', contextDetails: [],
+      sourceNames: ['work-queue-repositories'],
+      sources: {
+        'work-queue-repositories': {
+          source: 'work-queue-repositories',
+          rows: [{ 'repository-coordinate': repository, 'work-queue-declaration': 'declared' }],
+          metadata: {
+            'source-id': 'inventory', 'source-kind': 'fixture',
+            'as-of': '2026-12-01T00:00:00Z', 'retrieved-at': '2026-12-01T00:00:00Z',
+            completeness: 'complete', freshness: 'fresh', availability: 'available'
+          }
+        }
+      }
+    });
+    const first = mount('owner/old');
+    document.body.append(first);
+    first.remove();
+    const next = mount('owner/new');
+    document.body.append(next);
+    expect(next.querySelector('select')?.textContent).toContain('owner/new');
+    expect(next.querySelector('select')?.textContent).not.toContain('owner/old');
+  });
+
   it('displays declared settings and retained queue records as data in the shared file viewer', async () => {
     const declaration = '{"pools":{"daily":{"concurrency":2}}}';
     const content = '{"operation":"checkpoint","message":"<script>unexpected()</script>"}\n';

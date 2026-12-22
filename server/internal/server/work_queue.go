@@ -21,10 +21,14 @@ func (a *App) workQueueSnapshot(response http.ResponseWriter, request *http.Requ
 		writeError(ctx, response, http.StatusServiceUnavailable, "Work queue evidence requires a GitHub App-backed collector.")
 		return
 	}
-	repository := request.URL.Query().Get("repository")
-	if repository != "" {
-		var err error
-		repository, err = collect.NormalizeRepository(repository)
+	params, err := url.ParseQuery(request.URL.RawQuery)
+	if err != nil || len(params["repository"]) > 1 {
+		writeError(ctx, response, http.StatusBadRequest, "Expected a single repository in owner/name form.")
+		return
+	}
+	var repository string
+	if params.Has("repository") {
+		repository, err = collect.NormalizeRepository(params.Get("repository"))
 		if err != nil {
 			writeError(ctx, response, http.StatusBadRequest, "Expected a repository in owner/name form.")
 			return

@@ -120,6 +120,7 @@ export const VIEW_ELEMENT_VALUES = [
   'factory-header',
   'factory-floor',
   'all-campaign-memory',
+  'work-queue-browser',
   'link-button-list',
   'markdown',
   ...SOURCELESS_VIEW_ELEMENTS

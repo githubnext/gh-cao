@@ -6,7 +6,7 @@
 export const MAX_TREEMAP_LEAVES = 100;
 export const SOURCELESS_VIEW_ELEMENTS = [
   'command-terminal', 'storage-info', 'inventory-sync', 'environment-defaults',
-  'prompt-wizard', 'work-queue-browser'
+  'prompt-wizard'
 ];
 export const FIELD_DEFINITION_KEYS = ['field', 'type', 'aggregate', 'time-unit', 'title', 'as', 'display', 'filter', 'format', 'unit'];
 export const ROLLOUT_MODE_VALUES = ['review', 'live', 'unknown'];

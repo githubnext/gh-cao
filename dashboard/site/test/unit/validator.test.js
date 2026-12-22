@@ -438,6 +438,18 @@ describe('dashboard document validation', () => {
     expect(validateDashboardDocument(authoritativeDashboardSource).ok).toBe(true);
   });
 
+  it('requires a declared inventory source for the work queue explorer', () => {
+    const document = JSON.parse(authoritativeDashboardSource);
+    const page = document.dashboard.pages.find(
+      (/** @type {{ id: string }} */ candidate) => candidate.id === 'work-queues'
+    );
+    page.views[0].data.sources = [];
+    const result = validateDashboardDocument(JSON.stringify(document));
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      path: expect.stringContaining('.views[0].data.sources')
+    }));
+  });
+
   it('DLS-VIEW-005 limits categorical section encodings to horizontal bar charts', () => {
     const document = JSON.parse(authoritativeDashboardSource);
     const costPage = document.dashboard.pages.find((/** @type {{ id: string }} */ page) => page.id === 'cost');
