@@ -192,14 +192,33 @@ const RUNTIME_STUBS = {
   "work_queue_schema.cjs": `module.exports = { VERSION: 6, DEFAULT_BRANCH: "work-queue" };`,
   "work_queue_projection.cjs": `module.exports = { openClaim: (state, dispatch) => state.claims[dispatch.claims[0]] ?? null };`,
   "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.caoQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
+  // The rules of gh-aw v1.5.4's work_queue_host.cjs: an https URL with no
+  // credentials, port, query or fragment, a bare server origin (default
+  // https://github.com), and an API on the server host or api.<host>.
   "work_queue_host.cjs": `
-    module.exports = {
-      expectedGitHubHost: (serverURL) => new URL(serverURL).hostname,
-      trustedGitHubAPIURL(serverURL, apiURL) {
-        const host = new URL(serverURL).hostname;
-        return [host, "api." + host].includes(new URL(apiURL).hostname);
-      },
-    };`,
+    const HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+    function httpsAuthority(raw) {
+      if (typeof raw !== "string" || /[\\x00-\\x1f\\x7f?#]/.test(raw) || !/^https:\\/\\//i.test(raw)) return null;
+      const rest = raw.slice("https://".length);
+      const slash = rest.indexOf("/");
+      const authority = slash < 0 ? rest : rest.slice(0, slash);
+      const path = slash < 0 ? "" : rest.slice(slash);
+      if (/%(?![0-9a-fA-F]{2})/.test(path) || authority === "" || !HOST.test(authority.toLowerCase())) return null;
+      return { hostname: authority, path };
+    }
+    function expectedGitHubHost(serverURL) {
+      const server = httpsAuthority(serverURL || "https://github.com");
+      if (!server || (server.path !== "" && server.path !== "/")) throw new Error("Work queue requires a valid GITHUB_SERVER_URL");
+      return server.hostname.toLowerCase();
+    }
+    function trustedGitHubAPIURL(serverURL, apiURL) {
+      const host = expectedGitHubHost(serverURL);
+      const api = httpsAuthority(apiURL);
+      if (!api) throw new Error("Work queue requires a valid GITHUB_API_URL");
+      const apiHost = api.hostname.toLowerCase();
+      return apiHost === host || apiHost === "api." + host;
+    }
+    module.exports = { expectedGitHubHost, trustedGitHubAPIURL };`,
   "work_queue_dispatcher.cjs": `
     module.exports = {
       async postQueueDispatch(client, destination, inputs) {
@@ -332,12 +351,49 @@ test("open pull requests are read page by page and a failed read is an error", a
   );
 });
 
-test("the queue token is never sent to an API outside the run's GitHub host", async (t) => {
+test("the queue token is sent only to the HTTPS API of the run's GitHub server", async (t) => {
   const actionsDir = stubRuntime(t);
-  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json([]));
-  const untrusted = queueClient({ actionsDir, environment: { ...queueEnvironment, GITHUB_API_URL: "https://attacker.example" } });
-  await assert.rejects(untrusted("pulls", {}), (error) => error instanceof WorkQueueError && error.code === "api_untrusted");
-  assert.equal(fetch.mock.callCount(), 0);
+  const urls = [];
+  t.mock.method(globalThis, "fetch", async (url, { headers }) => {
+    urls.push(url);
+    assert.equal(headers.authorization, "Bearer token-1");
+    return Response.json([]);
+  });
+  const client = (apiUrl, serverUrl) =>
+    queueClient({ actionsDir, environment: { ...queueEnvironment, GITHUB_API_URL: apiUrl, GITHUB_SERVER_URL: serverUrl } });
+  for (const [apiUrl, serverUrl] of [
+    ["https://api.github.com", "https://github.com"],
+    ["https://GHE.example.com/api/v3", "https://ghe.example.com"],
+    ["https://api.tenant.ghe.com", "https://tenant.ghe.com"],
+    // gh-aw reads an unset server URL as https://github.com; Actions always sets it.
+    ["https://api.github.com", ""],
+  ]) {
+    assert.deepEqual(await client(apiUrl, serverUrl)("pulls", {}), { pulls: [] }, `${apiUrl} for ${serverUrl}`);
+  }
+  for (const [apiUrl, serverUrl] of [
+    ["https://attacker.example", "https://github.com"],
+    ["https://api.github.com.attacker.example", "https://github.com"],
+    ["http://api.github.com", "https://github.com"],
+    ["https://user:secret@api.github.com", "https://github.com"],
+    ["https://api.github.com:8443", "https://github.com"],
+    ["https://ghe.example.com:8443/api/v3", "https://ghe.example.com:8443"],
+    ["https://api.github.com?host=attacker.example", "https://github.com"],
+    ["https://api.github.com", "https://github.com/octo"],
+    ["https://api.github.com", "http://github.com"],
+    ["", "https://github.com"],
+  ]) {
+    await assert.rejects(
+      async () => client(apiUrl, serverUrl)("pulls", {}),
+      (error) => error instanceof WorkQueueError && error.code === "api_untrusted",
+      `${apiUrl} for ${serverUrl}`,
+    );
+  }
+  assert.deepEqual(urls, [
+    `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://GHE.example.com/api/v3/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://api.tenant.ghe.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+  ]);
 });
 
 test("enqueue defers workers with pending Work or an open pull request, submits the rest, then launches minted Dispatches", async () => {
