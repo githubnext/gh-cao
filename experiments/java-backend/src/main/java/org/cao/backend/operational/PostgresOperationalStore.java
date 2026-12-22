@@ -208,7 +208,7 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
         }
     }
 
-    private static Instant databaseTime(Connection c) throws SQLException {
+    static Instant databaseTime(Connection c) throws SQLException {
         try (Statement s = c.createStatement();
              ResultSet r = s.executeQuery("SELECT clock_timestamp()")) {
             r.next();
@@ -217,17 +217,24 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
     }
 
     @FunctionalInterface
-    private interface Work<T> {
+    interface Work<T> {
         T run(Connection connection) throws SQLException;
     }
 
-    /** Locks the namespace row first, so every multi-record transition serializes. */
     private <T> T transact(Work<T> work) {
-        return withConnection(c -> {
+        return transact(WRITE_TIMEOUT_SECONDS * 1000, work);
+    }
+
+    /**
+     * Locks the namespace row first, so every multi-record transition serializes. Server-side lock
+     * and statement waits and the connection wait never exceed {@code timeoutMillis}.
+     */
+    <T> T transact(int timeoutMillis, Work<T> work) {
+        return withConnection(timeoutMillis, c -> {
             c.setAutoCommit(false);
             try (PreparedStatement bound = c.prepareStatement(
                 "SELECT set_config('lock_timeout', ?, true), set_config('statement_timeout', ?, true)")) {
-                String millis = Integer.toString(WRITE_TIMEOUT_SECONDS * 1000);
+                String millis = Integer.toString(timeoutMillis);
                 bound.setString(1, millis);
                 bound.setString(2, millis);
                 bound.execute();
@@ -235,7 +242,7 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
             try (PreparedStatement lock = c.prepareStatement(
                 "SELECT namespace FROM cao_operational_namespaces WHERE namespace = ? FOR UPDATE")) {
                 lock.setString(1, namespace);
-                lock.setQueryTimeout(WRITE_TIMEOUT_SECONDS);
+                lock.setQueryTimeout(Math.max(1, (timeoutMillis + 999) / 1000));
                 try (ResultSet r = lock.executeQuery()) {
                     if (!r.next()) {
                         throw new OperationalStoreException(
@@ -249,13 +256,17 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
         });
     }
 
-    /** At most four concurrent connections; permits return even when the driver fails. */
     private <T> T withConnection(Work<T> work) {
+        return withConnection(WRITE_TIMEOUT_SECONDS * 1000, work);
+    }
+
+    /** At most four concurrent connections; permits return even when the driver fails. */
+    private <T> T withConnection(int timeoutMillis, Work<T> work) {
         if (closed) {
             throw new OperationalStoreException("operational store is closed");
         }
         try {
-            if (!connections.tryAcquire(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            if (!connections.tryAcquire(timeoutMillis, TimeUnit.MILLISECONDS)) {
                 throw new OperationalStoreException("operational store connection limit reached");
             }
         } catch (InterruptedException e) {

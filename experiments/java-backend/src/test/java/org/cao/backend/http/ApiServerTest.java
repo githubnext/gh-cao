@@ -111,7 +111,7 @@ class ApiServerTest {
             assertEquals(404, call(s, "GET", "/api/repositories").statusCode());
             HttpResponse<String> post = call(s, "POST", "/api/health");
             assertEquals(405, post.statusCode());
-            assertEquals("GET", post.headers().firstValue("Allow").orElseThrow());
+            assertEquals("GET, HEAD", post.headers().firstValue("Allow").orElseThrow());
             assertTrue(JSON.readTree(post.body()).has("error"));
         } finally {
             s.stop(0);

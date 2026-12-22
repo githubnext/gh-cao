@@ -1,11 +1,12 @@
 # Implementation status
 
-Source SHA: `7cb5134de200cd5d27125613422c3ecc7abdf846` (previous slices authored at `93614994…` / `2fbe39c5…` / `a19872d3…`)
+Source SHA: `26ce23ab714f3789b106ba4ccf3dd7f367061a1d` (previous slices authored at `7cb5134d…` / `93614994…` / `2fbe39c5…` / `a19872d3…`)
 Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for the policy kernel;
-`specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice.
-`.github/workflows/shared/*`, `server/internal/operational/**` and `server/postgres/operational-grants.sql` are comparison evidence only.
+`specs/server-operational-storage.md` (PostgreSQL operational adapter, `AuditLog`) for the storage slice;
+`specs/server-rate-limiting.md` (working draft v1.0.0) §§2-6 for the hosted edge / public-probe limiter slice.
+`.github/workflows/shared/*`, `server/internal/operational/**`, `server/internal/server/rate_limit.go` and `server/postgres/operational-grants.sql` are comparison evidence only.
 
-## Implemented and verified (`mvn verify`: 73 tests, 0 failures, 0 skipped; baseline was 41)
+## Implemented and verified (`mvn verify`: 105 tests, 0 failures, 0 skipped; baseline at this SHA was 73)
 
 | Spec reference | Behavior |
 | --- | --- |
@@ -26,6 +27,13 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 | Same — runtime/owner separation | `open` runs no DDL and fails closed when the namespace is unprovisioned, at another schema version, or its stored capacity config differs; `OperationalBootstrap` (owner only, `BootstrapMain`) creates the audit subset of the Go schema (append-only trigger, owner-only namespace delete guard, `cao_operational_retain_audit` SECURITY DEFINER with pinned search path, PUBLIC revoked). Tests prove a SELECT/INSERT-only runtime role cannot run DDL, UPDATE/DELETE audit rows, delete namespaces or call retention; retention deletes a contiguous oldest prefix (≤ 512, ≥ 400 days kept, newest row always kept) |
 | Same — transport | `PostgresEndpoint`: `postgres://` only, one TCP host, non-loopback requires `sslmode=verify-full` (`require`/`verify-ca`/`prefer` rejected), unknown URL parameters and Unix sockets rejected, password absent from `toString()` and errors |
 | `/api/health`, `/api/readiness` with the real store | `PostgresServiceState` probes the store on each request: connected when the namespace is provisioned and reachable; stopping the database flips `operational.connected`/`recoveryReady` to false. Data stays unavailable (503) because canonical storage is not implemented. `Main` opens `CAO_POSTGRES_URL` (namespace `CAO_OPERATIONAL_NAMESPACE`, else `CAO_DATABASE_NAMESPACE`, else `hosted-dashboard`) and exits non-zero for an insecure, invalid or unprovisioned store |
+| `specs/server-rate-limiting.md` §3 (token bucket, atomic, database clock) | `TokenBucket` (pure arithmetic matching Go `advanceTokenBucket` vectors: continuous refill capped at capacity, fractions kept on a single-token denial, a denied multi-token charge drains, backward clock creates no tokens and never moves the timestamp, remaining whole tokens, retry/reset durations) and `PostgresRequestLimiter` (one transaction per charge: namespace row lock, `clock_timestamp()`, `kind=limiter` record with the Go JSON layout `{"Tokens","At"}`, expiry of two refill periods, protected entry/byte accounting with fail-closed capacity). Real-PostgreSQL tests: capacity exhaustion, 24 concurrent charges on a capacity-10 bucket allow exactly 10, refill by DB time, fraction retention, multi-token drain, namespace isolation, expiry, runtime-role grants, outage |
+| Same §3 validation, §6.1 | Name (non-blank, no NUL, ≤ 1024 bytes), capacity (1..2^40), cost (1..capacity), refill period (1 ms..MaxInt64/2 ns) and deadline validated before any state is read; rejected calls leave buckets unchanged (asserted in the database) |
+| Same §3.1 (query cost) | `QueryCost`: max(1, seconds, ops/250 000, rows/100 000, bytes/16 MiB) capped at capacity; pure function only, no query engine exists to call it |
+| Same §4 (enterprise proxy identity) | `TrustedProxyPolicy`: `CAO_TRUSTED_PROXY_CIDRS` accepted only inside the 10/8, 172.16/12, 192.168/16, 127/8, ::1/128, fc00::/7 and four Azure Container Apps ranges (wider, malformed, host-only or leading-zero prefixes rejected); forwarding headers honored only when the direct peer is inside a prefix; final non-empty value of the final field only; `X-Forwarded-For` (IPv4/IPv6, ports, repeated and comma-separated fields) before RFC 7239 `Forwarded for=` (quoted bracketed IPv6 with port); absent/obfuscated/malformed final value falls back to the peer, never an earlier value; IPv4-mapped IPv6 normalized |
+| Same §2 hosted edge and public probes, §5 responses (health/readiness only) | With `CAO_HOSTED=true`: `GET`/`HEAD` of `/api/health`, `/api/v1/health` and `/api/readiness` use one shared per-client-address `public` bucket (600/min), and every other request (including unknown paths) crosses the `edge` bucket (1200/min) before routing. Bucket names are `policy:` + SHA-256 of the subject (no plaintext address). Every metered response carries `RateLimit-Limit/-Remaining/-Reset/-Policy`; exhaustion answers `429` + `Retry-After` and never reaches the handler; limiter outage/timeout answers `503` and fails closed with no backend detail; an interrupted (client-cancelled) caller answers `499` with no body. Without `CAO_HOSTED` (loopback local profile) nothing is metered. Hosted mode without `CAO_POSTGRES_URL`, an unprovisioned namespace, missing records grants or an out-of-range CIDR fails startup |
+| `/api/v1/health` alias, `HEAD` | `ApiServer` serves the OpenAPI alias `GET /api/v1/health` and `HEAD` on the three probe routes (no body, `Content-Length` set); other methods answer 405 with `Allow: GET, HEAD` |
+| Packaging smoke (not a deployment) | Packaged jar, `CAO_HOSTED=true`, restricted `cao_runtime` login on a disposable numeric-loopback PostgreSQL 18: `/api/health` returned 503 with `RateLimit-Remaining` 599 then 598, `HEAD /api/readiness` 598 (continuous refill of 10 tokens/s returned a token between calls; sharing of the probe bucket is asserted by the unit and PostgreSQL tests, not by this smoke), unknown path returned 404 on the edge bucket (1199). A Java client was used because curl is denied by the sandbox |
 | Packaging (`Dockerfile`) | Non-root uid 10001, env-configured port, shutdown hook. Image NOT built (no Docker); not deployed |
 
 ## Partial
@@ -35,7 +43,9 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 - Schema owner DDL is an audit-only subset of `server/internal/operational/postgres/schema.sql`; the Go store's full contract (records, cache, queues, webhook tables) is not reproduced, so a database provisioned by Go and one by Java are not interchangeable beyond the audit tables.
 - Real TLS to a remote PostgreSQL was not exercised (only URL validation); the packaged-jar smoke (BootstrapMain → Main → Java HTTP client on 127.0.0.1) used trust auth on numeric loopback and observed 503 with `operational.connected=true`; an unprovisioned namespace exited 1. A curl smoke was denied by the sandbox, so a Java client was used.
 
-- Health/readiness: no per-client rate limiting (429), no authorized `revision`/`counts` details. curl smoke of the packaged jar was denied by the sandbox; only startup (`listening on 127.0.0.1:18080`) was observed. HTTP behavior is verified by in-process tests over real loopback sockets.
+- Rate limiting: only the `edge` and `public` policies exist, applied to the two probe routes and the 404 fallthrough. Not implemented: the `query`, `OAuth` and `general` buckets (no such routes or authentication exist), the webhook pre-signature edge crossing, static-asset coverage, authenticated-login subjects, OAuth-state subjects, `Host`/`X-Forwarded-Host`/HTTPS validation before the limiter (§2 "invalid host or proxy boundaries rejected without consulting the limiter"), post-authentication header narrowing, query-charge `RateLimit-Remaining` updates, OpenTelemetry span attributes (§5), the Redis and memory adapters, and the limiter log. `CAO_HOSTED=true` is a Java-only switch for this experiment; the Go server selects hosted mode through host profiles that are not reproduced. A loopback listener without configured prefixes trusts only loopback proxies. No cross-process clock-skew or multi-replica test was run (one PostgreSQL instance). Buckets are not evicted by the Java adapter; the Go maintenance sweep of expired records is not implemented, so expired limiter rows stay (still bounded by protected-capacity accounting, failing closed when full).
+- Schema: `cao_operational_records` is now created by `OperationalBootstrap` (same DDL as Go) but only the `limiter` kind is used; runtime needs SELECT/INSERT/UPDATE/DELETE on it (`operational-grants.sql` already grants this).
+- Health/readiness: no authorized `revision`/`counts` details. curl smoke of the packaged jar was denied by the sandbox; only startup (`listening on 127.0.0.1:18080`) was observed. HTTP behavior is verified by in-process tests over real loopback sockets.
 
 - Debug mode: admission logic takes caller-supplied `ManualDebugEvidence`; nothing yet reads the authoritative GitHub event or checks permission live (T-RES-008 recheck at precompute is the caller's duty), and gh-aw staging (T-GHA-004) is out of scope. Ordinary `PolicyResolver` still rejects `debug`; persistent debug policy stays invalid.
 - Policy schema: only `scope`, `defaults`, `campaigns` (mode, caps, targets, workers). Not a full JSON Schema validation.
@@ -44,7 +54,7 @@ Governing contracts: `specs/control-architecture.md` (working draft v1.0.0) for 
 
 Orchestrator/standalone effective records, standalone workflows and operations,
 `inventory`, `web.host`, host extensions, `target-authority`, authority envelopes,
-exact-SHA policy fetch, canonical ingestion/storage (PostgreSQL), Dashboard Language
+exact-SHA policy fetch, the CORS policy (`specs/server-cors.md`), Redis/memory limiter adapters, canonical ingestion/storage (PostgreSQL), Dashboard Language
 execution, all other HTTP routes, authentication, operational state beyond `AuditLog` (sessions, revocations, leases, queues, quota, rate limiting, CLI commands), canonical PostgreSQL adapter, container image build verification.
 
 ## Blocked
@@ -55,5 +65,7 @@ None. Environment note: the sandbox JDK truststore was empty and `~/.m2` unwrita
 
 Canonical PostgreSQL storage: read `server/spec/storage.tsp` and `specs/dashboard-data.md` §§ on ingestion,
 bring up a separate canonical namespace/adapter, ingest a synthetic canonical JSONL fixture through a Java ingestion
-contract, and drive `data.available`/`evaluatedAt` from the published revision. Alternatively, orchestrator/standalone
-effective records (control-architecture §6.3).
+contract, and drive `data.available`/`evaluatedAt` from the published revision (two earlier attempts at this were
+closed unmerged; keep it smaller, e.g. one entity kind with CAS publication, and avoid touching the root `README.md`).
+Alternatively, host/HTTPS boundary validation ahead of the limiter (`server-rate-limiting.md` §2/§4) or the
+orchestrator/standalone effective records (control-architecture §6.3).

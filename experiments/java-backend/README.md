@@ -26,6 +26,11 @@ The fail-closed policy/authority kernel for the control-plane subset of
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
   Other routes return 404.
+- `ratelimit` / `HostedEdge` / `TrustedProxyPolicy` / `PostgresRequestLimiter`: hosted inbound request limiting
+  from `specs/server-rate-limiting.md` for the probe and fallthrough routes only. PostgreSQL token buckets under
+  the database clock, a shared per-client-address public probe bucket (600/min) and an edge bucket (1200/min),
+  `RateLimit-*` headers, `429`/`Retry-After`, fail-closed `503`, `499` on client cancellation, and trusted-proxy
+  CIDR/forwarded-address resolution. Query/OAuth/general buckets are not implemented (no such routes exist).
 - `Dockerfile`: non-root, provider-neutral; no data or credentials baked in.
 
 Provision (schema owner only, once) then run (after `verify`):
@@ -41,6 +46,12 @@ SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/
 `CAO_POSTGRES_URL` secrets belong in an Actions/secret store, never an image; a non-loopback host needs
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.
 Startup fails (non-zero) for an invalid, insecure or unprovisioned store.
+
+Hosted limiting: set `CAO_HOSTED=true` (requires `CAO_POSTGRES_URL`; the runtime login also needs
+SELECT/INSERT/UPDATE/DELETE on `cao_operational_records`, as in `server/postgres/operational-grants.sql`). Set
+`CAO_TRUSTED_PROXY_CIDRS` (comma-separated, private/loopback/unique-local/Azure Container Apps ranges only) so the
+final `X-Forwarded-For`/`Forwarded` value is used as the client address; without it a non-loopback listener ignores
+forwarding headers. Without `CAO_HOSTED` the loopback local profile leaves probes unmetered.
 
 Run without storage (after `verify`): `CAO_PORT=8080 java -cp "experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*" org.cao.backend.http.Main`.
 Env: `CAO_BIND` (default `127.0.0.1`, numeric IP; non-loopback requires `CAO_ALLOW_NON_LOOPBACK=true`),
