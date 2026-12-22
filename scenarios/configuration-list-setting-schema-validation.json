@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-21-14-20-00",
       "outcome": "fixed",
       "note": "Replay: invalid owners/repos/activity repos flagged aria-invalid and kept out of the draft (No changes); valid owners show Modified locally; fix held; no error spans."
+    },
+    {
+      "run_id": "51010566939",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-08-55-00",
+      "outcome": "pass",
+      "note": "Replay: all three list textareas flagged aria-invalid with item-specific message, nothing drafted; fix held; no error spans."
     }
   ]
 }
