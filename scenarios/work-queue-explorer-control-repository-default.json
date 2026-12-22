@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queue-explorer-control-repository-default",
+  "area": "work-queues",
+  "task": "Open the Work queue explorer for the control repository and each inventory repository and read the queue declaration evidence",
+  "persona": "Platform SRE checking which repositories declare gh-aw work queues",
+  "expected": "Repositories without an aw.json work queue declaration show the explicit no-declaration empty state, not an unavailable error",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "control-repository-and-inventory-repository",
+    "path": "direct-hash-route-page-work-queue-explorer-then-select-repository",
+    "data_condition": "no-work-queue-declaration"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "active",
+  "created_run_id": "51135869817",
+  "runs": [
+    {
+      "run_id": "51135869817",
+      "source_sha": "5fa49d47204f6fc3ff3526acb2d4fb8d7e75a435",
+      "evaluated_at": "2026-12-22-18-58-00",
+      "outcome": "fixed",
+      "note": "Git Trees with ref HEAD returned 404 from the simulator so /api/v1/work-queue was 503; simulator now resolves HEAD/main to the root tree; explicit empty state for repo-00001 and repo-00002; Work queues page empty is expected."
+    }
+  ]
+}
