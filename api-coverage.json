@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "50981375644",
+  "run_id": "50991850090",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -954,5 +954,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "50981375644"
+  "last_run_id": "50981375644",
+  "note": "Run 50991850090: no endpoint change (realism run); job-chain/safe_outputs timing only."
 }

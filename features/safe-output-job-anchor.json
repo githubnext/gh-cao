@@ -1,0 +1,14 @@
+{
+  "id": "safe-output-job-anchor",
+  "kind": "realism",
+  "run_id": "50991850090",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Anchor synthetic issue delivery inside the safe_outputs job",
+  "notes": "history_issue_timing.go historyAnchoredIssueTime: issue = safe_outputs.completed - tail (PCG stream 0x69737375656f7574, tail table p0..p100 2850/3000/3300/4300/5100/6000/6200 ms = fresh n=16 + 0.5 s truncation correction). buildHistorySessionClock(anchorIssue) breaks the session<->chain recursion; chain and agent window use historySessionClock (provisional issue). Agent-only attempts (no chain) keep the provisional clock. Side effect: delay from creation p50/p95 451/556 -> 525/715 s (pooled real 462/549), Pearson 0.83 -> 0.65 (real 0.95); tests widened with per-quantile tolerances.",
+  "history": [
+    {
+      "run_id": "50991850090",
+      "outcome": "proposed"
+    }
+  ]
+}

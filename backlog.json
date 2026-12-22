@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50981375644",
+  "run_id": "50991850090",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50981375644: api-surface issue-search proposed (GET /search/issues over synthetic publications). pull-files is merged on main (marked done). Next run should be realism; mined window had only 3 failures, all one workflow failing at the conclusion job, so job-chain-failed-runs stays todo until a larger failure sample exists. Realism candidates: job-chain-window-fit, revision-group-tail-cohorts, uas-fresh-input-warm-workloads. API follow-ups: actions-variables, workflow-dispatch-shape, issue-timeline.",
+  "last_kind": "realism",
+  "notes": "Run 50991850090: realism safe-output-job-anchor proposed (create_issue delivery inside the safe_outputs job; 16/16 real, 8% before). issue-search is merged on main (marked done). Next run should be api-surface. Realism follow-ups: issue-producer-elapsed-cohort (new), job-chain-window-fit (fresh: pre_activation duration uncorrelated with run-to-agent window r=-0.12, activation r=0.66 n=49; sim inflates pre_activation p50 +28%/p95 +35% vs real 23/36.6 s), revision-group-tail-cohorts, uas-fresh-input-warm-workloads. API follow-ups: actions-variables, workflow-dispatch-shape, issue-timeline.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -329,7 +329,7 @@
       "id": "issue-search",
       "kind": "api-surface",
       "title": "Simulate GET /search/issues",
-      "status": "in-progress",
+      "status": "done",
       "priority": 70,
       "evidence": "GET /search/issues consumed by collect projectors; now served for synthetic repositories with a bounded qualifier set, 1000-result cap, search quota, ETag.",
       "pr": "[simulator-realism] Simulate issue and pull request search",
@@ -1380,10 +1380,12 @@
       "id": "safe-output-job-anchor",
       "kind": "realism",
       "title": "Place synthetic issue/PR publication inside the safe_outputs job window",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 58,
-      "evidence": "Independent issue delivery clock is not constrained to the safe_outputs job window added in run 50694804545",
-      "pr": null
+      "evidence": "Fresh n=16 create_issue deliveries all inside the safe_outputs window (since start p50 22.6 s, until end p50 3.8 s, until run end p50 96 s); simulator had 48/613 inside, median 69 s before the job start. Now 613/613.",
+      "pr": "[simulator-realism] Anchor synthetic issue delivery inside the safe_outputs job",
+      "run_id": "50991850090",
+      "outcome": "proposed"
     },
     {
       "id": "job-chain-failed-runs",
@@ -1456,7 +1458,7 @@
       "title": "Reconcile run-to-agent and agent-to-end windows with job-chain durations",
       "status": "todo",
       "priority": 62,
-      "evidence": "Chain scaled to existing windows inflates pre_activation/activation p50 ~30% (29/93 s vs 22/70 pooled): simulated run-start-to-agent window p50 143 s vs ~100 s natural chain; ~4% of successful attempts have windows too short and stay agent-only. Needs topology-conditioned window refit.",
+      "evidence": "Chain scaled to existing windows inflates pre_activation/activation p50 ~30% (29/93 s vs 22/70 pooled): simulated run-start-to-agent window p50 143 s vs ~100 s natural chain; ~4% of successful attempts have windows too short and stay agent-only. Needs topology-conditioned window refit. Run 50991850090 (n=49-50 fresh): pre_activation p50/p95 23/36.6 s vs sim 29.4/49.6; activation 80/129 vs 93/147; run-start-to-agent window real p50/p95 129/193 vs sim 144/239; window correlates 0.96 with activation (no-prefilter, n=32) and -0.12 with pre_activation, so residual should go to activation, but real windows are 10-15% shorter than the session model produces, so reallocation alone inflates activation.",
       "pr": null
     },
     {
@@ -1484,6 +1486,15 @@
       "status": "todo",
       "priority": 40,
       "evidence": "Only /search/issues is served; other /search/* paths fall through to the generic success handler.",
+      "pr": null
+    },
+    {
+      "id": "issue-producer-elapsed-cohort",
+      "kind": "realism",
+      "title": "Condition run elapsed of create_issue workflows on their observed cohort",
+      "status": "todo",
+      "priority": 60,
+      "evidence": "Fresh create_issue runs (n=16) have elapsed p5/p50/p95 505/573/654 s and delivery vs elapsed Pearson 0.95; the simulator issue producers have elapsed p50/p95 640/1064 s, so anchored delivery since creation is 525/715 s vs pooled 462/549 s (n=44). Needs workload-cohort elapsed, not a pooled tail.",
       "pr": null
     }
   ]

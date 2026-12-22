@@ -1,0 +1,62 @@
+{
+  "family": "bounded empirical quantile table (p0/p5/p25/p50/p75/p95/p100, ms)",
+  "parameters": {
+    "tail_to_safe_outputs_end_ms": [
+      2850,
+      3000,
+      3300,
+      4300,
+      5100,
+      6000,
+      6200
+    ],
+    "note": "observed tails 2355-5717 ms plus 0.5 s whole-second job clock truncation correction"
+  },
+  "quantiles": {
+    "p5": 2.5,
+    "p25": 2.8,
+    "p50": 3.8,
+    "p75": 4.6,
+    "p95": 5.6
+  },
+  "units": "seconds, observed (truncated job clocks)",
+  "sample_size": 16,
+  "evidence_window": {
+    "start": "2026-12-21T00:00:00Z",
+    "end": "2026-12-22T23:59:59Z",
+    "basis": "successful create_issue items with timestamps inside successful safe_outputs jobs"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "fitted_at": "2026-12-22T07:00:00Z",
+  "run_id": "50991850090",
+  "goodness_of_fit": {
+    "method": "quantile table is the empirical sample; simulator ms-precision p50/p95 4.4/6.0 s vs table 4.3/6.0 s"
+  },
+  "related": {
+    "inside_window": "16/16",
+    "since_safe_outputs_start_s": [
+      15.1,
+      18.4,
+      22.6,
+      27.5,
+      35.2
+    ],
+    "until_run_end_s": [
+      75.2,
+      83.2,
+      96.4,
+      111.1,
+      121.2
+    ],
+    "delay_since_creation_s_pooled_n44": [
+      367,
+      430,
+      462,
+      498,
+      549
+    ],
+    "delay_vs_elapsed_pearson_fresh": 0.947
+  }
+}
