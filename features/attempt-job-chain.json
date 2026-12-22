@@ -1,13 +1,17 @@
 {
   "id": "attempt-job-chain",
   "kind": "realism",
-  "run_id": "50694804545",
+  "run_id": "50944945523",
   "outcome": "proposed",
   "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
-  "notes": "Job chain around existing session window; deterministic PCG streams 0x6a6f62746f70 (topology) and 0x6a6f627364 (durations). Non-success attempts keep agent-only. Non-agent job logs are two-line fixtures.",
+  "notes": "Re-implemented on main: history_job_chain.go. PCG stream 0x6a6f62636861 (topology+durations). Topology posterior from windows (log-normal, sd 0.30). Chain scaled to existing windows (factor 0.5-1.6, residual to activation/conclusion); ~4-5% of successful attempts stay agent-only. Non-agent job IDs = attempt ID + (slot+1)*40M; two-line job logs.",
   "history": [
     {
       "run_id": "50694804545",
+      "outcome": "proposed"
+    },
+    {
+      "run_id": "50944945523",
       "outcome": "proposed"
     }
   ]

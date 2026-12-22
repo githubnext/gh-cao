@@ -182,7 +182,118 @@
     "agent_floors_seconds": {
       "setup": 77.8,
       "tail": 12
-    }
+    },
+    "seconds_pooled_v2": {
+      "pre_activation": [
+        16,
+        18.4,
+        20,
+        22.2,
+        25.9,
+        39.4,
+        49
+      ],
+      "activation": [
+        48,
+        51,
+        59.4,
+        70.4,
+        86.8,
+        110.3,
+        141.5
+      ],
+      "prefilter": [
+        36.6,
+        37,
+        46.2,
+        50.9,
+        54.7,
+        65.9,
+        66.3
+      ],
+      "detection": [
+        84.5,
+        88.4,
+        92.7,
+        99,
+        103.6,
+        116.6,
+        121
+      ],
+      "safe_outputs_base": [
+        19.6,
+        20.7,
+        24.6,
+        29.5,
+        34.5,
+        44.1,
+        45.5
+      ],
+      "safe_outputs_evals": [
+        17,
+        19.6,
+        24.7,
+        30.1,
+        31.8,
+        44.7,
+        47.1
+      ],
+      "evals": [
+        15.1,
+        16.7,
+        19,
+        23.6,
+        26.8,
+        28.7,
+        29.5
+      ],
+      "push_evals_state": [
+        25.9,
+        26.5,
+        32.7,
+        36.8,
+        39.9,
+        51.1,
+        54
+      ],
+      "conclusion": [
+        25.4,
+        28.9,
+        33.6,
+        39.4,
+        44.6,
+        60.1,
+        149.5
+      ]
+    },
+    "topology_probabilities_v2": {
+      "base_6_jobs": 0.346,
+      "evals_8_jobs": 0.432,
+      "prefilter_evals_9_jobs": 0.222
+    },
+    "conditional_windows_log_seconds": {
+      "pre_prefilter": [
+        5.345,
+        0.17,
+        8
+      ],
+      "pre_no_prefilter": [
+        4.805,
+        0.2,
+        14
+      ],
+      "post_base": [
+        5.386,
+        0.097,
+        6
+      ],
+      "post_evals": [
+        5.635,
+        0.315,
+        16
+      ]
+    },
+    "pickup_seconds_fresh": "p0/p5/p25/p50/p75/p95/p100 per job from 40 inventories; conclusion capped at 20s"
   },
   "quantiles": {
     "pre_activation": {
@@ -208,11 +319,11 @@
       "p95": 968
     }
   },
-  "sample_size": 41,
+  "sample_size": 81,
   "evidence_window": {
     "start": "2026-12-20T05:56:00Z",
-    "end": "2026-12-20T22:54:00Z",
-    "basis": "successful completed attempts with a full Actions job inventory and usage-artifact session clocks"
+    "end": "2026-12-22T00:48:00Z",
+    "basis": "41 successful attempts (older) + 40 job inventories (fresh, 22 successful); capped at 30 days"
   },
   "goodness_of_fit": {
     "method": "simulated p50/p95 vs fitted tables, 3000 sampled attempts",
@@ -222,7 +333,7 @@
     "one canonical public gh-aw upstream; coordinate omitted"
   ],
   "fitted_at": "2026-12-21T00:00:00Z",
-  "run_id": "50694804545",
+  "run_id": "50944945523",
   "outcome": "proposed",
   "simulator": {
     "before": "one agent job, zero duration",
@@ -262,5 +373,37 @@
       ]
     }
   },
-  "notes": "Per-segment independent draws; agent job absorbs the session-window residual. Old fit attempt-job-count was blocked by null job_details; the mined jobs.json files now give complete inventories (total_count == jobs). Real agent-job p95 (968s, n=42) exceeds the simulated 778s because session wall time p95 is lower in the simulator; not retuned here."
+  "notes": "Per-segment independent draws; agent job absorbs the session-window residual. Old fit attempt-job-count was blocked by null job_details; the mined jobs.json files now give complete inventories (total_count == jobs). Real agent-job p95 (968s, n=42) exceeds the simulated 778s because session wall time p95 is lower in the simulator; not retuned here.",
+  "simulator_v2": {
+    "before": "one agent job",
+    "after_quantiles_s": {
+      "pre_activation": [
+        16.3,
+        29.4,
+        49.5
+      ],
+      "activation": [
+        56.8,
+        93,
+        147.8
+      ],
+      "detection": [
+        73.4,
+        103.5,
+        148.2
+      ],
+      "conclusion": [
+        27.9,
+        41.4,
+        81.2
+      ],
+      "push_evals_state": [
+        23.8,
+        36.1,
+        59.1
+      ]
+    },
+    "after_sample": 3834,
+    "note": "p5/p50/p95 s after scaling to existing run windows; unscaled draws within 8% of tables"
+  }
 }

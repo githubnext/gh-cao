@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50775350935",
+  "run_id": "50944945523",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 50775350935: api-surface attempt-job-steps proposed (github-resource-quota merged as #22814; attempt-job-chain was never merged and is back to todo). Next run should be realism: attempt-job-chain (non-agent jobs; steps now exist for the agent job), safe-output-job-anchor, job-chain-failed-runs; then api-surface pull-files, issue-search.",
+  "last_kind": "realism",
+  "notes": "Run 50944945523: realism attempt-job-chain re-implemented on current main (previous proposal never merged) with fresh+retained evidence pooled. Next run should be api-surface (pull-files, issue-search, actions-variables); realism follow-ups: job-chain-window-fit, safe-output-job-anchor, job-chain-failed-runs.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -11,8 +11,8 @@
       "title": "Fit synthetic UAS proxy request latency to observed traffic",
       "status": "done",
       "priority": 100,
-      "evidence": "p50 and p95 request latency were 47% and 92% below real; shared timing drives UAS timeline fidelity. See distributions/proxy-request-latency",
-      "pr": "[simulator-realism] Fit synthetic UAS proxy request latency to observed traffic"
+      "evidence": "p50 and p95 request latency were 47% and 92% below real; shared timing drives UA",
+      "pr": "[simulator-realism] Fit synthetic UAS proxy request latency to observe"
     },
     {
       "id": "native-issue-outcomes",
@@ -20,8 +20,8 @@
       "title": "Serve synthetic safe-output issues through the GitHub API",
       "status": "done",
       "priority": 97,
-      "evidence": "Exact UAS-backed issue detail and 304s. Verified 1,471 exact readbacks and 10,529 404s over 12,000 generated runs; no trace changes for the ",
-      "pr": "[simulator-realism] Serve synthetic safe-output issues through the GitHub API",
+      "evidence": "Exact UAS-backed issue detail and 304s. Verified 1,471 exact readbacks and 10,52",
+      "pr": "[simulator-realism] Serve synthetic safe-output issues through the Git",
       "run_id": "47949459942",
       "outcome": "proposed"
     },
@@ -31,7 +31,7 @@
       "title": "Fit model request count independently from assistant turns",
       "status": "done",
       "priority": 96,
-      "evidence": "51 matched completed attempts, 713 eligible responses; p50/p95 13/32 observed, 4/19 before, 12/30 after. Rounded log-normal KS 0.0919. See d",
+      "evidence": "51 matched completed attempts, 713 eligible responses; p50/p95 13/32 observed, 4",
       "pr": "[simulator-realism] Calibrate synthetic agent proxy request counts",
       "run_id": "47934453047",
       "outcome": "proposed"
@@ -42,7 +42,7 @@
       "title": "Calibrate synthetic UAS output token counts",
       "status": "done",
       "priority": 95,
-      "evidence": "548 invocations from 41 attempts; p50/p95 802/8524.45 observed, 349/584 before, 801/8594.15 after. KS 0.0135; timing and AIC unchanged.",
+      "evidence": "548 invocations from 41 attempts; p50/p95 802/8524.45 observed, 349/584 before, ",
       "pr": "[simulator-realism] Calibrate synthetic UAS output token counts",
       "run_id": "47971626692",
       "outcome": "proposed"
@@ -56,23 +56,6 @@
       "evidence": "Wall time remains unchanged; broader workload calibration is needed.",
       "pr": null,
       "run_id": "48574495947",
-      "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "session ms": {
-            "sample_size": 22,
-            "observed": [
-              253483,
-              603250
-            ],
-            "simulator": [
-              162365,
-              533741
-            ]
-          }
-        }
-      },
       "blocked_by": "proxy-session-latency-cohorts",
       "outcome": "blocked"
     },
@@ -82,8 +65,8 @@
       "title": "Calibrate synthetic assistant turns from proxy request counts",
       "status": "done",
       "priority": 90,
-      "evidence": "Proposed count in session.result; no request, tool, steering or timestamp changes. Conditional KS 0.0376 across 45 Copilot attempts. Pooled ",
-      "pr": "[simulator-realism] Calibrate synthetic assistant turns from proxy request counts",
+      "evidence": "Proposed count in session.result; no request, tool, steering or timestamp change",
+      "pr": "[simulator-realism] Calibrate synthetic assistant turns from proxy req",
       "run_id": "48187034424"
     },
     {
@@ -92,7 +75,7 @@
       "title": "Simulate repository ETag and 304 revalidation",
       "status": "done",
       "priority": 89,
-      "evidence": "Hosted metadata cache sends If-None-Match; baseline ignores it. Scenario repository detail now revalidates exact synthetic representations w",
+      "evidence": "Hosted metadata cache sends If-None-Match; baseline ignores it. Scenario reposit",
       "pr": "[simulator-realism] Simulate repository metadata ETag revalidation",
       "run_id": "47962947517",
       "outcome": "proposed"
@@ -103,8 +86,8 @@
       "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}",
       "status": "done",
       "priority": 88,
-      "evidence": "The detail route now matches existing create_pull_request usage results: 510/510 exact readbacks in 12,000 runs. No inferred merges or closu",
-      "pr": "[simulator-realism] Serve synthetic safe-output pull requests through the GitHub API",
+      "evidence": "The detail route now matches existing create_pull_request usage results: 510/510",
+      "pr": "[simulator-realism] Serve synthetic safe-output pull requests through ",
       "run_id": "47975089186"
     },
     {
@@ -113,7 +96,7 @@
       "title": "Fit native workflow run elapsed time",
       "status": "done",
       "priority": 92,
-      "evidence": "24 matched successful attempts: native elapsed p50/p95 662.50/974.95 s, simulation 0/0 before and 617.67/991.20 s after. The paired UAS cloc",
+      "evidence": "24 matched successful attempts: native elapsed p50/p95 662.50/974.95 s, simulati",
       "pr": "[simulator-realism] Calibrate successful workflow run elapsed time",
       "run_id": "48355880510",
       "outcome": "proposed"
@@ -124,7 +107,7 @@
       "title": "Calibrate successful request AI Credits per session",
       "status": "done",
       "priority": 94,
-      "evidence": "Matched 58 attempts; observed p50/p95 1.5025/11.8284, simulator 7.8982/21.7825 before and 1.5173/11.9180 after. See distributions/proxy-aic.",
+      "evidence": "Matched 58 attempts; observed p50/p95 1.5025/11.8284, simulator 7.8982/21.7825 b",
       "pr": "[simulator-realism] Calibrate synthetic proxy AI Credits per session",
       "run_id": "48006710575"
     },
@@ -179,7 +162,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}",
       "status": "done",
       "priority": 50,
-      "evidence": "Usage-only detail went from 0/600 to 600/600 successful reads; each advertised size matched the downloadable ZIP. Same-seed download p50/p95",
+      "evidence": "Usage-only detail went from 0/600 to 600/600 successful reads; each advertised s",
       "pr": "[simulator-realism] Simulate GitHub Actions usage artifact metadata",
       "outcome": "proposed",
       "run_id": "48362465445"
@@ -190,8 +173,8 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/artifacts/{id}/zip",
       "status": "done",
       "priority": 84,
-      "evidence": "Configurable loopback HTTPS redirect mode tested against the native GitHub adapter; 600/600 matched direct usage ZIP bytes. See features/art",
-      "pr": "[simulator-realism] Exercise GitHub artifact download redirects in the simulator",
+      "evidence": "Configurable loopback HTTPS redirect mode tested against the native GitHub adapt",
+      "pr": "[simulator-realism] Exercise GitHub artifact download redirects in the",
       "run_id": "48198967265",
       "outcome": "proposed"
     },
@@ -201,8 +184,8 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/artifacts",
       "status": "done",
       "priority": 85,
-      "evidence": "Implemented usage listing pagination, filtering and ETags, with deterministic scenario-age expiry, HTTP 410 and matching in-process discover",
-      "pr": "[simulator-realism] Paginate synthetic run artifacts and honor retention",
+      "evidence": "Implemented usage listing pagination, filtering and ETags, with deterministic sc",
+      "pr": "[simulator-realism] Paginate synthetic run artifacts and honor retenti",
       "run_id": "48159884765",
       "outcome": "proposed"
     },
@@ -212,7 +195,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/logs",
       "status": "done",
       "priority": 86,
-      "evidence": "Checked-out base returns 404; no open simulator-realism PR found. Proposed ZIP closes native attempt validation discovery gap without replay",
+      "evidence": "Checked-out base returns 404; no open simulator-realism PR found. Proposed ZIP c",
       "pr": "[simulator-realism] Simulate exact Actions attempt log archives",
       "outcome": "proposed",
       "run_id": "48473279491"
@@ -241,7 +224,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}",
       "status": "done",
       "priority": 50,
-      "evidence": "Replaced unrelated repository metadata fallback with exact native workflow run data. Verified list/attempt equivalence, scope, conditional r",
+      "evidence": "Replaced unrelated repository metadata fallback with exact native workflow run d",
       "pr": "[simulator-realism] Serve synthetic workflow run details",
       "run_id": "48070583055",
       "outcome": "proposed"
@@ -252,7 +235,7 @@
       "title": "Serve historical Git blobs in the simulator",
       "status": "done",
       "priority": 50,
-      "evidence": "Seeded 600-repository replay: 0/600 to 600/600 exact advertised blob readbacks, with no synthetic content or timing generation change. Valid",
+      "evidence": "Seeded 600-repository replay: 0/600 to 600/600 exact advertised blob readbacks, ",
       "pr": "[simulator-realism] Serve historical Git blobs in the simulator",
       "outcome": "proposed",
       "run_id": "48386331097"
@@ -263,8 +246,8 @@
       "title": "Serve the exact historical default-branch Git ref with revalidation",
       "status": "done",
       "priority": 50,
-      "evidence": "Historical heads/main now resolves to the same commit as the Actions head and Git commit route; stable strong ETag and empty 304. New path y",
-      "pr": "[simulator-realism] Support conditional Git ref reads in the history simulator",
+      "evidence": "Historical heads/main now resolves to the same commit as the Actions head and Gi",
+      "pr": "[simulator-realism] Support conditional Git ref reads in the history s",
       "run_id": "48691245153",
       "outcome": "proposed"
     },
@@ -292,7 +275,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=1",
       "status": "done",
       "priority": 60,
-      "evidence": "Full-SHA tree resolution for 3,018 synthetic revisions (0/3018 before, 3018/3018 after); existing PCG revision group distribution unchanged.",
+      "evidence": "Full-SHA tree resolution for 3,018 synthetic revisions (0/3018 before, 3018/3018",
       "pr": "[simulator-realism] Serve historical Git trees in the simulator",
       "outcome": "proposed",
       "run_id": "48337731519"
@@ -303,7 +286,7 @@
       "title": "Simulate GET /rate_limit resources and per-resource budgets",
       "status": "done",
       "priority": 50,
-      "evidence": "Real /rate_limit snapshots list 15 resources; simulator served only core and charged search/graphql to core. Merged in #22814.",
+      "evidence": "Real /rate_limit snapshots list 15 resources; simulator served only core and cha",
       "pr": "[simulator-realism] Serve independent GitHub rate-limit resources"
     },
     {
@@ -366,7 +349,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/jobs/{id}/logs",
       "status": "done",
       "priority": 82,
-      "evidence": "The native auditor now reads exact-job text, directly or through local HTTPS storage. 2,410/4,000 synthetic requests returned stdout; curren",
+      "evidence": "The native auditor now reads exact-job text, directly or through local HTTPS sto",
       "pr": "[simulator-realism] Serve synthetic Actions job logs",
       "run_id": "48530686060",
       "outcome": "landed"
@@ -377,7 +360,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/releases/latest",
       "status": "done",
       "priority": 50,
-      "evidence": "Reuses the listed stable compiler fixture with JSON metadata, strong ETag and 304; repositories without a fixture return 404, and writes on ",
+      "evidence": "Reuses the listed stable compiler fixture with JSON metadata, strong ETag and 30",
       "pr": "[simulator-realism] Simulate conditional latest-release reads",
       "run_id": "48902245100",
       "outcome": "proposed"
@@ -388,7 +371,7 @@
       "title": "Bind attempt job listings to workflow revisions and paginate them",
       "status": "done",
       "priority": 50,
-      "evidence": "8,192/8,192 results match their parent run SHA, paginate, and revalidate (0 before). The singleton fixture is unchanged; runner job topology",
+      "evidence": "8,192/8,192 results match their parent run SHA, paginate, and revalidate (0 befo",
       "pr": "[simulator-realism] Bind simulated attempt jobs to workflow revisions",
       "run_id": "48112721531",
       "outcome": "proposed"
@@ -446,7 +429,7 @@
       "status": "done",
       "priority": 50,
       "evidence": "Fixed upstream stable release or empty list; no size/page/channel variation.",
-      "pr": "[simulator-realism] Paginate and revalidate the synthetic gh-aw release list",
+      "pr": "[simulator-realism] Paginate and revalidate the synthetic gh-aw releas",
       "run_id": "50476331724",
       "outcome": "proposed"
     },
@@ -465,8 +448,8 @@
       "title": "List historical safe-output issues in the simulator",
       "status": "done",
       "priority": 50,
-      "evidence": "Reuses 988 exact existing synthetic issue payloads over 8,000 runs; shared delivery quantiles unchanged. The Actions MCP issue probe now rec",
-      "pr": "[simulator-realism] List historical safe-output issues in the simulator",
+      "evidence": "Reuses 988 exact existing synthetic issue payloads over 8,000 runs; shared deliv",
+      "pr": "[simulator-realism] List historical safe-output issues in the simulato",
       "run_id": "49802138175",
       "outcome": "proposed"
     },
@@ -476,8 +459,8 @@
       "title": "Simulate GET /repos/{owner}/{repo}/pulls",
       "status": "done",
       "priority": 50,
-      "evidence": "Permission probe now succeeds. All 510/510 PRs across 12,000 seeded runs match detail bytes and the same count/delay quantiles. No real publ",
-      "pr": "[simulator-realism] Serve paginated historical pull requests in the simulator",
+      "evidence": "Permission probe now succeeds. All 510/510 PRs across 12,000 seeded runs match d",
+      "pr": "[simulator-realism] Serve paginated historical pull requests in the si",
       "run_id": "50058336671",
       "outcome": "proposed"
     },
@@ -487,8 +470,8 @@
       "title": "Align synthetic repository Actions run pages with run detail",
       "status": "done",
       "priority": 50,
-      "evidence": "Repository-wide reads share the workflow list and run detail projection, including latest-attempt clocks and CLI backfill metadata. The exis",
-      "pr": "[simulator-realism] Align synthetic repository Actions run pages with run detail",
+      "evidence": "Repository-wide reads share the workflow list and run detail projection, includi",
+      "pr": "[simulator-realism] Align synthetic repository Actions run pages with ",
       "run_id": "49489274209",
       "outcome": "proposed"
     },
@@ -518,8 +501,8 @@
       "title": "Simulate GET /repos/{owner}/{repo}/contents",
       "status": "done",
       "priority": 50,
-      "evidence": "2,048/2,048 existing revision reads return the root directory array (0 before); 256/256 unknown refs return a JSON 404 with no ETag (0 befor",
-      "pr": "[simulator-realism] Serve repository root Contents from the synthetic Git snapshot",
+      "evidence": "2,048/2,048 existing revision reads return the root directory array (0 before); ",
+      "pr": "[simulator-realism] Serve repository root Contents from the synthetic ",
       "run_id": "50120228415",
       "outcome": "proposed"
     },
@@ -565,7 +548,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows",
       "status": "done",
       "priority": 50,
-      "evidence": "GET actions/workflows now GET-only, 404 for unknown repos, per_page/page validated, empty later pages, total_count, strong ETag/304, scenari",
+      "evidence": "GET actions/workflows now GET-only, 404 for unknown repos, per_page/page validat",
       "pr": "[simulator-realism] Serve a paginated, revalidating workflow list",
       "run_id": "50421999648",
       "outcome": "proposed"
@@ -578,7 +561,7 @@
       "priority": 87,
       "pr": "[simulator-realism] Calibrate synthetic issue delivery timing",
       "run_id": "48375208610",
-      "evidence": "28 nonoverlapping matched issue deliveries (18 retained sketch plus 10 current). Fitted p50/p95 457/546 s; simulator 157/527 s before and 45",
+      "evidence": "28 nonoverlapping matched issue deliveries (18 retained sketch plus 10 current).",
       "outcome": "proposed"
     },
     {
@@ -606,7 +589,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/commits",
       "status": "done",
       "priority": 50,
-      "evidence": "Bounded List Commits for synthetic default-branch revisions; since/until/path, pagination, ETag and fault/quota behavior. Legacy Git Data ob",
+      "evidence": "Bounded List Commits for synthetic default-branch revisions; since/until/path, p",
       "pr": "[simulator-realism] Simulate paginated repository commit history"
     },
     {
@@ -651,7 +634,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/actions/workflows/{id}",
       "status": "done",
       "priority": 50,
-      "evidence": "CLI publication verification consumes path/state by lock-file basename. History now supports ID and filename aliases for its registry workfl",
+      "evidence": "CLI publication verification consumes path/state by lock-file basename. History ",
       "pr": "Simulate Actions workflow detail reads by ID and filename",
       "outcome": "proposed",
       "run_id": "48581223134"
@@ -664,23 +647,7 @@
       "status": "blocked",
       "pr": null,
       "evidence": "Dec 17 successful Copilot p50/p95 requests per session 21/39 (n=20) vs simulated 12/30 (n=4,033); raw later cache-write p50 and run-total...",
-      "run_id": "50015449325",
-      "latest_comparison": {
-        "run_id": "50015449325",
-        "sample_size": 20,
-        "p50_p95": {
-          "requests": {
-            "observed": [
-              21,
-              39
-            ],
-            "simulator": [
-              12,
-              30
-            ]
-          }
-        }
-      }
+      "run_id": "50015449325"
     },
     {
       "id": "usage-archive-size-fidelity",
@@ -700,7 +667,7 @@
       "priority": 58,
       "status": "done",
       "pr": "[simulator-realism] Filter synthetic workflow runs by head SHA",
-      "evidence": "32/32 synthetic rows now carry head SHA by either selector; seeded revision-group fit from 28 observed groups (57 runs).",
+      "evidence": "32/32 synthetic rows now carry head SHA by either selector; seeded revision-grou",
       "run_id": "48015259825",
       "outcome": "proposed"
     },
@@ -770,8 +737,8 @@
       "title": "Calibrate inactive gaps in synthetic agent sessions",
       "status": "done",
       "priority": 92,
-      "evidence": "Narrowed the session-duration candidate to measured time outside both requests and tools. 16 sessions; idle p50/p95 632/1513 ms observed, 0/",
-      "pr": "[simulator-realism] Calibrate inactive gaps in synthetic agent sessions",
+      "evidence": "Narrowed the session-duration candidate to measured time outside both requests a",
+      "pr": "[simulator-realism] Calibrate inactive gaps in synthetic agent session",
       "run_id": "48055016934",
       "outcome": "proposed"
     },
@@ -781,7 +748,7 @@
       "title": "Calibrate synthetic tool wall time",
       "status": "done",
       "priority": 93,
-      "evidence": "23 aggregate-window successful attempts. Fitted p50/p95 1,650/84,450 ms; baseline 614/4,344 ms, proposed 1,725/84,615 ms. Approximate pooled",
+      "evidence": "23 aggregate-window successful attempts. Fitted p50/p95 1,650/84,450 ms; baselin",
       "pr": "[simulator-realism] Calibrate synthetic UAS tool wall time",
       "run_id": "48100140758",
       "outcome": "proposed"
@@ -802,8 +769,8 @@
       "title": "Calibrate paired tool-call counts in synthetic sessions",
       "status": "done",
       "priority": 94,
-      "evidence": "25 matched successes: main-agent paired-tool p50/p95 24/40.8 vs 2/14 before and 24/41 after (6,018 traces). Updated priority for the largest",
-      "pr": "[simulator-realism] Calibrate paired tool-call counts in synthetic sessions",
+      "evidence": "25 matched successes: main-agent paired-tool p50/p95 24/40.8 vs 2/14 before and ",
+      "pr": "[simulator-realism] Calibrate paired tool-call counts in synthetic ses",
       "run_id": "48131330442",
       "outcome": "proposed"
     },
@@ -826,7 +793,7 @@
       "priority": 88,
       "pr": "[simulator-realism] Fit the extended UAS tool wall-time tail",
       "run_id": "48222206510",
-      "evidence": "38 successful attempts, two workflow cohorts. Selected after proxy-session latency could not be isolated from a workload mix shift."
+      "evidence": "38 successful attempts, two workflow cohorts. Selected after proxy-session laten"
     },
     {
       "id": "oauth-token-cleanup",
@@ -846,24 +813,7 @@
       "priority": 91,
       "evidence": "23 matched successful Copilot attempts, observed/synthetic p50 268991.0/131378, p95 592883.4/419171. Two successful workflow cohorts diff...",
       "pr": null,
-      "run_id": "48574495947",
-      "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "proxy ms": {
-            "sample_size": 22,
-            "observed": [
-              237771,
-              467197
-            ],
-            "simulator": [
-              129470,
-              427157
-            ]
-          }
-        }
-      }
+      "run_id": "48574495947"
     },
     {
       "id": "session-output-token-total-cohorts",
@@ -871,8 +821,8 @@
       "title": "Match session output-token totals by workload cohort",
       "status": "done",
       "priority": 95,
-      "evidence": "Calibrated conditional output throughput in successful routed Copilot sessions. The session token p50 gap narrowed from 45.0% to 37.1%; resi",
-      "pr": "[simulator-realism] Calibrate output-token throughput for successful routed sessions",
+      "evidence": "Calibrated conditional output throughput in successful routed Copilot sessions. ",
+      "pr": "[simulator-realism] Calibrate output-token throughput for successful r",
       "run_id": "48262346399",
       "outcome": "proposed"
     },
@@ -882,7 +832,7 @@
       "title": "Check proxy AI Credit differences across workload cohorts",
       "status": "done",
       "priority": 96,
-      "evidence": "At fixed workload, simulation agrees with the fitted residual quantiles. Pooled successful-session AIC median improves from 1.52 to 3.43 vs ",
+      "evidence": "At fixed workload, simulation agrees with the fitted residual quantiles. Pooled ",
       "pr": "[simulator-realism] Calibrate synthetic proxy AI Credits by workload",
       "run_id": "48246195173",
       "outcome": "proposed"
@@ -903,9 +853,9 @@
       "title": "Validate uas turn count success across workload cohorts",
       "status": "done",
       "priority": 80,
-      "pr": "[simulator-realism] Calibrate assistant turns for high-volume successful sessions",
+      "pr": "[simulator-realism] Calibrate assistant turns for high-volume successf",
       "run_id": "48936821575",
-      "evidence": "Fresh high-volume Copilot cohort (n=16), regularized with 10 retained observations. Workload-matched excess-request median improves from 4 t",
+      "evidence": "Fresh high-volume Copilot cohort (n=16), regularized with 10 retained observatio",
       "outcome": "proposed"
     },
     {
@@ -914,9 +864,9 @@
       "title": "Validate uas tool calls per session all agents across workload cohorts",
       "status": "done",
       "priority": 86,
-      "pr": "[simulator-realism] Simulate delegated tool calls in historical UAS traces",
+      "pr": "[simulator-realism] Simulate delegated tool calls in historical UAS tr",
       "run_id": "48988645798",
-      "evidence": "30 matched successful sessions. All-agent paired p50/p95 observed 31/61, synthetic 27/45 before and 28/54 after. Scope and proxy request ban",
+      "evidence": "30 matched successful sessions. All-agent paired p50/p95 observed 31/61, synthet",
       "outcome": "proposed"
     },
     {
@@ -926,7 +876,7 @@
       "status": "done",
       "priority": 62,
       "pr": "[simulator-realism] Simulate Git commit object reads",
-      "evidence": "Previously absent. 3,018 synthetic revisions from 6,144 runs resolve and chain in API tests. Reuses existing revision-size fit; tree listing",
+      "evidence": "Previously absent. 3,018 synthetic revisions from 6,144 runs resolve and chain i",
       "run_id": "48229759836"
     },
     {
@@ -936,7 +886,7 @@
       "status": "done",
       "priority": 61,
       "pr": "[simulator-realism] Simulate repository installation lookup",
-      "evidence": "1200/1200 listed synthetic repositories resolve to the same installation; a withdrawn repository returns 404 while its metadata remains. No ",
+      "evidence": "1200/1200 listed synthetic repositories resolve to the same installation; a with",
       "run_id": "48248525886",
       "outcome": "proposed"
     },
@@ -960,24 +910,7 @@
       "evidence": "Observed 6.59/12.39 vs 1.52/11.66 generated (n=23) for successful agent-phase requests; workflow mapping still unresolved.",
       "blocked_by": "session-proxy-aic-cohorts",
       "pr": null,
-      "run_id": "49354612938",
-      "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "credits": {
-            "sample_size": 22,
-            "observed": [
-              4.221,
-              17.308
-            ],
-            "simulator": [
-              1.5196,
-              11.659500000000001
-            ]
-          }
-        }
-      }
+      "run_id": "49354612938"
     },
     {
       "id": "session-output-token-marginal-workload-mix",
@@ -988,24 +921,7 @@
       "evidence": "Observed 66,184/98,609 vs 26,944/92,051 generated (n=23); separate workload mix from output rate.",
       "blocked_by": "proxy-session-latency-cohorts",
       "pr": null,
-      "run_id": "49354612938",
-      "latest_comparison": {
-        "run_id": "49633919511",
-        "sample_size": 22,
-        "p50_p95": {
-          "output tokens": {
-            "sample_size": 22,
-            "observed": [
-              54927,
-              112180
-            ],
-            "simulator": [
-              26944,
-              92051
-            ]
-          }
-        }
-      }
+      "run_id": "49354612938"
     },
     {
       "id": "git-tree-refs",
@@ -1023,8 +939,8 @@
       "title": "Place successful root sessions within the Actions run clock",
       "status": "done",
       "priority": 79,
-      "evidence": "20 matched successful Copilot attempts, pooled across two anonymous workflows. Fitted pre-session share p50/p95 501/549 per mille; synthetic",
-      "pr": "[simulator-realism] Place successful root sessions within the Actions run clock",
+      "evidence": "20 matched successful Copilot attempts, pooled across two anonymous workflows. F",
+      "pr": "[simulator-realism] Place successful root sessions within the Actions ",
       "run_id": "48520169339",
       "outcome": "proposed"
     },
@@ -1034,7 +950,7 @@
       "title": "Simulate an applied safe-output receipt archive",
       "status": "done",
       "priority": 84,
-      "evidence": "Receipts reuse exact synthetic UAS/REST issue or PR identities. Fixed 4,000-run cohort (1,991 successful) measured zero receipts before and ",
+      "evidence": "Receipts reuse exact synthetic UAS/REST issue or PR identities. Fixed 4,000-run ",
       "run_id": "48516062685",
       "pr": "[simulator-realism] Simulate applied safe-output receipt archives",
       "outcome": "proposed"
@@ -1054,8 +970,8 @@
       "title": "Calibrate the successful workflow run completion tail",
       "status": "done",
       "priority": 81,
-      "evidence": "Mixture of 24 early and 35 disjoint later matched successful attempts: remainder p95 711 s, simulated 500 s before and 704 s after; root ses",
-      "pr": "[simulator-realism] Calibrate the successful workflow run completion tail",
+      "evidence": "Mixture of 24 early and 35 disjoint later matched successful attempts: remainder",
+      "pr": "[simulator-realism] Calibrate the successful workflow run completion t",
       "run_id": "48415140554"
     },
     {
@@ -1064,7 +980,7 @@
       "title": "Align exact workflow attempt GET errors and ETags with historical run detail",
       "status": "done",
       "priority": 71,
-      "evidence": "Exact-attempt fallback replaced by the shared run-detail handler: scoped 404/405, matching ETag and 304, 8000 seeded responses retain payloa",
+      "evidence": "Exact-attempt fallback replaced by the shared run-detail handler: scoped 404/405",
       "pr": "[simulator-realism] Align exact workflow attempt reads with run detail",
       "run_id": "48430874814",
       "outcome": "proposed"
@@ -1095,8 +1011,8 @@
       "title": "Calibrate shell tool labels in synthetic UAS traces",
       "status": "done",
       "priority": 98,
-      "evidence": "25 matched successes, 359 of 660 paired root tools shell-classified. Observed shell count p50/p95 14/25.4; synthetic 0/0 before and 12/25 af",
-      "pr": "[simulator-realism] Calibrate shell tool labels in synthetic UAS traces",
+      "evidence": "25 matched successes, 359 of 660 paired root tools shell-classified. Observed sh",
+      "pr": "[simulator-realism] Calibrate shell tool labels in synthetic UAS trace",
       "run_id": "48443735443",
       "outcome": "proposed"
     },
@@ -1106,9 +1022,9 @@
       "title": "Refit the successful run completion tail with newer evidence",
       "status": "done",
       "priority": 73,
-      "evidence": "Added 21 matches to two older disjoint window fits (aggregate n=80). Remainder p95: 532 s newest sample, 710 s baseline, 675 s proposal; 21-",
+      "evidence": "Added 21 matches to two older disjoint window fits (aggregate n=80). Remainder p",
       "run_id": "48506452994",
-      "pr": "[simulator-realism] Refit the successful run completion tail with newer evidence",
+      "pr": "[simulator-realism] Refit the successful run completion tail with newe",
       "outcome": "proposed"
     },
     {
@@ -1117,8 +1033,8 @@
       "title": "Simulate recoverable shell tool failures in successful runs",
       "status": "done",
       "priority": 88,
-      "evidence": "23 matched success attempts, 340 paired root shell calls. Synthetic p95 failures per session was 0 vs observed 2. Proposed capped zero-infla",
-      "pr": "[simulator-realism] Simulate recoverable shell tool failures in successful runs",
+      "evidence": "23 matched success attempts, 340 paired root shell calls. Synthetic p95 failures",
+      "pr": "[simulator-realism] Simulate recoverable shell tool failures in succes",
       "outcome": "proposed",
       "run_id": "48460808722"
     },
@@ -1161,8 +1077,8 @@
       "title": "Calibrate file-read labels in synthetic Copilot sessions",
       "status": "done",
       "priority": 80,
-      "evidence": "Before p50/p95 0/0; after 2/13 at the existing synthetic opportunity mix, matching the retained fitted p50/p95. Retained 18-attempt fit comp",
-      "pr": "[simulator-realism] Calibrate file-read labels in synthetic Copilot sessions",
+      "evidence": "Before p50/p95 0/0; after 2/13 at the existing synthetic opportunity mix, matchi",
+      "pr": "[simulator-realism] Calibrate file-read labels in synthetic Copilot se",
       "run_id": "48599684071",
       "outcome": "proposed"
     },
@@ -1172,7 +1088,7 @@
       "title": "Calibrate non-shell local tool capacity across workload cohorts",
       "status": "done",
       "priority": 78,
-      "evidence": "26 successful sessions in two anonymous workflow cohorts; observed p50/p95 8/34, synthetic 7/19 -> 7/30. Earlier diagnostic window retained ",
+      "evidence": "26 successful sessions in two anonymous workflow cohorts; observed p50/p95 8/34,",
       "pr": "Calibrate the non-shell local tool-call tail in historical UAS traces",
       "run_id": "48707141212",
       "outcome": "proposed"
@@ -1183,8 +1099,8 @@
       "title": "Calibrate file-read labels for small synthetic sessions",
       "status": "done",
       "priority": 77,
-      "evidence": "22 fitted attempts: slot-matched KS 0.1158 → 0.0623; conditional count likelihood improved in both held-out workflow cohorts. Simulated over",
-      "pr": "[simulator-realism] Calibrate file-read labels for small synthetic sessions",
+      "evidence": "22 fitted attempts: slot-matched KS 0.1158 → 0.0623; conditional count likelihoo",
+      "pr": "[simulator-realism] Calibrate file-read labels for small synthetic ses",
       "run_id": "50126484717",
       "outcome": "proposed"
     },
@@ -1201,7 +1117,7 @@
     {
       "id": "run-artifacts-rerun-attribution",
       "title": "Simulate artifact list attribution across run attempts",
-      "evidence": "Opt-in failed attempt 1 retains its usage; cancelled attempt 2 publishes none. Exact attempts share run ID and revision. Both native trace a",
+      "evidence": "Opt-in failed attempt 1 retains its usage; cancelled attempt 2 publishes none. E",
       "kind": "api-surface",
       "status": "done",
       "priority": 75,
@@ -1217,22 +1133,6 @@
       "status": "blocked",
       "priority": 84,
       "run_id": "50114227868",
-      "latest_comparison": {
-        "run_id": "50114227868",
-        "sample_size": 40,
-        "observed_inclusive_ms": [
-          1331,
-          104965
-        ],
-        "observed_exclusive_ms": [
-          1137,
-          104594
-        ],
-        "unweighted_simulator_ms": [
-          2433,
-          195184
-        ]
-      },
       "evidence": "Fresh paired time is shorter than the unweighted simulated mix. Need matched workload/overlap strata; fitting wall time in isolation chan..."
     },
     {
@@ -1244,28 +1144,6 @@
       "priority": 81,
       "blocked_by": "agent-request-tail-cohorts",
       "run_id": "49354612938",
-      "latest_comparison": {
-        "run_id": "48936821575",
-        "sample_size": 41,
-        "source": {
-          "p5": 5,
-          "p25": 11,
-          "p50": 17,
-          "p75": 24,
-          "p95": 35
-        },
-        "simulator": {
-          "p5": 4,
-          "p25": 8,
-          "p50": 11,
-          "p75": 16,
-          "p95": 25
-        },
-        "relative_deviation": {
-          "p50": -0.3529,
-          "p95": -0.2857
-        }
-      },
       "evidence": "Observed 14/30 vs 11/25 generated (n=23); residual p50 gap remains coupled to request workload."
     },
     {
@@ -1274,8 +1152,8 @@
       "title": "List artifacts from multiple producing attempts of the same Actions run",
       "status": "done",
       "priority": 73,
-      "evidence": "Opt-in fixture lists two same-name usage ZIPs from one run with distinct IDs, upload clocks and retention. Native HTTP and in-process collec",
-      "pr": "[simulator-realism] Simulate usage artifacts from two attempts of one run",
+      "evidence": "Opt-in fixture lists two same-name usage ZIPs from one run with distinct IDs, up",
+      "pr": "[simulator-realism] Simulate usage artifacts from two attempts of one ",
       "run_id": "48994657455",
       "outcome": "proposed"
     },
@@ -1287,19 +1165,7 @@
       "priority": 85,
       "evidence": "9–16 requests: fresh matched p50/p95 20/37 vs 27/45 (n=19), but older 25/41 (n=8). Pure and shrunk count refits broke the existing non-sh...",
       "run_id": "50114227868",
-      "pr": null,
-      "latest_comparison": {
-        "run_id": "50114227868",
-        "sample_size": 19,
-        "observed": [
-          20,
-          37
-        ],
-        "before": [
-          27,
-          45
-        ]
-      }
+      "pr": null
     },
     {
       "id": "short-root-tool-count",
@@ -1307,8 +1173,8 @@
       "title": "Calibrate paired root tool counts in short UAS loops",
       "status": "done",
       "priority": 85,
-      "evidence": "Five successful Copilot v1 attempts with 5–8 requests and <=1 s root tool time. Paired counts p50/p95 7/12 observed, 12/36 before, 7/12 afte",
-      "pr": "[simulator-realism] Calibrate paired root tool counts in short UAS loops",
+      "evidence": "Five successful Copilot v1 attempts with 5–8 requests and <=1 s root tool time. ",
+      "pr": "[simulator-realism] Calibrate paired root tool counts in short UAS loo",
       "run_id": "49354612938",
       "outcome": "proposed"
     },
@@ -1318,8 +1184,8 @@
       "title": "Calibrate synthetic UAS cache-read tokens by request order",
       "status": "done",
       "priority": 89,
-      "evidence": "423 successful later requests over 22 attempts. Cache-read p50/p95 improved from 13,475/55,757 to 40,968/67,317 vs 42,937/68,915; normalized",
-      "pr": "[simulator-realism] Calibrate synthetic UAS cache-read tokens by request order",
+      "evidence": "423 successful later requests over 22 attempts. Cache-read p50/p95 improved from",
+      "pr": "[simulator-realism] Calibrate synthetic UAS cache-read tokens by reque",
       "run_id": "49633919511",
       "outcome": "proposed"
     },
@@ -1329,7 +1195,7 @@
       "title": "Calibrate fresh input tokens without changing clocks or AIC",
       "status": "done",
       "priority": 86,
-      "evidence": "475 requests from 26 successful attempts. First-request p50/p95 3223/3237 observed vs 3225/3242 after; later p95 495 observed vs 540 after; ",
+      "evidence": "475 requests from 26 successful attempts. First-request p50/p95 3223/3237 observ",
       "pr": "[simulator-realism] Calibrate synthetic UAS fresh input tokens",
       "run_id": "49652425623",
       "outcome": "proposed"
@@ -1340,7 +1206,7 @@
       "title": "Fit cache-write token counts by request ordinal",
       "status": "done",
       "priority": 85,
-      "evidence": "Dec 17: 449 proxy requests in 20 successful Copilot attempts. First p50/p95 17,956/30,450 observed, 9,984/15,371 before, 17,960/30,450 after",
+      "evidence": "Dec 17: 449 proxy requests in 20 successful Copilot attempts. First p50/p95 17,9",
       "pr": "[simulator-realism] Calibrate synthetic UAS cache-write tokens",
       "run_id": "50015449325",
       "outcome": "proposed"
@@ -1351,8 +1217,8 @@
       "title": "Model first-request cache warmth separately",
       "status": "done",
       "priority": 76,
-      "evidence": "Three disjoint cohorts: 53/82 warm first requests; latest 31/40. Synthetic warm share 0% → 65.45%; latest p50/p95 7,501/12,496 vs 7,500/12,5",
-      "pr": "[simulator-realism] Calibrate first-request cache warmth in historical sessions",
+      "evidence": "Three disjoint cohorts: 53/82 warm first requests; latest 31/40. Synthetic warm ",
+      "pr": "[simulator-realism] Calibrate first-request cache warmth in historical",
       "run_id": "50114227868"
     },
     {
@@ -1411,8 +1277,8 @@
       "title": "Recalibrate warm second-request cache writes in historical UAS traces",
       "status": "done",
       "priority": 73,
-      "evidence": "Warm ordinal-two p50 was 22% low in the fresh 30-attempt cohort; both workflow cohorts had a median near 8,000. Pooled p50/p95: 7,278/9,990;",
-      "pr": "[simulator-realism] Recalibrate warm second-request cache writes in historical UAS traces",
+      "evidence": "Warm ordinal-two p50 was 22% low in the fresh 30-attempt cohort; both workflow c",
+      "pr": "[simulator-realism] Recalibrate warm second-request cache writes in hi",
       "run_id": "50228647684",
       "outcome": "proposed"
     },
@@ -1422,7 +1288,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/branches",
       "status": "done",
       "priority": 50,
-      "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-branch ref detail, not branch list pagination.",
+      "evidence": "Inventory access check uses per_page=1; fixture Git refs only serve the default-",
       "pr": "[simulator-realism] Simulate the repository branch list",
       "run_id": "50685435290",
       "outcome": "proposed"
@@ -1442,8 +1308,8 @@
       "title": "Fit firewall-denied egress per synthetic agent session",
       "status": "done",
       "priority": 80,
-      "evidence": "29 sessions; 6 with denials (0/23 at <=19 requests, 6/6 at >=22). Before: 29% of short sessions and 68% of long had denials; after 2%/99%...",
-      "pr": "[simulator-realism] Fit firewall-denied egress per synthetic agent session",
+      "evidence": "29 sessions; 6 with denials (0/23 at <=19 requests, 6/6 at >=22). Before: 29% of",
+      "pr": "[simulator-realism] Fit firewall-denied egress per synthetic agent ses",
       "run_id": "50425513248",
       "outcome": "proposed"
     },
@@ -1462,8 +1328,8 @@
       "title": "Simulate GitHub API rate-limit events in historical UAS traces",
       "status": "done",
       "priority": 88,
-      "evidence": "37 mined attempts, 1,826 events; events/session p50/p95 42/43 observed, 0/0 before, 42/43 after. First call after run start p50 69.1 s (2...",
-      "pr": "[simulator-realism] Mirror GitHub API accounting into UAS and anchor it to the run timeline",
+      "evidence": "37 mined attempts, 1,826 events; events/session p50/p95 42/43 observed, 0/0 befo",
+      "pr": "[simulator-realism] Mirror GitHub API accounting into UAS and anchor i",
       "run_id": "50656804479",
       "outcome": "proposed"
     },
@@ -1473,8 +1339,8 @@
       "title": "Ship github_rate_limits.jsonl in synthetic usage artifacts so githubApiCalls is populated",
       "status": "done",
       "priority": 60,
-      "evidence": "30 attempts: response_headers rows p5/p25/p50/p75/p95 6/6/11/12/18 observed; before no member (githubApiCalls null), after 6/6/11/12/18. ...",
-      "pr": "[simulator-realism] Ship GitHub API accounting in synthetic usage artifacts",
+      "evidence": "30 attempts: response_headers rows p5/p25/p50/p75/p95 6/6/11/12/18 observed; bef",
+      "pr": "[simulator-realism] Ship GitHub API accounting in synthetic usage arti",
       "run_id": "50514225694",
       "outcome": "proposed"
     },
@@ -1490,11 +1356,12 @@
       "id": "attempt-job-chain",
       "kind": "realism",
       "title": "Simulate the fitted gh-aw attempt job chain",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 90,
-      "evidence": "41 successful attempts of 4 gh-aw workflows, 2026-12-20: topologies 15 base / 21 evals / 5 prefilter+evals; simulator listed one zero-len... Run 50775350935: no pull request or code on main (history_jobs.go still models only the agent job); re-propose.",
-      "pr": null,
-      "run_id": "50694804545"
+      "evidence": "81 attempts (41 on 2026-12-20 + 40 job inventories on 2026-12-21..22): topologies 28 base/35 evals/18 prefilter; non-agent job duration quantile tables; chain spans existing run windows. Draws within 8% of tables; windows unchanged (143/220 s p50).",
+      "pr": "[simulator-realism] Simulate the fitted gh-aw attempt job chain",
+      "run_id": "50944945523",
+      "outcome": "proposed"
     },
     {
       "id": "attempt-job-steps",
@@ -1502,7 +1369,7 @@
       "title": "Add runner step inventories to simulated attempt jobs",
       "status": "done",
       "priority": 60,
-      "evidence": "43 completed Copilot agent jobs, 2026-12-21; steps 61/63 per job, pre-agent setup p50/p95 78/96 s sim 78/94 s, post 11/14 s sim 10/14 s; KS<=0.11.",
+      "evidence": "43 completed Copilot agent jobs, 2026-12-21; steps 61/63 per job, pre-agent setu",
       "pr": "[simulator-realism] Simulate runner step inventories in attempt jobs",
       "run_id": "50775350935",
       "outcome": "proposed"
@@ -1540,8 +1407,8 @@
       "title": "Refit the usage-artifact graphql baseline to the narrow observed distribution",
       "status": "done",
       "priority": 60,
-      "evidence": "Artifact lognormal gave p50/p95 151/1685 vs observed 148/353 (n=89); now 147/352 with unchanged draw count, sharing the /rate_limit table.",
-      "pr": "[simulator-realism] Refit the GraphQL quota baseline in usage artifacts",
+      "evidence": "Artifact lognormal gave p50/p95 151/1685 vs observed 148/353 (n=89); now 147/352",
+      "pr": "[simulator-realism] Refit the GraphQL quota baseline in usage artifact",
       "run_id": "50751885220",
       "outcome": "proposed"
     },
@@ -1579,6 +1446,24 @@
       "status": "todo",
       "priority": 42,
       "evidence": "About 2% of successful simulated runs publish an issue almost immediately and leave no room for setup before the session; they keep an unmodeled step list.",
+      "pr": null
+    },
+    {
+      "id": "job-chain-window-fit",
+      "kind": "realism",
+      "title": "Reconcile run-to-agent and agent-to-end windows with job-chain durations",
+      "status": "todo",
+      "priority": 62,
+      "evidence": "Chain scaled to existing windows inflates pre_activation/activation p50 ~30% (29/93 s vs 22/70 pooled): simulated run-start-to-agent window p50 143 s vs ~100 s natural chain; ~4% of successful attempts have windows too short and stay agent-only. Needs topology-conditioned window refit.",
+      "pr": null
+    },
+    {
+      "id": "job-chain-steps",
+      "kind": "api-surface",
+      "title": "Add runner step inventories to non-agent jobs",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Non-agent jobs list no steps; real pre_activation has Set up job / Checkout actions folder / Setup Scripts / checks / post steps.",
       "pr": null
     }
   ]
