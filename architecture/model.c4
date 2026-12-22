@@ -61,7 +61,7 @@ model {
       technology "YAML"
     }
     sharedControl = component "Shared control and admission" {
-      description "Loads policy, verifies workflow identity, checks API capacity, and resolves the effective run envelope."
+      description "Loads policy, verifies workflow identity and orchestrator selection provenance, checks API capacity, and resolves the effective run envelope."
       technology "gh-aw import, Node.js"
       link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/control.md
     }
@@ -278,6 +278,9 @@ model {
   control.directOperation -> control.authority "re-resolves exact-revision policy"
   control.sharedControl -> control.policy "loads at exact workflow SHA"
   control.sharedControl -> control.authority "resolves envelope"
+  control.sharedControl -> ghaw "verifies orchestrator run and precompute artifact" {
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operation-execution
+  }
   control.orchestrator -[dispatch]-> control.worker "one run per selected target"
   control.orchestrator -> targetRepo "discovers and ranks (read-only)"
   control.worker -> targetRepo "analyzes dispatched target (read-only)"

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { inventoryApi } from "../helpers/inventory-api.mjs";
-import { controlPolicy, root } from "../helpers/control-precompute.mjs";
+import { controlPolicy, olderOrchestratorEvidence, root, workerDispatchEvidence } from "../helpers/control-precompute.mjs";
 import { condition, interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import { credentialFailure, inventoryScope, readProfile, verifyCredentials, withInventoryCredentials } from "../../.github/workflows/shared/inventory-credentials.mjs";
 import { main } from "../../.github/workflows/shared/control.mjs";
@@ -96,7 +96,7 @@ async function scenario({
       GITHUB_ACTIONS: "true", GITHUB_REPOSITORY: "acme/control",
       GITHUB_SERVER_URL: "https://github.com", GITHUB_WORKFLOW_SHA: api.sha,
       GITHUB_EVENT_NAME: eventName, GITHUB_ACTOR: "developer", GITHUB_TRIGGERING_ACTOR: "developer",
-      GITHUB_WORKFLOW_REF: `acme/control/.github/workflows/${workflow === "__none__" ? "dependabot" : workflow}.lock.yml@refs/heads/main`,
+      GITHUB_WORKFLOW_REF: `acme/control/.github/workflows/${workflow === "__none__" ? role === "worker" ? "dependabot-update-planner" : "dependabot" : workflow}.lock.yml@refs/heads/main`,
       GITHUB_RUN_ID: "123", GITHUB_RUN_ATTEMPT: "1",
       GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, RUNNER_TEMP: directory,
       CAO_CAMPAIGN: campaign, CAO_WORKFLOW: workflow, CAO_ROLE: role, CAO_WORKER: role === "worker" ? "update-planner" : "",
@@ -156,6 +156,122 @@ test("actual github-script uses target-scoped inventory tokens and control-only 
   assert.ok(source.filter(call => call.path.includes("/contents/")).every(call => call.query.ref === "1".repeat(40)));
   assert.ok(source.filter(call => call.path.endsWith("/actions/workflows")).every(call => call.token === "workflow-token"));
   assert.equal(result.calls.find(call => call.path === "/repos/acme/private-a").token, "inventory-1");
+  assert.deepEqual(result.precompute.dispatch_source, {
+    run_id: "123", run_attempt: "1",
+    workflow_ref: "acme/control/.github/workflows/dependabot.lock.yml@refs/heads/main",
+  });
+});
+
+test("worker admission and precompute verify run-bound selection with the job token only", async () => {
+  const result = await scenario({ role: "worker" });
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
+  const calls = result.calls.filter(call => /\/actions\/(runs|artifacts)\//.test(call.path));
+  assert.equal(calls.length, 6, "admission and precompute independently verify provenance");
+  assert.ok(calls.every(call => call.token === "workflow-token"));
+  const debug = await scenario({ role: "worker", requestedMode: "debug" });
+  assert.equal(debug.admission.authorized, true);
+  assert.ok(!debug.calls.some(call => /\/actions\/(runs|artifacts)\//.test(call.path)));
+  const dispatchEvidence = workerDispatchEvidence();
+  const changed = await scenario({
+    role: "worker", api: { dispatchEvidence },
+    mutateHandoff() { dispatchEvidence.run.head_sha = "2".repeat(40); },
+  });
+  assert.equal(changed.admission.authorized, true);
+  assert.equal(changed.precompute.activation_ready, false);
+  assert.match(changed.precompute.repo_error, /worker dispatch provenance/);
+  assert.match(changed.output, /authorized=false/);
+});
+
+for (const [name, mutate] of [
+  ["wrong campaign workflow", evidence => { evidence.run.path = ".github/workflows/other.lock.yml"; }],
+  ["different run", evidence => { evidence.run.id = 999; }],
+  ["different attempt", evidence => { evidence.run.run_attempt = 2; }],
+  ["different repository", evidence => { evidence.run.repository.full_name = "other/control"; }],
+  ["orchestrator SHA without matching artifact", evidence => { evidence.run.head_sha = "2".repeat(40); }],
+  ["missing artifact", evidence => { evidence.artifacts = { total_count: 0, artifacts: [] }; }],
+  ["ambiguous artifacts", evidence => { evidence.artifacts.total_count = 2; }],
+  ["expired artifact", evidence => { evidence.artifacts.artifacts[0].expired = true; }],
+  ["artifact from another run", evidence => { evidence.artifacts.artifacts[0].workflow_run.id = 999; }],
+  ["artifact from another SHA", evidence => { evidence.artifacts.artifacts[0].workflow_run.head_sha = "2".repeat(40); }],
+  ["unbound artifact", evidence => { delete evidence.precompute.dispatch_source; }],
+  ["replayed attempt artifact", evidence => { evidence.precompute.dispatch_source.run_attempt = "2"; }],
+  ["unready selection", evidence => { evidence.precompute.activation_ready = false; }],
+  ["denied selection", evidence => { evidence.precompute.authorized = false; }],
+  ["wrong artifact campaign", evidence => { evidence.precompute.campaign = "other"; }],
+  ["wrong artifact policy", evidence => { evidence.precompute.policy_source.sha = "2".repeat(40); }],
+  ["zero dispatch capacity", evidence => { evidence.precompute.effective_max_repos = 0; }],
+  ["unselected target", evidence => { evidence.precompute.candidate_repositories = []; }],
+  ["ineligible worker", evidence => { evidence.precompute.worker_workflows[0].eligible = false; }],
+  ["wrong worker", evidence => { evidence.precompute.worker_workflows[0].worker = "other"; }],
+  ["wrong worker workflow", evidence => { evidence.precompute.worker_workflows[0].path = ".github/workflows/other.lock.yml"; }],
+  ["wider target mode", evidence => { evidence.precompute.candidate_repositories.forEach(candidate => { candidate.safe_output_mode = "review"; }); }],
+  ["wider worker mode", evidence => { evidence.precompute.worker_workflows[0].max_mode = "review"; }],
+]) {
+  test(`worker admission denies dispatch provenance with ${name}`, async () => {
+    const dispatchEvidence = workerDispatchEvidence();
+    mutate(dispatchEvidence);
+    const result = await scenario({ role: "worker", api: { dispatchEvidence } });
+    assert.equal(result.admission.authorized, false);
+    assert.match(result.admission.reason, /worker dispatch provenance/);
+    assert.equal(result.admission.failed_check, "Dispatch provenance");
+    assert.equal(result.precompute, null);
+    assert.equal(result.minted.length, 0);
+    assert.doesNotMatch(JSON.stringify(result.admission), /never-disclose/);
+  });
+}
+
+test("worker admission accepts an orchestrator revision behind the worker when governing files are unchanged", async () => {
+  const result = await scenario({ role: "worker", api: { dispatchEvidence: olderOrchestratorEvidence() } });
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
+  assert.equal(result.calls.filter(call => call.path.startsWith("/repos/acme/control/compare/")).length, 2);
+});
+
+for (const [name, evidence] of [
+  ["changed policy", () => olderOrchestratorEvidence([{ filename: ".github/workflows/cao.json" }])],
+  ["changed worker workflow", () => olderOrchestratorEvidence([{ filename: ".github/workflows/dependabot-update-planner.lock.yml" }])],
+  ["changed shared control", () => olderOrchestratorEvidence([{ filename: ".github/workflows/shared/control.mjs" }])],
+  ["renamed shared control", () => olderOrchestratorEvidence([{ filename: "moved.mjs", previous_filename: ".github/workflows/shared/policy.mjs" }])],
+  ["truncated comparison", () => olderOrchestratorEvidence(Array.from({ length: 300 }, (_, index) => ({ filename: `docs/${index}.md` })))],
+  ["diverged revision", () => olderOrchestratorEvidence(undefined, { status: "diverged" })],
+  ["worker behind orchestrator", () => olderOrchestratorEvidence(undefined, { status: "behind" })],
+  ["foreign merge base", () => olderOrchestratorEvidence(undefined, { merge_base_commit: { sha: "3".repeat(40) } })],
+  ["unavailable comparison", () => { const value = olderOrchestratorEvidence(); delete value.comparison; return value; }],
+]) {
+  test(`worker admission denies an older orchestrator revision with ${name}`, async () => {
+    const result = await scenario({ role: "worker", api: { dispatchEvidence: evidence() } });
+    assert.equal(result.admission.authorized, false);
+    assert.match(result.admission.reason, /worker dispatch provenance/);
+    assert.equal(result.admission.failed_check, "Dispatch provenance");
+  });
+}
+
+for (const dispatchFailure of ["run", "artifacts", "archive", "malformed-archive"]) {
+  test(`worker admission fails closed when dispatcher ${dispatchFailure} is unavailable`, async () => {
+    const result = await scenario({ role: "worker", api: { dispatchFailure } });
+    assert.equal(result.admission.authorized, false);
+    assert.match(result.admission.reason, /worker dispatch provenance/);
+  });
+}
+
+test("worker mode can narrow a live selection or use an explicit per-target live override", async () => {
+  const review = await scenario({ role: "worker", requestedMode: "review", outputRepository: "acme/control" });
+  assert.equal(review.admission.authorized, true);
+  assert.equal(review.precompute.safe_output_mode, "review");
+  const dispatchEvidence = workerDispatchEvidence();
+  dispatchEvidence.precompute.safe_output_mode = "review";
+  const liveOverride = await scenario({ role: "worker", api: { dispatchEvidence } });
+  assert.equal(liveOverride.admission.authorized, true, "candidate mode includes the reviewed target override");
+});
+
+test("artifact redirects do not forward the workflow token to signed download storage", async () => {
+  const result = await scenario({ role: "worker", api: { dispatchRedirect: true } });
+  assert.equal(result.admission.authorized, true);
+  assert.equal(result.precompute.authorized, true);
+  const downloads = result.calls.filter(call => call.path === "/signed-precompute");
+  assert.equal(downloads.length, 2);
+  assert.ok(downloads.every(call => call.token === ""));
 });
 
 test("scheduled exact fleet excludes the control repository before token minting", async () => {

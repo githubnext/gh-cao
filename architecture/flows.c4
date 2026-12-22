@@ -44,11 +44,14 @@ views {
   dynamic view flowWorker {
     title "Flows / Detail: one-target worker"
     description "Each worker is an independent, single-target enforcement point."
-    link https://github.com/githubnext/gh-cao/blob/main/specs/control-architecture.md
+    link https://github.com/githubnext/gh-cao/blob/main/ARCHITECTURE.md#operation-execution
 
     control.worker -> control.sharedControl "revalidate envelope"
     control.sharedControl -> control.policy "reload policy at exact SHA"
     control.sharedControl -> control.authority "recheck scope and mode ceilings"
+    control.sharedControl -> ghaw "verify orchestrator run and precompute selection" {
+      notes "Admission and precompute require the same campaign workflow and attempt at an unchanged governing revision, an unexpired pre-agent artifact, an eligible worker and a selected target with no mode escalation. Manual staged debug is separately authorized."
+    }
     control.worker -> targetRepo "analyze only the dispatched target" {
       notes "Redirected, archived, disabled, or incompletely observed repositories block execution."
     }

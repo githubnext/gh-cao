@@ -524,7 +524,7 @@ test("CAO admission authorizes a declared campaign before activation", () => {
   assert.match(summary, /- ✅ Runtime revision — The control and policy modules/);
   assert.match(summary, /- ✅ Run limits — Any supplied `max_repos`/);
   assert.equal((summary.match(/<details>/g) ?? []).length, 1);
-  assert.equal((summary.match(/^- ✅ /gm) ?? []).length, 10);
+  assert.equal((summary.match(/^- ✅ /gm) ?? []).length, 11);
   assert.equal(admission.schema_version, 1);
   assert.equal(admission.authorized, true);
   assert.equal(admission.reason, "authorized");

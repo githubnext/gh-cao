@@ -207,9 +207,32 @@ for launch commands, staging behavior, and the local-origin limitation.
 
 `workflow_dispatch` authenticates the caller as the GitHub App bot that holds the write-App credential. Allowlisting that bot preserves safe-output worker dispatches, but its login alone is not cryptographic proof of a particular orchestrator run, App installation, or dispatch envelope: a holder of the same App credential can submit equivalent workflow-dispatch inputs directly.
 
-CAO therefore treats the write-App credential, its control-repository secret, and its selected installations as part of the trusted control-plane boundary. A worker independently fails closed unless the policy at its exact workflow SHA declares its campaign and worker, keeps both enabled, accepts the requested mode and output route, and accepts the target owner and any exact repository allowlist. The target repository cannot widen, narrow, or veto this authority through its own files. These checks prevent a dispatch from widening policy, campaign, target, or mode, even when the caller has the allowlisted bot identity.
+For non-debug dispatched campaign workers, admission and precompute also verify the
+dispatch against the control repository's Actions run and its
+`cao-control-precompute` artifact. They require the matching campaign run and
+attempt, one unexpired artifact bound to that run and commit whose contents
+bind the attempt and record an authorized and ready selection at the same
+policy revision, an eligible worker, and the target among that selection's
+candidates. The worker's revision must equal the orchestrator's or compare as
+ahead with the orchestrator as merge base and no changes to the policy, worker
+workflow, or shared control. Comparisons with 300 or more changed files are
+treated as truncated. The requested mode cannot exceed the selected candidate
+or worker ceiling. Unavailable, mismatched, ambiguous, expired, divergent,
+behind, or truncated revision evidence fails closed. These checks establish
+that the request matches the recorded deterministic selection; the worker
+still independently resolves current policy and the target repository cannot
+authorize itself.
 
-The correlation ID and control-plane run URL provide audit linkage only; they are dispatch inputs and cannot establish provenance by themselves. A deployment that requires proof that *only* a particular orchestrator run issued a worker dispatch needs a signed, replay-resistant envelope generated outside the agent-visible dispatch inputs (or a GitHub-provided source-run attestation). Do not treat the App login, installation access, or a matching run URL as a substitute for that stronger guarantee.
+The correlation ID and control-plane run URL are dispatch inputs, not proof by
+themselves; CAO checks them against the run and artifact rather than trusting
+their values. That check does not cryptographically attest who issued the
+dispatch, provide a signed replay-resistant delegation, or guarantee
+exactly-once dispatch. A deployment that requires proof that *only* a
+particular orchestrator run issued a worker dispatch needs a signed,
+replay-resistant envelope generated outside the agent-visible dispatch inputs
+(or a GitHub-provided source-run attestation). Do not treat the App login,
+installation access, or a matching run URL as a substitute for that stronger
+guarantee.
 
 ## What Precompute Gates
 
