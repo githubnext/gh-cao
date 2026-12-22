@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-high-threat-detection-failed-insights-vs-runs",
+  "area": "audit-events",
+  "task": "Open the high Threat Detection Job Failed audit event, read observations-by-status on Insights, then open the Runs tab and compare the Related runs count and run links",
+  "persona": "Security responder triaging a high-severity audit finding back to the runs that produced it",
+  "expected": "Insights shows 2 high observations; Related runs lists the same 2 runs with working run links",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-high-severity-threat-detection-job-failed",
+    "path": "direct-hash-route-insights-to-runs-tab",
+    "data_condition": "high-severity-two-observations"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-critical-security-threat-insights-vs-runs",
+  "status": "active",
+  "created_run_id": "50994574533",
+  "runs": [
+    {
+      "run_id": "50994574533",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-07-15-00",
+      "outcome": "pass",
+      "note": "Insights 2 high = Related runs 2 (runs 38, 49 match direct audits source); no error spans or error logs; only extension/update 404 console noise."
+    }
+  ]
+}

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "evals-answer-distribution-window-narrow-matches-source",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50125630248",
   "runs": [
     {
@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-17-18-50-00",
       "outcome": "pass",
       "note": "Shares at all four windows match source recomputation; scrollWidth 390; no error spans."
+    },
+    {
+      "run_id": "50994574533",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-07-15-00",
+      "outcome": "pass",
+      "note": "Retired to keep library at 150 active: pass, dimensions covered by another active scenario."
     }
   ]
 }

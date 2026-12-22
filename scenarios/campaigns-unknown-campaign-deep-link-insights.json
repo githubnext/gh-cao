@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "campaigns-insights-drilldown-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49845756258",
   "runs": [
     {
@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-19-05-55-00",
       "outcome": "pass",
       "note": "Replay: fix held; unknown campaign shows honest partial-empty state, no aria-busy; invalid slash id shows select-a-campaign; no error spans."
+    },
+    {
+      "run_id": "50994574533",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-07-15-00",
+      "outcome": "pass",
+      "note": "Retired to keep library at 150 active: pass, dimensions covered by another active scenario."
     }
   ]
 }
