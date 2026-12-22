@@ -2,6 +2,7 @@ package simulator
 
 import (
 	"math/rand/v2"
+	"slices"
 	"time"
 )
 
@@ -40,4 +41,46 @@ func historyIssueWorkflowRank(elapsed time.Duration) float64 {
 		}
 	}
 	return 1
+}
+
+// Time from a create_issue delivery to the end of the safe_outputs job that
+// made it (p0/p5/p25/p50/p75/p95/p100, ms). Sixteen successful deliveries from
+// one public gh-aw upstream, 2026-12-21 to 2026-12-22 UTC, all landed inside
+// their safe_outputs job window, between 2.4 and 5.7 s before it ended. Job
+// clocks are truncated to whole seconds, so the observed tails are shortened by
+// half a second on average; the table adds that back, and the API truncation
+// restores the observed values.
+var historyIssueSafeOutputsTailMs = [7]int{2850, 3000, 3300, 4300, 5100, 6000, 6200}
+
+// historyAnchoredIssueTime places the issue delivery inside the safe_outputs
+// job of the attempt chain, as a real create_issue is created by that job. A
+// run with no modeled chain (an agent-only attempt) keeps the provisional
+// delivery clock, which has no job to anchor to.
+func historyAnchoredIssueTime(run HistoricalRun, seed int64, timing historySessionTiming) time.Time {
+	if timing.issue.IsZero() {
+		return timing.issue
+	}
+	window, ok := historyAgentJobWindow(run, seed)
+	if !ok {
+		return timing.issue
+	}
+	chain, ok := historyAttemptChain(run, seed, window)
+	if !ok {
+		return timing.issue
+	}
+	i := slices.IndexFunc(chain, func(job historyChainJob) bool { return job.slot == historyChainSafeOutputs })
+	if i < 0 {
+		return timing.issue
+	}
+	job := chain[i]
+	// A separate stream keeps every other draw unchanged.
+	rng := rand.New(rand.NewPCG(uint64(run.sessionSeed(seed))^0x69737375656f7574, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	tail := time.Duration(historyClockQuantile(rng.Float64(), historyIssueSafeOutputsTailMs)) * time.Millisecond
+	published := job.completed.Add(-tail)
+	if !published.After(job.started) {
+		// A short job leaves no room for the full tail; publish mid-job.
+		published = job.started.Add(job.completed.Sub(job.started) / 2)
+	}
+	// Event clocks have millisecond resolution; the artifact and the API agree.
+	return published.Truncate(time.Millisecond)
 }

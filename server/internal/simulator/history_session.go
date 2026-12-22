@@ -188,6 +188,18 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 // buildHistorySession can replay the same timeline for run, log and object
 // reads without building or parsing a session archive.
 func buildHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, historySessionTiming, error) {
+	return buildHistorySessionClock(repository, run, seed, serialize, true)
+}
+
+// historySessionClock returns the session clocks that the agent job window and
+// job chain are placed against. Their issue time is the provisional one: the
+// published issue is anchored to the safe_outputs job those clocks produce.
+func historySessionClock(run HistoricalRun, seed int64) (historySessionTiming, error) {
+	_, times, err := buildHistorySessionClock("", run, seed, false, false)
+	return times, err
+}
+
+func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, serialize, anchorIssue bool) ([]byte, historySessionTiming, error) {
 	seed = run.sessionSeed(seed)
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
@@ -263,6 +275,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		wall += idle.between
 	}
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
+	if anchorIssue {
+		timing.issue = historyAnchoredIssueTime(run, seed, timing)
+	}
 	if !serialize {
 		return nil, timing, nil
 	}

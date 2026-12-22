@@ -250,7 +250,7 @@ func historyFitChain(window time.Duration, place func(factor float64, extra time
 // agent job has no modeled window or the surrounding gaps cannot hold the
 // drawn jobs; callers then leave the attempt with the agent job only.
 func historyAttemptChain(run HistoricalRun, seed int64, agent historyJobWindow) ([]historyChainJob, bool) {
-	_, times, err := buildHistorySession("", run, seed, false)
+	times, err := historySessionClock(run, seed)
 	if err != nil {
 		return nil, false
 	}
