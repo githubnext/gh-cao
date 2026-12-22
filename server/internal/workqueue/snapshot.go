@@ -12,6 +12,7 @@ import (
 
 const (
 	workQueueLedgerPath = "work-queue.jsonl"
+	maxLedgerBytes      = 8 << 20
 )
 
 type Ledger struct {
@@ -54,7 +55,7 @@ func (r *Resolver) Read(ctx context.Context, repository string) (*Snapshot, erro
 	if err != nil || installation <= 0 {
 		return nil, errors.New("repository GitHub App installation is unavailable")
 	}
-	config, err := r.readQueueFile(ctx, installation, repository, "HEAD", declaration.Path)
+	config, err := r.readQueueFile(ctx, installation, repository, "HEAD", declaration.Path, declaration.MaxBytes)
 	if err != nil || config == nil {
 		return nil, err
 	}
@@ -72,7 +73,7 @@ func (r *Resolver) Read(ctx context.Context, repository string) (*Snapshot, erro
 	} else if err != nil {
 		return nil, err
 	}
-	ledger, err := r.readQueueFile(ctx, installation, repository, commit, workQueueLedgerPath)
+	ledger, err := r.readQueueFile(ctx, installation, repository, commit, workQueueLedgerPath, maxLedgerBytes)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +84,7 @@ func (r *Resolver) Read(ctx context.Context, repository string) (*Snapshot, erro
 	return result, nil
 }
 
-func (r *Resolver) readQueueFile(ctx context.Context, installation int64, repository, ref, path string) ([]byte, error) {
+func (r *Resolver) readQueueFile(ctx context.Context, installation int64, repository, ref, path string, maxBytes int64) ([]byte, error) {
 	if err := r.Budget.Reserve(ctx, installation); err != nil {
 		return nil, err
 	}
@@ -96,7 +97,7 @@ func (r *Resolver) readQueueFile(ctx context.Context, installation int64, reposi
 			continue
 		}
 		if entry.Type != "blob" || (entry.Mode != "100644" && entry.Mode != "100755") ||
-			entry.OID == "" || entry.Size < 0 || entry.Size > declaration.MaxBytes {
+			entry.OID == "" || entry.Size < 0 || entry.Size > maxBytes {
 			return nil, errors.New("work queue file is not a supported bounded text blob")
 		}
 		if err := r.Budget.Reserve(ctx, installation); err != nil {

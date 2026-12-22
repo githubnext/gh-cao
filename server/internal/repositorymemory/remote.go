@@ -255,7 +255,16 @@ func admitCacheWrite(err error) error {
 }
 
 func (r *RemoteResolver) reserve(ctx context.Context, installationID int64) error {
-	return githubapp.ReadBudget{Governor: r.Governor, Probe: r.Source.RateLimit}.Reserve(ctx, installationID)
+	budget := githubapp.ReadBudget{
+		Governor: r.Governor,
+		Probe: func(ctx context.Context, id int64) (int, time.Time, error) {
+			if r.Source == nil {
+				return 0, time.Time{}, githubapp.ErrBudgetUnknown
+			}
+			return r.Source.RateLimit(ctx, id)
+		},
+	}
+	return budget.Reserve(ctx, installationID)
 }
 
 func (r *RemoteResolver) observe(

@@ -163,6 +163,8 @@ func (g GitHub) BuildInventory(ctx context.Context, scope EnrollmentScope, snaps
 		commit.SHA = ""
 		failures = append(failures, model.Row{"operation": "workflow-version-discovery", "reason": "repository-revision-unavailable"})
 	}
+	// A Contents API 404 can mask missing access even for an enrolled repository.
+	// Only a readable, valid aw.json can establish absence during inventory.
 	repository["work-queue-declaration"] = "unknown"
 	if commit.SHA != "" {
 		queueSource := g

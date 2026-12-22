@@ -34,7 +34,7 @@ export function renderWorkQueueBrowser(context) {
         ...source.rows().map((row) => {
           const repository = String(row['repository-coordinate']);
           const status = row['work-queue-declaration'];
-          const suffix = status === 'declared' ? 'Work queue declared' : status === 'not-declared' ? 'No declaration' : 'Not verified';
+          const suffix = status === 'declared' ? 'Work queue declared' : status === 'not-declared' ? 'No declaration' : 'Not verified by inventory';
           return h('option', { value: repository, selected: repository === selected.get() }, `${repository} (${suffix})`);
         }))),
       source.unavailable() ? renderEmptyMessage('Repository inventory is unavailable.', { role: 'status' }) : null

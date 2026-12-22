@@ -30,7 +30,9 @@ for (const width of [1440, 390]) {
           sourceNames: ['work-queue-repositories'],
           sources: { repositories: { source: 'repositories', rows: [
             { 'repository-coordinate': 'owner/target', 'work-queue-declaration': 'declared' },
-            { 'repository-coordinate': 'owner/unverified' }
+            { 'repository-coordinate': 'owner/unverified' },
+            { 'repository-coordinate': 'owner/unknown', 'work-queue-declaration': 'unknown' },
+            { 'repository-coordinate': 'owner/undeclared', 'work-queue-declaration': 'not-declared' }
           ], metadata: {
             'source-id': 'work-queue-inventory', 'source-kind': 'fixture',
             'as-of': '2026-12-22T00:00:00Z', 'retrieved-at': '2026-12-22T00:00:00Z',
@@ -47,7 +49,8 @@ for (const width of [1440, 390]) {
     const explorer = page.getByRole('region', { name: 'Work queue explorer' });
     const repositoryPicker = explorer.getByRole('combobox', { name: 'Work queue repository' });
     await expect(repositoryPicker.locator('option')).toHaveText([
-      'Control repository', 'owner/target (Work queue declared)', 'owner/unverified (Not verified)'
+      'Control repository', 'owner/target (Work queue declared)', 'owner/undeclared (No declaration)',
+      'owner/unknown (Not verified by inventory)', 'owner/unverified (Not verified by inventory)'
     ]);
     await repositoryPicker.selectOption('owner/target');
     await expect(explorer.getByText('owner/target', { exact: true })).toBeVisible();

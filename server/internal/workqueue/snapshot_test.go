@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
@@ -71,6 +72,33 @@ func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
 				t.Fatal("an unpublished branch must not report a ledger")
 			}
 		})
+	}
+}
+
+func TestWorkQueueFileBounds(t *testing.T) {
+	const config = `{"work_queue":{}}`
+	ledger := strings.Repeat("{}\n", declaration.MaxBytes/3+1)
+	source := &workQueueSource{t: t,
+		configEntries: []githubapp.GitTreeEntry{{Path: declaration.Path, OID: "config", Type: "blob", Mode: "100644", Size: int64(len(config))}},
+		queueEntries:  []githubapp.GitTreeEntry{{Path: workQueueLedgerPath, OID: "ledger", Type: "blob", Mode: "100644", Size: int64(len(ledger))}},
+		blobs:         map[string]string{"config": config, "ledger": ledger},
+	}
+	resolver := &Resolver{Source: source, Budget: allowReads{}, ControlRepository: "owner/control",
+		InstallationFor: func(context.Context, string) (int64, error) { return 42, nil }}
+	result, err := resolver.Read(t.Context(), "")
+	if err != nil || result == nil || result.Ledger == nil || result.Ledger.Content != ledger {
+		t.Fatalf("expected complete ledger larger than the declaration limit, got error %v", err)
+	}
+
+	source.queueEntries[0].Size = maxLedgerBytes + 1
+	source.calls = nil
+	if _, err := resolver.Read(t.Context(), ""); err == nil || !reflect.DeepEqual(source.calls, []string{"tree HEAD", "blob config", "ref heads/work-queue", "tree queue-commit"}) {
+		t.Fatalf("expected oversized ledger rejection before blob read, got %v, %v", source.calls, err)
+	}
+	source.configEntries[0].Size = declaration.MaxBytes + 1
+	source.calls = nil
+	if _, err := resolver.Read(t.Context(), ""); err == nil || !reflect.DeepEqual(source.calls, []string{"tree HEAD"}) {
+		t.Fatalf("expected oversized declaration rejection before blob read, got %v, %v", source.calls, err)
 	}
 }
 

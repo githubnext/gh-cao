@@ -167,6 +167,18 @@ func TestRemoteResolverPreservesInfrastructureErrors(t *testing.T) {
 	}
 }
 
+func TestRemoteResolverReserveWithoutSource(t *testing.T) {
+	governor := &remoteGovernor{}
+	resolver := &RemoteResolver{Governor: governor}
+	if err := resolver.reserve(t.Context(), 42); err != nil {
+		t.Fatalf("known budget required a source: %v", err)
+	}
+	governor.reserveErr = githubapp.ErrBudgetUnknown
+	if err := resolver.reserve(t.Context(), 42); !errors.Is(err, githubapp.ErrBudgetUnknown) {
+		t.Fatalf("expected unknown budget without a probe source, got %v", err)
+	}
+}
+
 func TestRemoteResolverRefreshesUnknownBudget(t *testing.T) {
 	cache := newRemoteCache()
 	source := &remoteSource{
