@@ -162,6 +162,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 	}
 	mux := http.NewServeMux()
 	success := func(writer http.ResponseWriter, request *http.Request, rate rateHeaders) {
+		if request.URL.Path == "/search/issues" {
+			setRateHeaders(writer, rate)
+			scenario.serveHistorySearchIssues(writer, request)
+			return
+		}
 		if strings.HasPrefix(request.URL.Path, "/repos/") {
 			parts := strings.Split(strings.TrimPrefix(request.URL.Path, "/repos/"), "/")
 			if len(parts) >= 2 {
