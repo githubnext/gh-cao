@@ -76,16 +76,13 @@ var (
 // its posterior given both windows so the scaling needed to fit a window stays
 // small.
 const (
-	historyChainBaseShare     = 28.0 / 81
-	historyChainEvalsShare    = 35.0 / 81
-	historyChainPrefilterMu   = 5.345
-	historyChainPrefilterSD   = 0.30
-	historyChainNoPrefilterMu = 4.805
-	historyChainNoPrefilterSD = 0.30
-	historyChainBasePostMu    = 5.386
-	historyChainBasePostSD    = 0.30
-	historyChainEvalsPostMu   = 5.635
-	historyChainEvalsPostSD   = 0.30
+	historyChainBaseShare             = 28.0 / 81
+	historyChainEvalsShare            = 35.0 / 81
+	historyChainPrefilterMu           = 5.345
+	historyChainNoPrefilterMu         = 4.805
+	historyChainBasePostMu            = 5.386
+	historyChainEvalsPostMu           = 5.635
+	historyChainSD            float64 = 0.30
 	// The scaled durations may stretch or shrink only this far from the draw;
 	// the rest of a long window goes to the activation or conclusion job.
 	historyChainScaleMin = 0.5
@@ -118,21 +115,21 @@ func historyChainID(run HistoricalRun, slot int) int64 {
 	return run.attemptResourceID() + int64(slot+1)*historyChainJobIDStride
 }
 
-func historyLogNormalDensity(x, mu, sd float64) float64 {
-	z := (math.Log(x) - mu) / sd
-	return math.Exp(-z*z/2) / sd
+func historyLogNormalDensity(x, mu float64) float64 {
+	z := (math.Log(x) - mu) / historyChainSD
+	return math.Exp(-z*z/2) / historyChainSD
 }
 
 // historyChainShape draws the topology (0 base, 1 evals, 2 prefilter and evals)
 // from its posterior given the two surrounding windows.
 func historyChainShape(rank float64, pre, post time.Duration) int {
 	preSeconds, postSeconds := max(pre.Seconds(), 1), max(post.Seconds(), 1)
-	noPrefilter := historyLogNormalDensity(preSeconds, historyChainNoPrefilterMu, historyChainNoPrefilterSD)
+	noPrefilter := historyLogNormalDensity(preSeconds, historyChainNoPrefilterMu)
+	evalsPost := historyLogNormalDensity(postSeconds, historyChainEvalsPostMu)
 	weights := [3]float64{
-		historyChainBaseShare * noPrefilter * historyLogNormalDensity(postSeconds, historyChainBasePostMu, historyChainBasePostSD),
-		historyChainEvalsShare * noPrefilter * historyLogNormalDensity(postSeconds, historyChainEvalsPostMu, historyChainEvalsPostSD),
-		(1 - historyChainBaseShare - historyChainEvalsShare) * historyLogNormalDensity(preSeconds, historyChainPrefilterMu, historyChainPrefilterSD) *
-			historyLogNormalDensity(postSeconds, historyChainEvalsPostMu, historyChainEvalsPostSD),
+		historyChainBaseShare * noPrefilter * historyLogNormalDensity(postSeconds, historyChainBasePostMu),
+		historyChainEvalsShare * noPrefilter * evalsPost,
+		(1 - historyChainBaseShare - historyChainEvalsShare) * historyLogNormalDensity(preSeconds, historyChainPrefilterMu) * evalsPost,
 	}
 	total := weights[0] + weights[1] + weights[2]
 	if total <= 0 || math.IsNaN(total) {
