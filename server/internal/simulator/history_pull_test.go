@@ -87,7 +87,7 @@ func TestHistoryPullReadbackMatchesUsageArtifact(t *testing.T) {
 				fmt.Sprintf("/repos/other/repo-00001/pulls/%d", target.Number),
 				fmt.Sprintf("%s/pulls/0%d", root, target.Number),
 				fmt.Sprintf("%s/issues/%d", root, target.Number),
-				path + "/files", path + "/merge",
+				path + "/merge", path + "/files/1",
 			} {
 				if res := request(api, http.MethodGet, bad, "*"); res.Code != http.StatusNotFound || res.Header().Get("ETag") != "" {
 					t.Fatalf("unsupported read %s: %d %v", bad, res.Code, res.Header())
