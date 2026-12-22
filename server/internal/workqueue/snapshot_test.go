@@ -7,11 +7,12 @@ import (
 	"testing"
 
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
+	"github.com/githubnext/gh-cao/server/internal/workqueue/declaration"
 )
 
 func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
-	const declaration = `{"pools":{"daily":{"concurrency":2}}}`
-	const config = `{"unrelated":"do not return","work_queue":` + declaration + `}`
+	const settings = `{"pools":{"daily":{"concurrency":2}}}`
+	const config = `{"unrelated":"do not return","work_queue":` + settings + `}`
 	const ledger = "{\"version\":6,\"operation\":\"checkpoint\"}\nopaque older record\n"
 	for _, tt := range []struct {
 		name      string
@@ -34,7 +35,7 @@ func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
 			}
 			source := &workQueueSource{t: t, refErr: tt.refErr, blobs: map[string]string{"config": tt.config, "ledger": ledger}}
 			if tt.config != "" {
-				source.configEntries = []githubapp.GitTreeEntry{blob(workQueueConfigPath, "config", tt.config)}
+				source.configEntries = []githubapp.GitTreeEntry{blob(declaration.Path, "config", tt.config)}
 			}
 			if tt.state == "ledger" {
 				source.queueEntries = []githubapp.GitTreeEntry{blob(workQueueLedgerPath, "ledger", ledger)}
@@ -48,7 +49,7 @@ func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
 				},
 				Source: source, Budget: allowReads{}, ControlRepository: "owner/control",
 			}
-			result, err := resolver.Read(context.Background())
+			result, err := resolver.Read(context.Background(), "")
 			if (err != nil) != tt.wantErr || !reflect.DeepEqual(source.calls, tt.wantCalls) {
 				t.Fatalf("snapshot = %+v, error = %v, reads = %v; want error = %v, reads = %v",
 					result, err, source.calls, tt.wantErr, tt.wantCalls)
@@ -59,7 +60,7 @@ func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
 				}
 				return
 			}
-			if result == nil || result.Repository != "owner/control" || result.Declaration != declaration {
+			if result == nil || result.Repository != "owner/control" || result.Declaration != settings {
 				t.Fatalf("invalid declaration snapshot: %+v", result)
 			}
 			if tt.state == "ledger" {
@@ -73,8 +74,27 @@ func TestWorkQueueReadsOnlyDeclaredEvidence(t *testing.T) {
 	}
 }
 
+func TestWorkQueueReadsSelectedRepository(t *testing.T) {
+	config := `{"work_queue":{}}`
+	source := &workQueueSource{t: t, repo: "owner/target", refErr: githubapp.ErrNotFound,
+		configEntries: []githubapp.GitTreeEntry{{Path: declaration.Path, OID: "config", Type: "blob", Mode: "100644", Size: int64(len(config))}},
+		blobs:         map[string]string{"config": config}}
+	resolver := &Resolver{Source: source, Budget: allowReads{}, ControlRepository: "owner/control",
+		InstallationFor: func(_ context.Context, repository string) (int64, error) {
+			if repository != "owner/target" {
+				t.Fatalf("unexpected installation lookup for %q", repository)
+			}
+			return 42, nil
+		}}
+	snapshot, err := resolver.Read(t.Context(), "owner/target")
+	if err != nil || snapshot == nil || snapshot.Repository != "owner/target" {
+		t.Fatalf("snapshot = %+v, error = %v", snapshot, err)
+	}
+}
+
 type workQueueSource struct {
 	t                           *testing.T
+	repo                        string
 	refErr                      error
 	calls                       []string
 	configEntries, queueEntries []githubapp.GitTreeEntry
@@ -90,7 +110,11 @@ func (allowReads) Observe(_ context.Context, _ int64, _ githubapp.APIResponse, e
 
 func (s *workQueueSource) record(installation int64, repo, call string) {
 	s.t.Helper()
-	if installation != 42 || repo != "owner/control" {
+	expected := s.repo
+	if expected == "" {
+		expected = "owner/control"
+	}
+	if installation != 42 || repo != expected {
 		s.t.Fatalf("unexpected scope: %d %q", installation, repo)
 	}
 	s.calls = append(s.calls, call)

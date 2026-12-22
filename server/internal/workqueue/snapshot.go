@@ -2,18 +2,16 @@ package workqueue
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"time"
 	"unicode/utf8"
 
 	"github.com/githubnext/gh-cao/server/internal/githubapp"
+	"github.com/githubnext/gh-cao/server/internal/workqueue/declaration"
 )
 
 const (
-	workQueueConfigPath = ".github/workflows/aw.json"
 	workQueueLedgerPath = "work-queue.jsonl"
-	maxFileSize         = 1024 * 1024
 )
 
 type Ledger struct {
@@ -46,39 +44,35 @@ type Resolver struct {
 }
 
 // Read returns only the native gh-aw declaration and Git-backed queue ledger.
-func (r *Resolver) Read(ctx context.Context) (*Snapshot, error) {
+func (r *Resolver) Read(ctx context.Context, repository string) (*Snapshot, error) {
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	installation, err := r.InstallationFor(ctx, r.ControlRepository)
-	if err != nil || installation <= 0 {
-		return nil, errors.New("control repository GitHub App installation is unavailable")
+	if repository == "" {
+		repository = r.ControlRepository
 	}
-	config, err := r.readQueueFile(ctx, installation, "HEAD", workQueueConfigPath)
+	installation, err := r.InstallationFor(ctx, repository)
+	if err != nil || installation <= 0 {
+		return nil, errors.New("repository GitHub App installation is unavailable")
+	}
+	config, err := r.readQueueFile(ctx, installation, repository, "HEAD", declaration.Path)
 	if err != nil || config == nil {
 		return nil, err
 	}
-	var document map[string]json.RawMessage
-	if err := json.Unmarshal(config, &document); err != nil || document == nil {
-		return nil, errors.New("aw.json must be a JSON object")
+	settings, err := declaration.Read(config)
+	if err != nil || settings == "" {
+		return nil, err
 	}
-	declaration, declared := document["work_queue"]
-	if !declared {
-		return nil, nil
-	}
-	if len(declaration) == 0 || declaration[0] != '{' {
-		return nil, errors.New("aw.json work_queue must be a JSON object")
-	}
-	result := &Snapshot{Repository: r.ControlRepository, Declaration: string(declaration)}
+	result := &Snapshot{Repository: repository, Declaration: settings}
 	if err := r.Budget.Reserve(ctx, installation); err != nil {
 		return nil, err
 	}
-	commit, response, err := r.Source.ResolveRef(ctx, installation, r.ControlRepository, "heads/work-queue", "")
+	commit, response, err := r.Source.ResolveRef(ctx, installation, repository, "heads/work-queue", "")
 	if err = r.Budget.Observe(ctx, installation, response, err); errors.Is(err, githubapp.ErrNotFound) {
 		return result, nil
 	} else if err != nil {
 		return nil, err
 	}
-	ledger, err := r.readQueueFile(ctx, installation, commit, workQueueLedgerPath)
+	ledger, err := r.readQueueFile(ctx, installation, repository, commit, workQueueLedgerPath)
 	if err != nil {
 		return nil, err
 	}
@@ -89,11 +83,11 @@ func (r *Resolver) Read(ctx context.Context) (*Snapshot, error) {
 	return result, nil
 }
 
-func (r *Resolver) readQueueFile(ctx context.Context, installation int64, ref, path string) ([]byte, error) {
+func (r *Resolver) readQueueFile(ctx context.Context, installation int64, repository, ref, path string) ([]byte, error) {
 	if err := r.Budget.Reserve(ctx, installation); err != nil {
 		return nil, err
 	}
-	entries, response, err := r.Source.Tree(ctx, installation, r.ControlRepository, ref)
+	entries, response, err := r.Source.Tree(ctx, installation, repository, ref)
 	if err = r.Budget.Observe(ctx, installation, response, err); err != nil {
 		return nil, err
 	}
@@ -102,13 +96,13 @@ func (r *Resolver) readQueueFile(ctx context.Context, installation int64, ref, p
 			continue
 		}
 		if entry.Type != "blob" || (entry.Mode != "100644" && entry.Mode != "100755") ||
-			entry.OID == "" || entry.Size < 0 || entry.Size > maxFileSize {
+			entry.OID == "" || entry.Size < 0 || entry.Size > declaration.MaxBytes {
 			return nil, errors.New("work queue file is not a supported bounded text blob")
 		}
 		if err := r.Budget.Reserve(ctx, installation); err != nil {
 			return nil, err
 		}
-		content, response, err := r.Source.Blob(ctx, installation, r.ControlRepository, entry.OID)
+		content, response, err := r.Source.Blob(ctx, installation, repository, entry.OID)
 		if err = r.Budget.Observe(ctx, installation, response, err); err != nil {
 			return nil, err
 		}

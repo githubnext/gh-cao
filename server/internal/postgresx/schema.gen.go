@@ -19,6 +19,7 @@ var entityTables = map[string]entityTable{
 		{field: "rolloutMode", name: "rollout_mode", kind: "", sql: "TEXT"},
 		{field: "lifecycle", name: "lifecycle", kind: "", sql: "TEXT"},
 		{field: "visibility", name: "visibility", kind: "", sql: "TEXT"},
+		{field: "workQueueDeclaration", name: "work_queue_declaration", kind: "", sql: "TEXT"},
 	}},
 	"$campaigns": {name: "campaigns", runtime: false, canonical: true, partitioned: false, columns: []entityColumn{
 		{field: "aiCreditAllowance", name: "ai_credit_allowance", kind: "numeric", sql: "NUMERIC"},
@@ -1031,6 +1032,7 @@ var statisticalTables = map[string]entityTable{
 		{field: "rolloutMode", name: "rollout_mode", kind: "", sql: "TEXT"},
 		{field: "lifecycle", name: "lifecycle", kind: "", sql: "TEXT"},
 		{field: "visibility", name: "visibility", kind: "", sql: "TEXT"},
+		{field: "workQueueDeclaration", name: "work_queue_declaration", kind: "", sql: "TEXT"},
 	}},
 	"$campaigns": {name: "cao_sample_campaigns", internal: true, partitioned: false, columns: []entityColumn{
 		{field: "aiCreditAllowance", name: "ai_credit_allowance", kind: "numeric", sql: "NUMERIC"},
@@ -1704,6 +1706,7 @@ var inventoryBindings = map[string][]inventoryBinding{
 	"repositories": {
 		{field: "visibility", inputs: []string{"visibility"}, defaultPresent: true, defaultValue: "unknown"},
 		{field: "rolloutMode", inputs: []string{"rollout-mode"}},
+		{field: "workQueueDeclaration", inputs: []string{"work-queue-declaration"}},
 		{field: "organizationLink", inputs: []string{"organization-link"}, defaultPresent: true, defaultValue: nil},
 		{field: "repositoryLink", inputs: []string{"repository-link"}, defaultPresent: true, defaultValue: nil},
 	},

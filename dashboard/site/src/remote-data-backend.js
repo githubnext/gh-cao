@@ -387,10 +387,12 @@ export function queryRemoteRepositoryMemory(campaign, path, signal) {
 
 /**
  * @param {AbortSignal} signal
+ * @param {string} [repository]
  * @returns {Promise<{repository: string, declaration: string, ledger: {commit: string, content: string} | null} | null>}
  */
-export function queryRemoteWorkQueue(signal) {
-  return apiRequest("/api/v1/work-queue", {}, signal);
+export function queryRemoteWorkQueue(signal, repository) {
+  const suffix = repository ? `?repository=${encodeURIComponent(repository)}` : "";
+  return apiRequest(`/api/v1/work-queue${suffix}`, {}, signal);
 }
 
 /**

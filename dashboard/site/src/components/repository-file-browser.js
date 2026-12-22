@@ -1,7 +1,70 @@
 import { h } from '../dom.js';
 import { octicon } from '../octicons.js';
+import { effect, onCleanup, render, state } from '../reactive.js';
+import { errorMessage } from './count-formatters.js';
+import { renderMemoryFileContent } from './memory-file-content.js';
+import { renderEmptyMessage, renderLoadingMessage } from './ui-primitives.js';
 
 const FILE_HISTORY_KEY = 'caoMemoryViewer';
+
+/**
+ * @param {HTMLElement} layout
+ * @param {HTMLElement} pane
+ * @param {{ key: string, signal: AbortSignal, prompt: () => string, error: string, empty?: string, deferFocus?: boolean }} options
+ */
+export function attachRepositoryFilePane(layout, pane, options) {
+  const { signal } = options;
+  const selection = state(/** @type {{ path: string, button: HTMLButtonElement, read: (signal: AbortSignal) => Promise<string> } | null} */ (null));
+  const body = state(/** @type {HTMLElement | null} */ (null));
+  const showFile = () => {
+    layout.dataset.memoryView = 'file';
+    pane.focus();
+  };
+  const navigation = createMobileFileNavigation(layout, options.key, '', showFile, () => {
+    layout.dataset.memoryView = 'browser';
+    const restore = () => {
+      if (!signal.aborted && layout.dataset.memoryView === 'browser') selection.get()?.button.focus();
+    };
+    if (options.deferFocus) layout.ownerDocument.defaultView?.requestAnimationFrame(restore);
+    else restore();
+  }, signal, false);
+  render(pane, () => {
+    const file = selection.get();
+    if (!file) return renderEmptyMessage(options.prompt());
+    return [
+      renderRepositoryFileHeader(file.path),
+      h('div', { className: 'memory-file-body' }, body.get() ?? renderLoadingMessage('Loading file...'))
+    ];
+  }, { signal });
+  effect(() => {
+    const file = selection.get();
+    if (!file) return;
+    body.set(null);
+    file.button.setAttribute('aria-current', 'true');
+    showFile();
+    const controller = new AbortController();
+    onCleanup(() => {
+      controller.abort();
+      file.button.removeAttribute('aria-current');
+    });
+    file.read(controller.signal).then((text) => options.empty && text === ''
+      ? renderEmptyMessage(options.empty)
+      : renderMemoryFileContent(file.path, text, controller.signal)).then((view) => {
+      if (!controller.signal.aborted) body.set(view);
+    }).catch((error) => {
+      if (!controller.signal.aborted && error?.name !== 'AbortError') {
+        body.set(renderEmptyMessage(`${options.error} ${errorMessage(error)}`, { role: 'alert' }));
+      }
+    });
+  }, { signal });
+  return {
+    /** @param {NonNullable<ReturnType<typeof selection.get>>} file */
+    select(file) {
+      selection.set(file);
+      navigation.open();
+    }
+  };
+}
 
 /** @param {string} path */
 export function renderRepositoryFileHeader(path) {

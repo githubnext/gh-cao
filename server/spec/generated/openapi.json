@@ -3484,8 +3484,18 @@
     "/api/v1/work-queue": {
       "get": {
         "operationId": "WorkQueues_snapshot",
-        "description": "Reads the explicit aw.json work_queue declaration and retained ledger from the configured control repository. A null snapshot means no explicit declaration; a null ledger means the declared queue has no work-queue branch. Available with a GitHub App-backed collector. No replay or mutation is performed.",
-        "parameters": [],
+        "description": "Reads an explicit aw.json work_queue declaration and retained ledger from an enrolled repository. Defaults to the control repository. Hosted requests for other repositories require GitHub read access. A null snapshot means no explicit declaration; a null ledger means the declared queue has no work-queue branch. No replay or mutation is performed.",
+        "parameters": [
+          {
+            "name": "repository",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
         "responses": {
           "200": {
             "description": "The request has succeeded.",
@@ -3515,7 +3525,27 @@
               }
             }
           },
+          "400": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
           "401": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "An error response. The message is diagnostic, not a stable error code.",
             "content": {
               "application/json": {

@@ -67,6 +67,7 @@ const ASYNC_SOURCE_ELEMENTS = new Set([
 
 /** Elements that retain their DOM while the active page publishes subscribed results. */
 const PAGE_BOUND_ELEMENTS = new Set([
+  'work-queue-browser',
   'problem-detail',
   'campaign-route',
   'workflow-value-report',
@@ -104,6 +105,7 @@ export function elementLoadsSourcesAsync(name) {
 }
 
 const EMPTY_AWARE_ELEMENTS = new Set([
+  'work-queue-browser',
   'campaign-route',
   'workflow-route-page',
   'outcome-detail',
@@ -124,7 +126,7 @@ const EMPTY_AWARE_ELEMENTS = new Set([
   'environment-defaults',
   'prompt-wizard'
 ]);
-const UNAVAILABLE_AWARE_ELEMENTS = new Set(['configuration-policy', 'problem-detail', 'campaign-route', 'workflow-value-report', 'workflow-value-snapshot']);
+const UNAVAILABLE_AWARE_ELEMENTS = new Set(['configuration-policy', 'problem-detail', 'campaign-route', 'workflow-value-report', 'workflow-value-snapshot', 'work-queue-browser']);
 
 /**
  * Builds a lazy element renderer that dynamically imports a module on first
@@ -173,7 +175,7 @@ const LAZY_ELEMENT_RENDERERS = new Map([
   )],
   ['work-queue-browser-lazy', lazyElementRenderer(
     () => import('./work-queue-browser.js'),
-    ({ renderWorkQueueBrowser }) => renderWorkQueueBrowser()
+    ({ renderWorkQueueBrowser }, context) => renderWorkQueueBrowser(context)
   )],
   ['measure-history-lazy', lazyElementRenderer(
     () => import('./measure-history.js'),

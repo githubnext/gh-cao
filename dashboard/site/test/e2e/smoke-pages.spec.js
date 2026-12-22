@@ -6,10 +6,14 @@ registerSmokeRoutes();
 for (const width of [1440, 390]) {
   test(`Work queues opens retained evidence with the memory viewer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.route('**/api/v1/work-queue', async (route) => {
+    const queries = authoritativeDashboard.dashboard.queries.filter(
+      (/** @type {{ name: string }} */ query) => query.name === 'work-queue-repositories'
+    );
+    await page.route('**/api/v1/work-queue*', async (route) => {
       expect(route.request().method()).toBe('GET');
+      const selectedRepository = new URL(route.request().url()).searchParams.get('repository');
       await route.fulfill({ json: {
-        repository: 'owner/control',
+        repository: selectedRepository ?? 'owner/control',
         declaration: '{"pools":{"daily":{}}}',
         ledger: { commit: 'abcdef012345', content: '{"operation":"checkpoint"}\n' }
       } });
@@ -18,13 +22,35 @@ for (const width of [1440, 390]) {
       <meta name="dashboard-data-backend" content="server-http">
       <div id="root"></div>
       <script type="module">
+        import { processDataRequest } from 'http://dashboard.test/src/data-worker.js';
         import { renderDashboard } from ${JSON.stringify(buildPresenterModuleUrl())};
+        const sources = processDataRequest({
+          operation: 'execute-dashboard-queries',
+          queries: ${JSON.stringify(queries)},
+          sourceNames: ['work-queue-repositories'],
+          sources: { repositories: { source: 'repositories', rows: [
+            { 'repository-coordinate': 'owner/target', 'work-queue-declaration': 'declared' },
+            { 'repository-coordinate': 'owner/unverified' }
+          ], metadata: {
+            'source-id': 'work-queue-inventory', 'source-kind': 'fixture',
+            'as-of': '2026-12-22T00:00:00Z', 'retrieved-at': '2026-12-22T00:00:00Z',
+            completeness: 'complete', freshness: 'fresh', availability: 'available'
+          } } }
+        });
         window.location.hash = '#page-work-queues';
-        document.querySelector('#root').append(renderDashboard({ document: ${JSON.stringify(authoritativeDashboard)}, sources: {} }));
+        document.querySelector('#root').append(renderDashboard({
+          document: ${JSON.stringify(authoritativeDashboard)},
+          sources
+        }));
       </script>
     `);
     const explorer = page.getByRole('region', { name: 'Work queue explorer' });
-    await expect(explorer.getByRole('button', { name: 'Queue configuration' })).toBeVisible();
+    const repositoryPicker = explorer.getByRole('combobox', { name: 'Work queue repository' });
+    await expect(repositoryPicker.locator('option')).toHaveText([
+      'Control repository', 'owner/target (Work queue declared)', 'owner/unverified (Not verified)'
+    ]);
+    await repositoryPicker.selectOption('owner/target');
+    await expect(explorer.getByText('owner/target', { exact: true })).toBeVisible();
     await explorer.getByRole('button', { name: 'Queue ledger' }).click();
     await expect(explorer.getByRole('tabpanel', { name: 'Raw' })).toContainText('"operation": "checkpoint"');
     await explorer.getByRole('tab', { name: 'Table' }).click();

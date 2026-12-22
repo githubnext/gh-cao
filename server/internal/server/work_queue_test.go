@@ -1,0 +1,52 @@
+package server
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/githubnext/gh-cao/server/internal/workqueue"
+)
+
+func TestWorkQueueOtherRepositoryRequiresExactReadAccess(t *testing.T) {
+	for _, tt := range []struct {
+		name, metadata string
+		status         int
+	}{
+		{"reader", `{"full_name":"Owner/Target","permissions":{"pull":true}}`, http.StatusServiceUnavailable},
+		{"wrong repository", `{"full_name":"owner/other","permissions":{"pull":true}}`, http.StatusForbidden},
+		{"no read grant", `{"full_name":"owner/target","permissions":{"pull":false}}`, http.StatusForbidden},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/repos/owner/target" || r.Header.Get("Authorization") != "Bearer test-user-token" {
+					t.Errorf("unexpected GitHub access check: %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				_, _ = fmt.Fprint(w, tt.metadata)
+			}))
+			defer remote.Close()
+			lookups := 0
+			app := &App{
+				oauth: &githubOAuth{config: GitHubOAuthConfig{UserURL: remote.URL + "/user"}, client: remote.Client()},
+				workQueue: &workqueue.Resolver{ControlRepository: "owner/control", InstallationFor: func(_ context.Context, repo string) (int64, error) {
+					lookups++
+					if repo != "owner/target" {
+						t.Errorf("unexpected enrollment lookup: %q", repo)
+					}
+					return 0, nil
+				}},
+			}
+			request := httptest.NewRequest(http.MethodGet, "/api/v1/work-queue?repository=owner%2Ftarget", nil)
+			request = request.WithContext(context.WithValue(request.Context(), oauthSessionContextKey{}, oauthSession{AccessToken: "test-user-token"}))
+			response := httptest.NewRecorder()
+			app.workQueueSnapshot(response, request)
+			if response.Code != tt.status || (lookups == 1) != (tt.status == http.StatusServiceUnavailable) {
+				t.Fatalf("status = %d, enrollment lookups = %d; expected status %d and lookup only with confirmed read access", response.Code, lookups, tt.status)
+			}
+		})
+	}
+}

@@ -506,6 +506,7 @@
       { "field": "name", "as": "repository-name" },
       { "field": "repository-coordinate" },
       { "field": "visibility" },
+      { "field": "workQueueDeclaration", "as": "work-queue-declaration" },
       { "field": "rolloutMode", "as": "rollout-mode" },
       { "field": "observedAt", "as": "observed-at" },
       { "field": "organizationLink", "as": "organization-link" },

@@ -556,7 +556,7 @@ describe('repository activity query optimization', () => {
         analyzeDashboardComplexity({ dashboard: { queries } }).inventory.find((query) => query.name === 'repository-activity')
       )));
     `], { input: JSON.stringify([baseline, queries]), encoding: 'utf8' }));
-    expect(estimates[0]).toMatchObject({ 'total-row-read-units': 63, 'total-materialized-field-units': 166 });
+    expect(estimates[0]).toMatchObject({ 'total-row-read-units': 63, 'total-materialized-field-units': 168 });
     expect(estimates[1]['total-materialized-field-units']).toBeLessThan(estimates[0]['total-materialized-field-units']);
   });
 });

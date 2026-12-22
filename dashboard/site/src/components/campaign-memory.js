@@ -8,6 +8,7 @@ import { errorMessage } from './count-formatters.js';
 import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage } from './ui-primitives.js';
 import { renderMemoryFileContent } from './memory-file-content.js';
 import {
+  attachRepositoryFilePane,
   createMobileFileNavigation as createMobileMemoryNavigation,
   renderRepositoryFileButton as renderMemoryFileButton,
   renderRepositoryFileHeader as renderMemoryFileHeader
@@ -189,25 +190,14 @@ export function renderAllCampaignMemory(context) {
 }
 
 /**
- * @typedef {{ campaign: string, entry: MemoryFile, button: HTMLButtonElement }} SelectedMemoryFile
- */
-
-/**
  * @param {Campaign[]} campaigns
  * @param {AbortSignal} signal
  */
 function renderCampaignTree(campaigns, signal) {
-  /** @type {HTMLDivElement} */
-  let layout;
-  const selectedFile = state(/** @type {SelectedMemoryFile | null} */ (null));
   // 'none' only when every campaign manifest resolved without a failure and
   // without a file, so the content pane never asks the user to select a file
   // that no campaign offers.
   const memoryAvailability = state(/** @type {'unknown' | 'none' | 'some'} */ ('unknown'));
-  const showFiles = () => {
-    layout.dataset.memoryView = 'browser';
-    selectedFile.get()?.button.focus();
-  };
   const content = renderLiveRegion('article', 'cao-memory-file-content', { tabindex: '-1' });
   /** @type {Array<(manifest: CampaignMemory | null) => void>} */
   const showManifests = [];
@@ -246,8 +236,18 @@ function renderCampaignTree(campaigns, signal) {
       const warning = renderOmissionWarning(manifest.omitted);
       /** @param {MemoryFile} entry @param {HTMLButtonElement} button */
       const select = (entry, button) => {
-        selectedFile.set({ campaign: campaign.campaign, entry, button });
-        mobileNavigation.open();
+        viewer.select({ path: entry.path, button, read: async (fileSignal) => {
+          try {
+            const result = await readRepositoryMemoryFile(campaign.campaign, entry.path, fileSignal);
+            debugCampaignMemory({ operation: 'read-file', status: 'ready', scope: 'all-campaigns', contentLength: result.content.length });
+            return result.content;
+          } catch (error) {
+            if (!fileSignal.aborted && diagnosticErrorName(error) !== 'AbortError') {
+              debugCampaignMemory({ operation: 'read-file', status: 'error', scope: 'all-campaigns', errorName: diagnosticErrorName(error) });
+            }
+            throw error;
+          }
+        } });
       };
       const tree = renderFileTree(manifest.files, select);
       files.replaceChildren(
@@ -271,7 +271,7 @@ function renderCampaignTree(campaigns, signal) {
 
   const tree = h('ul', { role: 'tree', 'aria-label': 'Campaign memory files' }, ...branches);
   const treeNavigation = enableMemoryTreeNavigation(tree, signal);
-  layout = /** @type {HTMLDivElement} */ (h(
+  const layout = h(
     'div',
     { className: 'cao-memory-layout', dataset: { memoryView: 'browser' } },
     h(
@@ -281,74 +281,13 @@ function renderCampaignTree(campaigns, signal) {
       tree
     ),
     content
-  ));
-  const mobileNavigation = createMobileMemoryNavigation(
-    layout,
-    'all-campaigns',
-    '',
-    () => {
-      layout.dataset.memoryView = 'file';
-      content.focus();
-    },
-    showFiles,
-    signal,
-    false
   );
-
-  // Selection owns the aria-current marker and the abort-scoped file fetch; the
-  // content pane is a pure render of the selection and its load state.
-  const fileState = state(/** @type {MemoryFileState} */ ({ status: 'idle', view: null, error: '' }));
-  render(content, () => {
-    const selected = selectedFile.get();
-    if (!selected) {
-      return renderEmptyMessage(memoryAvailability.get() === 'none'
-        ? 'No repository memory files have been published for any campaign.'
-        : 'Select a memory file to view it.');
-    }
-    const file = fileState.get();
-    return [
-      renderMemoryFileHeader(selected.entry.path),
-      h('div', { className: 'memory-file-body' },
-        file.status === 'ready' ? file.view
-          : file.status === 'error'
-            ? renderEmptyMessage(`Unable to load this memory file. ${file.error}`, { role: 'alert' })
-            : renderLoadingMessage('Loading file...'))
-    ];
-  }, { signal });
-
-  /** @type {HTMLButtonElement | null} */
-  let markedButton = null;
-  effect(() => {
-    const selected = selectedFile.get();
-    markedButton?.removeAttribute('aria-current');
-    markedButton = selected?.button ?? null;
-    if (!selected) {
-      fileState.set({ status: 'idle', view: null, error: '' });
-      return;
-    }
-    selected.button.setAttribute('aria-current', 'true');
-    layout.dataset.memoryView = 'file';
-    content.focus();
-    fileState.set({ status: 'loading', view: null, error: '' });
-    const controller = new AbortController();
-    const abort = () => controller.abort();
-    signal.addEventListener('abort', abort, { once: true });
-    onCleanup(() => {
-      controller.abort();
-      signal.removeEventListener('abort', abort);
-    });
-    readRepositoryMemoryFile(selected.campaign, selected.entry.path, controller.signal).then(async (result) => {
-      const view = await renderMemoryFileContent(selected.entry.path, result.content, controller.signal);
-      if (!controller.signal.aborted) {
-        debugCampaignMemory({ operation: 'read-file', status: 'ready', scope: 'all-campaigns', contentLength: result.content.length });
-        fileState.set({ status: 'ready', view, error: '' });
-      }
-    }).catch((error) => {
-      if (controller.signal.aborted || error?.name === 'AbortError') return;
-      debugCampaignMemory({ operation: 'read-file', status: 'error', scope: 'all-campaigns', errorName: diagnosticErrorName(error) });
-      fileState.set({ status: 'error', view: null, error: errorMessage(error) });
-    });
-  }, { signal });
+  const viewer = attachRepositoryFilePane(layout, content, {
+    key: 'all-campaigns', signal, error: 'Unable to load this memory file.',
+    prompt: () => memoryAvailability.get() === 'none'
+      ? 'No repository memory files have been published for any campaign.'
+      : 'Select a memory file to view it.'
+  });
 
   listRepositoryMemoryCampaigns(campaigns.map(({ campaign }) => campaign), signal).then((manifests) => {
     if (signal.aborted) return;
