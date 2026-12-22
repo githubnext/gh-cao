@@ -30,11 +30,6 @@ func nativeQuery(cmd *cobra.Command, args []string) (err error) {
 	}
 	defer func() { err = errors.Join(err, db.Close()) }()
 	if id != "" {
-		for _, flag := range []string{"collection", "stdin", "where"} {
-			if cmd.Flags().Changed(flag) {
-				return fmt.Errorf("--%s cannot be combined with a named query", flag)
-			}
-		}
 		catalog, err := loadNativeCatalog(nativeString(cmd, "dashboard"))
 		if err != nil {
 			return err
@@ -52,9 +47,6 @@ func nativeQuery(cmd *cobra.Command, args []string) (err error) {
 			return err
 		}
 		return printJSON(cmd, result)
-	}
-	if cmd.Flags().Changed("param") || cmd.Flags().Changed("dashboard") {
-		return fmt.Errorf("--param and --dashboard require a named dashboard query")
 	}
 	if nativeBool(cmd, "stdin") {
 		content, err := io.ReadAll(io.LimitReader(cmd.InOrStdin(), 1024*1024+1))
