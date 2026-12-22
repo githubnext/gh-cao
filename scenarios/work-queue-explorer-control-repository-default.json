@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-18-58-00",
       "outcome": "fixed",
       "note": "Git Trees with ref HEAD returned 404 from the simulator so /api/v1/work-queue was 503; simulator now resolves HEAD/main to the root tree; explicit empty state for repo-00001 and repo-00002; Work queues page empty is expected."
+    },
+    {
+      "run_id": "51191214597",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-23-10-00",
+      "outcome": "fixed",
+      "note": "Replay: fix had not landed; git trees/HEAD 404 in simulator gave 503 for all repos; simulator now resolves HEAD/main to root tree; explicit empty state for all four selections."
     }
   ]
 }

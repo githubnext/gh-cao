@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queue-explorer-mobile-viewport-repository-switch",
+  "area": "work-queues",
+  "task": "At a 390x844 mobile viewport open the Work queue explorer by direct route and switch between the control repository and each inventory repository",
+  "persona": "On-call engineer on a phone checking which repositories declare gh-aw work queues",
+  "expected": "Each selection shows the explicit no-declaration empty state, no horizontal overflow, no failed API calls",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "work-queue-explorer-repository-selector",
+    "path": "direct-hash-route-mobile-select-each-repository",
+    "data_condition": "no-work-queue-declaration-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "work-queue-explorer-control-repository-default",
+  "status": "active",
+  "created_run_id": "51191214597",
+  "runs": [
+    {
+      "run_id": "51191214597",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-23-12-00",
+      "outcome": "fixed",
+      "note": "After simulator tree-by-HEAD fix all four selections show the empty state; scrollWidth 390; only extension/update 404 console noise."
+    }
+  ]
+}
