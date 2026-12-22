@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-high-volume-weekly-rhythm-vs-runs-source",
+  "area": "overview",
+  "task": "On Overview at high volume read the Weekly rhythm per-weekday counts, compare with the runs source started-at counts per UTC day and the Runs page daily chart",
+  "persona": "Engineering manager reading the factory weekly rhythm during a high-volume backfill",
+  "expected": "Each weekday count equals runs started that UTC day, agrees with the Runs daily chart, and refreshes as backfill ingests",
+  "dimensions": {
+    "time_window": "default-1w-this-vs-last-week",
+    "entity": "overview-weekly-rhythm",
+    "path": "direct-hash-route-overview-then-runs-page",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "overview-weekly-rhythm-matches-runs-daily-chart",
+  "status": "active",
+  "created_run_id": "51109030331",
+  "runs": [
+    {
+      "run_id": "51109030331",
+      "source_sha": "8ac0b654870ccddbda20e02a04d5fa88ad4c14d9",
+      "evaluated_at": "2026-12-22-16-45-00",
+      "outcome": "pass",
+      "note": "Per-day counts match runs source at each read and rise live during backfill; Runs daily chart agrees; only 404 on extension/update (by design); no error spans."
+    }
+  ]
+}

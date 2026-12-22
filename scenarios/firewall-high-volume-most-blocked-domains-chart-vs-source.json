@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-02-10-00",
       "outcome": "blocked",
       "note": "Counts match source (156 denied total) and legend is ranked, but chart bars are alphabetical (no view order-by in controls.json, outside allowed-files); 503s only from PG OOM-kill recovery."
+    },
+    {
+      "run_id": "51109030331",
+      "source_sha": "8ac0b654870ccddbda20e02a04d5fa88ad4c14d9",
+      "evaluated_at": "2026-12-22-16-45-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: legend ranked, chart labels still alphabetical; counts match firewall-observations denied totals; fix is controls.json view order-by (outside allowed-files); no error spans."
     }
   ]
 }
