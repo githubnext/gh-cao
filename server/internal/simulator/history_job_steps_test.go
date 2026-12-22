@@ -113,6 +113,20 @@ func TestHistoryAgentJobWindowMatchesFittedQuantiles(t *testing.T) {
 		quantileOf(pre, 0.5), quantileOf(pre, 0.95), quantileOf(post, 0.5), quantileOf(post, 0.95), quantileOf(queue, 0.5), quantileOf(tail, 0.5))
 }
 
+type historyStepJob struct {
+	Name        string    `json:"name"`
+	CreatedAt   time.Time `json:"created_at"`
+	StartedAt   time.Time `json:"started_at"`
+	CompletedAt time.Time `json:"completed_at"`
+	Steps       []struct {
+		Name, Status string
+		Conclusion   string
+		Number       int
+		StartedAt    time.Time `json:"started_at"`
+		CompletedAt  time.Time `json:"completed_at"`
+	} `json:"steps"`
+}
+
 func TestHistoryAttemptJobsServeStepInventory(t *testing.T) {
 	scenario := historyJobStepsScenario(40)
 	api := newHistoryJobsAPI(t, scenario)
@@ -123,23 +137,16 @@ func TestHistoryAttemptJobsServeStepInventory(t *testing.T) {
 		path := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/1/jobs", repositoryName(0), run.ID)
 		response := requestHistoryJobs(t, api, http.MethodGet, "/api/v3"+path, "", http.StatusOK)
 		var page struct {
-			Jobs []struct {
-				CreatedAt   time.Time `json:"created_at"`
-				StartedAt   time.Time `json:"started_at"`
-				CompletedAt time.Time `json:"completed_at"`
-				Steps       []struct {
-					Name, Status string
-					Conclusion   string
-					Number       int
-					StartedAt    time.Time `json:"started_at"`
-					CompletedAt  time.Time `json:"completed_at"`
-				} `json:"steps"`
-			} `json:"jobs"`
+			Jobs []historyStepJob `json:"jobs"`
 		}
-		if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || len(page.Jobs) != 1 {
-			t.Fatalf("invalid job page: %v %s", err, response.Body)
+		if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || len(page.Jobs) == 0 {
+			t.Fatalf("invalid job page: %v", err)
 		}
-		job := page.Jobs[0]
+		agent := slices.IndexFunc(page.Jobs, func(job historyStepJob) bool { return job.Name == "agent" })
+		if agent < 0 {
+			t.Fatalf("run %d: no agent job", run.ID)
+		}
+		job := page.Jobs[agent]
 		if _, modeled := historyAgentJobWindow(run, scenario.Seed); modeled {
 			sawSuccess = true
 			if len(job.Steps) < 61 || job.Steps[0].Name != "Set up job" || job.Steps[len(job.Steps)-1].Name != "Complete job" {
