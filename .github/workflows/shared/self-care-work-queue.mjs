@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 // Trusted side of the SelfCare work queue. Deterministic jobs (never the agent
-// job) run this module to drive gh-aw's JavaScript work-queue CLI,
-// work_queue_cli.cjs, which github/gh-aw-actions/setup copies from the gh-aw
-// release pinned in .github/workflows/cao.json. The ledger is the `work-queue`
-// branch of this repository.
+// job) run this module to drive gh-aw's JavaScript work-queue runtime
+// (work_queue.cjs and its Git ledger store), which github/gh-aw-actions/setup
+// copies from the gh-aw release pinned in .github/workflows/cao.json. The
+// ledger is the `work-queue` branch of this repository.
 //
 //   enqueue   SelfCare safe-output job: submit one Work per requested worker
 //             that has no pending Work and no open pull request, then dispatch
@@ -14,8 +14,8 @@
 //   bind      Worker job before the agent: bind this run to its Dispatch.
 //   finish    Worker job after the agent: record the run's outcome.
 
-import { spawnSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -64,53 +64,223 @@ function env(name) {
 }
 
 /**
- * Runs one CLI command with a JSON request and returns its result. Every
- * command allows one attempt: a Claim completes its Work or cancels it, and the
- * next orchestrator run resubmits.
+ * The host of the run's GitHub server, after checking that apiUrl is its API.
+ * As gh-aw's trustedGitHubAPIURL: HTTPS without credentials, port, query or
+ * fragment; the server URL is a bare origin; the API is its host or api.<host>.
+ * Queue and API credentials go only to this host.
  */
-export function cliRunner(cliPath = join(env("RUNNER_TEMP"), "gh-aw", "actions", "work_queue_cli.cjs")) {
-  return (command, request) => {
-    const child = spawnSync(process.execPath, [cliPath, command], {
-      input: JSON.stringify({ ...request, attempts: { default: 1 } }),
-      encoding: "utf8",
-      env: process.env,
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    if (child.error) throw new WorkQueueError("cli_unavailable", child.error.message);
-    const line = child.stdout.trim().split("\n").pop() ?? "";
-    let reply;
+function trustedGitHubHost(apiUrl, serverUrl) {
+  const api = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
+  const server = URL.canParse(serverUrl) ? new URL(serverUrl) : null;
+  const bare = (url) => url?.protocol === "https:" && !url.username && !url.password && !url.port && !url.search && !url.hash;
+  if (!bare(api) || !bare(server) || server.pathname !== "/" || ![server.hostname, `api.${server.hostname}`].includes(api.hostname)) {
+    throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
+  }
+  return server.hostname;
+}
+
+/**
+ * The REST client gh-aw's runtime helpers call (Octokit's `request` shape),
+ * over fetch with the queue token.
+ */
+function restClient(apiUrl, token) {
+  return {
+    async request({ method, url, data, headers, request }) {
+      const response = await fetch(`${apiUrl}${url}`, {
+        method,
+        signal: request?.signal,
+        headers: {
+          accept: "application/vnd.github+json",
+          authorization: `Bearer ${token}`,
+          ...(data === undefined ? {} : { "content-type": "application/json" }),
+          ...headers,
+        },
+        body: data === undefined ? undefined : JSON.stringify(data),
+      });
+      const text = await response.text();
+      let body = text;
+      try {
+        body = text === "" ? undefined : JSON.parse(text);
+      } catch {
+        // A non-JSON body stays text.
+      }
+      if (!response.ok) {
+        throw Object.assign(new Error(`${method} ${url} failed with HTTP ${response.status}`), { status: response.status, response: { status: response.status, data: body } });
+      }
+      return { status: response.status, data: body };
+    },
+  };
+}
+
+/** A gh-aw work-queue error (code and text) as a WorkQueueError; any other error under `runtime_failed`. */
+function queueFailure(error) {
+  if (error instanceof WorkQueueError) return error;
+  if (typeof error?.code === "string" && typeof error.text === "string") return new WorkQueueError(error.code, error.text);
+  return new WorkQueueError("runtime_failed", error instanceof Error ? error.message : String(error));
+}
+
+/** The queue commands, each over an opened runtime (see openRuntime). */
+const COMMANDS = {
+  async read({ queue }) {
+    const { head, state } = await queue.read();
+    return { head, state };
+  },
+  async submit({ queue, as }, { work }) {
+    const { work_ids: workIds } = await queue.submitWork(work, as("producer"));
+    return { work_ids: workIds };
+  },
+  async "dispatch-next"({ queue, as }, { parameters }) {
+    const { dispatches } = await queue.dispatchNext(parameters, [], as("dispatcher"));
+    return { dispatches };
+  },
+  /**
+   * Launches a reserved Dispatch's worker with workflow_dispatch and records
+   * the verified run, or records a failed launch (the Dispatch is released).
+   */
+  async launch(runtime, { dispatch_id: dispatchId, failed = false, assignment_input: assignmentInput, inputs }) {
+    const { queue, as, github, owner, repo, ref, version, dispatcher } = runtime;
+    const by = as("dispatcher");
+    if (failed) {
+      await queue.launch(dispatchId, null, by);
+      return { launched: false };
+    }
+    const dispatch = (await queue.read()).state.dispatches[dispatchId];
+    if (!dispatch) throw new WorkQueueError("dispatch_missing", `unknown Dispatch ${dispatchId}`);
+    if (dispatch.state !== "reserved") {
+      await queue.launch(dispatchId, null, by);
+      return { launched: false, reason: "not_reserved" };
+    }
+    const destination = { owner, repo, workflow: dispatch.workflow, ref };
+    let launch = null;
+    let reason = "";
     try {
-      reply = JSON.parse(line);
-    } catch {
-      throw new WorkQueueError("cli_unavailable", `work_queue_cli ${command} exited ${child.status} without a JSON reply`);
+      const response = await dispatcher.postQueueDispatch(github, destination, { ...inputs, [assignmentInput]: JSON.stringify({ version, dispatch_id: dispatchId }) });
+      const { runID, revision } = await dispatcher.launchedRunEvidence(github, destination, response);
+      launch = { run_id: runID, revision };
+    } catch (error) {
+      reason = dispatcher.launchFailureReason(error);
     }
-    if (reply.ok !== true) {
-      const code = reply.error?.code ?? "unknown";
-      const message = reply.error?.message ?? "work queue command failed";
-      // Protocol errors already start with their code.
-      throw new WorkQueueError(code, message.startsWith(`${code}: `) ? message.slice(code.length + 2) : message);
+    await queue.launch(dispatchId, launch, by);
+    return launch ? { launched: true, ...launch } : { launched: false, reason };
+  },
+  /**
+   * Proves this run is the run the dispatcher launched for the Dispatch at the
+   * recorded revision, binds the Dispatch to it and returns the assignment.
+   */
+  async bind(runtime, { dispatch_id: dispatchId }) {
+    const { queue, as, github, owner, repo, sha, dispatcher, openClaim, launchUnverified } = runtime;
+    const worker = as("worker");
+    const run = { run_id: worker.actor.run_id, run_attempt: worker.actor.run_attempt };
+    const { state } = await queue.read();
+    const dispatch = state.dispatches[dispatchId];
+    if (dispatch && dispatch.state !== "reserved" && openClaim(state, dispatch)) {
+      if (dispatch.launch?.run_id !== run.run_id) {
+        throw new WorkQueueError(launchUnverified, "this run is not the run the dispatcher recorded launching");
+      }
+      const launched = await dispatcher.readWorkflowRun(github, owner, repo, run.run_id);
+      dispatcher.verifyLaunchedRun(launched, { owner, repo, runID: run.run_id, workflow: dispatch.workflow, revision: dispatch.launch.revision });
+      if (sha !== dispatch.launch.revision) {
+        throw new WorkQueueError(launchUnverified, "this job is not running the revision the dispatcher launched");
+      }
     }
-    return reply.result;
+    const { assignment } = await queue.bind(dispatchId, run, worker);
+    return { assignment };
+  },
+  async finish({ queue, as }, { dispatch_id: dispatchId, outcome, note }) {
+    await queue.finish(dispatchId, { outcome, note }, as("worker"));
+    return {};
+  },
+  /** Releases Dispatches whose runs ended without finishing, collects garbage and checkpoints. */
+  async maintain({ queue, as, github, owner, repo, abandonedReason }, { pools }) {
+    const { released, cancelled, checkpointed, warnings } = await queue.maintain({ runStatus: (dispatch) => abandonedReason(github, owner, repo, dispatch), pools }, as("reconciler"));
+    return { released, cancelled, checkpointed, warnings };
+  },
+};
+
+/**
+ * Opens the work-queue branch through gh-aw's runtime modules in actionsDir.
+ * Every command allows one attempt: a Claim completes its Work or cancels it,
+ * and the next orchestrator run resubmits.
+ */
+function openRuntime(actionsDir, environment) {
+  const load = (name) => {
+    try {
+      return createRequire(import.meta.url)(join(actionsDir, `${name}.cjs`));
+    } catch (error) {
+      throw new WorkQueueError("runtime_unavailable", `gh-aw work-queue module ${name}.cjs did not load from ${actionsDir}: ${error.message}`);
+    }
+  };
+  const { openQueue, LAUNCH_UNVERIFIED: launchUnverified } = load("work_queue");
+  const { createGitStore } = load("work_queue_git_store");
+  const { VERSION: version, DEFAULT_BRANCH: branch } = load("work_queue_schema");
+  const { openClaim } = load("work_queue_projection");
+  const { abandonedReason } = load("work_queue_reconcile");
+  const dispatcher = load("work_queue_dispatcher");
+
+  const repository = environment.GITHUB_REPOSITORY ?? "";
+  const [owner = "", repo = ""] = repository.split("/");
+  const apiUrl = environment.GITHUB_API_URL ?? "";
+  const host = trustedGitHubHost(apiUrl, environment.GITHUB_SERVER_URL ?? "");
+  const token = environment.GH_AW_WORK_QUEUE_TOKEN ?? "";
+  // As gh-aw's runtime: the publishing actor is this job's repository, workflow and run.
+  const actor = { repository, run_id: environment.GITHUB_RUN_ID ?? "", run_attempt: Number(environment.GITHUB_RUN_ATTEMPT) };
+  const prefix = `${repository}/`;
+  const ref = environment.GITHUB_WORKFLOW_REF ?? "";
+  if (ref.toLowerCase().startsWith(prefix.toLowerCase())) actor.workflow = ref.slice(prefix.length).split("@")[0];
+
+  const store = createGitStore({ remote: repository, branch, host, token });
+  const queue = openQueue({ store, repository, branch, actor: { ...actor, role: "observer" }, attempts: { default: 1, pools: {} } });
+  return {
+    queue,
+    as: (role) => ({ actor: { ...actor, role } }),
+    github: restClient(apiUrl, token),
+    owner,
+    repo,
+    ref: environment.GITHUB_REF ?? "",
+    sha: environment.GITHUB_SHA ?? "",
+    version,
+    dispatcher,
+    openClaim,
+    abandonedReason,
+    launchUnverified,
+    close: () => store.close(),
   };
 }
 
 /**
+ * The queue client `(command, request) => Promise<result>` over gh-aw's
+ * work-queue runtime, which github/gh-aw-actions/setup copies to
+ * RUNNER_TEMP/gh-aw/actions. The runtime opens on the first command; close()
+ * removes its temporary Git repository.
+ */
+export function queueClient({ actionsDir = join(env("RUNNER_TEMP"), "gh-aw", "actions"), environment = process.env } = {}) {
+  let runtime = null;
+  const cli = async (command, request) => {
+    if (!Object.hasOwn(COMMANDS, command)) throw new WorkQueueError("usage", `unknown queue command ${command}`);
+    try {
+      runtime ??= openRuntime(actionsDir, environment);
+      return await COMMANDS[command](runtime, request);
+    } catch (error) {
+      throw queueFailure(error);
+    }
+  };
+  cli.close = () => {
+    runtime?.close();
+    runtime = null;
+  };
+  return cli;
+}
+
+/**
  * Every open pull request of the repository. The token goes only to the API of
- * the run's GitHub server, the host check gh-aw's work-queue CLI applies.
+ * the run's GitHub server.
  */
 export async function openPullRequests(repository, {
   apiUrl = env("GITHUB_API_URL"),
   serverUrl = env("GITHUB_SERVER_URL"),
   token = env("GH_AW_WORK_QUEUE_TOKEN"),
 } = {}) {
-  const api = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
-  const server = URL.canParse(serverUrl) ? new URL(serverUrl) : null;
-  // As gh-aw's trustedGitHubAPIURL: HTTPS without credentials, port, query or
-  // fragment; the server URL is a bare origin; the API is its host or api.<host>.
-  const bare = (url) => url?.protocol === "https:" && !url.username && !url.password && !url.port && !url.search && !url.hash;
-  if (!bare(api) || !bare(server) || server.pathname !== "/" || ![server.hostname, `api.${server.hostname}`].includes(api.hostname)) {
-    throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
-  }
+  trustedGitHubHost(apiUrl, serverUrl);
   const pulls = [];
   for (let page = 1; ; page += 1) {
     const response = await fetch(`${apiUrl}/repos/${repository}/pulls?state=open&per_page=100&page=${page}`, {
@@ -150,26 +320,39 @@ function launchInputs(state, dispatchId, repository) {
   return inputs;
 }
 
-/** dispatch-next on the default pool (one open Dispatch per worker), then one launch per minted Dispatch. */
-function dispatchAndLaunch(cli, { repository, log }) {
+/**
+ * dispatch-next on the default pool (one open Dispatch per worker), then one
+ * launch per minted Dispatch that is still reserved. A repeated dispatch-next
+ * (same run, role and parameters) returns the Dispatches the first one minted;
+ * the earlier job of this run already launched those.
+ */
+async function dispatchAndLaunch(cli, { repository, log }) {
   const limit = Object.keys(PROFILES).length;
-  const { dispatches = [] } = cli("dispatch-next", {
+  const { dispatches = [] } = await cli("dispatch-next", {
     parameters: { pool: POOL, max_claims: limit, max_dispatches: limit, concurrency: limit, profiles: PROFILES },
   });
   if (dispatches.length === 0) return [];
-  const { state } = cli("read", {});
-  return dispatches.map((dispatchId) => {
+  const { state } = await cli("read", {});
+  const launches = [];
+  for (const dispatchId of dispatches) {
+    const current = state.dispatches[dispatchId]?.state;
+    if (current !== undefined && current !== "reserved") {
+      log(`[work-queue] ${dispatchId} is already ${current}; not launching it again`);
+      continue;
+    }
     let inputs;
     try {
       inputs = launchInputs(state, dispatchId, repository);
     } catch (error) {
       log(`[work-queue] Not launching ${dispatchId}: ${error.message}`);
-      cli("launch", { dispatch_id: dispatchId, failed: true });
-      return { dispatch_id: dispatchId, launched: false, reason: error.code };
+      await cli("launch", { dispatch_id: dispatchId, failed: true });
+      launches.push({ dispatch_id: dispatchId, launched: false, reason: error.code });
+      continue;
     }
-    const launch = cli("launch", { dispatch_id: dispatchId, assignment_input: ASSIGNMENT_INPUT, inputs });
-    return { dispatch_id: dispatchId, worker: state.dispatches[dispatchId].worker_profile, launched: launch.launched === true, reason: launch.reason ?? "", run_id: launch.run_id ?? "" };
-  });
+    const launch = await cli("launch", { dispatch_id: dispatchId, assignment_input: ASSIGNMENT_INPUT, inputs });
+    launches.push({ dispatch_id: dispatchId, worker: state.dispatches[dispatchId].worker_profile, launched: launch.launched === true, reason: launch.reason ?? "", run_id: launch.run_id ?? "" });
+  }
+  return launches;
 }
 
 /**
@@ -178,7 +361,7 @@ function dispatchAndLaunch(cli, { repository, log }) {
  * open pull request (the worker's own `skip-if-match` would skip its run), then
  * dispatches and launches the default pool.
  */
-export function enqueue(cli, { precompute, items, pulls, repository, serverUrl, runId, runNumber, staged = false, log = console.log }) {
+export async function enqueue(cli, { precompute, items, pulls, repository, serverUrl, runId, runNumber, staged = false, log = console.log }) {
   const requested = items.filter((item) => item?.type === "enqueue_worker").map(({ worker }) => String(worker));
   if (staged) {
     log(`[work-queue] Staged: would enqueue ${requested.join(", ") || "none"}`);
@@ -200,7 +383,7 @@ export function enqueue(cli, { precompute, items, pulls, repository, serverUrl, 
   for (const { number, body } of pulls) {
     for (const [, worker] of (body ?? "").matchAll(/gh-aw-workflow-id: ([\w.-]+)/g)) busy.set(worker, `open pull request #${number}`);
   }
-  for (const work of Object.values(cli("read", {}).state.works)) {
+  for (const work of Object.values((await cli("read", {})).state.works)) {
     if (work.pool === POOL && (work.state === "available" || work.state === "claimed")) busy.set(work.worker_profile, "pending Work");
   }
 
@@ -231,7 +414,7 @@ export function enqueue(cli, { precompute, items, pulls, repository, serverUrl, 
       continue;
     }
     try {
-      cli("submit", {
+      await cli("submit", {
         work: { payload: { campaign: CAMPAIGN, worker, inputs }, graph_id: `${CAMPAIGN}-${runId}`, node_key: worker, pool: POOL, worker_profile: worker, priority: 3 },
       });
       summary.submitted.push(worker);
@@ -239,17 +422,18 @@ export function enqueue(cli, { precompute, items, pulls, repository, serverUrl, 
       summary.failed.push({ worker, reason: error.message });
     }
   }
-  summary.launches = dispatchAndLaunch(cli, { repository, log });
+  summary.launches = await dispatchAndLaunch(cli, { repository, log });
   return summary;
 }
 
-export function maintain(cli, { repository, log = console.log }) {
-  const maintenance = cli("maintain", { pools: [POOL] });
-  return { maintenance, launches: dispatchAndLaunch(cli, { repository, log }) };
+export async function maintain(cli, { repository, log = console.log }) {
+  const maintenance = await cli("maintain", { pools: [POOL] });
+  for (const warning of maintenance.warnings ?? []) log(`::warning title=SelfCare work queue::${warning}`);
+  return { maintenance, launches: await dispatchAndLaunch(cli, { repository, log }) };
 }
 
 /** Binds this run to the Dispatch its work_queue_dispatch input names and returns the dispatch ID. */
-export function bind(cli, { assignment, worker }) {
+export async function bind(cli, { assignment, worker }) {
   let value;
   try {
     value = JSON.parse(assignment);
@@ -260,7 +444,7 @@ export function bind(cli, { assignment, worker }) {
     || typeof value.dispatch_id !== "string" || !/^[A-Za-z0-9_:.-]{1,256}$/.test(value.dispatch_id)) {
     throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be {"version":6,"dispatch_id":"…"}`);
   }
-  const claim = cli("bind", { dispatch_id: value.dispatch_id }).assignment?.claims?.[0];
+  const claim = (await cli("bind", { dispatch_id: value.dispatch_id })).assignment?.claims?.[0];
   if (!claim || claim.work?.campaign !== CAMPAIGN || claim.work?.worker !== worker) {
     throw new WorkQueueError("assignment_mismatch", `Dispatch ${value.dispatch_id} assigns no open Claim to ${worker}`);
   }
@@ -273,29 +457,28 @@ export function bind(cli, { assignment, worker }) {
  * (pre-activation, CAO admission) fails its Claim, so the Work settles now
  * instead of waiting for maintenance; the next orchestrator run may submit it again.
  */
-export function finish(cli, { dispatchId, activated, authorized, agentResult, detectionResult, safeOutputsResult }) {
+export async function finish(cli, { dispatchId, activated, authorized, agentResult, detectionResult, safeOutputsResult }) {
   const request = { dispatch_id: dispatchId, outcome: "completed" };
   if (![agentResult, detectionResult, safeOutputsResult].every((result) => result === "success")) {
     request.outcome = "failed";
     request.note = Object.entries({ activated, "cao authorized": authorized, agent: agentResult, detection: detectionResult, "safe outputs": safeOutputsResult })
       .map(([name, value]) => `${name} ${value || "unknown"}`).join(", ");
   }
-  cli("finish", request);
+  await cli("finish", request);
   return request.outcome;
 }
 
-async function main(command) {
-  const cli = cliRunner();
+async function main(command, cli) {
   const repository = env("GITHUB_REPOSITORY");
   if (command === "bind") {
     const worker = /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
-    const dispatchId = bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
+    const dispatchId = await bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
     appendFileSync(env("GITHUB_OUTPUT"), `dispatch_id=${dispatchId}\n`);
     console.log(`[work-queue] Bound Dispatch ${dispatchId}`);
     return;
   }
   if (command === "finish") {
-    const outcome = finish(cli, {
+    const outcome = await finish(cli, {
       dispatchId: env("WORK_QUEUE_DISPATCH_ID"),
       activated: env("ACTIVATED"),
       authorized: env("CAO_AUTHORIZED"),
@@ -309,7 +492,7 @@ async function main(command) {
   let summary;
   if (command === "enqueue") {
     const staged = env("GH_AW_SAFE_OUTPUTS_STAGED") === "true";
-    summary = enqueue(cli, {
+    summary = await enqueue(cli, {
       precompute: JSON.parse(readFileSync(env("CAO_PRECOMPUTE"), "utf8")),
       items: JSON.parse(readFileSync(env("GH_AW_AGENT_OUTPUT"), "utf8")).items ?? [],
       pulls: staged ? [] : await openPullRequests(repository),
@@ -320,7 +503,7 @@ async function main(command) {
       staged,
     });
   } else if (command === "maintain") {
-    summary = maintain(cli, { repository });
+    summary = await maintain(cli, { repository });
   } else {
     throw new WorkQueueError("usage", "usage: self-care-work-queue.mjs <enqueue|maintain|bind|finish>");
   }
@@ -331,10 +514,13 @@ async function main(command) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const cli = queueClient();
   try {
-    await main(process.argv[2]);
+    await main(process.argv[2], cli);
   } catch (error) {
     console.error(`::error title=SelfCare work queue::${error.message}`);
     process.exitCode = 1;
+  } finally {
+    cli.close();
   }
 }

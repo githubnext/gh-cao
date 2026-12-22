@@ -57,10 +57,14 @@ jobs:
   # Recovery and launch loop of the work queue, once per activated run after the
   # agent, whatever its result: release Dispatches whose worker runs ended without
   # finishing, cancel unreachable Work, checkpoint the ledger, then dispatch and
-  # launch pending Work of the default pool.
+  # launch pending Work of the default pool. It runs after enqueue_worker: both
+  # jobs publish dispatch-next as this run's dispatcher with the same
+  # parameters, so the queue treats the second as a repeat of the first and
+  # returns the Dispatches the first minted. Run in parallel, both jobs launched
+  # those Dispatches; run in order, maintain skips the ones enqueue launched.
   work_queue_maintain:
     name: Maintain SelfCare work queue
-    needs: [activation, agent]
+    needs: [activation, agent, enqueue_worker]
     if: ${{ !cancelled() && needs.activation.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -81,7 +85,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue CLI
+      - name: Set up gh-aw work queue runtime
         uses: github/gh-aw-actions/setup@v1.5.4
       - name: Maintain the queue and launch pending Work
         env:
@@ -159,7 +163,7 @@ safe-outputs:
           with:
             name: cao-control-precompute
             path: ${{ runner.temp }}/cao-work-queue-precompute
-        - name: Set up gh-aw work queue CLI
+        - name: Set up gh-aw work queue runtime
           uses: github/gh-aw-actions/setup@v1.5.4
         - name: Submit and launch SelfCare workers
           env:
