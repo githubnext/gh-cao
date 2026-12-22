@@ -152,9 +152,11 @@ Dispatches whose runs ended unfinished and launches pending Work. A
 queue-launched worker revalidates its envelope as usual; trusted jobs bind its
 run before the agent and record
 its outcome after it. Every queue write goes through `.github/actions/work-queue`,
-which runs gh-aw's JavaScript work-queue runtime from `github/gh-aw-actions/setup`
-at the gh-aw release pinned in `.github/workflows/cao.json`; no agent job holds a
-queue credential.
+which runs gh-aw's JavaScript work-queue runtime from `github/gh-aw-actions/setup`.
+The action pins that setup action by commit SHA, at the release named by
+`gh-aw-version` in `.github/workflows/cao.json`, and a contract test keeps the
+SHA equal to that release's `.github/aw/actions-lock.json` entry. No agent job
+holds a queue credential.
 
 This is the control repository's one work queue, its `default` pool. A
 repository-local scheduled workflow joins it by importing

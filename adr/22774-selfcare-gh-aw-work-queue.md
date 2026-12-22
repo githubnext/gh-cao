@@ -36,10 +36,11 @@ SelfCare requests its workers through the repository work queue on the `work-que
 
 - The agent calls only `enqueue_worker`, with a worker ID and no target, mode or envelope. It holds no queue credential.
 - A trusted `enqueue-worker` job checks each request against the orchestrator's precompute evidence and defers a worker that still has `available` or `claimed` Work or an open pull request carrying its `gh-aw-workflow-id` marker. It submits one Work per remaining worker with the orchestrator run's standard dispatch envelope as the payload, then dispatches and launches Dispatches.
-- The queue is driven by gh-aw's JavaScript work-queue runtime from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
+- The queue is driven by gh-aw's JavaScript work-queue runtime through the local action `.github/actions/work-queue`. That action pins `github/gh-aw-actions/setup` by commit SHA, with the release that `.github/workflows/cao.json` names (`gh-aw-version`) as its version comment. The authentication contract test requires that SHA to equal the `.github/aw/actions-lock.json` entry for that release.
 - Queue-launched workers bind and finish in trusted jobs. The orchestrator's `work_queue_maintain` job releases Dispatches whose runs ended unfinished and launches pending Work on every activated run.
 - `work_queue_maintain` runs after `enqueue_worker`, and both launch only Dispatches that are still `reserved`. The two jobs publish the same `dispatch-next` request as the run's dispatcher, so the queue returns the Dispatches the first job minted to the second.
 - This queue is the control repository's one default queue: the `default` pool of the `work-queue` branch. Scheduled repository-local workflows join it by importing `shared/work-queue.md` and `shared/work-queue-schedule.md`. Their scheduled run submits one Work for the workflow instead of running the agent, and the queue launches the workflow with only the queue assignment. The LikeC4 architecture maintainer is the first.
+- The queue launches with the job's `github.token`, so a launched run's actor is `github-actions[bot]`. A workflow that joins the queue therefore adds `github-actions[bot]` to `on.bots` and a `work_queue_dispatch` `workflow_dispatch` input. LikeC4 does both.
 
 Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `cancel-in-progress` supersession.
 
@@ -57,7 +58,7 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - A worker with `available` or `claimed` Work is deferred rather than submitted again. Pull request 22808 also defers a worker with an open pull request carrying its `gh-aw-workflow-id` marker, so its own `skip-if-match` gate does not skip a run that already holds a Claim.
 - Abandoned Dispatches are recovered by the orchestrator's `work_queue_maintain` job, which runs on every activated SelfCare run.
 - Run 50944348710 ran the two jobs in parallel and launched worker runs 50945088915 and 50945091350 for one Dispatch. The ordering lets the second job see the first job's launches, and the reserved-only rule then skips them. Running the jobs in parallel again would reintroduce the double launch, because both could read a Dispatch as `reserved` before either launches it.
-- Every queue job uses the gh-aw release pinned in `cao.json`.
+- Every queue job gets the gh-aw runtime from one place, `.github/actions/work-queue`, at the commit SHA of the release `cao.json` names.
 - The normative contract is recorded in `specs/control-architecture.md`.
 
 **Negative**
@@ -67,6 +68,8 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - The trusted `enqueue-worker` and `work_queue_maintain` jobs hold `contents: write` and `actions: write`. The direct dispatch path needed only the safe-output dispatch, so this widens write authority in trusted jobs. The PR does not justify that widening beyond the stated queue operations. Pull request 22808 adds `pull-requests: read` to `enqueue-worker` only, to list open pull requests for the deferral; the token is sent only to the API host of the run's GitHub server.
 - The queue path is not exercised live. The PR body lists `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch and bind's provenance check against `GITHUB_SHA` as unverified.
 - Each Work has one attempt. A failed run cancels its Work, and recovery depends on a later orchestrator run submitting the worker again.
-- Every queue job sets up the gh-aw runtime through the local action `.github/actions/work-queue`, which now holds the runtime pin for queue jobs. The API host check is gh-aw's `work_queue_host.cjs`, not a copy in the driver.
+- The driver's API host check is gh-aw's `work_queue_host.cjs`, not a copy in the driver.
 - A scheduled queue workflow's work runs in a second, bot-dispatched run, and a failed launch of any workflow in the shared pool fails whichever queue job launched it.
-- SelfCare's behavior now depends on the gh-aw JavaScript work-queue runtime release pinned in `cao.json`. The driver calls runtime modules that gh-aw does not document as a public API, so a gh-aw upgrade can break it, as v1.5.4 did by removing the CLI. The contract tests stub those modules and cannot detect such a change.
+- The `work_queue_enqueue` job of `shared/work-queue-schedule.md` also holds `contents: write` and `actions: write`, and every workflow that imports the file inherits it. LikeC4's scheduled run previously ran only its agent and read-only jobs. The job runs only on a `schedule` event, after the workflow's own activation checks pass, and it can submit Work only for the importing workflow: the driver derives the worker from `GITHUB_WORKFLOW_REF` and refuses any workflow outside its registry of scheduled workers.
+- Accepting `github-actions[bot]` as a dispatching actor widens who can trigger LikeC4: any workflow in this repository that dispatches it with `github.token` now passes its actor check, though the `skip-if-match` gate still applies. Such a run without `work_queue_dispatch` behaves as a direct manual run, and with one it must bind a Dispatch the queue issued for LikeC4.
+- Queue behavior now depends on the gh-aw JavaScript work-queue runtime release that `cao.json` names. The driver calls runtime modules that gh-aw does not document as a public API, so a gh-aw upgrade can break it, as v1.5.4 did by removing the CLI. The contract tests stub those modules and cannot detect such a change.

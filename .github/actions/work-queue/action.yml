@@ -1,5 +1,5 @@
 name: CAO work queue
-description: Runs one CAO work queue driver command on the gh-aw work-queue runtime of the release pinned in .github/workflows/cao.json.
+description: Runs one CAO work queue driver command on the gh-aw work-queue runtime, pinned by SHA to the release that .github/workflows/cao.json names.
 inputs:
   command:
     description: enqueue, schedule, maintain, bind or finish
