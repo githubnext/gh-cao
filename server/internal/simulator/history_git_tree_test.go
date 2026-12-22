@@ -109,6 +109,15 @@ func TestHistoryGitTree(t *testing.T) {
 			t.Fatalf("invalid file entry: %+v, contents size=%d", entry, source.Size)
 		}
 	}
+	// The work-queue explorer and other native readers resolve the default
+	// branch by name or HEAD, as the GitHub API allows in place of a tree SHA.
+	for _, name := range []string{"HEAD", historyDefaultBranch} {
+		var byName testGitTree
+		decode(read(api, http.MethodGet, trees+name+"?recursive=1", "", http.StatusOK), &byName)
+		if byName.SHA != commit.Tree.SHA || len(byName.Entries) != len(recursive.Entries) {
+			t.Fatalf("%s must resolve to the root tree: %+v", name, byName)
+		}
+	}
 	var subtree testGitTree
 	decode(read(api, http.MethodGet, trees+recursive.Entries[0].SHA+"?recursive=1", "", http.StatusOK), &subtree)
 	if len(subtree.Entries) != 2 || subtree.Entries[0].Path != "workflows" || subtree.Entries[1].Path != "workflows/simulated.lock.yml" {
@@ -116,7 +125,7 @@ func TestHistoryGitTree(t *testing.T) {
 	}
 
 	for _, missing := range []string{
-		strings.TrimSuffix(trees, "/"), trees, trees + "main", trees + commit.Tree.SHA[:7], root + "/extra",
+		strings.TrimSuffix(trees, "/"), trees, trees + "side-branch", trees + "head", trees + commit.Tree.SHA[:7], root + "/extra",
 		trees + branch.SHA, trees + recursive.Entries[2].SHA,
 		strings.Replace(root, "repo-00001-renamed", "repo-00002", 1), // different lock-file contents
 		strings.Replace(root, "-renamed", "", 1), strings.Replace(root, "simulator/", "unknown/", 1),

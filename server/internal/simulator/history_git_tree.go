@@ -40,7 +40,13 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 	for i := 1; i < len(path); i++ {
 		trees = append(trees, historyGitSubtreeSHA(strings.Join(path[:i], "/"), source))
 	}
+	// GitHub resolves a ref name in place of a tree SHA. The synthetic history
+	// has one branch, so only HEAD and that branch name address its root tree;
+	// no other selector is invented.
 	sha := parts[0]
+	if sha == "HEAD" || sha == historyDefaultBranch {
+		sha = trees[0]
+	}
 	depth := slices.Index(trees, sha)
 	if depth < 0 {
 		writeNotFound(writer)
