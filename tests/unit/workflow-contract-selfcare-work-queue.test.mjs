@@ -168,7 +168,12 @@ const RUNTIME_STUBS = {
         return {
           read: async () => ({ head: "h", state: record.state }),
           submitWork: async (work, { actor }) => { record.calls.push(["submit", actor.role, work]); return { work_ids: ["w_1"] }; },
+          dispatchNext: async (parameters, preferred, { actor }) => { record.calls.push(["dispatch-next", actor.role, parameters, preferred]); return { dispatches: ["d_1"] }; },
           launch: async (id, launch, { actor }) => { record.calls.push(["launch", actor.role, id, launch]); return {}; },
+          maintain: async ({ runStatus, pools }, { actor }) => {
+            record.calls.push(["maintain", actor.role, pools, await runStatus(record.state.dispatches.d_1)]);
+            return { released: 1, cancelled: 0, checkpointed: false, warnings: ["w"], extra: true };
+          },
           bind: async (id, run, { actor }) => { record.calls.push(["bind", actor.role, id, run]); return { assignment: { claims: [] } }; },
           finish: async () => { throw new WorkQueueError("dispatch_missing", "requested Dispatch does not exist"); },
         };
@@ -177,7 +182,7 @@ const RUNTIME_STUBS = {
   "work_queue_git_store.cjs": `module.exports = { createGitStore(options) { globalThis.selfCareQueue.store = options; return { close() { globalThis.selfCareQueue.closed = true; } }; } };`,
   "work_queue_schema.cjs": `module.exports = { VERSION: 6, DEFAULT_BRANCH: "work-queue" };`,
   "work_queue_projection.cjs": `module.exports = { openClaim: (state, dispatch) => state.claims[dispatch.claims[0]] ?? null };`,
-  "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async () => "" };`,
+  "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.selfCareQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
   "work_queue_dispatcher.cjs": `
     module.exports = {
       async postQueueDispatch(client, destination, inputs) {
@@ -187,8 +192,11 @@ const RUNTIME_STUBS = {
       },
       launchedRunEvidence: async () => ({ runID: "900", revision: "abc" }),
       launchFailureReason: (error) => (error.status === 422 ? "http_4xx" : "transport"),
-      readWorkflowRun: async () => ({}),
-      verifyLaunchedRun() {},
+      readWorkflowRun: async (github, owner, repo, runID) => ({ id: Number(runID), owner, repo }),
+      verifyLaunchedRun(run, expected) {
+        globalThis.selfCareQueue.calls.push(["verify", run, expected]);
+        if (globalThis.selfCareQueue.verifyFails) throw Object.assign(new Error("mismatch"), { code: "work_queue_launch_unverified", text: "the workflow run's revision does not match the dispatcher's launch" });
+      },
     };`,
 };
 
@@ -259,8 +267,31 @@ test("the queue client binds only the run the dispatcher recorded launching", as
   await assert.rejects(cli("bind", { dispatch_id: "d_1" }), (error) => error.code === "work_queue_launch_unverified");
   const other = queueClient({ actionsDir, environment: { ...queueEnvironment, GITHUB_SHA: "def" } });
   await assert.rejects(other("bind", { dispatch_id: "d_2" }), (error) => error.code === "work_queue_launch_unverified");
+  const record = globalThis.selfCareQueue;
+  const verified = ["verify", { id: 77, owner: "githubnext", repo: "gh-cao" }, { owner: "githubnext", repo: "gh-cao", runID: "77", workflow: dispatch.workflow, revision: "abc" }];
+  record.calls.length = 0;
+  record.verifyFails = true;
+  await assert.rejects(cli("bind", { dispatch_id: "d_2" }), (error) => error.code === "work_queue_launch_unverified");
+  assert.deepEqual(record.calls, [verified]);
+  record.calls.length = 0;
+  record.verifyFails = false;
   assert.deepEqual(await cli("bind", { dispatch_id: "d_2" }), { assignment: { claims: [] } });
-  assert.deepEqual(globalThis.selfCareQueue.calls, [["bind", "worker", "d_2", { run_id: "77", run_attempt: 2 }]]);
+  assert.deepEqual(record.calls, [verified, ["bind", "worker", "d_2", { run_id: "77", run_attempt: 2 }]]);
+});
+
+test("the queue client dispatches as the dispatcher and maintains as the reconciler with run status from the reconciler module", async (t) => {
+  const dispatch = { state: "started", workflow: ".github/workflows/self-care-glossary.lock.yml", claims: ["c"] };
+  const actionsDir = stubRuntime(t, { works: {}, claims: {}, dispatches: { d_1: dispatch } });
+  const record = globalThis.selfCareQueue;
+  const cli = queueClient({ actionsDir, environment: queueEnvironment });
+  const parameters = { pool: "default", max_claims: 2, max_dispatches: 2, concurrency: 2, profiles: { p: {} } };
+  assert.deepEqual(await cli("dispatch-next", { parameters }), { dispatches: ["d_1"] });
+  assert.deepEqual(await cli("maintain", { pools: ["default"] }), { released: 1, cancelled: 0, checkpointed: false, warnings: ["w"] });
+  assert.deepEqual(record.calls, [
+    ["dispatch-next", "dispatcher", parameters, []],
+    ["abandoned", "function", "githubnext", "gh-cao", dispatch],
+    ["maintain", "reconciler", ["default"], "run_terminal"],
+  ]);
 });
 
 test("open pull requests are read page by page and a failed read is an error", async (t) => {

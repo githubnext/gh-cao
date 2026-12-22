@@ -526,7 +526,7 @@ test("Agent customizations preserve deterministic core campaign boundaries", () 
   assert.match(agenticWorkflowsSkill, /\.github\/aw\/instructions\.md/);
   // gh aw init generates the routing table; pin the routes, not its wording.
   assert.match(agenticWorkflowsSkill, /^- Create new workflows: `(?:\.github\/aw\/)?create-agentic-workflow\.md`/m);
-  assert.match(agenticWorkflowsSkill, /^- Upgrade [^\n]*fix deprecations: `[^`\n]+\.md`/m);
+  assert.match(agenticWorkflowsSkill, /^- Upgrade [^\n]*fix deprecations: `[^`\n]*upgrade[^`\n]*\.md`/m);
   assert.match(campaignSkill, /installed `agentic-workflows` skill/);
   assert.match(campaignSkill, /## Deterministic Add-on Exception/);
   assert.match(campaignSkill, /github\/gh-aw\/blob\/v0\.91\.5\/\.github\/aw\/create-agentic-workflow\.md/);

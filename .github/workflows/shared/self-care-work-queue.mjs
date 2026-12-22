@@ -90,10 +90,10 @@ function restClient(apiUrl, token) {
         method,
         signal: request?.signal,
         headers: {
+          ...headers,
           accept: "application/vnd.github+json",
           authorization: `Bearer ${token}`,
           ...(data === undefined ? {} : { "content-type": "application/json" }),
-          ...headers,
         },
         body: data === undefined ? undefined : JSON.stringify(data),
       });

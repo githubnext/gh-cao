@@ -38,6 +38,7 @@ SelfCare requests its workers through the repository work queue on the `work-que
 - A trusted `enqueue-worker` job checks each request against the orchestrator's precompute evidence and defers a worker that still has `available` or `claimed` Work or an open pull request carrying its `gh-aw-workflow-id` marker. It submits one Work per remaining worker with the orchestrator run's standard dispatch envelope as the payload, then dispatches and launches Dispatches.
 - The queue is driven by gh-aw's JavaScript work-queue runtime from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
 - Queue-launched workers bind and finish in trusted jobs. The orchestrator's `work_queue_maintain` job releases Dispatches whose runs ended unfinished and launches pending Work on every activated run.
+- `work_queue_maintain` runs after `enqueue_worker`, and both launch only Dispatches that are still `reserved`. The two jobs publish the same `dispatch-next` request as the run's dispatcher, so the queue returns the Dispatches the first job minted to the second.
 
 Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `cancel-in-progress` supersession.
 
@@ -54,6 +55,7 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - The agent job stays read-only. Queue writes run only in trusted jobs with the job-scoped `GITHUB_TOKEN`.
 - A worker with `available` or `claimed` Work is deferred rather than submitted again. Pull request 22808 also defers a worker with an open pull request carrying its `gh-aw-workflow-id` marker, so its own `skip-if-match` gate does not skip a run that already holds a Claim.
 - Abandoned Dispatches are recovered by the orchestrator's `work_queue_maintain` job, which runs on every activated SelfCare run.
+- Run 50944348710 ran the two jobs in parallel and launched worker runs 50945088915 and 50945091350 for one Dispatch. The ordering lets the second job see the first job's launches, and the reserved-only rule then skips them. Running the jobs in parallel again would reintroduce the double launch, because both could read a Dispatch as `reserved` before either launches it.
 - Every queue job uses the gh-aw release pinned in `cao.json`.
 - The normative contract is recorded in `specs/control-architecture.md`.
 
