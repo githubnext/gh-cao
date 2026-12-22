@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/githubnext/gh-cao/server/workqueue"
 )
 
 const dashboardRetainedRunBudget = 10000
@@ -31,6 +33,7 @@ type dashboardWorkflow struct {
 
 type dashboardRepositoryEvidence struct {
 	Repository string
+	Queue      *workqueue.Activity
 	Workflows  []dashboardWorkflow
 	// AgenticWorkflows holds lowercase workflow IDs reported by `gh aw list`.
 	AgenticWorkflows map[string]bool
@@ -190,6 +193,16 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		if json.Unmarshal([]byte(identity), &resolved) != nil || !strings.EqualFold(resolved.Name, repository) ||
 			!strings.EqualFold(resolved.URL, "https://github.com/"+repository) || resolved.ID == "" {
 			return nil, errors.New("repository lookup did not resolve the exact requested github.com repository")
+		}
+		var activitySnapshot *workqueue.Activity
+		ledger, _, queueErr := gh(ctx, "api", "--hostname", "github.com", "-H", "Accept: "+workqueue.MediaType, "repos/"+repository+workqueue.Endpoint)
+		if errors.Is(queueErr, errDashboardQuota) || ctx.Err() != nil {
+			return nil, errors.Join(queueErr, ctx.Err())
+		}
+		if queueErr == nil {
+			if activity, err := workqueue.Read(repository, []byte(ledger)); err == nil {
+				activitySnapshot = &activity
+			}
 		}
 		inventory, _, err := gh(ctx, "workflow", "list", "--repo", target, "--all", "--limit", "1000", "--json", "id,name,path,state")
 		if err != nil {
@@ -421,6 +434,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 				repositories:  repositories,
 				repository:    repository,
 				githubID:      resolved.ID,
+				queue:         activitySnapshot,
 				cache:         cache,
 				managedDir:    managedDir,
 				readOnlyDir:   readOnlyDir,
@@ -515,7 +529,7 @@ func collectDashboardPass(ctx context.Context, repositories []string, cache stri
 		evidence = append(evidence, dashboardRepositoryEvidence{
 			Repository: repository, Workflows: workflows, AgenticWorkflows: agentic, Campaigns: campaigns, Runs: runs, Enriched: cached.Enriched,
 			Directory: managedDir, ReadOnlyDirectory: readOnlyDir, SafeOutputs: cached.SafeOutputs,
-			GithubID: resolved.ID,
+			GithubID: resolved.ID, Queue: activitySnapshot,
 		})
 		state.Cursors[repository] = nextCursor
 		state.NextRepo = (repositoryIndex + 1) % len(repositories)
@@ -740,6 +754,7 @@ func readDashboardLogCache(filename, repository string) (result dashboardCachedL
 }
 
 type dashboardRepoAcquireParams struct {
+	queue         *workqueue.Activity
 	repositories  []string
 	repository    string
 	githubID      string
@@ -1220,7 +1235,7 @@ func acquireDashboardRepositoryLogs(ctx context.Context, p dashboardRepoAcquireP
 			source := dashboardRepositoryEvidence{
 				Repository: p.repository, Workflows: p.workflows, AgenticWorkflows: p.agentic, Campaigns: p.campaigns,
 				Directory: p.managedDir, ReadOnlyDirectory: p.readOnlyDir,
-				GithubID: p.githubID, Enriched: map[string]map[string]any{},
+				GithubID: p.githubID, Queue: p.queue, Enriched: map[string]map[string]any{},
 			}
 			for _, record := range records {
 				id := nativeScalar(record["run_id"])
@@ -1757,10 +1772,21 @@ func projectDashboardEvidence(evidence []dashboardRepositoryEvidence, cutoff, no
 			return nil, errors.New("invalid repository evidence identity")
 		}
 		repositoryID := "repository:" + dashboardCoordinate(source.Repository)
-		batch["repositories"] = append(batch["repositories"], map[string]any{
+		repository := map[string]any{
 			"id": repositoryID, "githubId": source.GithubID, "owner": parts[0], "name": parts[1], "observedAt": observed,
-			"provenance": map[string]any{"source": "local-dashboard", "sourceId": source.Repository, "observedAt": observed},
-		})
+			"provenance":      map[string]any{"source": "local-dashboard", "sourceId": source.Repository, "observedAt": observed},
+			"workQueueStatus": "unavailable",
+		}
+		if queue := source.Queue; queue != nil {
+			repository["workQueueStatus"] = "observed"
+			repository["workQueueItems"] = queue.Items
+			repository["workQueueClaims"] = queue.Claims
+			repository["workQueueFinished"] = queue.Finished
+			repository["workQueueTimed"] = queue.Timed
+			repository["workQueueWaitSeconds"] = queue.WaitSeconds
+			repository["workQueueProcessingSeconds"] = queue.ProcessingSeconds
+		}
+		batch["repositories"] = append(batch["repositories"], repository)
 		membership := map[string]dashboardCampaign{}
 		for _, campaign := range source.Campaigns {
 			record := map[string]any{

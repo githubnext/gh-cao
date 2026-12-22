@@ -12,13 +12,13 @@
   ],
   "pages": [
     {
-      "id": "work-queues",
+      "id": "work-queue-explorer",
       "kind": "custom",
       "intent": "Inspect explicitly declared gh-aw work queues and retained ledgers for repositories in the inventory.",
       "subject": "Declared gh-aw work queues and retained records for the selected repository.",
       "objective": "Inspect queue settings and recorded activity without replaying or running the queue.",
       "acceptance": "Preserve repository and ledger commit provenance; distinguish missing declarations, unpublished branches, and unavailable evidence.",
-      "title": "Work queues",
+      "title": "Work queue explorer",
       "icon": "list-unordered",
       "class-name": "memory-page",
       "description": "Browse declared queue settings and retained ledger records without replaying or running the queue.",

@@ -25,7 +25,7 @@ describe('work queue explorer', () => {
   it('uses the current inventory when a standalone view is mounted again', () => {
     queue.mockResolvedValue(null);
     const mount = (/** @type {string} */ repository) => renderWorkQueueBrowser({
-      pageId: 'work-queues', title: 'Work queues', headingTag: 'h3', contextDetails: [],
+      pageId: 'work-queue-explorer', title: 'Work queue explorer', headingTag: 'h3', contextDetails: [],
       sourceNames: ['work-queue-repositories'],
       sources: {
         'work-queue-repositories': {

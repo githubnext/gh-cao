@@ -262,6 +262,13 @@
         "id": { "field": "_id" }, "owner": { "field": "_owner" }, "name": { "field": "_name" }, "fullName": { "field": "_full-name" },
         "visibility": { "field": "visibility", "default": "unknown" }, "rolloutMode": { "field": "rollout-mode" },
         "workQueueDeclaration": { "field": "work-queue-declaration" },
+        "workQueueStatus": { "field": "work-queue-status" },
+        "workQueueItems": { "field": "work-queue-items" },
+        "workQueueClaims": { "field": "work-queue-claims" },
+        "workQueueFinished": { "field": "work-queue-finished" },
+        "workQueueTimed": { "field": "work-queue-timed" },
+        "workQueueWaitSeconds": { "field": "work-queue-wait-seconds" },
+        "workQueueProcessingSeconds": { "field": "work-queue-processing-seconds" },
         "organizationLink": { "field": "organization-link", "default": null }, "repositoryLink": { "field": "repository-link", "default": null }
       }
     },

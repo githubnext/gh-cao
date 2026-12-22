@@ -50,6 +50,13 @@ model repositories {
   visibility?: string;
   /** Explicit native gh-aw queue declaration: declared, not-declared, or unknown. */
   workQueueDeclaration?: string;
+  workQueueStatus?: string;
+  workQueueItems?: int64;
+  workQueueClaims?: int64;
+  workQueueFinished?: int64;
+  workQueueTimed?: int64;
+  workQueueWaitSeconds?: decimal;
+  workQueueProcessingSeconds?: decimal;
 }
 
 /** Query-minimal workflow inventory; raw ghAwMetadata and ghAwManifest remain upstream. */

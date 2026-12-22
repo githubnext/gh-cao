@@ -39,7 +39,7 @@ for (const width of [1440, 390]) {
             completeness: 'complete', freshness: 'fresh', availability: 'available'
           } } }
         });
-        window.location.hash = '#page-work-queues';
+        window.location.hash = '#page-work-queue-explorer';
         document.querySelector('#root').append(renderDashboard({
           document: ${JSON.stringify(authoritativeDashboard)},
           sources
@@ -1356,7 +1356,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(cleanNavigation).toHaveText(['Overview', 'Marketplace']);
   await expect(data.locator('summary')).toHaveText('Data');
   await data.locator('summary').click();
-  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory', 'Work queues']);
+  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Work queues', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory', 'Work queue explorer']);
   await expect(data.getByRole('link', { name: 'Value', exact: true })).toHaveCount(1);
   await expect(data.getByRole('link', { name: 'Friction', exact: true })).toHaveCount(1);
   await expect(evolutionSection.locator('summary')).toHaveText('Evolution');

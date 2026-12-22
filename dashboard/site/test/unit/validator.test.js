@@ -441,7 +441,7 @@ describe('dashboard document validation', () => {
   it('requires a declared inventory source for the work queue explorer', () => {
     const document = JSON.parse(authoritativeDashboardSource);
     const page = document.dashboard.pages.find(
-      (/** @type {{ id: string }} */ candidate) => candidate.id === 'work-queues'
+      (/** @type {{ id: string }} */ candidate) => candidate.id === 'work-queue-explorer'
     );
     page.views[0].data.sources = [];
     const result = validateDashboardDocument(JSON.stringify(document));

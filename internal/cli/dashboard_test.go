@@ -42,6 +42,9 @@ func dashboardTestGH(t *testing.T, now time.Time) ghExecutor {
 			}
 			return "", "--format jsonl", nil
 		case "api --hostname":
+			if args[len(args)-1] == "repos/octo/api/contents/work-queue.jsonl?ref=work-queue" {
+				return `{"version":6,"id":"a","previous":null,"operations":[{"kind":"Work","work_id":"w"},{"kind":"Claim","work_id":"w","claim_id":"c"}]}`, "", nil
+			}
 			if args[len(args)-1] == "rate_limit" {
 				return encode(map[string]any{"resources": map[string]any{"core": dashboardQuota{
 					Limit: 5000, Remaining: 5000, Reset: reset,
@@ -168,6 +171,16 @@ func TestDashboardCollectionCanonicalQueriesAndRefresh(t *testing.T) {
 	}
 	if metadata["completeness"] != "partial" {
 		t.Fatal("bounded evidence must remain partial")
+	}
+	for _, repo := range readDashboardPublishedCollection(t, cache, "repositories") {
+		if repo["name"] == "api" {
+			if repo["workQueueStatus"] != "observed" || nativeNumber(repo["workQueueItems"]) != 1 ||
+				nativeNumber(repo["workQueueClaims"]) != 1 || nativeNumber(repo["workQueueFinished"]) != 0 {
+				t.Fatalf("queue activity not preserved: %v", repo)
+			}
+		} else if repo["workQueueStatus"] != "unavailable" || repo["workQueueItems"] != nil {
+			t.Fatalf("missing ledger counted as observed: %v", repo)
+		}
 	}
 	runs := readDashboardPublishedCollection(t, cache, "runs")
 	if len(runs) != 2 {

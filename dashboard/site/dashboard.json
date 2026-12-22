@@ -1536,6 +1536,7 @@
           "workflows",
           "campaigns",
           "runs",
+          "work-queues",
           "issues",
           "cost",
           "value",
@@ -1546,7 +1547,7 @@
           "mcps",
           "skills",
           "memory",
-          "work-queues"
+          "work-queue-explorer"
         ]
       },
       {

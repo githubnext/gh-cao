@@ -94,7 +94,7 @@ function renderWorkQueueFiles(snapshot, signal) {
     content
   );
   const viewer = attachRepositoryFilePane(layout, content, {
-    key: 'work-queues', signal, deferFocus: true,
+    key: 'work-queue-explorer', signal, deferFocus: true,
     prompt: () => 'Select a file to inspect declared settings or retained records. The ledger is not replayed.',
     empty: 'The queue ledger contains no records.',
     error: 'Unable to display this file.'

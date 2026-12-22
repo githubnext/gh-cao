@@ -11,6 +11,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { normalizedActivityShards } from './normalized-shard.js';
 import { authoritativeDashboard } from '../authoritative-dashboard.js';
 import canonicalContract from '../fixtures/canonical-dashboard-contract.json' with { type: 'json' };
+import queueContract from '../fixtures/work-queue-contract.json' with { type: 'json' };
 
 const siteRoot = fileURLToPath(new URL('../..', import.meta.url));
 const databaseName = 'gh-aw-cao-dashboard-data';
@@ -517,7 +518,7 @@ for (const width of [1200, 390]) {
       let sources = await processor.loadCanonicalDashboardPage(
         navigationIndicatorSourceNames(input.dashboard.pages), input.dashboard
       );
-      for (const selected of input.dashboard.pages.filter((/** @type {{ id?: string }} */ page) => ['overview', 'repositories', 'workflows', 'runs', 'cost'].includes(page.id ?? ''))) {
+      for (const selected of input.dashboard.pages.filter((/** @type {{ id?: string }} */ page) => ['overview', 'repositories', 'workflows', 'runs', 'cost', 'work-queues'].includes(page.id ?? ''))) {
         const names = chunks.dashboardPageAllSourceNames({
           languageVersion: input['language-version'], dashboard: input.dashboard
         }, selected.id ?? '', 'all');
@@ -529,11 +530,11 @@ for (const width of [1200, 390]) {
       const presenter = await import(`${location.origin}/src/presenter.js`);
       window.history.replaceState(null, '', '#page-overview');
       window.document.body.append(presenter.renderDashboard({ document: input, sources }));
-    }, { input: document, batch: structuredClone(canonicalContract.batch) });
+    }, { input: document, batch: { ...canonicalContract.batch, repositories: queueContract.repositories } });
     await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
     await expect(page.locator('[data-view-id="overview-retained-run-count"]')).toHaveCount(0);
     await expect(page.locator('[data-view-id="overview-header"], [data-view-id="overview-floor"]')).toHaveCount(2);
-    for (const id of ['repositories', 'workflows', 'runs', 'cost']) {
+    for (const id of ['repositories', 'workflows', 'runs', 'cost', 'work-queues']) {
       if (width < 768) await page.getByRole('button', { name: 'Select view', exact: true }).click();
       else if (!await page.locator(`a[href="#page-${id}"]:visible`).first().isVisible()) {
         await page.locator('details.nav-section').filter({
@@ -545,6 +546,10 @@ for (const width of [1200, 390]) {
       await expect(active).toBeVisible();
       await expect(active).not.toContainText('data query failed');
       if (id === 'repositories') await expect(active).toContainText('octo/api');
+      if (id === queueContract.page) {
+        const summary = active.locator(`[data-view-id="${queueContract.view}"]`);
+        for (const total of Object.values(queueContract.expected)) await expect(summary).toContainText(String(total));
+      }
       if (id === 'workflows') {
         await selectViewMode(page, 'table');
         await expect(active).toContainText('Agent');
