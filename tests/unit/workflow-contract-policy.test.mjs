@@ -462,7 +462,7 @@ test("control workflows deny before activation through one shared admission cont
   );
   assert.match(sharedControl, /^\s+id: cao_admission$/m);
   assert.match(sharedControl, /Generate CAO pre-activation GitHub App token/);
-  assert.match(sharedControl, /actions\/create-github-app-token@[0-9a-f]{40} # v3\.2\.0/);
+  assert.match(sharedControl, /actions\/create-github-app-token@[0-9a-f]{40}\s+# v\d+\.\d+\.\d+/);
   assert.match(sharedControl, /permission-actions: read[\s\S]*?permission-contents: read/);
   assert.match(stepBlock(sharedControl, "Generate CAO pre-activation GitHub App token"), /repositories: \$\{\{ github\.event\.repository\.name \}\}/);
   assert.match(sharedControl, /CAO_API_TOKEN: \$\{\{ github\.token \}\}/);

@@ -175,7 +175,7 @@ test("SelfCare server Go logging worker adds real tests without mocks", () => {
   assert.match(source, /go -C server test \.\/\.\.\./);
   assert.match(source, /draft: true/);
   assert.match(compiled, /self-care-server-go-logging/);
-  assert.match(compiled, /actions\/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e/);
+  assert.match(compiled, /actions\/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5/);
 });
 
 test("SelfCare dashboard reviewer checks deployments through stakeholder personas", () => {

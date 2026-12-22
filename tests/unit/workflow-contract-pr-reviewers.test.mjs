@@ -145,7 +145,7 @@ test("imported reviewers retain explicit local invocation and safe-output ceilin
     ["dashboard/site/src/agent/catalog.generated.json", true],
   ]) assert.equal(ignored(path), expected, path);
   assert.equal(matt.skills.length, 5);
-  assert.ok(matt.skills.every((skill) => skill.endsWith("@4ae2317ddb22b046e26455e4f9c9b3aaaf62212d")));
+  assert.ok(matt.skills.every((skill) => skill.endsWith("@6634aff3416b6cd9cc6ac825ab68349096ff35eb")));
   const sentinel = config(workflow("test-quality-sentinel.md"));
   assert.equal(sentinel["safe-outputs"]["add-comment"].max, 1);
   assert.equal(sentinel["safe-outputs"]["submit-pull-request-review"].max, 1);

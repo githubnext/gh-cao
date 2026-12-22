@@ -26,6 +26,7 @@ Draft
 - `specs/control-architecture.md` adds normative `MUST` clauses for this queue path. `ARCHITECTURE.md`, `docs/operations.md` and `self-care/README.md` describe it.
 - Pull request 22808 extends the `enqueue-worker` job. It also defers a worker with an open pull request whose body carries the worker's `gh-aw-workflow-id` marker, the marker each worker's own `skip-if-match` gate searches for. Without it, a launched worker bound a Claim, its gate skipped the agent, and finish recorded a failed Claim (worker run 50682571257). The job lists open pull requests through the REST list endpoint, so it gains `pull-requests: read`.
 - The PR body lists what was not exercised live: `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch, and bind's provenance check against `GITHUB_SHA`.
+- gh-aw v1.5.4 (github/gh-aw#91099) removed `work_queue_cli.cjs`. The first SelfCare run on v1.5.4 (run 50951574447) failed in `enqueue_worker` and `Maintain SelfCare work queue` with `cli_unavailable`. The driver now loads the same release's runtime modules in-process (`work_queue.cjs` `openQueue` over the `work_queue_git_store.cjs` Git ledger store, with launch, run-provenance and abandoned-run helpers from `work_queue_dispatcher.cjs` and `work_queue_reconcile.cjs`). The commands, the one-attempt limit and the ledger stay the same.
 
 Not inferable from current pull request evidence: the failure or limitation of direct dispatch that motivated the queue; why the direct dispatch in #22738 was restored; why SelfCare was made an exception to the control-plane policy rather than changing that policy; and any rejected alternative beyond the commit history above.
 
@@ -35,8 +36,9 @@ SelfCare requests its workers through the repository work queue on the `work-que
 
 - The agent calls only `enqueue_worker`, with a worker ID and no target, mode or envelope. It holds no queue credential.
 - A trusted `enqueue-worker` job checks each request against the orchestrator's precompute evidence and defers a worker that still has `available` or `claimed` Work or an open pull request carrying its `gh-aw-workflow-id` marker. It submits one Work per remaining worker with the orchestrator run's standard dispatch envelope as the payload, then dispatches and launches Dispatches.
-- The queue is driven by gh-aw's JavaScript work-queue CLI from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
+- The queue is driven by gh-aw's JavaScript work-queue runtime from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
 - Queue-launched workers bind and finish in trusted jobs. The orchestrator's `work_queue_maintain` job releases Dispatches whose runs ended unfinished and launches pending Work on every activated run.
+- `work_queue_maintain` runs after `enqueue_worker`, and both launch only Dispatches that are still `reserved`. The two jobs publish the same `dispatch-next` request as the run's dispatcher, so the queue returns the Dispatches the first job minted to the second.
 
 Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `cancel-in-progress` supersession.
 
@@ -53,6 +55,7 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - The agent job stays read-only. Queue writes run only in trusted jobs with the job-scoped `GITHUB_TOKEN`.
 - A worker with `available` or `claimed` Work is deferred rather than submitted again. Pull request 22808 also defers a worker with an open pull request carrying its `gh-aw-workflow-id` marker, so its own `skip-if-match` gate does not skip a run that already holds a Claim.
 - Abandoned Dispatches are recovered by the orchestrator's `work_queue_maintain` job, which runs on every activated SelfCare run.
+- Run 50944348710 ran the two jobs in parallel and launched worker runs 50945088915 and 50945091350 for one Dispatch. The ordering lets the second job see the first job's launches, and the reserved-only rule then skips them. Running the jobs in parallel again would reintroduce the double launch, because both could read a Dispatch as `reserved` before either launches it.
 - Every queue job uses the gh-aw release pinned in `cao.json`.
 - The normative contract is recorded in `specs/control-architecture.md`.
 
@@ -63,4 +66,4 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - The trusted `enqueue-worker` and `work_queue_maintain` jobs hold `contents: write` and `actions: write`. The direct dispatch path needed only the safe-output dispatch, so this widens write authority in trusted jobs. The PR does not justify that widening beyond the stated queue operations. Pull request 22808 adds `pull-requests: read` to `enqueue-worker` only, to list open pull requests for the deferral; the token is sent only to the API host of the run's GitHub server.
 - The queue path is not exercised live. The PR body lists `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch and bind's provenance check against `GITHUB_SHA` as unverified.
 - Each Work has one attempt. A failed run cancels its Work, and recovery depends on a later orchestrator run submitting the worker again.
-- SelfCare's behavior now depends on the gh-aw JavaScript work-queue CLI release pinned in `cao.json`.
+- SelfCare's behavior now depends on the gh-aw JavaScript work-queue runtime release pinned in `cao.json`. The driver calls runtime modules that gh-aw does not document as a public API, so a gh-aw upgrade can break it, as v1.5.4 did by removing the CLI. The contract tests stub those modules and cannot detect such a change.

@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue CLI
+      - name: Set up gh-aw work queue runtime
         if: ${{ inputs.work_queue_dispatch != '' }}
         uses: github/gh-aw-actions/setup@v1.5.4
       - name: Bind work queue Dispatch
@@ -69,7 +69,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue CLI
+      - name: Set up gh-aw work queue runtime
         if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
         uses: github/gh-aw-actions/setup@v1.5.4
       - name: Finish work queue Dispatch
