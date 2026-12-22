@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-reports-table-open-and-browser-back",
+  "area": "outcome-detail",
+  "task": "From a workflow Reports tab switch to Table view, open a published issue outcome, read Outcome detail, then press browser Back",
+  "persona": "SRE reviewing a workflow's published outputs and returning to the list",
+  "expected": "Reports table lists the workflow's outputs matching the Issues page count; Outcome detail shows delivery, adoption and provenance; Back restores the Reports tab in Table view",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-report-outcome-row",
+    "path": "workflow-reports-chart-cards-table-to-outcome-detail-browser-back",
+    "data_condition": "default-simulator-desktop"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "outcome-detail-reports-route-drilldown",
+  "status": "active",
+  "created_run_id": "51004668770",
+  "runs": [
+    {
+      "run_id": "51004668770",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-08-20-00",
+      "outcome": "expected-empty",
+      "note": "5 outputs match Issues page; detail shows Delivered/Pending adoption (lifecycle unknown on cold start); Back restores Table view; no error spans."
+    }
+  ]
+}
