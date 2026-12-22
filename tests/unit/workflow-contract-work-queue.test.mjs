@@ -11,16 +11,21 @@ import {
   enqueue,
   finish,
   maintain,
-  openPullRequests,
   queueClient,
-} from "../../.github/workflows/shared/self-care-work-queue.mjs";
+  schedule,
+} from "../../.github/workflows/shared/work-queue.mjs";
 import { root, workflow } from "./workflow-contract.helpers.mjs";
 
-// SelfCare runs its workers through the repository work queue, driven by gh-aw's
+// Workflows run through the control repository's work queue, driven by gh-aw's
 // JavaScript work-queue runtime from trusted jobs only.
+
+const DRIVER = "./.cao-work-queue/.github/actions/work-queue";
 
 const REPOSITORY = "githubnext/gh-cao";
 const workers = Object.values(JSON.parse(readFileSync(join(root, "self-care/cao.json"), "utf8")).workers).sort();
+const LIKEC4 = "likec4-architecture-maintainer";
+// Every worker of the default pool: the SelfCare workers and the scheduled LikeC4 maintainer.
+const poolWorkers = [...workers, LIKEC4];
 // The standard dispatch envelope of orchestrator run 77 (run number 5).
 const envelope = {
   target_repo: REPOSITORY, safe_output_repo: REPOSITORY, safe_output_mode: "live",
@@ -59,7 +64,7 @@ function fakeCli(replies = {}) {
   return { cli, calls };
 }
 
-test("the enqueue tool and the queue profiles name exactly the registered SelfCare workers", async () => {
+test("the enqueue tool names the registered SelfCare workers and the queue profiles add the scheduled workers", async () => {
   const enqueueJob = frontmatter("self-care.md")["safe-outputs"].jobs["enqueue-worker"];
   assert.deepEqual([...enqueueJob.inputs.worker.options].sort(), workers);
   assert.equal(enqueueJob.inputs.worker.type, "choice");
@@ -72,8 +77,8 @@ test("the enqueue tool and the queue profiles name exactly the registered SelfCa
       command: "dispatch-next",
       request: {
         parameters: {
-          pool: "default", max_claims: workers.length, max_dispatches: workers.length, concurrency: workers.length,
-          profiles: Object.fromEntries(workers.map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }])),
+          pool: "default", max_claims: poolWorkers.length, max_dispatches: poolWorkers.length, concurrency: poolWorkers.length,
+          profiles: Object.fromEntries(poolWorkers.map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }])),
         },
       },
     },
@@ -91,8 +96,10 @@ test("the orchestrator's agent cannot dispatch and only the enqueue job writes",
   assert.match(job.if, /contains\(needs\.agent\.outputs\.output_types, 'enqueue_worker'\)/);
   assert.deepEqual(job.permissions, { actions: "write", contents: "write", "pull-requests": "read" });
   const run = job.steps.find((step) => step.name === "Submit and launch SelfCare workers");
-  assert.equal(run.run, "node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs enqueue");
+  assert.equal(run.uses, DRIVER);
+  assert.equal(run.with.command, "enqueue");
   assert.equal(run.env.GH_AW_WORK_QUEUE_TOKEN, "${{ github.token }}");
+  assert.equal(run.env.CAO_PRECOMPUTE, "${{ runner.temp }}/cao-work-queue-precompute/control-precompute.json");
   const precomputeDownload = job.steps.find((step) => step.name === "Download CAO control precompute");
   assert.equal(precomputeDownload.with.name, "cao-control-precompute");
   for (const name of ["agent", "activation", "pre_activation"]) {
@@ -105,7 +112,7 @@ test("the orchestrator's agent cannot dispatch and only the enqueue job writes",
 for (const id of workers) {
   test(`${id} binds and finishes queue Dispatches outside the agent and still runs directly`, () => {
     const config = frontmatter(`${id}.md`);
-    assert.ok(config.imports.includes("shared/self-care-work-queue.md"));
+    assert.ok(config.imports.includes("shared/work-queue.md"));
     assert.deepEqual(config.on.workflow_dispatch.inputs[ASSIGNMENT_INPUT], { type: "string" });
     assert.equal(config.on.workflow_dispatch.inputs.work_queue_assignment, undefined);
 
@@ -115,9 +122,11 @@ for (const id of workers) {
     assert.deepEqual(bindJob.permissions, { actions: "read", contents: "write" });
     assert.ok(compiled.jobs.activation.needs.includes("work_queue_bind"));
     const bindStep = bindJob.steps.find((step) => step.id === "bind");
+    assert.equal(bindStep.uses, DRIVER);
+    assert.equal(bindStep.with.command, "bind");
     // A direct run never reaches the driver.
-    assert.match(bindStep.run, /if \[ -z "\$WORK_QUEUE_DISPATCH" \]; then[\s\S]*exit 0/);
-    assert.equal(bindStep.env.WORK_QUEUE_DISPATCH, "${{ inputs.work_queue_dispatch }}");
+    assert.equal(bindStep.if, "${{ inputs.work_queue_dispatch != '' }}");
+    assert.deepEqual(bindStep.env, { GH_AW_WORK_QUEUE_TOKEN: "${{ github.token }}", WORK_QUEUE_DISPATCH: "${{ inputs.work_queue_dispatch }}" });
 
     const finishJob = compiled.jobs.work_queue_finish;
     assert.match(finishJob.if, /always\(\)/);
@@ -125,20 +134,19 @@ for (const id of workers) {
     assert.deepEqual(finishJob.permissions, { contents: "write" });
     const finishStep = finishJob.steps.find((step) => step.name === "Finish work queue Dispatch");
     assert.equal(finishStep.if, "${{ env.WORK_QUEUE_DISPATCH_ID != '' }}");
+    assert.equal(finishStep.uses, DRIVER);
+    assert.equal(finishStep.with.command, "finish");
     assert.equal(finishStep.env.AGENT_RESULT, "${{ needs.agent.result }}");
 
     const agentPermissions = compiled.jobs.agent.permissions ?? {};
     assert.notEqual(agentPermissions.contents, "write");
-    assert.doesNotMatch(JSON.stringify(compiled.jobs.agent), /self-care-work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
+    assert.doesNotMatch(JSON.stringify(compiled.jobs.agent), /work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
   });
 }
 
-test("the queue runtime comes from the gh-aw release pinned in cao.json", () => {
-  const version = JSON.parse(workflow("cao.json"))["gh-aw-version"];
-  const counts = { "self-care.md": 2, "shared/self-care-work-queue.md": 2 };
-  for (const [name, count] of Object.entries(counts)) {
-    const uses = [...workflow(name).matchAll(/^\s*(?:-\s+)?uses:\s+(github\/gh-aw\S*)/gm)].map((match) => match[1]);
-    assert.deepEqual(uses, Array(count).fill(`github/gh-aw-actions/setup@${version}`), name);
+test("queue jobs get the gh-aw runtime only through the work-queue action", () => {
+  for (const name of ["self-care.md", "shared/work-queue.md", "shared/work-queue-schedule.md"]) {
+    assert.doesNotMatch(workflow(name), /github\/gh-aw-actions\//, name);
   }
 });
 
@@ -149,18 +157,19 @@ test("each activated SelfCare run maintains the queue after the agent and the en
   assert.equal(job.if, "${{ !cancelled() && needs.activation.result == 'success' }}");
   assert.deepEqual(job.permissions, { actions: "write", contents: "write" });
   const run = job.steps.at(-1);
-  assert.equal(run.run, "node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain");
+  assert.equal(run.uses, DRIVER);
+  assert.equal(run.with.command, "maintain");
   assert.equal(run.env.GH_AW_WORK_QUEUE_TOKEN, "${{ github.token }}");
 });
 
 // gh-aw runtime modules as github/gh-aw-actions/setup lays them out, recording
-// into globalThis.selfCareQueue what the client asks of them.
+// into globalThis.caoQueue what the client asks of them.
 const RUNTIME_STUBS = {
   "work_queue.cjs": `
     class WorkQueueError extends Error {
       constructor(code, text) { super(code + ": " + text); this.code = code; this.text = text; }
     }
-    const record = globalThis.selfCareQueue;
+    const record = globalThis.caoQueue;
     module.exports = {
       LAUNCH_UNVERIFIED: "work_queue_launch_unverified",
       openQueue(options) {
@@ -179,23 +188,50 @@ const RUNTIME_STUBS = {
         };
       },
     };`,
-  "work_queue_git_store.cjs": `module.exports = { createGitStore(options) { globalThis.selfCareQueue.store = options; return { close() { globalThis.selfCareQueue.closed = true; } }; } };`,
+  "work_queue_git_store.cjs": `module.exports = { createGitStore(options) { globalThis.caoQueue.store = options; return { close() { globalThis.caoQueue.closed = true; } }; } };`,
   "work_queue_schema.cjs": `module.exports = { VERSION: 6, DEFAULT_BRANCH: "work-queue" };`,
   "work_queue_projection.cjs": `module.exports = { openClaim: (state, dispatch) => state.claims[dispatch.claims[0]] ?? null };`,
-  "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.selfCareQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
+  "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.caoQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
+  // The rules of gh-aw v1.5.4's work_queue_host.cjs: an https URL with no
+  // credentials, port, query or fragment, a bare server origin (default
+  // https://github.com), and an API on the server host or api.<host>.
+  "work_queue_host.cjs": `
+    const HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+    function httpsAuthority(raw) {
+      if (typeof raw !== "string" || /[\\x00-\\x1f\\x7f?#]/.test(raw) || !/^https:\\/\\//i.test(raw)) return null;
+      const rest = raw.slice("https://".length);
+      const slash = rest.indexOf("/");
+      const authority = slash < 0 ? rest : rest.slice(0, slash);
+      const path = slash < 0 ? "" : rest.slice(slash);
+      if (/%(?![0-9a-fA-F]{2})/.test(path) || authority === "" || !HOST.test(authority.toLowerCase())) return null;
+      return { hostname: authority, path };
+    }
+    function expectedGitHubHost(serverURL) {
+      const server = httpsAuthority(serverURL || "https://github.com");
+      if (!server || (server.path !== "" && server.path !== "/")) throw new Error("Work queue requires a valid GITHUB_SERVER_URL");
+      return server.hostname.toLowerCase();
+    }
+    function trustedGitHubAPIURL(serverURL, apiURL) {
+      const host = expectedGitHubHost(serverURL);
+      const api = httpsAuthority(apiURL);
+      if (!api) throw new Error("Work queue requires a valid GITHUB_API_URL");
+      const apiHost = api.hostname.toLowerCase();
+      return apiHost === host || apiHost === "api." + host;
+    }
+    module.exports = { expectedGitHubHost, trustedGitHubAPIURL };`,
   "work_queue_dispatcher.cjs": `
     module.exports = {
       async postQueueDispatch(client, destination, inputs) {
-        globalThis.selfCareQueue.calls.push(["post", destination, inputs]);
-        if (globalThis.selfCareQueue.postFails) throw Object.assign(new Error("HTTP 422"), { status: 422 });
+        globalThis.caoQueue.calls.push(["post", destination, inputs]);
+        if (globalThis.caoQueue.postFails) throw Object.assign(new Error("HTTP 422"), { status: 422 });
         return { workflow_run_id: 900 };
       },
       launchedRunEvidence: async () => ({ runID: "900", revision: "abc" }),
       launchFailureReason: (error) => (error.status === 422 ? "http_4xx" : "transport"),
       readWorkflowRun: async (github, owner, repo, runID) => ({ id: Number(runID), owner, repo }),
       verifyLaunchedRun(run, expected) {
-        globalThis.selfCareQueue.calls.push(["verify", run, expected]);
-        if (globalThis.selfCareQueue.verifyFails) throw Object.assign(new Error("mismatch"), { code: "work_queue_launch_unverified", text: "the workflow run's revision does not match the dispatcher's launch" });
+        globalThis.caoQueue.calls.push(["verify", run, expected]);
+        if (globalThis.caoQueue.verifyFails) throw Object.assign(new Error("mismatch"), { code: "work_queue_launch_unverified", text: "the workflow run's revision does not match the dispatcher's launch" });
       },
     };`,
 };
@@ -213,17 +249,17 @@ const queueEnvironment = {
 };
 
 function stubRuntime(t, state = { works: {}, claims: {}, dispatches: {} }) {
-  const actionsDir = mkdtempSync(join(tmpdir(), "self-care-work-queue-"));
+  const actionsDir = mkdtempSync(join(tmpdir(), "cao-work-queue-"));
   t.after(() => rmSync(actionsDir, { recursive: true, force: true }));
   for (const [name, source] of Object.entries(RUNTIME_STUBS)) writeFileSync(join(actionsDir, name), source);
-  globalThis.selfCareQueue = { calls: [], state };
-  t.after(() => delete globalThis.selfCareQueue);
+  globalThis.caoQueue = { calls: [], state };
+  t.after(() => delete globalThis.caoQueue);
   return actionsDir;
 }
 
 test("the queue client allows one attempt per Work, publishes as this run's role, and reports runtime errors by code", async (t) => {
   const actionsDir = stubRuntime(t);
-  const record = globalThis.selfCareQueue;
+  const record = globalThis.caoQueue;
   const cli = queueClient({ actionsDir, environment: queueEnvironment });
   assert.deepEqual(await cli("submit", { work: { node_key: "n" } }), { work_ids: ["w_1"] });
   assert.deepEqual(record.store, { remote: REPOSITORY, branch: "work-queue", host: "github.com", token: "token-1" });
@@ -245,7 +281,7 @@ test("the queue client allows one attempt per Work, publishes as this run's role
 test("the queue client launches a reserved Dispatch with its assignment input and records the run or the failure", async (t) => {
   const dispatch = { state: "reserved", workflow: ".github/workflows/self-care-glossary.lock.yml", claims: ["c"] };
   const actionsDir = stubRuntime(t, { works: {}, claims: {}, dispatches: { d_1: dispatch, d_2: { ...dispatch, state: "started" } } });
-  const record = globalThis.selfCareQueue;
+  const record = globalThis.caoQueue;
   const cli = queueClient({ actionsDir, environment: queueEnvironment });
   const launched = await cli("launch", { dispatch_id: "d_1", assignment_input: ASSIGNMENT_INPUT, inputs: envelope });
   assert.deepEqual(launched, { launched: true, run_id: "900", revision: "abc" });
@@ -267,7 +303,7 @@ test("the queue client binds only the run the dispatcher recorded launching", as
   await assert.rejects(cli("bind", { dispatch_id: "d_1" }), (error) => error.code === "work_queue_launch_unverified");
   const other = queueClient({ actionsDir, environment: { ...queueEnvironment, GITHUB_SHA: "def" } });
   await assert.rejects(other("bind", { dispatch_id: "d_2" }), (error) => error.code === "work_queue_launch_unverified");
-  const record = globalThis.selfCareQueue;
+  const record = globalThis.caoQueue;
   const verified = ["verify", { id: 77, owner: "githubnext", repo: "gh-cao" }, { owner: "githubnext", repo: "gh-cao", runID: "77", workflow: dispatch.workflow, revision: "abc" }];
   record.calls.length = 0;
   record.verifyFails = true;
@@ -282,7 +318,7 @@ test("the queue client binds only the run the dispatcher recorded launching", as
 test("the queue client dispatches as the dispatcher and maintains as the reconciler with run status from the reconciler module", async (t) => {
   const dispatch = { state: "started", workflow: ".github/workflows/self-care-glossary.lock.yml", claims: ["c"] };
   const actionsDir = stubRuntime(t, { works: {}, claims: {}, dispatches: { d_1: dispatch } });
-  const record = globalThis.selfCareQueue;
+  const record = globalThis.caoQueue;
   const cli = queueClient({ actionsDir, environment: queueEnvironment });
   const parameters = { pool: "default", max_claims: 2, max_dispatches: 2, concurrency: 2, profiles: { p: {} } };
   assert.deepEqual(await cli("dispatch-next", { parameters }), { dispatches: ["d_1"] });
@@ -295,6 +331,7 @@ test("the queue client dispatches as the dispatcher and maintains as the reconci
 });
 
 test("open pull requests are read page by page and a failed read is an error", async (t) => {
+  const actionsDir = stubRuntime(t);
   const pages = [Array.from({ length: 100 }, (_, index) => ({ number: index + 1, body: "" })), [{ number: 101, body: null }]];
   const urls = [];
   t.mock.method(globalThis, "fetch", async (url, { headers }) => {
@@ -302,28 +339,36 @@ test("open pull requests are read page by page and a failed read is an error", a
     assert.equal(headers.authorization, "Bearer token-1");
     return Response.json(pages[urls.length - 1]);
   });
-  const github = { apiUrl: "https://api.github.com", serverUrl: "https://github.com", token: "token-1" };
-  const pulls = await openPullRequests(REPOSITORY, github);
+  const { pulls } = await queueClient({ actionsDir, environment: queueEnvironment })("pulls", {});
   assert.equal(pulls.length, 101);
   assert.equal(pulls.at(-1).number, 101);
   assert.deepEqual(urls, [1, 2].map((page) => `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=${page}`));
 
   t.mock.method(globalThis, "fetch", async () => new Response("{}", { status: 403 }));
-  await assert.rejects(openPullRequests(REPOSITORY, github), (error) => error instanceof WorkQueueError && error.code === "pulls_unavailable");
+  await assert.rejects(
+    queueClient({ actionsDir, environment: queueEnvironment })("pulls", {}),
+    (error) => error instanceof WorkQueueError && error.code === "pulls_unavailable",
+  );
 });
 
 test("the queue token is sent only to the HTTPS API of the run's GitHub server", async (t) => {
+  const actionsDir = stubRuntime(t);
   const urls = [];
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", async (url, { headers }) => {
     urls.push(url);
+    assert.equal(headers.authorization, "Bearer token-1");
     return Response.json([]);
   });
+  const client = (apiUrl, serverUrl) =>
+    queueClient({ actionsDir, environment: { ...queueEnvironment, GITHUB_API_URL: apiUrl, GITHUB_SERVER_URL: serverUrl } });
   for (const [apiUrl, serverUrl] of [
     ["https://api.github.com", "https://github.com"],
     ["https://GHE.example.com/api/v3", "https://ghe.example.com"],
     ["https://api.tenant.ghe.com", "https://tenant.ghe.com"],
+    // gh-aw reads an unset server URL as https://github.com; Actions always sets it.
+    ["https://api.github.com", ""],
   ]) {
-    assert.deepEqual(await openPullRequests(REPOSITORY, { apiUrl, serverUrl, token: "token-1" }), [], apiUrl);
+    assert.deepEqual(await client(apiUrl, serverUrl)("pulls", {}), { pulls: [] }, `${apiUrl} for ${serverUrl}`);
   }
   for (const [apiUrl, serverUrl] of [
     ["https://attacker.example", "https://github.com"],
@@ -334,16 +379,21 @@ test("the queue token is sent only to the HTTPS API of the run's GitHub server",
     ["https://ghe.example.com:8443/api/v3", "https://ghe.example.com:8443"],
     ["https://api.github.com?host=attacker.example", "https://github.com"],
     ["https://api.github.com", "https://github.com/octo"],
+    ["https://api.github.com", "http://github.com"],
     ["", "https://github.com"],
-    ["https://api.github.com", ""],
   ]) {
     await assert.rejects(
-      openPullRequests(REPOSITORY, { apiUrl, serverUrl, token: "token-1" }),
+      async () => client(apiUrl, serverUrl)("pulls", {}),
       (error) => error instanceof WorkQueueError && error.code === "api_untrusted",
       `${apiUrl} for ${serverUrl}`,
     );
   }
-  assert.equal(urls.length, 3);
+  assert.deepEqual(urls, [
+    `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://GHE.example.com/api/v3/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://api.tenant.ghe.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+    `https://api.github.com/repos/${REPOSITORY}/pulls?state=open&per_page=100&page=1`,
+  ]);
 });
 
 test("enqueue defers workers with pending Work or an open pull request, submits the rest, then launches minted Dispatches", async () => {
@@ -475,6 +525,61 @@ test("a Dispatch missing from state, or whose Claim or Work is missing, is recor
   ]);
 });
 
+test("a scheduled worker's schedule submits its Work, then launches it with the assignment alone", async () => {
+  const state = {
+    works: { w: { pool: "default", state: "claimed", worker_profile: LIKEC4, payload: { worker: LIKEC4, inputs: {} } } },
+    claims: { c: { work_id: "w" } },
+    dispatches: { d: { state: "reserved", worker_profile: LIKEC4, workflow: `.github/workflows/${LIKEC4}.lock.yml`, claims: ["c"] } },
+  };
+  let reads = 0;
+  const { cli, calls } = fakeCli({
+    read: () => ({ state: reads++ === 0 ? { works: {}, claims: {}, dispatches: {} } : state }),
+    "dispatch-next": { dispatches: ["d"] },
+    launch: { launched: true, run_id: "901" },
+  });
+  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
+  assert.deepEqual(calls.map(({ command }) => command), ["read", "submit", "dispatch-next", "read", "launch"]);
+  assert.deepEqual(calls[1].request, {
+    work: { payload: { worker: LIKEC4, inputs: {} }, graph_id: "schedule-77", node_key: LIKEC4, pool: "default", worker_profile: LIKEC4, priority: 3 },
+  });
+  assert.deepEqual(calls.at(-1).request, { dispatch_id: "d", assignment_input: "work_queue_dispatch", inputs: {} });
+  assert.deepEqual(summary, {
+    submitted: [LIKEC4], deferred: [], launches: [{ dispatch_id: "d", worker: LIKEC4, launched: true, reason: "", run_id: "901" }],
+  });
+});
+
+test("a schedule defers while the worker's Work is pending and accepts only scheduled workers", async () => {
+  const pending = { works: { w: { pool: "default", state: "available", worker_profile: LIKEC4 } }, claims: {}, dispatches: {} };
+  const { cli, calls } = fakeCli({ read: { state: pending } });
+  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
+  assert.deepEqual(summary.deferred, [{ worker: LIKEC4, reason: "pending Work" }]);
+  assert.equal(calls.some(({ command }) => command === "submit"), false);
+
+  for (const worker of ["self-care-glossary", "evil", ""]) {
+    const refused = fakeCli();
+    await assert.rejects(
+      schedule(refused.cli, { worker, repository: REPOSITORY, runId: "77" }),
+      (error) => error instanceof WorkQueueError && error.code === "worker_invalid",
+      worker,
+    );
+    assert.deepEqual(refused.calls, [], worker);
+  }
+});
+
+test("a scheduled worker's Dispatch whose Work carries inputs or a campaign is recorded as a failed launch", async () => {
+  for (const payload of [{ worker: LIKEC4, inputs: { x: "1" } }, { campaign: "self-care", worker: LIKEC4, inputs: {} }, { worker: LIKEC4, inputs: [] }]) {
+    const state = {
+      works: { w: { payload } },
+      claims: { c: { work_id: "w" } },
+      dispatches: { d: { state: "reserved", worker_profile: LIKEC4, workflow: `.github/workflows/${LIKEC4}.lock.yml`, claims: ["c"] } },
+    };
+    const { cli, calls } = fakeCli({ maintain: {}, "dispatch-next": { dispatches: ["d"] }, read: { state } });
+    const summary = await maintain(cli, { repository: REPOSITORY, log: () => {} });
+    assert.deepEqual(calls.at(-1), { command: "launch", request: { dispatch_id: "d", failed: true } }, JSON.stringify(payload));
+    assert.deepEqual(summary.launches, [{ dispatch_id: "d", launched: false, reason: "payload_invalid" }], JSON.stringify(payload));
+  }
+});
+
 test("maintenance does not launch again a Dispatch this run's enqueue job already launched", async () => {
   const state = {
     works: { w: { payload: { campaign: "self-care", worker: "self-care-glossary", inputs: envelope } } },
@@ -500,6 +605,14 @@ test("workers accept only a version 6 assignment and bind only their own Claim",
   assert.deepEqual(own.calls, [{ command: "bind", request: { dispatch_id: "d_1" } }]);
   const other = fakeCli({ bind: assignment("self-care-docs-maintainer") });
   await assert.rejects(bind(other.cli, { assignment: valid, worker: "self-care-glossary" }), /assignment_mismatch/);
+
+  // A scheduled worker's Work names no campaign.
+  const scheduled = fakeCli({ bind: { assignment: { claims: [{ work: { worker: LIKEC4 } }] } } });
+  assert.equal(await bind(scheduled.cli, { assignment: valid, worker: LIKEC4 }), "d_1");
+  const campaign = fakeCli({ bind: assignment(LIKEC4) });
+  await assert.rejects(bind(campaign.cli, { assignment: valid, worker: LIKEC4 }), /assignment_mismatch/);
+  const unknown = fakeCli({ bind: { assignment: { claims: [{ work: { worker: "evil" } }] } } });
+  await assert.rejects(bind(unknown.cli, { assignment: valid, worker: "evil" }), /assignment_mismatch/);
 });
 
 test("finish completes the Claim only when the agent, detection, and safe outputs succeeded", async () => {
@@ -516,4 +629,8 @@ test("finish completes the Claim only when the agent, detection, and safe output
     command: "finish",
     request: { dispatch_id: "d_1", outcome: "failed", note: "activated false, cao authorized true, agent skipped, detection skipped, safe outputs skipped" },
   }]);
+  // A workflow without CAO admission reports no authorization.
+  const unadmitted = fakeCli();
+  assert.equal(await finish(unadmitted.cli, { ...success, authorized: "", agentResult: "failure" }), "failed");
+  assert.equal(unadmitted.calls[0].request.note, "activated true, agent failure, detection success, safe outputs success");
 });

@@ -44,7 +44,6 @@ safe-outputs:
     labels: [documentation, ai-generated, diagram-generator]
     draft: true
     allowed-files:
-      - "docs/*.md"
       - "docs/**/*.md"
       - "public/assets/*-light.svg"
       - "public/assets/*-dark.svg"

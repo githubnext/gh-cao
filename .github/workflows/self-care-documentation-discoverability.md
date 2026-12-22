@@ -64,7 +64,7 @@ imports:
       read_actions: read
       read_contents: read
       read_issues: read
-  - shared/self-care-work-queue.md
+  - shared/work-queue.md
 
 permissions:
   actions: read

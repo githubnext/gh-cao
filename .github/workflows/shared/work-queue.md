@@ -1,13 +1,16 @@
 ---
-# SelfCare worker side of the repository work queue. A run launched by the
+# Worker side of the control repository's work queue. A run launched by the
 # queue carries `work_queue_dispatch`; it binds before the agent and records
 # its outcome after it. Direct runs leave the input empty and skip both writes.
 jobs:
   work_queue_bind:
     name: Bind work queue Dispatch
     needs: [pre_activation]
-    # Runs for direct runs too (as a no-op): activation needs it to succeed.
-    if: ${{ needs.pre_activation.result == 'success' }}
+    # Runs for direct runs too, with both steps skipped: activation needs it to
+    # succeed. Skipped on a scheduled run, which keeps activation and the agent
+    # from running: a workflow that also imports shared/work-queue-schedule.md
+    # enqueues itself from its schedule instead.
+    if: ${{ needs.pre_activation.result == 'success' && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -18,38 +21,33 @@ jobs:
       activated: ${{ needs.pre_activation.outputs.activated }}
       cao_authorized: ${{ needs.pre_activation.outputs.cao_authorized }}
     steps:
-      - name: Checkout SelfCare work queue driver
+      - name: Checkout CAO work queue
         if: ${{ inputs.work_queue_dispatch != '' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           path: .cao-work-queue
           sparse-checkout: |
-            /.github/workflows/shared/self-care-work-queue.mjs
+            /.github/actions/work-queue/
+            /.github/workflows/shared/work-queue.mjs
           sparse-checkout-cone-mode: false
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue runtime
-        if: ${{ inputs.work_queue_dispatch != '' }}
-        uses: github/gh-aw-actions/setup@v1.5.4
       - name: Bind work queue Dispatch
         id: bind
+        if: ${{ inputs.work_queue_dispatch != '' }}
+        uses: ./.cao-work-queue/.github/actions/work-queue
+        with:
+          command: bind
         env:
           GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
           WORK_QUEUE_DISPATCH: ${{ inputs.work_queue_dispatch }}
-        run: |
-          if [ -z "$WORK_QUEUE_DISPATCH" ]; then
-            echo "[work-queue] Direct run; no Dispatch to bind."
-            echo "dispatch_id=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs bind
   work_queue_finish:
     name: Finish work queue Dispatch
     needs: [work_queue_bind, agent, detection, safe_outputs]
     detection-gate: status-only
-    if: ${{ always() }}
+    if: ${{ always() && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -57,23 +55,24 @@ jobs:
     env:
       WORK_QUEUE_DISPATCH_ID: ${{ needs.work_queue_bind.outputs.dispatch_id }}
     steps:
-      - name: Checkout SelfCare work queue driver
+      - name: Checkout CAO work queue
         if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           path: .cao-work-queue
           sparse-checkout: |
-            /.github/workflows/shared/self-care-work-queue.mjs
+            /.github/actions/work-queue/
+            /.github/workflows/shared/work-queue.mjs
           sparse-checkout-cone-mode: false
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue runtime
-        if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
-        uses: github/gh-aw-actions/setup@v1.5.4
       - name: Finish work queue Dispatch
         if: ${{ env.WORK_QUEUE_DISPATCH_ID != '' }}
+        uses: ./.cao-work-queue/.github/actions/work-queue
+        with:
+          command: finish
         env:
           GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
           ACTIVATED: ${{ needs.work_queue_bind.outputs.activated }}
@@ -81,7 +80,6 @@ jobs:
           AGENT_RESULT: ${{ needs.agent.result }}
           DETECTION_RESULT: ${{ needs.detection.result }}
           SAFE_OUTPUTS_RESULT: ${{ needs.safe_outputs.result }}
-        run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs finish
 ---
 
-Queue-launched runs of this worker carry the standard dispatch envelope; deterministic jobs bind and finish the work queue Dispatch. Follow the mission exactly as for a direct dispatch and never call work-queue commands yourself.
+Deterministic jobs bind and finish this run's work queue Dispatch. Follow the mission exactly as for a direct run and never call work-queue commands yourself.

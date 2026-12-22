@@ -1,66 +1,32 @@
 #!/usr/bin/env node
-// Run release-pinned gh-aw compilation while honoring the reviewed private
-// SelfCare gh-aw-main allowlist. When the allowlist is empty, this invokes
-// directory mode unchanged so maintenance and slash-command workflows are
-// regenerated alongside locks. When allowlisted SelfCare workflows exist,
-// mixed-mode compilation targets only release-pinned workflow files (lock-only).
+// Compile every workflow with the gh-aw release pinned in .github/workflows/cao.json.
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALLOWLIST_PATH, releasePinnedWorkflowSources } from "./self-care-gh-aw-main-allowlist.mjs";
 
-const SCHEDULE_SEED = "githubnext/gh-cao";
-
-export function parseCompileWorkflowsArgs(argv) {
+export function compileArguments(argv) {
   let noEmit = false;
   for (const argument of argv) {
-    if (argument === "--no-emit") {
-      noEmit = true;
-    } else {
-      throw new Error(`Unknown argument: ${argument}`);
-    }
+    if (argument !== "--no-emit") throw new Error(`Unknown argument: ${argument}`);
+    noEmit = true;
   }
-  return { noEmit };
-}
-
-export function buildReleaseCompilePlan(root, { noEmit = false } = {}) {
-  const sources = releasePinnedWorkflowSources(root);
-  const args = [
+  return [
     "aw",
     "compile",
     "--strict",
     ...(noEmit ? ["--no-emit"] : []),
     "--no-check-update",
     "--schedule-seed",
-    SCHEDULE_SEED,
+    "githubnext/gh-cao",
     "--action-mode",
     "action",
   ];
-
-  if (sources === null) {
-    return { args, mixedMode: false };
-  }
-
-  return {
-    args: [...args, ...sources],
-    mixedMode: true,
-    sourceCount: sources.length,
-  };
 }
 
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const { noEmit } = parseCompileWorkflowsArgs(process.argv.slice(2));
-  const plan = buildReleaseCompilePlan(root, { noEmit });
-
-  if (plan.mixedMode && !noEmit) {
-    console.error(
-      `Mixed-mode lock-only compilation (${ALLOWLIST_PATH} has entries): regenerating ${plan.sourceCount} release-pinned locks only; directory-level maintenance and command workflows require an empty allowlist.`,
-    );
-  }
-
-  execFileSync("gh", plan.args, { cwd: root, stdio: "inherit" });
+  execFileSync("gh", compileArguments(process.argv.slice(2)), { cwd: root, stdio: "inherit" });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

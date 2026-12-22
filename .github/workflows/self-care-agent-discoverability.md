@@ -63,7 +63,7 @@ imports:
       read_repository: ${{ inputs.target_repo }}
       read_actions: read
       read_contents: read
-  - shared/self-care-work-queue.md
+  - shared/work-queue.md
 
 permissions:
   actions: read

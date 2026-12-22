@@ -64,7 +64,7 @@ imports:
       read_actions: read
       read_contents: read
       read_pull_requests: read
-  - shared/self-care-work-queue.md
+  - shared/work-queue.md
 
 permissions:
   actions: read
@@ -118,7 +118,6 @@ safe-outputs:
     protected-files: fallback-to-issue
     max-patch-files: 3
     allowed-files:
-      - "docs/*.md"
       - "docs/**/*.md"
 
 pre-agent-steps:
