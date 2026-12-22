@@ -74,6 +74,13 @@
       "evaluated_at": "2026-12-22-04-55-00",
       "outcome": "fixed",
       "note": "Replay after attempt-job-chain simulator change: 0/31 failed/skipped runs with zero minutes or events past run end; run 3 timeline correct; no new error spans. In-app link from Runs to events still absent (outside boundary)."
+    },
+    {
+      "run_id": "51161047946",
+      "source_sha": "586ae71262ef2535c6ec2af13d9a046712a7e73b",
+      "evaluated_at": "2026-12-22-20-37-15",
+      "outcome": "pass",
+      "note": "Replay: 31/31 failed/skipped runs non-zero minutes, no events outside run window (excluding collection.coverage ingest-time notes); fix held; no journey error spans."
     }
   ]
 }

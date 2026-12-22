@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runs-investigate-failed-run-prompt",
+  "area": "workflows",
+  "task": "From a workflow Runs tab open Run details and use Investigate on a failed run to get a read-only investigation prompt",
+  "persona": "On-call engineer triaging a failed scheduled run",
+  "expected": "Investigate is offered exactly for failed runs and the prompt carries the correct run, repository, conclusion and link",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "failed-run-investigate-action",
+    "path": "workflows-to-workflow-runs-tab-run-details-investigate",
+    "data_condition": "default-simulator-failures-present"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "run-events-failed-run-timing-vs-events",
+  "status": "active",
+  "created_run_id": "51161047946",
+  "runs": [
+    {
+      "run_id": "51161047946",
+      "source_sha": "586ae71262ef2535c6ec2af13d9a046712a7e73b",
+      "evaluated_at": "2026-12-22-20-37-15",
+      "outcome": "pass",
+      "note": "Investigate on runs 3,4,17,26 = 4 failure runs of repo-00001; prompt context correct; no failing API responses."
+    }
+  ]
+}
