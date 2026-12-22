@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51116510508",
+  "run_id": "51161946317",
   "outcome": "proposed",
   "last_kind": "api-surface",
-  "notes": "Run 51116510508: api-surface workflow-run-approvals proposed. Mining ok (github/gh-aw, 50 runs) but 47 were failures, 40 of them one startup-failure incident (agent not_started), and only 3 successes, so no representative realism fit was possible; realism candidates stay todo. Next run: realism if the mined sample has >=20 successful attempts (issue-producer-elapsed-cohort, job-chain-window-fit, revision-group-tail-cohorts), else api-surface: collaborator-permission, actions-variables, workflow-dispatch-shape.",
+  "notes": "Run 51161946317: api-surface collaborator-permission proposed. Mining ok (github/gh-aw, 55 runs) but 52 failures and 3 successes, below the 20-success floor for realism fits; realism todo stay. Next run: realism if mined sample has >=20 successful attempts, else api-surface: actions-variables, actions-secret-metadata, user-organizations.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -213,10 +213,12 @@
       "id": "collaborator-permission",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/collaborators/{login}/permission",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "No shaped collaborator permission level response.",
-      "pr": null
+      "evidence": "Before: GET .../collaborators/{login}/permission returned generic repository-metadata 200 for any login (no permission/role_name/user); after: closed 6-account roster with admin/maintain/write/triage/read/none, GitHub shape, 404 unknown login/repo, 405 non-GET, ETag/304. Consumers: githubapp scoped_token CollaboratorPermission, control.mjs debug admission, release-promotion.",
+      "pr": "[simulator-realism] Serve synthetic collaborator permission levels",
+      "run_id": "51161946317",
+      "outcome": "proposed"
     },
     {
       "id": "direct-run-detail",
@@ -761,7 +763,7 @@
       "id": "workflow-run-approvals",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Before: GET .../actions/runs/{id}/approvals returned repository metadata (200) for every run; after: 200 [] with ETag/304 for known runs, 404 for unknown repo/run, 405 for non-GET. Consumed by release-evidence CLI (no-approval-records path).",
       "pr": "[simulator-realism] Serve synthetic workflow run approval history",

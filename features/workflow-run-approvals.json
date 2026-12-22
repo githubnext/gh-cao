@@ -2,7 +2,7 @@
   "id": "workflow-run-approvals",
   "kind": "api-surface",
   "run_id": "51116510508",
-  "outcome": "proposed",
+  "outcome": "merged",
   "pr": "[simulator-realism] Serve synthetic workflow run approval history",
   "notes": "history_run_approvals.go; no PRNG draws (no fitted approval rate: mined logs carry no deployment review data). Populated review records remain a follow-up needing evidence.",
   "validation": {
@@ -14,6 +14,10 @@
     {
       "run_id": "51116510508",
       "outcome": "proposed"
+    },
+    {
+      "run_id": "51161946317",
+      "outcome": "merged (#22874)"
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "id": "collaborator-permission",
+  "kind": "api-surface",
+  "run_id": "51161946317",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic collaborator permission levels",
+  "notes": "repository_collaborator.go; fixed roster, no PRNG draws (no real activity data on collaborator roles; mined logs carry none). Roster maintainer matches the timeline/disposition human identity (id 7000001). Bots and custom roles remain follow-ups.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass"
+  },
+  "history": [
+    {
+      "run_id": "51161946317",
+      "outcome": "proposed"
+    }
+  ]
+}
