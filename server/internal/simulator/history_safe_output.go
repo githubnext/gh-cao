@@ -13,7 +13,8 @@ import (
 func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *http.Request, requestedRepository, category string, resource []string) {
 	writer.Header().Set("Content-Type", "application/json")
 	index, exists := s.repositoryIndex(requestedRepository)
-	if !exists || s.History == nil || len(resource) != 1 || resource[0] == "" || (index == 1 && s.RemoveRepositories) {
+	files := category == "pulls" && len(resource) == 2 && resource[1] == "files"
+	if !exists || s.History == nil || !(len(resource) == 1 || files) || resource[0] == "" || (index == 1 && s.RemoveRepositories) {
 		writeNotFound(writer)
 		return
 	}
@@ -28,6 +29,10 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		writeNotFound(writer)
 		return
 	}
+	if files {
+		s.serveHistoryPullFiles(writer, request, requestedRepository, run.ID)
+		return
+	}
 	if request.Method != http.MethodGet {
 		writer.Header().Set("Allow", http.MethodGet)
 		writer.WriteHeader(http.StatusMethodNotAllowed)
@@ -35,7 +40,7 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 		return
 	}
 	publishedAt := historySafeOutputTime(requestedRepository, run, s.Seed, kind)
-	body, err := json.Marshal(historySafeOutputObject(requestedRepository, category, kind, run.ID, publishedAt,
+	body, err := json.Marshal(historySafeOutputObject(s.Seed, requestedRepository, category, kind, run.ID, publishedAt,
 		s.historySafeOutputDisposition(run, kind, publishedAt)))
 	if err != nil {
 		writeHistoryRunsError(writer, http.StatusInternalServerError, "Invalid synthetic safe-output timestamp")
@@ -97,7 +102,7 @@ func (s Scenario) historySafeOutputDisposition(run HistoricalRun, kind string, p
 	return &historyDisposition{at: at, reason: reason, merged: kind == "create_pull_request"}
 }
 
-func historySafeOutputObject(repository, category, kind string, number int64, publishedAt time.Time, disposition *historyDisposition) map[string]any {
+func historySafeOutputObject(seed int64, repository, category, kind string, number int64, publishedAt time.Time, disposition *historyDisposition) map[string]any {
 	repositoryURL := "https://api.github.com/repos/" + repository
 	numberText := strconv.FormatInt(number, 10)
 	object := map[string]any{
@@ -110,6 +115,9 @@ func historySafeOutputObject(repository, category, kind string, number int64, pu
 	if category == "pulls" {
 		object["title"] = "Synthetic pull request"
 		object["issue_url"] = repositoryURL + "/issues/" + numberText
+		diff := historyPullDiffOf(seed, number)
+		object["changed_files"], object["additions"], object["deletions"], object["commits"] =
+			len(diff.Files), diff.TotalAdditions, diff.TotalDeletions, diff.Commits
 		object["merged"] = false
 		object["merged_at"], object["merged_by"], object["merge_commit_sha"] = nil, nil, nil
 		if disposition != nil {

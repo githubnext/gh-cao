@@ -67,7 +67,7 @@ func (s Scenario) serveHistorySafeOutputList(writer http.ResponseWriter, request
 				break
 			}
 			if position >= start {
-				objects = append(objects, historySafeOutputObject(repository, category, kind, publication.number, publication.publishedAt, publication.disposition))
+				objects = append(objects, historySafeOutputObject(s.Seed, repository, category, kind, publication.number, publication.publishedAt, publication.disposition))
 			}
 			position++
 		}
