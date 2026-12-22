@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-18-05-00",
       "outcome": "fixed",
       "note": "Lazy-list table dropped the view order-by from the paged query, so each Load more page sorted locally (newest row on page 2); compiler now sends it to the worker query; re-verified order and no error spans."
+    },
+    {
+      "run_id": "51128693175",
+      "source_sha": "4c13788fcc077ba3f17836ee7ecb48d234bfa80e",
+      "evaluated_at": "2026-12-22-18-45-00",
+      "outcome": "fixed",
+      "note": "Replay: global order still restarted per Load more page at HEAD, and after page 2 the Run assignments table vanished (scrolled full-view CSS hid it because of the trailing supplemental disclosure). Fixed compiler lazy-list order-by and the CSS rule; 70 rows newest-first, table visible, no error spans."
     }
   ]
 }

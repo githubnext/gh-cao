@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-statuses-default-order-across-load-more-pages",
+  "area": "experiments-evals-graders",
+  "task": "On Evals switch to Table view, load every page of the eval status ledger and check rows follow the declared workflow then newest-first order across pages",
+  "persona": "Quality engineer reviewing the latest eval answers",
+  "expected": "70 rows in one newest-first sequence across Load more pages with the table staying visible",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "eval-status-ledger-table",
+    "path": "view-mode-table-then-load-more-default-order",
+    "data_condition": "paged-lazy-list-declared-order"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-run-assignments-load-more-global-order-vs-source",
+  "status": "active",
+  "created_run_id": "51128693175",
+  "runs": [
+    {
+      "run_id": "51128693175",
+      "source_sha": "4c13788fcc077ba3f17836ee7ecb48d234bfa80e",
+      "evaluated_at": "2026-12-22-18-45-00",
+      "outcome": "fixed",
+      "note": "Same root cause as Experiments: declared lazy-list order-by was not sent to the paged query (page 2 restarted at 1 hour ago); fixed and re-verified 70 rows monotone, no error spans."
+    }
+  ]
+}
