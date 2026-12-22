@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-kpis-refresh-during-backfill",
+  "area": "overview",
+  "task": "Open Overview right after enrolment, keep it open while the collector backfills, and read the Issues & PRs and Grader observations KPIs once backfill completes",
+  "persona": "Platform engineer watching a freshly enrolled fleet fill in",
+  "expected": "KPIs follow canonical revisions live and settle at the stored totals without a reload",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "overview-factory-floor-kpis",
+    "path": "open-overview-stay-during-backfill",
+    "data_condition": "backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-issues-prs-kpi-vs-issues-page-count",
+  "status": "active",
+  "created_run_id": "51039053349",
+  "runs": [
+    {
+      "run_id": "51039053349",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-11-30-00",
+      "outcome": "fixed",
+      "note": "Factory-floor KPIs stayed frozen (Unavailable / 1) while source had 14 issues; hosted mode never re-ran self-loading bound sources on revision events. Fixed in startup.js; KPIs now advance live."
+    }
+  ]
+}

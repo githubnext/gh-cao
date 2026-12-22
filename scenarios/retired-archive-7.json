@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-7",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): audit-event-insights-runs-drilldown; audit-event-mobile-viewport-insights-vs-runs-tab; audit-event-recommendation-failed-runs-match-runs-page; audit-event-runs-tab-text-filter-repository-load-more; campaigns-unknown-campaign-deep-link-insights; configuration-diagnostics-collect-default; configuration-policy-edit-discard-default; cost-mobile-viewport-repository-totals-match-runs; cost-propose-fix-preview-matches-chart; cost-repository-window-carryover-to-repository-detail; cost-spend-by-repository-default; cost-workflow-runtime-24h-window-drilldown; cost-workflow-runtime-drilldown-default; engines-models-mobile-viewport-window-3d-token-table-vs-source; evals-answer-distribution-window-narrow-matches-source; evals-answer-facet-filter-counts-match-source; evals-failed-run-answer-vs-run-events-and-source; evals-mobile-viewport-answer-distribution-window-switch; experiments-definitions-table-mobile-viewport-scroll; experiments-definitions-table-row-detail; experiments-evals-graders-triage-default; experiments-observed-at-not-in-future; firewall-blocked-domain-ranking-window; firewall-domains-table-column-summary-matches-chart-and-source; ingestion-collection-workload-backfill-admitted-panel; ingestion-daily-runs-total-matches-repositories-runs; ingestion-diagnostics-daily-counts-table-sizes; ingestion-mobile-viewport-daily-runs-total-vs-runs; issues-status-open-closed-distribution; issues-table-run-link-column; mcps-custom-range-window-counts-match-source; mcps-skills-engines-usage-default; mcps-time-window-narrow-counts-match-source; mcps-tool-detail-run-links-default; model-routing-header-24h-weekly-chart-empty-message; model-routing-scope-time-bounds-vs-header-horizon; navigation-rapid-page-switch-aborted-queries-telemetry; navigation-sidebar-collapse-persist-across-reload-and-history; navigation-skip-link-keeps-routed-page; outcome-detail-pull-request-lazy-sections-after-lifecycle-refresh; overview-failed-runs-triage-default; overview-kpi-horizon-windows-match-source",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "n/a",
+    "entity": "archive",
+    "path": "n/a",
+    "data_condition": "n/a"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "51039053349",
+  "runs": []
+}

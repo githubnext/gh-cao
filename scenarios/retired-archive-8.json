@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-8",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): overview-mobile-viewport-window-switch; repositories-table-aic-summary-matches-cell-units; repositories-table-failure-rate-sort; repositories-table-text-filter-status-facet; repositories-view-mode-cycle-24h-chart-cards-table-parity; repository-detail-overview-kpis-window-vs-runs-source; repository-insights-window-narrow-matches-runs-tab; repository-runs-failure-text-filter-vs-source; run-events-collection-coverage-labels; runs-conclusion-mix-default; runs-custom-range-daily-chart-vs-table; runs-daily-chart-time-window-switch; runs-header-data-status-indicator-settles; runs-table-conclusion-repository-filter; runs-table-engine-version-facet; runs-table-filter-hash-state-reload-back; runs-table-free-text-filter-no-match; runs-table-load-more-keyboard-focus; runs-table-sort-then-load-more; runs-text-filter-engine-version-lagging-repository; simulators-database-size-estimator-default; skills-horizon-narrow-counts-match-source; skills-table-text-filter-no-match-clear; steering-column-summaries-match-source-audit-events; steering-mobile-viewport-workflow-drilldown; steering-warnings-triage-default; wizard-back-navigation-change-pattern-keeps-fields; wizard-campaign-prompt-required-targets; wizard-custom-automation-optional-goal-prompt; wizard-dependency-monitor-engine-claude-prompt; wizard-issue-triage-prompt-default; wizard-linter-miner-pattern-defaults-skip-goal-generate; wizard-mobile-viewport-optional-goal-generate-default; wizard-security-scanner-mobile-viewport-copy-prompt; workflow-insights-aic-and-runs-tab-agree; workflow-runs-tab-drilldown-lazy-table; workflow-runtime-route-custom-range-window; workflows-aic-window-30d-ranking; workflows-cards-view-matches-inventory-table; workflows-failed-run-counts-and-aic-agree-across-workflow-tabs; workflows-mobile-viewport-inventory-text-filter; workflows-table-keyboard-sort-open-back",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "n/a",
+    "entity": "archive",
+    "path": "n/a",
+    "data_condition": "n/a"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "51039053349",
+  "runs": []
+}
