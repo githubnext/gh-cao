@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "overview-failed-runs-triage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50172418038",
   "runs": [
     {

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-window-3d-blocked-domain-drilldown-to-domain-runs",
+  "area": "firewall",
+  "task": "On Firewall set the window to 3d, read the most blocked domains, open a domain and read its Domain runs tab",
+  "persona": "Security engineer reviewing egress blocks over three days",
+  "expected": "Chart, table, domain insights and domain runs agree with the firewall observations source",
+  "dimensions": {
+    "time_window": "switch-3d",
+    "entity": "blocked-domain-to-domain-runs",
+    "path": "firewall-cards-view-domain-link-to-domain-runs-tab",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domain-runs-drilldown-default",
+  "status": "active",
+  "created_run_id": "51167020036",
+  "runs": [
+    {
+      "run_id": "51167020036",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-21-10-00",
+      "outcome": "pass",
+      "note": "3d totals 9 blocked/69 allowed match source; domain runs match; domain links only in Cards view, run links external; no error spans."
+    }
+  ]
+}
