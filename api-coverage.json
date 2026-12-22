@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "51102928405",
+  "run_id": "51116510508",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -298,11 +298,11 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/evidence_release.go"
       ],
-      "coverage": "The release evidence CLI consumes deployment protection review records; no approvals route is simulated.",
+      "coverage": "History GET (also /api/v3): 200 with an empty review array (synthetic workflows have no protected environments), strong ETag/304, 404 for unknown repository/run, 405 with Allow: GET otherwise, scenario quota and faults. Not paginated, as in GitHub. No populated approval records.",
       "backlog_id": "workflow-run-approvals"
     },
     {
@@ -954,6 +954,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51102928405",
-  "note": "Run 51102928405: added issue timeline for synthetic issues."
+  "last_run_id": "51116510508",
+  "note": "Run 51116510508: added workflow run approvals (empty history)."
 }

@@ -1,0 +1,19 @@
+{
+  "id": "workflow-run-approvals",
+  "kind": "api-surface",
+  "run_id": "51116510508",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve synthetic workflow run approval history",
+  "notes": "history_run_approvals.go; no PRNG draws (no fitted approval rate: mined logs carry no deployment review data). Populated review records remain a follow-up needing evidence.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass"
+  },
+  "history": [
+    {
+      "run_id": "51116510508",
+      "outcome": "proposed"
+    }
+  ]
+}

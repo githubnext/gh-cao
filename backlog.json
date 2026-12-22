@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51102928405",
+  "run_id": "51116510508",
   "outcome": "proposed",
   "last_kind": "api-surface",
-  "notes": "Run 51102928405: api-surface issue-timeline proposed (GET /issues/{n}/timeline for synthetic issues; unfitted prior). Mining ok (github/gh-aw, ~50 sessions) but no new realism feature taken. Next run should be realism: issue-producer-elapsed-cohort, job-chain-window-fit, revision-group-tail-cohorts. API follow-ups: actions-variables, workflow-dispatch-shape, collaborator-permission.",
+  "notes": "Run 51116510508: api-surface workflow-run-approvals proposed. Mining ok (github/gh-aw, 50 runs) but 47 were failures, 40 of them one startup-failure incident (agent not_started), and only 3 successes, so no representative realism fit was possible; realism candidates stay todo. Next run: realism if the mined sample has >=20 successful attempts (issue-producer-elapsed-cohort, job-chain-window-fit, revision-group-tail-cohorts), else api-surface: collaborator-permission, actions-variables, workflow-dispatch-shape.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -340,10 +340,10 @@
       "id": "issue-timeline",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/issues/{number}/timeline",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Before: 404 for 58/58 sampled issues; after 200 with labeled/assigned/copilot_work_*/cross-referenced/closed events consistent with issue detail and PR reads. Timing params are an unfitted prior (no timeline evidence mined).",
-      "pr": "[simulator-realism] Serve synthetic safe-output issue timelines",
+      "pr": "[simulator-realism] Serve synthetic safe-output issue timelines (#22872, merged)",
       "run_id": "51102928405",
       "outcome": "proposed"
     },
@@ -761,11 +761,12 @@
       "id": "workflow-run-approvals",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/actions/runs/{id}/approvals",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "Read by internal/cli/evidence_release.go; direct run detail does not include approval history.",
-      "pr": null,
-      "run_id": "48070583055"
+      "evidence": "Before: GET .../actions/runs/{id}/approvals returned repository metadata (200) for every run; after: 200 [] with ETag/304 for known runs, 404 for unknown repo/run, 405 for non-GET. Consumed by release-evidence CLI (no-approval-records path).",
+      "pr": "[simulator-realism] Serve synthetic workflow run approval history",
+      "run_id": "51116510508",
+      "outcome": "proposed"
     },
     {
       "id": "uas-tool-calls-per-session",
@@ -1354,7 +1355,7 @@
       "title": "Extend github_api.rate_limit events to failed runs (no pre-session window)",
       "status": "todo",
       "priority": 55,
-      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring."
+      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring. Run 51116510508: 47 failed sessions carry 46-66 rate-limit rows (incl. snapshots) but 40 are startup failures; wait for non-incident sample."
     },
     {
       "id": "attempt-job-chain",
@@ -1395,7 +1396,7 @@
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
       "priority": 56,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit.",
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup failures (state not_started, exit 78) of one incident across three workflow cohorts; elapsed p50/p95 482/651 s vs simulated failed elapsed 128/436 s; chain still ran detection/safe_outputs (success) with conclusion failure. Not representative of agent-logic failures; need a non-incident failure sample before fitting.",
       "pr": null
     },
     {
@@ -1506,6 +1507,15 @@
       "status": "todo",
       "priority": 45,
       "evidence": "Timeline prior is unfitted: need real issue timelines (assign share, assigned/started/finished lags).",
+      "pr": null
+    },
+    {
+      "id": "startup-failure-mode",
+      "kind": "realism",
+      "title": "Model agent startup failures (agent never started, exit 78) as a distinct failure class",
+      "status": "todo",
+      "priority": 58,
+      "evidence": "Run 51116510508: 40 of 47 mined failures (one-day incident, three workflow cohorts) had agent state not_started with a single startup attempt failure; agent job p50 103 s, run elapsed p50 482 s, no UAS assistant session. Simulator failures always have an assistant session and end with it (elapsed p50 128 s). Need non-incident confirmation before fitting rate; see distributions/failed-run-structure.json.",
       "pr": null
     }
   ]
