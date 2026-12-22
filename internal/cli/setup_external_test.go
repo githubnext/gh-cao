@@ -13,16 +13,15 @@ import (
 
 func setupExternalTestArgs(provider string) []string {
 	prefix := map[string]string{
-		"jira":         "https://example.atlassian.net/rest/api/3/issue/",
-		"linear":       "https://linear.app/acme/issue/",
-		"ado":          "https://dev.azure.com/acme/_apis/wit/workItems/",
-		"azure-devops": "https://dev.azure.com/acme/_apis/wit/workItems/",
+		"jira":   "https://example.atlassian.net/rest/api/3/issue/",
+		"linear": "https://linear.app/acme/issue/",
+		"ado":    "https://dev.azure.com/acme/_apis/wit/workItems/",
 	}[provider]
 	args := []string{"setup", provider, "--gateway-url", "https://gateway.example/deployment/",
 		"--source-id", "team-source", "--resource-url-prefix", prefix, "--scope", "native-scope",
 		"--destination-repository-id", "11", "--destination-repository-id", "9007199254740991",
 		"--expires-at", time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)}
-	if provider == "ado" || provider == "azure-devops" {
+	if provider == "ado" {
 		args = append(args, "--collection-id", "native-collection")
 	}
 	return args
@@ -44,7 +43,7 @@ func TestSetupExternalOffline(t *testing.T) {
 	for _, env := range []string{"GH_TOKEN", "GITHUB_TOKEN", "LINEAR_API_KEY", "JIRA_API_TOKEN", "AZURE_DEVOPS_EXT_PAT", "CAO_GATEWAY_SOURCE_TEAM_SOURCE"} {
 		t.Setenv(env, "ambient-secret-never-read")
 	}
-	for _, provider := range []string{"jira", "linear", "ado", "azure-devops"} {
+	for _, provider := range []string{"jira", "linear", "ado"} {
 		t.Run(provider, func(t *testing.T) {
 			root, stdout, stderr := testCommand(t, nil, nil)
 			root.SetArgs(append(setupExternalTestArgs(provider), "--json"))
@@ -55,11 +54,7 @@ func TestSetupExternalOffline(t *testing.T) {
 			if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
 				t.Fatal(err)
 			}
-			wantProvider := provider
-			if provider == "azure-devops" {
-				wantProvider = "ado"
-			}
-			if report.Provider != wantProvider || report.Status != "prepared-only" ||
+			if report.Provider != provider || report.Status != "prepared-only" ||
 				report.WebhookURL != "https://gateway.example/deployment/webhooks/team-source" ||
 				len(report.ExternalSources) != 1 || len(report.Instructions) < 5 {
 				t.Fatalf("unexpected report: %+v", report)
@@ -70,15 +65,15 @@ func TestSetupExternalOffline(t *testing.T) {
 				!reflect.DeepEqual(source.DestinationRepositoryIDs, []int64{11, 9007199254740991}) {
 				t.Fatalf("unexpected enrollment: %+v", source)
 			}
-			wantEvent := map[string]string{"jira": "jira_issue", "linear": "linear_issue", "ado": "azure_devops_issue"}[wantProvider]
-			if source.Event != wantEvent || (source.CollectionID != "") != (wantProvider == "ado") {
+			wantEvent := map[string]string{"jira": "jira_issue", "linear": "linear_issue", "ado": "azure_devops_issue"}[provider]
+			if source.Event != wantEvent || (source.CollectionID != "") != (provider == "ado") {
 				t.Fatalf("incorrect provider binding: %+v", source)
 			}
 			wantAuth := map[string][]string{
 				"jira":   {"X-Hub-Signature: sha256=<hex>", "X-Atlassian-Webhook-Identifier", "jira:issue_updated", "trigger jira_issue with its project filter"},
 				"linear": {"Linear-Signature", "Linear-Delivery", "webhookTimestamp", "one minute", "Issue events", "trigger linear_issue with its organization-id filter"},
 				"ado":    {"workitem.created", "workitem.updated", "workitem.deleted", "username cao", "body id", "do not claim native HMAC", "trigger azure_devops_issue with its project_id filter"},
-			}[wantProvider]
+			}[provider]
 			for _, want := range append(wantAuth, "32-512", "secret manager", "managed discovery", "Restart", "no authority", "v0.92.0", "Never reuse", `filter set exactly to "native-scope"`) {
 				text := strings.Join(report.Instructions, "\n") + report.OutboundSafeOutputs.VerifiedVersion + report.OutboundSafeOutputs.Instructions
 				if !strings.Contains(text, want) {
@@ -98,7 +93,7 @@ func TestSetupExternalOffline(t *testing.T) {
 
 func TestSetupExternalHumanAndHelp(t *testing.T) {
 	t.Setenv("PATH", "")
-	for _, provider := range []string{"jira", "linear", "ado", "azure-devops"} {
+	for _, provider := range []string{"jira", "linear", "ado"} {
 		for _, help := range []bool{false, true} {
 			t.Run(provider+"/help="+strconv.FormatBool(help), func(t *testing.T) {
 				root, stdout, _ := testCommand(t, nil, nil)
@@ -122,10 +117,9 @@ func TestSetupExternalHumanAndHelp(t *testing.T) {
 				}
 				if !help {
 					trigger := map[string]string{
-						"jira":         "trigger jira_issue with its project filter",
-						"linear":       "trigger linear_issue with its organization-id filter",
-						"ado":          "trigger azure_devops_issue with its project_id filter",
-						"azure-devops": "trigger azure_devops_issue with its project_id filter",
+						"jira":   "trigger jira_issue with its project filter",
+						"linear": "trigger linear_issue with its organization-id filter",
+						"ado":    "trigger azure_devops_issue with its project_id filter",
 					}[provider]
 					if !strings.Contains(stdout.String(), trigger+` set exactly to "native-scope"`) {
 						t.Fatal("human guide omits the exact scoped gh-aw trigger")

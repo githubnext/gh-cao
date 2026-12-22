@@ -73,7 +73,6 @@ credentials are separate and are not configured by this command. Review enrollme
 managed discovery and destination authority independently before restarting the
 receiver; workflow declarations alone do not enroll sources.`
 	if provider == "ado" {
-		cmd.Aliases = []string{"azure-devops"}
 		cmd.Flags().String("collection-id", "", "Exact Azure DevOps collection ID")
 		_ = cmd.MarkFlagRequired("collection-id")
 	}

@@ -37,7 +37,7 @@ Run without a subcommand for guided setup, use runtime to prepare only local
 runtime files and tooling, use auth to configure credentials,
 admission to configure the cooperative OIDC gate's non-secret variables,
 or adx to prepare optional snapshot export settings for an existing destination.
-Use linear, jira, or ado (alias azure-devops) for offline external webhook
+Use linear, jira, or ado for offline external webhook
 enrollment preparation and manual provider configuration instructions.
 Admission does not require a workflow secret. Non-interactive setup applies only the bounded public profile.
 Setup and authentication run natively in Go; help works offline.
