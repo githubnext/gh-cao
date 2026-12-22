@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51161946317",
+  "run_id": "51168193045",
   "outcome": "proposed",
   "last_kind": "api-surface",
-  "notes": "Run 51161946317: api-surface collaborator-permission proposed. Mining ok (github/gh-aw, 55 runs) but 52 failures and 3 successes, below the 20-success floor for realism fits; realism todo stay. Next run: realism if mined sample has >=20 successful attempts, else api-surface: actions-variables, actions-secret-metadata, user-organizations.",
+  "notes": "Run 51168193045: api-surface user-organizations proposed. Mining ok (github/gh-aw, 59 runs) but all 59 failures, 0 successes; realism fits need >=20 successful attempts so realism todo stay. Prior run's collaborator-permission PR was not visible in main or open PRs; re-check before re-proposing. Next api-surface candidates: actions-variables, actions-secret-metadata, org-repositories, org-actions-variable-list.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -525,10 +525,12 @@
       "id": "user-organizations",
       "kind": "api-surface",
       "title": "Simulate GET /user/orgs",
-      "status": "todo",
+      "status": "in-progress",
       "priority": 50,
-      "evidence": "No authenticated organization list with page/per_page.",
-      "pr": null
+      "evidence": "Before: GET /user/orgs answered 404 (no route). After: GET /user/orgs serves simple-organization rows (simulator owner first), page/per_page (default 30, max 100), next Link, ETag/304, 401 without Authorization, 400 on unsupported query, 405 non-GET, scenario fault windows. Org count is a two-cohort log-normal prior (no real evidence).",
+      "pr": "[simulator-realism] Serve the authenticated user organization list",
+      "run_id": "51168193045",
+      "outcome": "proposed"
     },
     {
       "id": "workflow-contents-refs",

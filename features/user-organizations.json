@@ -1,0 +1,19 @@
+{
+  "id": "user-organizations",
+  "kind": "api-surface",
+  "run_id": "51168193045",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve the authenticated user organization list",
+  "notes": "user_organizations.go; own PCG stream (seed^0x757365726f726773). Mixture: 3% heavy cohort log-normal(mu4.7,sig0.35) extra orgs, else log-normal(0.9,0.8); cap 400. Simulated total quantiles p5/25/50/75/95/99 = 2/2/4/5/13/126. Priors only; mined logs carry no org memberships.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass"
+  },
+  "history": [
+    {
+      "run_id": "51168193045",
+      "outcome": "proposed"
+    }
+  ]
+}

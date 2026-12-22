@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "51161946317",
+  "run_id": "51168193045",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -698,12 +698,13 @@
     },
     {
       "endpoint": "GET /user/orgs",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/native_setup.go"
       ],
-      "coverage": "No authenticated organization list with page/per_page.",
-      "backlog_id": "user-organizations"
+      "coverage": "Simple-organization rows, page/per_page (default 30, max 100), next Link, ETag/304, 401 unauthenticated, 400/405; membership count is an unfitted two-cohort log-normal prior.",
+      "backlog_id": "user-organizations",
+      "simulator": "server/internal/simulator/user_organizations.go"
     },
     {
       "endpoint": "GET /users/{login}",
@@ -956,6 +957,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51161946317",
+  "last_run_id": "51168193045",
   "note": "Run 51116510508: added workflow run approvals (empty history)."
 }
