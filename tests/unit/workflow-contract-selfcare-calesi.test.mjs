@@ -119,7 +119,7 @@ test("compiled Calesi outputs serialize bounded draft proposals and preserve rev
   assert.equal(pr["max-patch-size"], 50);
   assert.equal(pr["protected-files"], "blocked");
   assert.equal(pr["fallback-as-issue"], false);
-  assert.deepEqual(pr["allowed-files"], ["server/internal/*.go", "server/internal/**/*.go"]);
+  assert.deepEqual(pr["allowed-files"], ["server/internal/**/*.go"]);
   assert.equal(pr["title-prefix"], `[self-care:${worker}] `);
   assert.deepEqual(pr.labels, ["self-care", `self-care:${worker}`]);
   assert.equal(pr["target-repo"], "${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}");

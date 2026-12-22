@@ -82,7 +82,7 @@ jobs:
           persist-credentials: false
           token: ${{ github.token }}
       - name: Set up gh-aw work queue CLI
-        uses: github/gh-aw-actions/setup@v1.5.2
+        uses: github/gh-aw-actions/setup@v1.5.4
       - name: Maintain the queue and launch pending Work
         env:
           GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
@@ -160,7 +160,7 @@ safe-outputs:
             name: cao-control-precompute
             path: ${{ runner.temp }}/cao-work-queue-precompute
         - name: Set up gh-aw work queue CLI
-          uses: github/gh-aw-actions/setup@v1.5.2
+          uses: github/gh-aw-actions/setup@v1.5.4
         - name: Submit and launch SelfCare workers
           env:
             GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}

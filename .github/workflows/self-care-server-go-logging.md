@@ -115,7 +115,6 @@ safe-outputs:
     protected-files: fallback-to-issue
     max-patch-files: 8
     allowed-files:
-      - "server/*.go"
       - "server/**/*.go"
 pre-agent-steps:
   - name: Set up Go

@@ -77,7 +77,7 @@ If an enterprise and organization runtime both select the same target and campai
 Campaigns are opt-in for hosted deployments. Installing a catalog campaign and
 declaring it in `.github/workflows/cao.json` makes it eligible for inventory;
 it does not enable or dispatch the campaign. For the `dependabot` catalog
-campaign, use gh-aw v1.5.2 or newer, and honor the selected campaign manifest's
+campaign, use gh-aw v1.5.4 or newer, and honor the selected campaign manifest's
 declared minimum version.
 
 The control repository revision must contain the gh-aw package ownership record

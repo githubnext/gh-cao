@@ -120,9 +120,7 @@ safe-outputs:
       - "dashboard/site/index.html"
       - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
-      - "dashboard/site/test/unit/*.js"
       - "dashboard/site/test/unit/**/*.js"
-      - "dashboard/site/test/e2e/*.js"
       - "dashboard/site/test/e2e/**/*.js"
   upload-artifact:
     max-uploads: 1

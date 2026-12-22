@@ -109,7 +109,7 @@ Example: Optimization can be live while `optimization-ai-credit-optimizer` remai
 ```json
 {
 	"version": 1,
-	"gh-aw-version": "v1.5.2",
+	"gh-aw-version": "v1.5.4",
 	"control-plane": {
 		"campaigns": {
 			"optimization": {

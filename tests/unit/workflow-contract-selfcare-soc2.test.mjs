@@ -85,7 +85,7 @@ test("SOC2 proposals have a compiled draft and path/resource boundary", () => {
   assert.equal(pr["protected-files"], "blocked");
   assert.equal(pr["fallback-as-issue"], false);
   assert.deepEqual(pr["allowed-files"], [
-    "server/internal/*.go", "server/internal/**/*.go", "server/cmd/*.go", "server/cmd/**/*.go",
+    "server/internal/**/*.go", "server/cmd/**/*.go",
     "server/SOC2.md", "server/SOC2-CHANGELOG.md",
   ]);
   assert.deepEqual(Object.keys(outputs).sort(), ["create-pull-request", "upload-artifact"]);

@@ -179,7 +179,7 @@ func TestResourceWindowsRestartEachWindow(t *testing.T) {
 }
 
 func TestGraphQLBaselineIsDeterministicAndMatchesFittedQuantiles(t *testing.T) {
-	if graphqlBaseline(7, 3) != graphqlBaseline(7, 3) {
+	if first, second := graphqlBaseline(7, 3), graphqlBaseline(7, 3); first != second {
 		t.Fatal("baseline must be reproducible for one seed and window")
 	}
 	differs := false
