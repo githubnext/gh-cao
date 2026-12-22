@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkGhAwVersionConsistency } from "../../scripts/check-gh-aw-versions.mjs";
+import { compileArguments } from "../../scripts/compile-workflows.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -77,4 +78,26 @@ test("checker reports inconsistent manifests, locks, documentation, and Kubernet
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }
+});
+
+test("compileArguments compiles every workflow with the pinned release", () => {
+  const release = [
+    "aw",
+    "compile",
+    "--strict",
+    "--no-check-update",
+    "--schedule-seed",
+    "githubnext/gh-cao",
+    "--action-mode",
+    "action",
+  ];
+  assert.deepEqual(compileArguments(["--no-emit"]), [...release.slice(0, 3), "--no-emit", ...release.slice(3)]);
+  assert.deepEqual(compileArguments([]), release);
+  assert.throws(() => compileArguments(["--"]), /Unknown argument: --/);
+});
+
+test("cao-validate.yml stays self-contained for installed consumer control repositories", () => {
+  const workflowText = readFileSync(path.join(root, ".github/workflows/cao-validate.yml"), "utf8");
+  assert.match(workflowText, /gh aw compile --strict --no-emit/);
+  assert.doesNotMatch(workflowText, /scripts\/|npm run compile|gh-aw-main/);
 });
