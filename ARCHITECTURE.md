@@ -1936,15 +1936,14 @@ pre-existing plugin resources outside its owned runtime destinations. The
 installer adds the repository-root `aw.yml` package. That manifest explicitly
 composes only the Activity, dashboard, and validation workflows, seven shared
 control-plane resources, two control-repository skills (the gh-aw-provided
-Agentic Workflows skill and the `central-agentic-ops` task router), one Agentic
-Workflows agent, and the gh-aw project settings. The Agentic Workflows skill
-is installed by `gh aw init` at its default location and routes to upstream
-guidance. Version-sensitive behavior remains constrained by the control
-repository's policy-pinned `gh aw` CLI. The custom agent delegates to that
-installed skill instead of maintaining a second router. The
-nonempty `agents`
-declaration prevents agent auto-discovery from installing repository-only
-agents. gh-aw v0.91.5 still auto-scans the root `skills/` directory after
+Agentic Workflows skill and the `central-agentic-ops` task router), and the
+gh-aw project settings. The Agentic Workflows skill is installed by
+`gh aw init` at its default location and routes to upstream guidance; it
+replaces the custom agent gh-aw retired. Version-sensitive behavior remains
+constrained by the control repository's policy-pinned `gh aw` CLI. The manifest
+declares no `agents`, so gh-aw auto-scans `agents/` and `.github/agents/`; the
+repository keeps neither directory, and its repository-only customizations are
+skills. gh-aw v0.91.5 still auto-scans the root `skills/` directory after
 resolving explicit skill declarations, so that directory contains only the
 portable CAO skill intended for control repositories and a contract test locks
 its exact inventory.

@@ -310,7 +310,11 @@ test("root campaign provides default control-repository agent context", () => {
     ".github/skills/agentic-workflows",
     "skills/central-agentic-ops",
   ]);
-  assert.deepEqual(rootManifest.agents, [".github/agents/agentic-workflows.md"]);
+  // gh-aw retired the Agentic Workflows agent; with no `agents` entry it
+  // auto-scans agents/ and .github/agents/, so neither may exist.
+  assert.equal(rootManifest.agents, undefined);
+  assert.equal(existsSync(join(root, "agents")), false);
+  assert.equal(existsSync(join(root, ".github", "agents")), false);
   assert.match(caoSkill, /^---\r?\nname: central-agentic-ops\r?\n/);
   assert.deepEqual(
     readdirSync(join(root, "skills"), { withFileTypes: true })
@@ -513,18 +517,16 @@ test("compiled workflow locks are not ignored", () => {
 });
 
 test("Agent customizations preserve deterministic core campaign boundaries", () => {
-  const agent = readFileSync(join(root, ".github", "agents", "agentic-workflows.md"), "utf8");
   const agenticWorkflowsSkill = readFileSync(join(root, ".github", "skills", "agentic-workflows", "SKILL.md"), "utf8");
   const campaignSkill = caoTaskGuide("operations");
   const workflowContract = readFileSync(join(root, ".github", "cao", "instructions", "operations", "workflow-contract.md"), "utf8");
   const packageExtensions = readFileSync(join(root, ".github", "cao", "instructions", "operations", "package-extensions.md"), "utf8");
   const repositoryInstructions = readFileSync(join(root, ".github", "cao", "instructions.md"), "utf8");
 
-  assert.match(agent, /installed `agentic-workflows` skill/);
-  assert.doesNotMatch(agent, /github\/gh-aw\/(?:blob|raw|tree)\/|raw\.githubusercontent\.com\/github\/gh-aw/);
   assert.match(agenticWorkflowsSkill, /\.github\/aw\/instructions\.md/);
-  assert.match(agenticWorkflowsSkill, /Create new workflows: `\.github\/aw\/create-agentic-workflow\.md`/);
-  assert.match(agenticWorkflowsSkill, /Upgrade workflows and fix deprecations: `\.github\/aw\/upgrade-agentic-workflows\.md`/);
+  // gh aw init generates the routing table; pin the routes, not its wording.
+  assert.match(agenticWorkflowsSkill, /^- Create new workflows: `(?:\.github\/aw\/)?create-agentic-workflow\.md`/m);
+  assert.match(agenticWorkflowsSkill, /^- Upgrade [^\n]*fix deprecations: `[^`\n]+\.md`/m);
   assert.match(campaignSkill, /installed `agentic-workflows` skill/);
   assert.match(campaignSkill, /## Deterministic Add-on Exception/);
   assert.match(campaignSkill, /github\/gh-aw\/blob\/v0\.91\.5\/\.github\/aw\/create-agentic-workflow\.md/);

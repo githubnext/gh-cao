@@ -8,8 +8,6 @@ includes:
 skills:
   - .github/skills/agentic-workflows
   - skills/central-agentic-ops
-agents:
-  - .github/agents/agentic-workflows.md
 resources:
   - source: .github/workflows/shared/control.mjs
     destination: .github/workflows/shared/control.mjs
