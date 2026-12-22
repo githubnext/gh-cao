@@ -20,13 +20,6 @@
   "created_run_id": "48586301283",
   "runs": [
     {
-      "run_id": "48913275085",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-01-52-00",
-      "outcome": "blocked",
-      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); status panel still 100% Unknown; fragments outside allowed-files; no error spans."
-    },
-    {
       "run_id": "48938652262",
       "source_sha": "9609091e30373945231f841c04d1dfc57669c9c6",
       "evaluated_at": "2026-12-12-06-25-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-22-09-20-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) and state 100% Unknown persist; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "51122388877",
+      "source_sha": "48a7532bb7d9d235fe581beabe8f37629504d228",
+      "evaluated_at": "2026-12-22-18-05-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) and status 100% Unknown persist; issue state arrives only via lifecycle repair at the hourly reconcile; KPI fragment outside allowed-files; no error spans."
     }
   ]
 }

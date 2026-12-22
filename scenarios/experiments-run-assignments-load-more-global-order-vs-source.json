@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-run-assignments-load-more-global-order-vs-source",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments switch to Table view, load every page of Run assignments and check the rows are ordered by the declared workflow then newest assignment first, with 70 rows matching the source",
+  "persona": "Experimentation lead auditing the latest variant assignments",
+  "expected": "Rows follow the declared order across Load more pages and total the assignment chart counts",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "experiment-run-assignments-table",
+    "path": "view-mode-table-then-load-more-pages",
+    "data_condition": "paged-lazy-list-over-raw-source"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-run-assignment-evidence-links",
+  "status": "active",
+  "created_run_id": "51122388877",
+  "runs": [
+    {
+      "run_id": "51122388877",
+      "source_sha": "48a7532bb7d9d235fe581beabe8f37629504d228",
+      "evaluated_at": "2026-12-22-18-05-00",
+      "outcome": "fixed",
+      "note": "Lazy-list table dropped the view order-by from the paged query, so each Load more page sorted locally (newest row on page 2); compiler now sends it to the worker query; re-verified order and no error spans."
+    }
+  ]
+}
