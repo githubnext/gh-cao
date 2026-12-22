@@ -54,7 +54,10 @@ export function renderCellDisplay(display, value, toText, unit = null, type, for
     const title = `${numeric.toLocaleString('en', { maximumSignificantDigits: 21 })} ${unit.name}`;
     return h('span', { title, ariaLabel: `${text} (${title})` }, text);
   }
-  if (type === 'temporal' && typeof value === 'string' && Number.isFinite(Date.parse(value))) {
+  // `human-friendly-timestamp` is valid only on temporal fields, so reusable card
+  // templates, which declare the format without a field type, still present a time.
+  if ((type === 'temporal' || format === 'human-friendly-timestamp')
+    && typeof value === 'string' && Number.isFinite(Date.parse(value))) {
     const text = format === 'human-friendly-timestamp'
       ? formatHumanFriendlyTimestamp(value)
       : formatUtcDateTime(value);

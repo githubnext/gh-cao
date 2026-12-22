@@ -38,8 +38,6 @@ async function scenario({
   selfCampaign = false,
   outputRepository = target,
   requestedMode = "live",
-  assignment = "",
-  keepEnvelope = false,
   mutateHandoff,
 } = {}) {
   const api = await inventoryApi({ policy: document, ...options });
@@ -65,12 +63,11 @@ async function scenario({
       target_repo: target, safe_output_mode: requestedMode,
       ...(outputRepository ? { safe_output_repo: outputRepository } : {}),
       ...(role === "worker" ? {
-        ...(requestedMode === "debug" || (assignment && !keepEnvelope) ? {} : {
+        ...(requestedMode === "debug" ? {} : {
           correlation_id: "123-1", central_repo: "acme/control",
           control_plane_run_url: "https://github.com/acme/control/actions/runs/123",
         }),
       } : {}),
-      ...(assignment ? { work_queue_assignment: assignment } : {}),
     },
     github: {
       token: "workflow-token", repository: "acme/control", workflow_sha: api.sha,
@@ -340,41 +337,6 @@ test("self campaign scope is denied before quota checks or credential resolution
   const missingTarget = await scenario({ selfCampaign: true, target: "", defaultTarget: "acme/control", role: "worker" });
   assert.equal(missingTarget.admission.authorized, false);
   assert.match(missingTarget.admission.reason, /target_repo must be the control repository/);
-});
-
-test("work-queue assigned self-campaign workers resolve target and mode from policy", async () => {
-  const assignment = '{"version":6,"dispatch_id":"d_test"}';
-  const queued = { assignment, role: "worker", target: "", outputRepository: "", requestedMode: "" };
-  const live = await scenario({
-    ...queued,
-    selfCampaign: true,
-    document: policy({ campaignPolicy: { mode: "review", targets: { "acme/control": { mode: "live" } } } }),
-  });
-  assert.equal(live.exitCode, 0);
-  assert.equal(live.admission.authorized, true);
-  assert.equal(live.admission.target_repository, "acme/control");
-  assert.equal(live.precompute.target_repo, "acme/control");
-  assert.equal(live.precompute.safe_output_repo, "acme/control");
-  assert.equal(live.precompute.central_repo, "acme/control");
-  assert.equal(live.precompute.safe_output_mode, "live");
-  assert.equal(live.precompute.launch_kind, "work-queue");
-  assert.equal(live.precompute.correlation_id, "");
-  assert.equal(live.precompute.control_plane_run_url, "");
-  assert.match(live.output, /^safe_output_mode=live$/m);
-  assert.ok(live.calls.every(call => call.token === "workflow-token"));
-
-  const review = await scenario({ ...queued, selfCampaign: true, document: policy({ campaignPolicy: { mode: "review" } }) });
-  assert.equal(review.admission.authorized, true);
-  assert.match(review.output, /^safe_output_mode=review$/m);
-
-  const foreign = await scenario({ ...queued, selfCampaign: false });
-  assert.equal(foreign.admission.authorized, false);
-  assert.equal(foreign.admission.reason, "work queue assignments require a self campaign worker");
-  assert.equal(foreign.precompute, null);
-
-  const enveloped = await scenario({ ...queued, selfCampaign: true, keepEnvelope: true });
-  assert.equal(enveloped.admission.authorized, false);
-  assert.equal(enveloped.admission.reason, "work queue assignments must not carry a dispatcher envelope");
 });
 
 test("shared control supports scheduled same-owner PAT fleet inventory", async () => {

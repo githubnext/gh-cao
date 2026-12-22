@@ -3,10 +3,18 @@ name: LikeC4 Architecture Maintainer
 description: Checks daily for drift in LikeC4 models, derived diagrams, and related architecture documentation.
 intent: Keep the Architecture Map and related documentation accurate as CAO's implemented architecture evolves.
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: daily
   workflow_dispatch:
+    inputs:
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: likec4-architecture-maintainer" in:body'
 if: github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 permissions:
   contents: read
   pull-requests: read
@@ -56,7 +64,6 @@ safe-outputs:
       - "architecture/README.md"
       - "architecture/layouts/index.likec4.snap"
       - "ARCHITECTURE.md"
-      - "docs/*.md"
       - "docs/**/*.md"
   report-failure-as-issue: false
   report-incomplete:

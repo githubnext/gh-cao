@@ -5,6 +5,30 @@ intent: Adopt Calesi design principles without SAP CAP dependencies by repairing
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      safe_output_repo:
+        required: true
+        type: string
+      max_repos:
+        type: number
+      rollout_percent:
+        type: number
+      safe_output_mode:
+        required: true
+        type: string
+      correlation_id:
+        type: string
+      central_repo:
+        type: string
+      control_plane_run_url:
+        type: string
+      batch_label:
+        type: string
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-calesi-design-principles" in:body'
   permissions:
     contents: read
@@ -16,16 +40,18 @@ checkout:
   current: true
 
 env:
-  SAFE_OUTPUT_REPO: ${{ github.repository }}
-  TARGET_REPO: ${{ github.repository }}
+  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
+  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
+  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
-if: needs.pre_activation.outputs.cao_authorized == 'true'
+if: needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'
 
 imports:
   - uses: shared/control.md
@@ -34,10 +60,11 @@ imports:
       role: worker
       worker: calesi-design-principles
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ inputs.target_repo }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
+  - shared/work-queue.md
 
 permissions:
   contents: read
@@ -50,10 +77,11 @@ max-ai-credits: 400
 max-daily-ai-credits: -1
 timeout-minutes: 40
 concurrency:
-  group: "${{ github.workflow }}"
+  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 tracker-id: self-care-calesi-design-principles
+run-name: "SelfCare Calesi principles · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -63,10 +91,6 @@ network:
     - github
     - go
 tools:
-  work-queue:
-    require-assignment: true
-    worker: true
-    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -74,9 +98,9 @@ tools:
   bash:
     - "*"
 safe-outputs:
-  concurrency-group: "${{ github.workflow }}-outputs"
+  concurrency-group: "${{ github.workflow }}-${{ inputs.target_repo }}-outputs"
   create-pull-request:
-    target-repo: ${{ github.repository }}
+    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:calesi-design-principles] "
     labels: [self-care, self-care:calesi-design-principles]
     draft: true
@@ -91,11 +115,13 @@ safe-outputs:
       - "server/internal/**/*.go"
 pre-agent-steps:
   - name: Set up Go
-    uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
     with:
       go-version-file: server/go.mod
       cache: false
   - name: Install golangci-lint
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
       echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
@@ -139,7 +165,7 @@ Run `gofmt` on changed files, affected-package tests including race detection, `
 
 Immediately before publishing, recheck open PR overlap and this worker's `gh-aw-workflow-id: self-care-calesi-design-principles` marker. If overlapping work appeared, call `noop`; never modify its branch. Call `create_pull_request` exactly once only for a complete, validated remediation with its regression tests. Provide only the unprefixed subject; the configured `title-prefix` is added automatically. Do not repeat it or add a semantically equivalent category prefix. Never create more than one PR, merge it or modify a contributor PR.
 
-Start the PR body with a concise executive summary and one `**Action:**` sentence naming the reviewer action and acceptance check. Use only `###` headings, keep critical findings visible, and put supporting evidence and all tables inside named `<details>` blocks. Include the violated principle, frozen SHA and path/line evidence, intentional limitations preserved, before/after reproduction, tests and exact validation outcomes. Mark the fix as proposed, not deployed or accepted.
+Start the PR body with a concise executive summary and one `**Action:**` sentence naming the reviewer action and acceptance check. Use only `###` headings, keep critical findings visible, and put supporting evidence and all tables inside named `<details>` blocks. Include the violated principle, frozen SHA and path/line evidence, intentional limitations preserved, before/after reproduction, tests and exact validation outcomes. Mark the fix as proposed, not deployed or accepted. Include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
 
 Call `noop` exactly once for no actionable violation, intentional limitations or already tracked work, with no visible write. Call the inherited `report_incomplete` once instead when evidence, required validation or the complete fix is unavailable or outside the boundary; state what was unreviewed or blocked without claiming enforcement succeeded. Do not invent findings or measurable operational value from a successful run or proposed PR.
 

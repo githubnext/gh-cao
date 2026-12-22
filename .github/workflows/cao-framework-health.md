@@ -55,7 +55,7 @@ safe-outputs:
     report-as-issue: false
   steps:
     - name: Validate core review before publication
-      uses: actions/github-script@v9
+      uses: actions/github-script@v9.0.0
       env:
         GH_AW_AGENT_OUTPUT: ${{ steps.setup-agent-output-env.outputs.GH_AW_AGENT_OUTPUT }}
       with:
@@ -108,7 +108,7 @@ safe-outputs:
 steps:
   - name: Fix scope, window and report history
     id: framework_health
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     with:
       github-token: ${{ github.token }}
       retries: 3
@@ -196,7 +196,7 @@ steps:
         core.setOutput('duplicate', duplicate);
   - name: Collect comparable CI evidence
     if: ${{ steps.framework_health.outputs.duplicate != 'true' }}
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     with:
       github-token: ${{ github.token }}
       retries: 3
@@ -331,7 +331,7 @@ steps:
         fs.writeFileSync(`${directory}/ci-heatmap.md`, heatmap.join('\n'));
   - name: Measure core component fluctuation
     if: ${{ steps.framework_health.outputs.duplicate != 'true' }}
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     with:
       script: |
         const fs = require('node:fs');
@@ -470,7 +470,7 @@ steps:
         fs.writeFileSync(`${directory}/component-heatmap.md`, heatmap.join('\n'));
   - name: Collect preview acceptance evidence
     if: ${{ steps.framework_health.outputs.duplicate != 'true' }}
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     with:
       github-token: ${{ github.token }}
       retries: 3

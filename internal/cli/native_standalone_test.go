@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"os"
@@ -59,6 +60,57 @@ func TestNativeStandaloneBinary(t *testing.T) {
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 || !strings.Contains(string(output), `unknown command "validate"`) {
 		t.Fatalf("standalone binary accepted Actions-only validation: %v\n%s", err, output)
 	}
+	t.Run("Azure DevOps setup has one command path", func(t *testing.T) {
+		for _, alias := range []bool{false, true} {
+			args := append(setupExternalTestArgs("ado"), "--json")
+			if alias {
+				args = []string{"setup", "azure-devops"}
+			}
+			command := exec.Command(binary, args...)
+			command.Dir = working
+			command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working}
+			var stdout, stderr bytes.Buffer
+			command.Stdout, command.Stderr = &stdout, &stderr
+			err := command.Run()
+			if alias {
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 ||
+					stderr.String() != "error: unknown command \"azure-devops\" for \"gh cao setup\"\n" {
+					t.Fatalf("removed setup alias: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+				}
+				continue
+			}
+			var report setupExternalReport
+			if err != nil || stderr.Len() != 0 || json.Unmarshal(stdout.Bytes(), &report) != nil ||
+				report.Provider != "ado" || report.Status != "prepared-only" {
+				t.Fatalf("offline ado setup: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+			}
+		}
+	})
+	t.Run("query id selects canonical records only", func(t *testing.T) {
+		for _, tt := range []struct {
+			args    []string
+			message string
+		}{
+			{[]string{"query", "--id", "campaign-runs"}, "--id requires --collection COLLECTION; pass QUERY_ID as a positional argument for a named query"},
+			{[]string{"query", "--id="}, "--id requires --collection COLLECTION; pass QUERY_ID as a positional argument for a named query"},
+			{[]string{"query", "campaign-runs", "--id", "run:one"}, "--id cannot be combined with a named query"},
+			{[]string{"query", "campaign-runs", "--collection", "runs", "--id", "run:one"}, "--id cannot be combined with a named query"},
+		} {
+			t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
+				command := exec.Command(binary, tt.args...)
+				command.Dir = working
+				command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working}
+				var stdout, stderr bytes.Buffer
+				command.Stdout, command.Stderr = &stdout, &stderr
+				err := command.Run()
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 || stderr.String() != "error: "+tt.message+"\n" {
+					t.Fatalf("query input error: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+				}
+			})
+		}
+	})
 	files, err := os.ReadDir(working)
 	if err != nil {
 		t.Fatal(err)

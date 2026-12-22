@@ -1536,6 +1536,7 @@
           "workflows",
           "campaigns",
           "runs",
+          "work-queues",
           "issues",
           "cost",
           "value",
@@ -1545,7 +1546,8 @@
           "firewall",
           "mcps",
           "skills",
-          "memory"
+          "memory",
+          "work-queue-explorer"
         ]
       },
       {
@@ -1597,6 +1599,7 @@
     "dashboard-fragments/workflow-runs.json",
     "dashboard-fragments/workflow-value.json",
     "dashboard-fragments/campaigns.json",
+    "dashboard-fragments/work-queues.json",
     "dashboard-fragments/campaign-runtime.json",
     "dashboard-fragments/campaign-problems.json",
     "dashboard-fragments/campaign-insights.json",

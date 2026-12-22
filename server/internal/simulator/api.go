@@ -36,6 +36,7 @@ type API struct {
 	metered     atomic.Uint64
 	rateLimited atomic.Uint64
 	limiter     *primaryLimiter
+	resources   *resourceQuota
 	started     time.Time
 }
 
@@ -73,6 +74,7 @@ type rateHeaders struct {
 	remaining int
 	used      int
 	reset     time.Time
+	resource  string
 }
 
 // primaryLimiter is a fixed-window request budget shared by every caller,
@@ -85,6 +87,17 @@ type primaryLimiter struct {
 	started   time.Time
 	index     int64
 	used      int
+	// resource labels the headers of a non-core budget; baseline is the
+	// usage by other consumers when a window opens (nil means none).
+	resource string
+	baseline func(index int64) int
+}
+
+func (l *primaryLimiter) windowStart(index int64) int {
+	if l.baseline == nil {
+		return 0
+	}
+	return l.baseline(index)
 }
 
 func (l *primaryLimiter) take(now time.Time) (rateHeaders, bool) {
@@ -94,7 +107,7 @@ func (l *primaryLimiter) take(now time.Time) (rateHeaders, bool) {
 	index := int64(elapsed / l.window)
 	if index != l.index {
 		l.index = index
-		l.used = 0
+		l.used = l.windowStart(index)
 	}
 	realWindow := time.Duration(float64(l.window) / l.timeScale)
 	reset := l.started.Add(time.Duration(index+1) * realWindow)
@@ -102,7 +115,7 @@ func (l *primaryLimiter) take(now time.Time) (rateHeaders, bool) {
 	if allowed {
 		l.used++
 	}
-	return rateHeaders{limit: l.limit, remaining: l.limit - l.used, used: l.used, reset: reset}, allowed
+	return rateHeaders{limit: l.limit, remaining: l.limit - l.used, used: l.used, reset: reset, resource: l.resource}, allowed
 }
 
 func (l *primaryLimiter) peek(now time.Time) rateHeaders {
@@ -112,11 +125,11 @@ func (l *primaryLimiter) peek(now time.Time) rateHeaders {
 	index := int64(elapsed / l.window)
 	used := l.used
 	if index != l.index {
-		used = 0
+		used = l.windowStart(index)
 	}
 	realWindow := time.Duration(float64(l.window) / l.timeScale)
 	reset := l.started.Add(time.Duration(index+1) * realWindow)
-	return rateHeaders{limit: l.limit, remaining: l.limit - used, used: used, reset: reset}
+	return rateHeaders{limit: l.limit, remaining: l.limit - used, used: used, reset: reset, resource: l.resource}
 }
 
 // NewAPIHandler creates a fake GitHub REST API backed by the scenario's
@@ -140,7 +153,7 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 		windows = append(windows, compiledWindow{start: start, end: end, spec: window})
 	}
 	started := time.Now()
-	api := &API{started: started}
+	api := &API{started: started, resources: newResourceQuota(scenario.Seed, timeScale, started)}
 	if scenario.RateLimit != nil {
 		window, _ := time.ParseDuration(scenario.RateLimit.Window)
 		api.limiter = &primaryLimiter{
@@ -149,6 +162,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 	}
 	mux := http.NewServeMux()
 	success := func(writer http.ResponseWriter, request *http.Request, rate rateHeaders) {
+		if request.URL.Path == "/search/issues" {
+			setRateHeaders(writer, rate)
+			scenario.serveHistorySearchIssues(writer, request)
+			return
+		}
 		if strings.HasPrefix(request.URL.Path, "/repos/") {
 			parts := strings.Split(strings.TrimPrefix(request.URL.Path, "/repos/"), "/")
 			if len(parts) >= 2 {
@@ -156,6 +174,16 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				if len(parts) == 2 || (len(parts) == 3 && parts[2] == "") {
 					setRateHeaders(writer, rate)
 					scenario.serveRepository(writer, request, name)
+					return
+				}
+				if name == historyCompilerRepository && parts[2] == "releases" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveReleaseList(writer, request)
+					return
+				}
+				if name == historyCompilerRepository && parts[2] == "tags" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveTagList(writer, request)
 					return
 				}
 				if len(parts) >= 4 && parts[2] == "releases" && parts[3] == "latest" {
@@ -166,7 +194,12 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				if len(parts) >= 5 && parts[2] == "releases" && parts[3] == "tags" {
 					setRateHeaders(writer, rate)
 					// The tag is the whole remaining decoded path: tag names may contain slashes.
-					serveReleaseByTag(writer, request, name, strings.Join(parts[4:], "/"))
+					scenario.serveReleaseByTag(writer, request, name, strings.Join(parts[4:], "/"))
+					return
+				}
+				if parts[2] == "branches" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryBranchList(writer, request, name)
 					return
 				}
 				if parts[2] == "commits" && (len(parts) == 3 || (len(parts) == 4 && parts[3] == "")) {
@@ -222,6 +255,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "artifacts" {
 					setRateHeaders(writer, rate)
 					scenario.serveHistoryRunArtifacts(writer, request, name, parts[4])
+					return
+				}
+				if len(parts) == 6 && parts[2] == "actions" && parts[3] == "runs" && parts[5] == "approvals" {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryRunApprovals(writer, request, name, parts[4])
 					return
 				}
 				if len(parts) >= 5 && parts[2] == "actions" && parts[3] == "artifacts" {
@@ -309,7 +347,7 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			_ = json.NewEncoder(writer).Encode(payload)
 			return
 		}
-		writeGitHubSuccess(writer, request, rate, scenario)
+		writeGitHubSuccess(writer, request, rate, scenario, api.resources)
 	}
 	mux.HandleFunc("GET /healthz", func(writer http.ResponseWriter, _ *http.Request) {
 		writer.WriteHeader(http.StatusNoContent)
@@ -317,7 +355,20 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 	mux.HandleFunc("/", func(writer http.ResponseWriter, request *http.Request) {
 		count := api.requests.Add(1)
 		var rate *rateHeaders
-		if api.limiter != nil {
+		if resource := chargedResource(request); resource != "core" {
+			limiter := api.resources.limiters[resource]
+			if limiter == nil {
+				limiter = api.resources.limiters["search"]
+			}
+			api.metered.Add(1)
+			headers, allowed := limiter.take(time.Now())
+			if !allowed {
+				api.rateLimited.Add(1)
+				writeResourceLimit(writer, headers)
+				return
+			}
+			rate = &headers
+		} else if api.limiter != nil {
 			now := time.Now()
 			if metered(request) {
 				api.metered.Add(1)
@@ -385,7 +436,11 @@ func setRateHeaders(writer http.ResponseWriter, rate rateHeaders) {
 	writer.Header().Set("X-RateLimit-Remaining", strconv.Itoa(rate.remaining))
 	writer.Header().Set("X-RateLimit-Used", strconv.Itoa(rate.used))
 	writer.Header().Set("X-RateLimit-Reset", strconv.FormatInt(resetUnix(rate.reset), 10))
-	writer.Header().Set("X-RateLimit-Resource", "core")
+	resource := rate.resource
+	if resource == "" {
+		resource = "core"
+	}
+	writer.Header().Set("X-RateLimit-Resource", resource)
 }
 
 // resetUnix rounds the reset instant up so clients never resume early.
@@ -517,17 +572,12 @@ func writeFailure(writer http.ResponseWriter, window APIWindow) bool {
 	return true
 }
 
-func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate rateHeaders, scenario Scenario) {
+func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate rateHeaders, scenario Scenario, quota *resourceQuota) {
 	setRateHeaders(writer, rate)
 	writer.Header().Set("Content-Type", "application/json")
 	switch {
 	case request.URL.Path == "/rate_limit":
-		_ = json.NewEncoder(writer).Encode(map[string]any{
-			"resources": map[string]any{"core": map[string]any{
-				"limit": rate.limit, "remaining": rate.remaining, "used": rate.used,
-				"reset": resetUnix(rate.reset),
-			}},
-		})
+		_ = json.NewEncoder(writer).Encode(quota.rateLimitBody(rate, time.Now()))
 	case request.URL.Path == "/app":
 		_ = json.NewEncoder(writer).Encode(map[string]any{"id": historyAppID, "name": "CAO Simulator"})
 	case request.Method == http.MethodPost && strings.Contains(request.URL.Path, "/access_tokens"):
@@ -543,12 +593,8 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.Contains(request.URL.Path, "/git/"):
 		// Unimplemented Git data routes do not fall back to repository metadata.
 		writeNotFound(writer)
-	case request.URL.Path == "/repos/"+historyCompilerRepository+"/releases":
-		// Inventory compares fleet lock files against the same stable release
-		// as the singleton latest-release resource.
-		_ = json.NewEncoder(writer).Encode([]map[string]any{historyCompilerRelease()})
-	case strings.HasPrefix(request.URL.Path, "/repos/") && strings.HasSuffix(request.URL.Path, "/releases"):
-		// Simulated repositories publish no releases.
+	case strings.HasPrefix(request.URL.Path, "/repos/") && (strings.HasSuffix(request.URL.Path, "/releases") || strings.HasSuffix(request.URL.Path, "/tags")):
+		// Simulated repositories publish no releases or tags.
 		_ = json.NewEncoder(writer).Encode([]any{})
 	case strings.HasPrefix(request.URL.Path, "/repos/"):
 		parts := strings.Split(strings.Trim(request.URL.Path, "/"), "/")

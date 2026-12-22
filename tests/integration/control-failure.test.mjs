@@ -433,6 +433,74 @@ esac
   assert.equal(precompute.effective_max_repos, 1);
 });
 
+test("work-queue orchestrators declare their workers as enqueue-worker choices", () => {
+  const workers = ["triage", "fix"];
+  const result = runPrecompute(
+    {
+      ROLE: "orchestrator",
+      TARGET_REPO: "",
+      DISPATCH_MAX: "2",
+      CAO_DISPATCH_MAX: "2",
+    },
+    `
+case "$*" in
+  *contents/.github/workflows/dependabot.md*)
+    printf '%s\\n' '---
+safe-outputs:
+  jobs:
+    notify:
+      inputs:
+        worker:
+          type: choice
+          options: [unrelated]
+    enqueue-worker:
+      permissions:
+        contents: write
+      inputs:
+        worker:
+          type: choice
+          options: [triage, "fix"]
+      steps:
+        - run: echo enqueue
+  threat-detection: false
+---' | base64 | tr -d '\\n'
+    ;;
+  *actions/workflows*)
+    printf '%s\\n' \
+      '{"id":1,"name":"Triage","path":".github/workflows/triage.lock.yml","state":"active"}' \
+      '{"id":2,"name":"Fix","path":".github/workflows/fix.lock.yml","state":"active"}'
+    ;;
+  *repos/acme/target*)
+    printf '{"id":1,"full_name":"acme/target","archived":false,"disabled":false,"private":true,"pushed_at":"2026-09-03T00:00:00Z","default_branch":"main"}\\n'
+    ;;
+  *) printf 'true\\n' ;;
+esac
+`,
+    JSON.stringify({
+      version: 1,
+      "gh-aw-version": "v0.89.20",
+      "control-plane": {
+        scope: {
+          "allowed-owners": ["acme"],
+          "allowed-repositories": ["acme/target"],
+        },
+        campaigns: {
+          dependabot: {
+            mode: "review",
+            "max-repositories": 1,
+            "rollout-percent": 100,
+            workers: Object.fromEntries(workers.map((worker) => [worker, { workflow: worker }])),
+          },
+        },
+      },
+    }),
+  );
+
+  assert.equal(result.status, 0, result.stderr);
+  const precompute = JSON.parse(readFileSync("/tmp/gh-aw/agent/control-precompute.json", "utf8"));
+  assert.deepEqual(precompute.worker_workflows.map(({ configured, eligible }) => [configured, eligible]), [["triage", true], ["fix", true]]);
+});
+
 test("orchestrator inventory blocks renamed enrollment rather than following aliases", () => {
   const result = runPrecompute(
     {

@@ -254,7 +254,6 @@ function failedAdmissionCheckIndex(reason) {
   if (reason === "operation-undeclared" || reason === "operation-disabled") return 4;
   if (reason === "worker-disabled" || reason.startsWith("unknown worker:")) return 5; // Worker
   if (reason.startsWith("target_repo ")) return 6; // Target input
-  if (reason.startsWith("work queue assignments ")) return 6;
   if (reason === "safe_output_mode exceeds checked-in policy" || reason === "safe_output_mode must be review or live") return 7; // Mode input
   if (reason.startsWith("debug ")) return 7; // Debug admission
   if (reason.startsWith("max_repositories") || reason.startsWith("rollout_percent")) return 8; // Run limits
@@ -377,9 +376,8 @@ function policyOptions({ normalizeOrchestrator = false } = {}) {
   const role = environment("CAO_ROLE");
   const controlRepository = environment("GITHUB_REPOSITORY");
   const selfCampaign = environment("CAO_SELF_CAMPAIGN") === "true";
-  const queueAssigned = role === "worker" && environment("CAO_WORK_QUEUE_ASSIGNMENT") !== "";
   const defaultTarget = selfCampaign
-    ? (role === "orchestrator" || queueAssigned ? controlRepository : "")
+    ? (role === "orchestrator" ? controlRepository : "")
     : environment("CAO_DEFAULT_TARGET_REPOSITORY");
   return {
     campaignName: importIdentity("CAO_CAMPAIGN"),
@@ -389,7 +387,6 @@ function policyOptions({ normalizeOrchestrator = false } = {}) {
       || (["standalone", "direct"].includes(role) && environment("CAO_WORKER") === "__none__") ? "" : environment("CAO_WORKER"),
     controlRepository,
     selfCampaign,
-    queueAssigned,
     requestedMode: environment("CAO_REQUESTED_MODE"),
     requestedMaxRepositories: environment("CAO_REQUESTED_MAX_REPOSITORIES"),
     requestedRolloutPercent: environment("CAO_REQUESTED_ROLLOUT_PERCENT"),
@@ -410,17 +407,6 @@ function validateSelfCampaign(policy, options) {
   const destination = environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY");
   if (destination && !repositoryEqual(destination, options.controlRepository)) {
     throw new ControlError("safe_output_repo must be the control repository for a self campaign");
-  }
-}
-
-function validateWorkQueueAssignment(options) {
-  if (!options.queueAssigned) return;
-  if (!options.selfCampaign) {
-    throw new ControlError("work queue assignments require a self campaign worker");
-  }
-  if (environment("CAO_CORRELATION_ID") || environment("CAO_CENTRAL_REPOSITORY")
-    || environment("CAO_CONTROL_PLANE_RUN_URL")) {
-    throw new ControlError("work queue assignments must not carry a dispatcher envelope");
   }
 }
 
@@ -560,7 +546,6 @@ async function admit() {
         repositories: [options.targetRepository, environment("CAO_REQUESTED_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
       validateSelfCampaign(effective, options);
-      validateWorkQueueAssignment(options);
       await validateDebugLaunch(effective, options);
       if (options.role === "worker") await validateWorkerDispatch(createContext(effective));
     }
@@ -641,12 +626,17 @@ function validateTargetRepository(repository, policy, denialReason = "target_rep
   }, denialReason);
 }
 
+// Orchestrator workers are the dispatch-workflow targets, or the worker
+// choices of a work-queue orchestrator's enqueue-worker safe-output job.
 function parseFrontmatterWorkers(source) {
   const lines = source.split("\n");
   let inFrontmatter = false;
   let inSafeOutputs = false;
   let inDispatch = false;
   let inWorkflows = false;
+  let inJobs = false;
+  let inEnqueue = false;
+  let inWorkerInput = false;
   const workers = [];
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -666,9 +656,25 @@ function parseFrontmatterWorkers(source) {
       inDispatch = true;
       continue;
     }
+    if (inSafeOutputs && /^  jobs:\s*$/.test(line)) {
+      inJobs = true;
+      continue;
+    }
     if (inDispatch && /^  \S/.test(line)) {
       inDispatch = false;
       inWorkflows = false;
+    }
+    if (inJobs && (!inSafeOutputs || /^ {0,3}\S/.test(line))) inJobs = false;
+    if (inJobs && /^    \S/.test(line)) {
+      inEnqueue = /^    enqueue-worker:\s*$/.test(line);
+      inWorkerInput = false;
+      continue;
+    }
+    if (inEnqueue && /^        \S/.test(line)) inWorkerInput = /^        worker:\s*$/.test(line);
+    const option = inJobs && inEnqueue && inWorkerInput && line.match(/^          options:\s*\[(.*)]\s*$/);
+    if (option) {
+      workers.push(...option[1].split(",").map((value) => value.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean));
+      continue;
     }
     const inline = inDispatch && line.match(/^    workflows:\s*\[(.*)]\s*$/);
     if (inline) {
@@ -892,12 +898,6 @@ async function validateWorkerDispatch(context) {
     logDecision("worker-dispatch-envelope", "not-required", { mode: "debug", safe_outputs_staged: true });
     return;
   }
-  if (context.queueAssigned) {
-    logDecision("worker-dispatch-envelope", "not-required", {
-      launch_kind: "work-queue", mode: context.mode, worker_max_mode: context.workerPolicy.maxMode,
-    });
-    return;
-  }
   if (context.centralRepository !== context.controlRepository) {
     throw new ControlError("central_repo must identify the current control repository");
   }
@@ -950,7 +950,7 @@ async function validateWorkerDispatch(context) {
 }
 
 function createContext(policy) {
-  const { targetRepository, controlRepository, selfCampaign, queueAssigned } = policyOptions();
+  const { targetRepository, controlRepository, selfCampaign } = policyOptions();
   const campaignName = importIdentity("CAO_CAMPAIGN");
   const workflowName = importIdentity("CAO_WORKFLOW");
   const role = environment("CAO_ROLE");
@@ -969,15 +969,12 @@ function createContext(policy) {
     dispatchMaximum: parseInteger(environment("CAO_DISPATCH_MAX"), 1),
     safeOutputRepository: selfCampaign ? controlRepository : environment("CAO_SAFE_OUTPUT_REPOSITORY"),
     correlationId: environment("CAO_CORRELATION_ID"),
-    centralRepository: role === "orchestrator" || debug || queueAssigned
-      ? environment("GITHUB_REPOSITORY") : environment("CAO_CENTRAL_REPOSITORY"),
+    centralRepository: role === "orchestrator" || debug ? environment("GITHUB_REPOSITORY") : environment("CAO_CENTRAL_REPOSITORY"),
     controlPlaneRunUrl: environment("CAO_CONTROL_PLANE_RUN_URL"),
     orchestratorCredits: parseInteger(environment("CAO_ORCHESTRATOR_CREDITS"), 0),
     workerCreditsPerTarget: parseInteger(environment("CAO_WORKER_CREDITS_PER_TARGET"), 0),
     workflowSha: environment("GITHUB_WORKFLOW_SHA"),
     controlRepository,
-    selfCampaign,
-    queueAssigned,
     mode: policy.safe_output_mode,
     workerPolicy: {
       enabled: workerPolicy?.enabled ?? true,
@@ -1030,7 +1027,6 @@ function writeWorkerPrecompute(context) {
     target_repo: context.targetRepository,
     safe_output_mode: context.mode,
     safe_output_repo: context.safeOutputRepository,
-    ...(context.queueAssigned ? { launch_kind: "work-queue" } : {}),
     ...(context.mode === "debug" ? {
       launch_kind: "manual-debug",
       debug_actor: environment("GITHUB_ACTOR"),
@@ -1231,7 +1227,7 @@ async function writeOrchestratorPrecompute(context) {
   const source = await decodeRepositoryFile(context.controlRepository, sourcePath, context.workflowSha);
   const configuredWorkers = parseFrontmatterWorkers(source);
   if (configuredWorkers.length === 0) {
-    throw new ControlError("shared/control.md role orchestrator requires safe-outputs.dispatch-workflow.workflows");
+    throw new ControlError("shared/control.md role orchestrator requires safe-outputs.dispatch-workflow.workflows or safe-outputs.jobs.enqueue-worker worker options");
   }
   const workflows = await loadWorkflowInventory(context.controlRepository);
   const { maximumScanRepositories, selected, metadata, resolvedCandidates } = await resolveTargetInventory(context);
@@ -1432,7 +1428,6 @@ async function precompute() {
         repositories: [options.targetRepository, environment("CAO_SAFE_OUTPUT_REPOSITORY")].filter(Boolean),
       });
       validateSelfCampaign(current, options);
-      validateWorkQueueAssignment(options);
       if (operation) validateOperationHandoff(policy, operation, operationBinding(process.env));
       policy = current;
       const repositories = options.role === "worker" ? []
@@ -1511,7 +1506,7 @@ async function preparePrecompute(policy, repositories = undefined, readProfile =
     if (context.role === "worker") {
       await validateWorkerDispatch(context);
       writeWorkerPrecompute(context);
-      writeActionsOutputs({ authorized: true, reason: "authorized", safe_output_mode: context.mode });
+      writeActionsOutputs({ authorized: true, reason: "authorized" });
       logDecision("precompute", "prepared", { role: "worker", candidate_count: 0 });
       return;
     }

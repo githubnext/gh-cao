@@ -1,5 +1,5 @@
 ---
-name: W3C Specification
+name: w3c-specification
 description: AI technical specification writer following W3C conventions and best practices for formal specifications
 disable-model-invocation: true
 ---

@@ -386,15 +386,24 @@ test("enterprise defaults, budgets, timeouts, and concurrency are finite", () =>
     const source = workflow(name);
     assert.match(source, new RegExp(`max-ai-credits: ${limits.credits}`), name);
     assert.match(source, new RegExp(`timeout-minutes: ${limits.timeout}`), name);
-    if (workflowConfig(name).tools?.["work-queue"]?.worker === true) {
-      assert.match(source, /concurrency:\n\s+group: "\$\{\{ github\.workflow \}\}"\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: false/, name);
-    } else {
-      assert.match(source, /concurrency:\n\s+group:.*\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: true/, name);
-    }
-    assert.doesNotMatch(source, /^\s+(contents|actions|issues|pull-requests): write$/m, name);
+    assert.match(source, /concurrency:\n\s+group:.*\n\s+job-discriminator: \$\{\{ github\.run_id \}\}\n\s+cancel-in-progress: true/, name);
+    const config = workflowConfig(name);
+    const enqueue = config["safe-outputs"]?.jobs?.["enqueue-worker"];
+    const maintain = config.jobs?.work_queue_maintain;
+    // Only the trusted enqueue-worker and work_queue_maintain jobs of a work-queue orchestrator write.
+    if (enqueue) assert.deepEqual(enqueue.permissions, { contents: "write", actions: "write", "pull-requests": "read" }, name);
+    if (maintain) assert.deepEqual(maintain.permissions, { actions: "write", contents: "write" }, name);
+    let agentFacing = enqueue ? source.replace(/^    enqueue-worker:\n(?: {6,}.*\n|\n)*/m, "") : source;
+    if (maintain) agentFacing = agentFacing.replace(/^  work_queue_maintain:\n(?: {4,}.*\n|\n)*/m, "");
+    assert.doesNotMatch(agentFacing, /^\s+(contents|actions|issues|pull-requests): write$/m, name);
     if (limits.dispatchMax) {
       assert.match(source, new RegExp(`dispatch_max: ${limits.dispatchMax}`), name);
-      assert.match(source, new RegExp(`dispatch-workflow:[\\s\\S]*?max: ${limits.dispatchMax}`), name);
+      if (enqueue) {
+        assert.equal(config["safe-outputs"]["dispatch-workflow"], undefined, name);
+        assert.equal(enqueue.inputs.worker.options.length, limits.dispatchMax, name);
+      } else {
+        assert.match(source, new RegExp(`dispatch-workflow:[\\s\\S]*?max: ${limits.dispatchMax}`), name);
+      }
       assert.match(source, new RegExp(`orchestrator_credits: ${limits.credits}`), name);
     }
   }
@@ -453,7 +462,7 @@ test("control workflows deny before activation through one shared admission cont
   );
   assert.match(sharedControl, /^\s+id: cao_admission$/m);
   assert.match(sharedControl, /Generate CAO pre-activation GitHub App token/);
-  assert.match(sharedControl, /actions\/create-github-app-token@[0-9a-f]{40} # v3\.2\.0/);
+  assert.match(sharedControl, /actions\/create-github-app-token@[0-9a-f]{40}\s+# v\d+\.\d+\.\d+/);
   assert.match(sharedControl, /permission-actions: read[\s\S]*?permission-contents: read/);
   assert.match(stepBlock(sharedControl, "Generate CAO pre-activation GitHub App token"), /repositories: \$\{\{ github\.event\.repository\.name \}\}/);
   assert.match(sharedControl, /CAO_API_TOKEN: \$\{\{ github\.token \}\}/);
@@ -547,14 +556,13 @@ test("control workflows deny before activation through one shared admission cont
       name,
     );
     const precomputeGate = campaignName === "self-care" ? "== 'true'" : "!= 'false'";
-    const liveGate = workflowConfig(name).tools?.["work-queue"]?.worker === true
-      ? " && steps.cao_precompute.outputs.safe_output_mode == 'live'"
-      : "";
-    const admissionGate = "${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized " + precomputeGate + liveGate + " }}";
+    const admissionGate = "${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized " + precomputeGate + " }}";
     assert.equal(workflowConfig(name).jobs["pre-activation"].outputs.cao_authorized, admissionGate, name);
     const expectedGuard = name === "cao-issue-handoff.md"
       ? "needs.pre_activation.outputs.cao_authorized == 'true' && needs.pre_activation.outputs.handoff_live == 'true'"
-      : "needs.pre_activation.outputs.cao_authorized == 'true'";
+      : ["self-care-server-soc2.md", "self-care-calesi-design-principles.md", "self-care-database-architecture.md"].includes(name)
+        ? "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'"
+        : "needs.pre_activation.outputs.cao_authorized == 'true'";
     assert.equal(workflowConfig(name).if, expectedGuard, name);
 
     const generatedName = name.replace(/\.md$/, ".lock.yml");
@@ -651,18 +659,8 @@ test("persistent modes remain review and live; manual debug forces compiled stag
     const jobs = parse(generated).jobs;
     assert.equal(jobs.safe_outputs.env.GH_AW_SAFE_OUTPUTS_STAGED, "${{ inputs.safe_output_mode == 'debug' }}", name);
     const failureStep = jobs.conclusion.steps.find((step) => step.env?.GH_AW_FAILURE_REPORT_AS_ISSUE);
-    const workQueue = workflowConfig(name).tools?.["work-queue"];
-    if (workQueue) {
-      // gh-aw omits failure-issue reporting for work-queue participants.
-      assert.equal(failureStep, undefined, name);
-    } else {
-      assert.equal(failureStep?.env.GH_AW_FAILURE_REPORT_AS_ISSUE, "${{ inputs.safe_output_mode != 'debug' }}", name);
-    }
-    if (workQueue?.worker === true) {
-      assert.equal(role, "worker", name);
-      assert.equal(workflowConfig(name).on.workflow_dispatch, null, `${name} must not declare workflow_dispatch inputs`);
-      assert.match(generated, /debug requires a manual, human-authorized worker|safe_output_mode` is `debug`/, name);
-    } else if (role === "worker") {
+    assert.equal(failureStep?.env.GH_AW_FAILURE_REPORT_AS_ISSUE, "${{ inputs.safe_output_mode != 'debug' }}", name);
+    if (role === "worker") {
       assert.equal(workflowConfig(name).on.workflow_dispatch.inputs.safe_output_mode.type, "string", name);
       assert.match(generated, /debug requires a manual, human-authorized worker|safe_output_mode` is `debug`/, name);
     } else {
@@ -687,7 +685,7 @@ test("exact campaign target modes flow through candidate dispatch and reporting"
   assert.match(control, /when `effective_safe_output_mode` is `live`, set `effective_safe_output_repo` to the selected target repository/);
   assert.match(control, /`safe_output_mode`: `effective_safe_output_mode`/);
   assert.match(control, /Selected target modes: <target-to-mode list or none>/);
-  assert.match(workflow("shared/control-dispatch-telemetry.md"), /const effectiveMode = dispatchModes\.size === 0[\s\S]*?: 'mixed';/);
+  assert.match(control, /const effectiveMode = dispatchModes\.size === 0[\s\S]*?: 'mixed';/);
 });
 
 test("shared control keeps manual and scheduled routing event-scoped", () => {

@@ -1,15 +1,13 @@
 name: Central Agentic Ops
 icon: ":workflow:"
 description: Central agentic workflow control plane for reusable campaigns at the organization level
-min-version: v1.5.0
+min-version: v1.5.4
 experimental: true
 includes:
   - .github/workflows/cao-validate.yml
 skills:
   - .github/skills/agentic-workflows
   - skills/central-agentic-ops
-agents:
-  - .github/agents/agentic-workflows.md
 resources:
   - source: .github/workflows/shared/control.mjs
     destination: .github/workflows/shared/control.mjs

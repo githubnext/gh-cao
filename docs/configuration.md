@@ -26,7 +26,7 @@ This minimal policy enables the installed Dependabot campaign and its workers in
 {
   "$schema": "https://raw.githubusercontent.com/githubnext/gh-cao/main/.github/workflows/shared/cao.schema.json",
   "version": 1,
-  "gh-aw-version": "v1.5.0",
+  "gh-aw-version": "v1.5.4",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"]
@@ -265,7 +265,7 @@ workflow slug under `control-plane.workflows`:
 ```json
 {
   "version": 1,
-  "gh-aw-version": "v1.5.0",
+  "gh-aw-version": "v1.5.4",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"],
@@ -458,8 +458,12 @@ evidence has expired or an old run attempt's artifact cannot be reused.
 The separately authorized manual `debug` path remains staged and rejects
 dispatcher inputs. This verification is not a reusable credential, signed
 delegation grant, or exactly-once dispatch ledger. Self-campaign work-queue
-workers also have no dispatcher envelope; they resolve the control repository
-target and mode from policy at their exact workflow SHA.
+workers receive the orchestrator's standard dispatch envelope together with
+the `work_queue_dispatch` assignment. They undergo the same provenance checks;
+the queue assignment binds the queue Dispatch but does not replace or waive
+CAO verification. The separate scheduled repository-local queue path outside
+a campaign may carry only the queue assignment and is not a CAO campaign-worker
+dispatch.
 
 ## Ops Publish Add-on
 

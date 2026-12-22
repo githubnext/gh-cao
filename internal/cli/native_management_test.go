@@ -17,7 +17,7 @@ import (
 
 const nativeManagementPolicy = `{
   "version": 1,
-  "gh-aw-version": "v1.5.0",
+  "gh-aw-version": "v1.5.4",
   "control-plane": {
     "scope": {"allowed-owners": ["owner"], "allowed-repositories": ["owner/repo"]},
     "activity": {"repositories": ["owner/repo"]},
@@ -337,7 +337,7 @@ func TestNativeManagementPolicyValidation(t *testing.T) {
 		{"valid", nativeManagementPolicy, true},
 		{"removed dashboard deployment", strings.Replace(nativeManagementPolicy, `"campaigns": {`, `"campaigns": {"dashboard": {"deploy": false},`, 1), false},
 		{"removed campaign deployment", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"deploy": true,`, 1), false},
-		{"expression", strings.Replace(nativeManagementPolicy, `"v1.5.0"`, `"${{ secrets.PIN }}"`, 1), false},
+		{"expression", strings.Replace(nativeManagementPolicy, `"v1.5.4"`, `"${{ secrets.PIN }}"`, 1), false},
 		{"outside campaign target", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"targets":{"other/repo":{"mode":"review"}},`, 1), false},
 		{"case duplicate target", strings.Replace(nativeManagementPolicy, `"two": {`, `"two": {"targets":{"owner/repo":{"mode":"review"},"OWNER/REPO":{"mode":"live"}},`, 1), false},
 		{"activity outside scope", strings.Replace(nativeManagementPolicy, `"activity": {"repositories": ["owner/repo"]}`, `"activity": {"repositories": ["other/repo"]}`, 1), false},
@@ -379,7 +379,7 @@ func TestNativeManagementUpgradeOrderingAndFailure(t *testing.T) {
 			if failure == "below-minimum" {
 				requested = "v1.4.3"
 			}
-			calls, installed := [][]string{}, "v1.5.0"
+			calls, installed := [][]string{}, "v1.5.4"
 			gh := func(_ context.Context, args ...string) (string, string, error) {
 				calls = append(calls, append([]string{}, args...))
 				switch strings.Join(args[:2], " ") {
@@ -410,7 +410,7 @@ func TestNativeManagementUpgradeOrderingAndFailure(t *testing.T) {
 					t.Fatal("failed upgrade updated pin")
 				}
 			} else {
-				if !strings.Contains(string(content), `"gh-aw-version": "v1.6.0"`) || !strings.Contains(output.String(), `"previous": "v1.5.0"`) {
+				if !strings.Contains(string(content), `"gh-aw-version": "v1.6.0"`) || !strings.Contains(output.String(), `"previous": "v1.5.4"`) {
 					t.Fatal("upgrade pin/result missing")
 				}
 				if !reflect.DeepEqual(calls[1], []string{"extension", "install", "github/gh-aw", "--pin", "v1.6.0", "--force"}) {
@@ -460,7 +460,7 @@ func TestNativeManagementExactUpdatePreservesAuthority(t *testing.T) {
 		calls = append(calls, append([]string{}, args...))
 		switch {
 		case reflect.DeepEqual(args, []string{"aw", "version"}):
-			return "v1.5.0", "", nil
+			return "v1.5.4", "", nil
 		case len(args) > 1 && args[0] == "api" && strings.Contains(strings.Join(args, " "), "/commits/"):
 			return revision, "", nil
 		case len(args) > 1 && args[0] == "aw" && args[1] == "add":
@@ -502,7 +502,7 @@ func TestNativeManagementUpdateRejectsWrongRecordedRevision(t *testing.T) {
 	gh := func(_ context.Context, args ...string) (string, string, error) {
 		if args[0] == "aw" {
 			if args[1] == "version" {
-				return "v1.5.0", "", nil
+				return "v1.5.4", "", nil
 			}
 			return "", "", nil
 		}

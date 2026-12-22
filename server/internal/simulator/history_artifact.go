@@ -54,7 +54,7 @@ func (s Scenario) historyArtifactTimes(run HistoricalRun) (created, expires time
 // Historical usage artifacts contain only the UAS and the identity required by
 // native acquisition, not duplicate telemetry or runner logs.
 func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[string][]byte, error) {
-	session, err := historySession(repository, run, seed)
+	session, times, err := buildHistorySession(repository, run, seed, true)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +66,10 @@ func historyUsageFiles(repository string, run HistoricalRun, seed int64) (map[st
 	if err != nil {
 		return nil, err
 	}
-	return map[string][]byte{"aw_info.json": info, "aw_session.jsonl": session}, nil
+	return map[string][]byte{
+		"aw_info.json": info, "aw_session.jsonl": session,
+		historyGitHubUsageMember: encodeGitHubUsage(historyGitHubUsageTimeline(run, seed, times).entries),
+	}, nil
 }
 
 func historyUsageArchive(repository string, run HistoricalRun, seed int64) ([]byte, error) {
@@ -74,7 +77,7 @@ func historyUsageArchive(repository string, run HistoricalRun, seed int64) ([]by
 	if err != nil {
 		return nil, err
 	}
-	return historyArtifactZIP(files, "aw_info.json", "aw_session.jsonl")
+	return historyArtifactZIP(files, "aw_info.json", "aw_session.jsonl", historyGitHubUsageMember)
 }
 
 func historyArtifactZIP(files map[string][]byte, names ...string) ([]byte, error) {

@@ -29,8 +29,8 @@ test("SOC2 worker is registered consistently without expanding target authority"
   const workers = Object.values(descriptor.workers);
   assert.equal(workers.length, 22);
   assert.equal(dispatch.imports[0].with.dispatch_max, workers.length);
-  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"].max, workers.length);
-  assert.deepEqual([...dispatch["safe-outputs"]["dispatch-workflow"].workflows].sort(), workers.sort());
+  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"], undefined);
+  assert.deepEqual([...dispatch["safe-outputs"].jobs["enqueue-worker"].inputs.worker.options].sort(), workers.sort());
   assert.equal(dispatch.imports[0].with.worker_credits_per_target, 5400);
   assert.equal(dispatch["max-ai-credits"], 200);
 });
@@ -39,7 +39,7 @@ test("SOC2 cadence uses daily fail-closed dispatch history and open-PR activatio
   assert.equal(dispatch.on.schedule, "every 20 minutes");
   assert.equal(config.on.schedule, undefined);
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
-  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
+  assert.ok(config.on.workflow_dispatch);
   assert.match(orchestrator, /Dispatch `self-care-server-soc2` only when no run is queued, in progress, or\nstarted during the preceding 24 hours/);
   assert.match(orchestrator, /at most its ten most recent\nruns, including failed and cancelled runs/);
   assert.match(orchestrator, /truncated before the time boundary, or ambiguous, fail closed/);
@@ -51,16 +51,13 @@ test("SOC2 cadence uses daily fail-closed dispatch history and open-PR activatio
 });
 
 test("SOC2 admission and compiled jobs enforce exact target and live mode", () => {
-  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true'");
-  assert.match(config.jobs["pre-activation"].outputs.cao_authorized, /steps\.cao_precompute\.outputs\.safe_output_mode == 'live'/);
-  assert.equal(config.on.workflow_dispatch?.inputs, undefined);
-  assert.doesNotMatch(source, /inputs\.[a-z_]/);
+  assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true' && inputs.target_repo == 'githubnext/gh-cao' && inputs.safe_output_mode == 'live'");
   assert.deepEqual(config.imports[0].with, {
     campaign: "self-care",
     role: "worker",
     worker: "server-soc2",
     self_campaign: true,
-    read_repository: "${{ github.repository }}",
+    read_repository: "${{ inputs.target_repo }}",
     read_actions: "read",
     read_contents: "read",
     read_pull_requests: "read",
@@ -73,8 +70,8 @@ test("SOC2 admission and compiled jobs enforce exact target and live mode", () =
   const jobs = generatedJobs(compiled);
   assert.ok(transitivelyNeeds(jobs, "agent", "pre_activation"));
   assert.ok(transitivelyNeeds(jobs, "agent", "activation"));
-  assert.match(jobs.get("activation").block, /needs\.pre_activation\.outputs\.cao_authorized == 'true'/);
-  assert.match(jobs.get("pre_activation").block, /cao_authorized: .*steps\.cao_precompute\.outputs\.safe_output_mode == 'live'/);
+  assert.match(jobs.get("activation").block, /inputs\.target_repo == 'githubnext\/gh-cao'/);
+  assert.match(jobs.get("activation").block, /inputs\.safe_output_mode == 'live'/);
   assert.match(compiled, /github\.workflow_sha/);
 });
 
@@ -159,7 +156,7 @@ test("SOC2 duplicate guards retain bounded reporting if a PR appears after activ
 
 test("SOC2 validation and records distinguish proposal from operating effectiveness", () => {
   assert.match(source, /Run each\nreproduction on the unchanged baseline and after the fix/);
-  for (const command of ["go -C server vet ./...", "golangci-lint fmt --diff", "golangci-lint run ./...", "npm run compile"]) {
+  for (const command of ["go -C server vet ./...", "golangci-lint fmt --diff", "golangci-lint run ./..."]) {
     assert.ok(source.includes(command), command);
   }
   assert.match(source, /affected-package tests including race detection/);

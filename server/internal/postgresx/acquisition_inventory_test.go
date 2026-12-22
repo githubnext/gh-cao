@@ -131,6 +131,41 @@ func TestNativeWorkflowCompilerObservations(t *testing.T) {
 		"ghAwInventoryVersion": "v1.2.0", "ghAwUpdateState": "update-available"})
 }
 
+func TestNativeRepositoryWorkQueueObservation(t *testing.T) {
+	store, _ := nativeTestStore(t)
+	a := store.Acquisition()
+	snapshot, evidence := nativeInventoryFixture(t, "Security")
+	if err := a.SetEnrollment(t.Context(), "octo/api", 7); err != nil {
+		t.Fatal(err)
+	}
+	scope, err := a.CurrentScope(t.Context(), "octo/api")
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidence.Scope = scope
+	if err := a.PinInventoryConfiguration(t.Context(), snapshot); err != nil {
+		t.Fatal(err)
+	}
+	for _, status := range []string{"declared", "unknown", "not-declared"} {
+		evidence.ObservedAt = evidence.ObservedAt.Add(time.Second)
+		evidence.Sources["repositories"].Rows[0]["work-queue-declaration"] = status
+		claim, err := a.BeginInventoryRefresh(t.Context(), scope, snapshot.Digest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := a.PublishInventory(t.Context(), claim, evidence); err != nil {
+			t.Fatal(err)
+		}
+		results, _, err := store.ExecuteSQLPlan(t.Context(), []query.Definition{
+			{Name: "repositories", From: "$repositories"},
+		}, []string{"repositories"})
+		rows := results["repositories"].Rows
+		if err != nil || len(rows) != 1 || rows[0]["workQueueDeclaration"] != status {
+			t.Fatalf("repository inventory = %+v, error = %v; want %q", rows, err, status)
+		}
+	}
+}
+
 func TestNativeInventoryPostgresReplicaFencesAndReadiness(t *testing.T) {
 	first, config := nativeTestStore(t)
 	second, err := NewConfig(t.Context(), config)

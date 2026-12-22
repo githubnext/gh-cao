@@ -14,7 +14,8 @@ import {
 } from "../dashboard-data-updates.js";
 import { configureSourceLoader, refreshSources as refreshBoundSources } from "../source-store.js";
 import { dashboardViewAliasName } from "./queries/view-payload-compiler.js";
-import { DashboardServerError, usesRemoteDataBackend } from "../remote-data-backend.js";
+import { DashboardServerError, subscribeRemoteRevision, usesRemoteDataBackend } from "../remote-data-backend.js";
+import { coalesce } from "../debounce.js";
 import { createDebug, diagnosticErrorName } from "../debug.js";
 import { publishNotification, resolveNotification } from "../notification-service.js";
 import { browserFirstLoad, recordPreparationEvent, recordPreparationStorage, resetPreparationDiagnostics, finishPreparationDiagnostics } from "../browser-first-load.js";
@@ -333,8 +334,23 @@ export async function startDashboardData(options) {
     await preparePage?.(pageId);
   };
   configureSourceLoader(createBatchedSourceLoader(dashboardContext));
+  /** Milliseconds revision events are coalesced before bound sources re-run. */
+  const REMOTE_SOURCE_REFRESH_MS = 5_000;
   const startAutomaticUpdates = () => {
-    if (DEMO_MODE || usesRemoteDataBackend(document)) return;
+    if (DEMO_MODE) return;
+    if (usesRemoteDataBackend(document)) {
+      // Elements that load their own sources (for example the Overview factory
+      // floor) are not part of a page subscription, so every canonical revision
+      // the server announces must re-run them or they keep the first, possibly
+      // mid-backfill, result for the lifetime of the page.
+      const refreshBound = coalesce(() => refreshBoundSources(), REMOTE_SOURCE_REFRESH_MS);
+      const stopRevision = subscribeRemoteRevision(() => refreshBound());
+      stopAutomaticDataUpdates = () => {
+        refreshBound.cancel();
+        stopRevision();
+      };
+      return;
+    }
     stopAutomaticDataUpdates = startAutomaticDashboardDataUpdates([
       new URL("./payload-hashes.json", sourceUrl).href,
       sourceUrl,

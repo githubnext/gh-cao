@@ -47,7 +47,8 @@ export function renderFactoryStation(icon, options) {
         value.set({
           text: count,
           target: !station.pending && !station.unavailable ? station.value : undefined,
-          href: options.href && !station.pending && !station.unavailable ? options.href : undefined
+          href: options.href && !station.pending && !station.unavailable ? options.href : undefined,
+          label: station.label
         });
         const detail = station.pending || !station.detail
           ? ''

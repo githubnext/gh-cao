@@ -30,8 +30,8 @@ test("CLI consistency is continuously fed within the existing SelfCare authority
   assert.equal(config.on["skip-if-match"], `is:pr is:open "gh-aw-workflow-id: ${id}" in:body`);
   const workers = Object.values(descriptor.workers);
   assert.equal(dispatch.imports[0].with.dispatch_max, workers.length);
-  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"].max, workers.length);
-  assert.deepEqual([...dispatch["safe-outputs"]["dispatch-workflow"].workflows].sort(), workers.sort());
+  assert.equal(dispatch["safe-outputs"]["dispatch-workflow"], undefined);
+  assert.deepEqual([...dispatch["safe-outputs"].jobs["enqueue-worker"].inputs.worker.options].sort(), workers.sort());
   assert.match(source, /at most one unconsumed pull request/);
   assert.match(source, /Fresh source and PR history override cache state/);
   assert.match(source, /Advance after a complete evaluation, even a no-op/);
@@ -39,9 +39,6 @@ test("CLI consistency is continuously fed within the existing SelfCare authority
 
 test("CLI consistency inherits fail-closed admission and compiled safe-output limits", () => {
   assert.equal(config.if, "needs.pre_activation.outputs.cao_authorized == 'true'");
-  assert.match(config.jobs["pre-activation"].outputs.cao_authorized, /steps\.cao_precompute\.outputs\.safe_output_mode == 'live'/);
-  assert.equal(config.on.workflow_dispatch?.inputs, undefined);
-  assert.doesNotMatch(source, /inputs\.[a-z_]/);
   assert.equal(config.imports[0].with.worker, "cli-consistency");
   assert.match(source, /precomputed `target_repo` is exactly `githubnext\/gh-cao`/);
   assert.match(source, /precomputed `safe_output_mode` is `live`/);
@@ -65,7 +62,7 @@ test("CLI consistency inherits fail-closed admission and compiled safe-output li
     "docs/**/*.md", "specs/**/*.md", "README.md", "package.json", "Makefile",
   ]);
   for (const step of config["pre-agent-steps"]) {
-    assert.equal(step.if, undefined);
+    assert.equal(step.if, "${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}");
     assert.doesNotMatch(step.run ?? "", /\bgh\s+cao\b|\bgo\s+run\b/);
   }
   assert.match(source, /Use `gh cao` for workflow runtime operations/);
@@ -106,9 +103,10 @@ test("CLI consistency requires focused baseline, complete validation, and action
   for (const required of [
     "Before editing, run the focused existing tests", "npm run lint", "npm run typecheck:cao",
     "make check", "golangci-lint run ./...", "go vet ./...", "go test ./...",
-    "without Node.js on `PATH`", "shellcheck", "npm run docs:build", "npm run compile",
+    "without Node.js on `PATH`", "shellcheck", "npm run docs:build",
     "Missing tooling", "before/after command map", "removed-reference search results",
     "Call `create_pull_request` exactly once", "Call `noop` exactly once",
+    "### Control Plane", "${{ inputs.correlation_id }}",
   ]) {
     assert.ok(source.includes(required), `missing validation/output contract: ${required}`);
   }

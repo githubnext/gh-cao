@@ -506,10 +506,29 @@
       { "field": "name", "as": "repository-name" },
       { "field": "repository-coordinate" },
       { "field": "visibility" },
+      { "field": "workQueueDeclaration", "as": "work-queue-declaration" },
       { "field": "rolloutMode", "as": "rollout-mode" },
       { "field": "observedAt", "as": "observed-at" },
       { "field": "organizationLink", "as": "organization-link" },
       { "field": "repositoryLink", "as": "repository-link" }
+    ]
+  },
+  {
+    "name": "repository-work-queues",
+    "stores": ["repositories"],
+    "from": "$repositories",
+    "filter": { "predicates": [{ "field": "lifecycle", "in": [null, "active"] }] },
+    "select": [
+      { "field": "owner", "as": "organization" },
+      { "field": "name", "as": "repository" },
+      { "field": "workQueueStatus", "as": "work-queue-status" },
+      { "field": "workQueueItems", "as": "work-queue-items" },
+      { "field": "workQueueClaims", "as": "work-queue-claims" },
+      { "field": "workQueueFinished", "as": "work-queue-finished" },
+      { "field": "workQueueTimed", "as": "work-queue-timed" },
+      { "field": "workQueueWaitSeconds", "as": "work-queue-wait-seconds" },
+      { "field": "workQueueProcessingSeconds", "as": "work-queue-processing-seconds" },
+      { "field": "observedAt", "as": "observed-at" }
     ]
   },
   {

@@ -194,6 +194,14 @@ MUST fail closed with `503 Service Unavailable`. Logs MUST identify only the
 fixed policy name and MUST NOT include subjects, keys, headers, cookies, or
 credentials.
 
+If the client cancelled the request (the request context was canceled, as when
+the dashboard aborts an in-flight request on navigation) while the limiter was
+being consulted to admit the request, the failure is not a limiter outage. The
+server MUST answer `499` with no response body, MUST NOT emit the limiter-unavailable log, MUST
+NOT annotate the span with a rate-limit outage, and MUST NOT invoke the
+protected handler. A deadline expiry is not a client cancellation and MUST
+still fail closed with `503 Service Unavailable`.
+
 With tracing enabled, limiter failures MUST annotate the active OpenTelemetry
 span with `cao_dashboard.rate_limit.policy`, `.stage` (`request` or
 `query_charge`), and `.outcome` (`denied` or `unavailable`). Bucket failures
@@ -219,7 +227,11 @@ A conforming implementation MUST test:
    values, and malformed final-value fallback;
 8. separate OAuth callback subjects behind one enterprise egress address; and
 9. local health/readiness exemptions and pre-signature webhook edge coverage;
-10. hosted public probe limits, local exemption, and shared client-address keys.
+10. hosted public probe limits, local exemption, and shared client-address keys;
+    and
+11. a limiter failure on a client-cancelled request answering `499` without
+    reaching the handler, while a limiter failure with the client present still
+    answers `503`.
 
 ## 7. Security and privacy considerations
 
@@ -258,3 +270,5 @@ GitHub API budget governor.
 - Added duration-weighted query costs.
 - Specified uniform bucket argument validation across storage adapters.
 - Specified trusted proxy CIDR admission, including Azure Container Apps reserved ingress ranges.
+- Specified that a limiter failure caused by client cancellation answers `499`
+  instead of a `503` outage.

@@ -237,11 +237,13 @@ func TestHistoryIssueListPreservesPublicationDistribution(t *testing.T) {
 	if before != after {
 		t.Fatalf("listing changed existing issue delay quantiles: %v vs %v", before, after)
 	}
-	// Retain the calibrated timing target on 28 matched issue deliveries from
-	// December 7–9, 2026 UTC; never use this to fit their publication rate.
-	for i, target := range [...]int64{357_000, 425_000, 457_000, 486_000, 546_000} {
-		if after[i]*100 < target*85 || after[i]*100 > target*115 {
-			t.Errorf("publication-delay quantile %d ms is beyond 15%% of %d ms", after[i], target)
+	// Retain the calibrated timing target of 44 matched issue deliveries (28 from
+	// December 7–9 and 16 from December 21–22, 2026 UTC); never use this to fit
+	// their publication rate. Delivery follows the safe_outputs job and so the
+	// run elapsed tail; the upper quantiles are allowed to run longer.
+	for i, target := range [...]struct{ want, tolerance int64 }{{367_000, 15}, {430_000, 15}, {462_000, 15}, {498_000, 25}, {549_000, 35}} {
+		if after[i]*100 < target.want*(100-target.tolerance) || after[i]*100 > target.want*(100+target.tolerance) {
+			t.Errorf("publication-delay quantile %d ms is beyond %d%% of %d ms", after[i], target.tolerance, target.want)
 		}
 	}
 }

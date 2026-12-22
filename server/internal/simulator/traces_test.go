@@ -154,6 +154,10 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 					}
 				}
 				run := projection.Collections["runs"][0]
+				if calls, err := strconv.ParseFloat(fmt.Sprint(run["githubApiCalls"]), 64); err != nil || calls < 6 || calls > 21 ||
+					slices.Contains(evidence.Gaps, "invalid-github-api-usage") {
+					t.Fatalf("workflow GitHub API accounting was not acquired: calls=%v gaps=%v", run["githubApiCalls"], evidence.Gaps)
+				}
 				if run["engine"] != "GitHub Copilot CLI" || run["engineId"] != "copilot" || run["event"] != "schedule" {
 					t.Fatalf("synthetic metadata did not populate canonical run: %v", run)
 				}

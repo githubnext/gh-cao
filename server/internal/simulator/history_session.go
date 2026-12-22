@@ -188,6 +188,18 @@ func renderHistorySession(repository string, run HistoricalRun, seed int64, seri
 // buildHistorySession can replay the same timeline for run, log and object
 // reads without building or parsing a session archive.
 func buildHistorySession(repository string, run HistoricalRun, seed int64, serialize bool) ([]byte, historySessionTiming, error) {
+	return buildHistorySessionClock(repository, run, seed, serialize, true)
+}
+
+// historySessionClock returns the session clocks that the agent job window and
+// job chain are placed against. Their issue time is the provisional one: the
+// published issue is anchored to the safe_outputs job those clocks produce.
+func historySessionClock(run HistoricalRun, seed int64) (historySessionTiming, error) {
+	_, times, err := buildHistorySessionClock("", run, seed, false, false)
+	return times, err
+}
+
+func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, serialize, anchorIssue bool) ([]byte, historySessionTiming, error) {
 	seed = run.sessionSeed(seed)
 	rng := rand.New(rand.NewPCG(uint64(seed), uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	// Retain the legacy workload slots for request, tool and clock replay.
@@ -210,9 +222,16 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	clock := func() time.Time { return base.Add(time.Duration(elapsed) * time.Millisecond) }
 	// Only fixed event names/components and simulator-owned JSON formats reach
 	// this hot path. Non-literal strings from outside it must be JSON encoded.
+	var usage *githubUsageCursor
 	eventIn := func(phase, kind, component, data string, args ...any) {
 		if !serialize || err != nil {
 			return
+		}
+		if usage != nil {
+			out, err = usage.appendThrough(out, clock())
+			if err != nil {
+				return
+			}
 		}
 		out = append(out, `{"type":"`...)
 		out = append(out, kind...)
@@ -256,6 +275,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 		wall += idle.between
 	}
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
+	if anchorIssue {
+		timing.issue = historyAnchoredIssueTime(run, seed, timing)
+	}
 	if !serialize {
 		return nil, timing, nil
 	}
@@ -263,6 +285,9 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	if route.routed {
 		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
 	}
+	// The first calls precede the session start but follow the run start; the
+	// closing cluster follows the session. Merge them in time order.
+	usage = historyGitHubUsageTimeline(run, seed, timing).cursor()
 	base = timing.start
 	sessionID := "synthetic-" + strconv.FormatInt(run.ID, 10)
 	if run.Attempt == 2 {
@@ -439,12 +464,20 @@ func buildHistorySession(repository string, run HistoricalRun, seed int64, seria
 	event("session.result", "agent", `{"status":%s,"numTurns":%d,"durationMs":%d,"totalCostUsd":%.6f}`,
 		conclusion, historyTurnCount(run, seed, requests), elapsed, float64(workload.priceWeight)/1_000_000)
 	event("execution.result", "execution", `{"outcome":%s,"exitCode":%d,"durationMs":%d}`, conclusion, exitCode, elapsed)
+	// gh-aw records each job's result in the unified session. The agent job
+	// result is the only evidence of the run's agent outcome that routing
+	// analytics treat as known, so a synthetic session must carry it as a real
+	// one does.
+	event("workflow.job_result", "workflow", `{"jobId":"agent","result":%s,"durationMs":%d}`, conclusion, elapsed)
 	if verdict, ok := historyDetection(run, seed); ok {
 		eventIn("detection", "detection.result", "detection", "%s", verdict)
 	}
 	if kind == "create_issue" {
 		elapsed = int(timing.issue.Sub(base).Milliseconds())
 		eventIn("safe_outputs", "safe_output.result", "safe-output", "%s", historySafeOutput(repository, run, kind))
+	}
+	if usage != nil && err == nil {
+		out, err = usage.appendThrough(out, time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
 	}
 	if err != nil {
 		return nil, historySessionTiming{}, err

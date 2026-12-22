@@ -54,6 +54,44 @@ jobs:
     outputs:
       cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
+  # Recovery and launch loop of the work queue, once per activated run after the
+  # agent, whatever its result: release Dispatches whose worker runs ended without
+  # finishing, cancel unreachable Work, checkpoint the ledger, then dispatch and
+  # launch pending Work of the default pool. It runs after enqueue_worker: both
+  # jobs publish dispatch-next as this run's dispatcher with the same
+  # parameters, so the queue treats the second as a repeat of the first and
+  # returns the Dispatches the first minted. Run in parallel, both jobs launched
+  # those Dispatches; run in order, maintain skips the ones enqueue launched.
+  work_queue_maintain:
+    name: Maintain work queue
+    needs: [activation, agent, enqueue_worker]
+    if: ${{ !cancelled() && needs.activation.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The ledger branch needs contents: write; launching workers needs actions: write,
+    # which also covers reading worker runs.
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Checkout CAO work queue
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .cao-work-queue
+          sparse-checkout: |
+            /.github/actions/work-queue/
+            /.github/workflows/shared/work-queue.mjs
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+          persist-credentials: false
+          token: ${{ github.token }}
+      - name: Maintain the queue and launch pending Work
+        uses: ./.cao-work-queue/.github/actions/work-queue
+        with:
+          command: maintain
+        env:
+          GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
@@ -83,7 +121,6 @@ checkout:
   github-token: ${{ github.token }}
 
 tools:
-  work-queue: true
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -95,9 +132,46 @@ network:
     - github
 
 safe-outputs:
-  dispatch-workflow:
-    workflows: [self-care-accessibility-checker, self-care-agent-discoverability, self-care-calesi-design-principles, self-care-cli-consistency, self-care-code-improvement, self-care-dashboard-data-schema, self-care-dashboard-debug-logging, self-care-dashboard-performance, self-care-data-acquisition-audit, self-care-database-architecture, self-care-dashboard-language-refactor, self-care-dashboard-review, self-care-docs-build-time-investigator, self-care-docs-maintainer, self-care-documentation-discoverability, self-care-glossary, self-care-pages-health, self-care-primer-brand-checker, self-care-reactive-ui-expert, self-care-server-go-logging, self-care-server-soc2, self-care-specs-maintainer]
-    max: 22
+  jobs:
+    enqueue-worker:
+      description: "Queue one SelfCare worker on the repository work queue. Call it once for each worker to run. A trusted job submits the Work, then dispatches and launches the default pool."
+      runs-on: ubuntu-latest
+      permissions:
+        contents: write
+        actions: write
+        # Lists open pull requests: a worker that still has one is not enqueued.
+        pull-requests: read
+      inputs:
+        worker:
+          description: "SelfCare worker workflow ID"
+          required: true
+          type: choice
+          options: [self-care-accessibility-checker, self-care-agent-discoverability, self-care-calesi-design-principles, self-care-cli-consistency, self-care-code-improvement, self-care-dashboard-data-schema, self-care-dashboard-debug-logging, self-care-dashboard-language-refactor, self-care-dashboard-performance, self-care-dashboard-review, self-care-data-acquisition-audit, self-care-database-architecture, self-care-docs-build-time-investigator, self-care-docs-maintainer, self-care-documentation-discoverability, self-care-glossary, self-care-pages-health, self-care-primer-brand-checker, self-care-reactive-ui-expert, self-care-server-go-logging, self-care-server-soc2, self-care-specs-maintainer]
+      steps:
+        - name: Checkout CAO work queue
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          with:
+            ref: ${{ github.workflow_sha }}
+            path: .cao-work-queue
+            sparse-checkout: |
+              /.github/actions/work-queue/
+              /.github/workflows/shared/work-queue.mjs
+            sparse-checkout-cone-mode: false
+            fetch-depth: 1
+            persist-credentials: false
+            token: ${{ github.token }}
+        - name: Download CAO control precompute
+          uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+          with:
+            name: cao-control-precompute
+            path: ${{ runner.temp }}/cao-work-queue-precompute
+        - name: Submit and launch SelfCare workers
+          uses: ./.cao-work-queue/.github/actions/work-queue
+          with:
+            command: enqueue
+          env:
+            GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
+            CAO_PRECOMPUTE: ${{ runner.temp }}/cao-work-queue-precompute/control-precompute.json
   threat-detection: false
 
 source: githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d
@@ -158,21 +232,18 @@ and confirmed dispatch/defer reason in `Outcome`.
 
 ## Queue execution
 
-SelfCare schedules its workers through the default pool of the repository work queue. In this workflow "dispatch a worker" means submit one Work item for it. Never call a `dispatch-workflow` safe-output tool, `gh workflow run`, or the Actions workflow-dispatch API. The queue tools are commands of the `work-queue` CLI listed in `<mcp-clis>`; pass each JSON object inline as one single-quoted argument and wait for the complete result.
+SelfCare runs its workers through the default pool of the repository work queue. In this workflow "dispatch a worker" means requesting one Work item for it with the `enqueue_worker` safe-output tool. No `dispatch-workflow` tool is configured; never use `gh workflow run` or the Actions workflow-dispatch API.
 
-1. When the sole target is not selected in `live` mode, the campaign is disabled, or precompute reports `repo_error`, submit nothing and call `work-queue work_queue_idle '{}'` exactly once, in addition to the `noop` or `report_incomplete` that `shared/control.md` requires. Stop.
-2. Read pending Work newest first: `work-queue work_queue_read '{"pool":"default","limit":128,"sort":[{"key":"position","direction":"desc"}]}'`. Work in state `available` or `claimed` is pending. Follow `next_offset` while the pending rows seen are fewer than `counts.available + counts.claimed`, for at most four pages. A worker whose workflow ID is the `worker_profile` of pending Work is deferred with reason `pending work`; do not submit for it. If the read fails or pending Work cannot be fully listed, submit nothing, call the configured `report_incomplete` safe-output tool, and go to step 4.
-3. Submit every remaining eligible worker in one call, one node per worker and nothing else:
-   `work-queue work_queue_submit '{"nodes":[{"worker_profile":"<workflow ID>","graph_id":"self-care-${{ github.run_id }}","node_key":"<workflow ID>","payload":{"title":"<workflow ID>","campaign":"self-care"}}]}'`
-   Set no `pool`, `priority`, `work_id`, or `depends_on`. Skip this call when no worker remains.
-4. Request dispatch exactly once: `work-queue work_queue_dispatch_next '{"pool":"default","max_claims":22,"max_dispatches":22}'`. Make this call even when step 3 submitted nothing, so Work left pending by an earlier run is launched.
+1. When the sole target is not selected in `live` mode, the campaign is disabled, or precompute reports `repo_error`, call no `enqueue_worker` and finish with the `noop` or `report_incomplete` that `shared/control.md` requires.
+2. Call `enqueue_worker` once for each worker you decided to dispatch, with `worker` set to its workflow ID. When using the CLI transport, pass the arguments as one inline JSON argument: `safeoutputs enqueue_worker '{"worker":"<workflow ID>"}'`. Never pipe `safeoutputs` output to `head` or another truncating consumer, and never run the calls in the background. Do not pass a target, mode, or envelope: the trusted job builds the standard dispatch envelope for this run and the live control repository.
+3. After the agent finishes, the trusted job submits one Work per requested worker (graph `self-care-${{ github.run_id }}`, node key and worker profile equal to the workflow ID), then dispatches and launches the default pool. It defers a worker whose earlier Work is still available or claimed or that still has an open pull request, and this run's `work_queue_maintain` job launches pending Work and recovers abandoned runs.
 
-Count a worker as dispatched only after `work_queue_submit` returns a staged intent for the call that carried its node; staging records intent, not admission, launch, or worker completion. If a queue call fails or its result is unconfirmed, record the affected workers as deferred, call the configured `report_incomplete` safe-output tool, and do not retry the call. A prose report alone is not a terminal output.
+Count a worker as dispatched only after `enqueue_worker` confirms that its request was recorded; this confirms the queue request, not admission, launch, or worker completion. Queue deferrals happen after the agent; do not report them as agent decisions. If an `enqueue_worker` call fails or its result is unconfirmed, record that worker as deferred and call the configured `report_incomplete` safe-output tool without retrying it. If no workers are eligible, call the configured `noop` safe-output tool. A prose report alone is not a terminal safe output, and must not claim that an unconfirmed worker was dispatched.
 
 ## Completion
 
 Finish with the standard orchestrator report inherited from `shared/control.md`. Preserve `Scope`, `Repository Decisions`, `Workers`, `Dispatches`, and `Outcome`, including every standard field. Use exact precomputed totals for repositories scanned and distinguish eligible, selected, skipped, and deferred repositories. Use `0`, `none`, or `not applicable` for every empty field.
 
-In `Outcome`, additionally state whether the sole authorized target was selected and its resolved mode, whether every enabled non-cadence-limited SelfCare worker was dispatched when the mode was `live`, which registered workers were disabled or missing from precomputed policy, whether the agent discoverability, dashboard data schema, data acquisition audit, docs maintainer, glossary, and specs maintainer workers were daily-eligible and dispatched when applicable, whether the documentation discoverability worker was weekly-eligible and dispatched when applicable, and whether the Pages Health worker was six-hour-eligible and dispatched when applicable, and which workers were deferred because the queue already held pending Work for them.
+In `Outcome`, additionally state whether the sole authorized target was selected and its resolved mode, whether every enabled non-cadence-limited SelfCare worker was dispatched when the mode was `live`, which registered workers were disabled or missing from precomputed policy, whether the agent discoverability, dashboard data schema, data acquisition audit, docs maintainer, glossary, and specs maintainer workers were daily-eligible and dispatched when applicable, whether the documentation discoverability worker was weekly-eligible and dispatched when applicable, and whether the Pages Health worker was six-hour-eligible and dispatched when applicable.
 
 {{#runtime-import? .github/cao/self-care.md}}

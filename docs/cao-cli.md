@@ -35,14 +35,14 @@ gh cao dashboard --repo octo/api --repo octo/web
 
 Release binaries embed the existing Go server and built dashboard. Collection
 uses the installed gh-aw extension with `gh aw logs --format jsonl` support.
-`gh cao` requires GitHub CLI v2.68.0 or newer and gh-aw v1.5.0 or newer;
+`gh cao` requires GitHub CLI v2.68.0 or newer and gh-aw v1.5.4 or newer;
 `install-gh-cao.sh` installs gh-aw when missing and asks before upgrading an
 older version, and an older campaign manifest or policy pin cannot lower these
 minimums. Both `gh cao dashboard` and `gh cao dashboard collect` validate the
 GitHub CLI version, then check gh-aw before workflow discovery. In a control
 repository they install the exact `gh-aw-version` pinned in
-`.github/workflows/cao.json` (raised to v1.5.0 if the pin is older); elsewhere
-they install this build's minimum, v1.5.0, when gh-aw is missing, older, or lacks
+`.github/workflows/cao.json` (raised to v1.5.4 if the pin is older); elsewhere
+they install this build's minimum, v1.5.4, when gh-aw is missing, older, or lacks
 streaming support. They never change workflows or CAO policy. If installation
 fails, check `gh auth status --hostname github.com`, run
 `gh extension install github/gh-aw --pin VERSION --force` with the reported
@@ -570,7 +570,7 @@ configuration local. Unattended/CI setup never commits or pushes.
 ### Linear, Jira, and Azure DevOps webhook setup
 
 `gh cao setup linear`, `gh cao setup jira`, and `gh cao setup ado`
-(`azure-devops` is an alias) prepare an existing webhook gateway to receive
+prepare an existing webhook gateway to receive
 issue-service events. These native commands work offline and print service
 configuration instructions and a secret-free gateway enrollment fragment.
 They do not provision a gateway, register a webhook with the provider, modify
@@ -768,7 +768,7 @@ to invoke it as `gh cao`.
 | Standalone review dispatch | `run WORKFLOW --target OWNER/REPO` | Native Go verifies published workflow and current policy, then dispatches one exact target in review mode. |
 | Campaign installation | `add CAMPAIGN [GH_AW_ADD_OPTIONS...]` | Native Go; gh-aw owns installation records and workflow generation, Go materializes campaign resources and merges policy. No Node runtime required. |
 | Onboarding and authentication | `setup`, `setup auth github-app\|enterprise-app\|hosted-cli\|token` | Native Go; setup prepares missing monitoring runtime and policy, scope, and authentication, preserving separate read/write and hosted-executor credentials. It does not configure Pages. |
-| Issue-service webhook setup | `setup linear`, `setup jira`, `setup ado` (alias `setup azure-devops`) | Native Go; offline enrollment preparation and provider instructions, with separate receive secrets and outbound safe-output credentials. |
+| Issue-service webhook setup | `setup linear`, `setup jira`, `setup ado` | Native Go; offline enrollment preparation and provider instructions, with separate receive secrets and outbound safe-output credentials. |
 | Cooperative admission | `setup admission`, `admission status`, `admission disable` | Native Go; configure admission with `setup admission`. Configures or inspects non-secret Actions variables, not server deployment or enrollment authority. |
 | Deployment bundles | `deploy init`, `deploy generate`, `deploy check` | Native Go; offline resolution of generated TOSCA 1.3 requirement graphs, review-only Container Apps bundles from `aspire publish`, Mermaid manifests and dependency/drift checking. No deployment or App changes. See [bundle generation](deployment-topology.md). |
 | Lifecycle | `repos add OWNER/REPO`, `update`, `upgrade-gh-aw` | Native Go; gh-aw still owns workflow generation and campaign installation records. |
@@ -845,7 +845,7 @@ under `campaigns`. Workflow and campaign installation use `gh cao add`.
 Repository enrollment uses `gh cao repos add OWNER/REPO`; root-level `add`
 installs standalone workflows or campaign packages, not repositories.
 Standalone workflow registration and its optional first run require
-`github/gh-aw` v1.5.0 or newer for `gh aw parse`. Install a compatible
+`github/gh-aw` v1.5.4 or newer for `gh aw parse`. Install a compatible
 extension before retrying if parsing fails; CAO does not change policy or fall
 back to a local metadata parser if parsing or import resolution fails.
 First-run metadata comes from the published commit, while imports resolve from

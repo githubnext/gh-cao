@@ -68,6 +68,10 @@ func (g GitHub) client() *http.Client {
 }
 
 func (g GitHub) get(ctx context.Context, installation int64, endpoint string) ([]byte, http.Header, int, error) {
+	return g.getMedia(ctx, installation, endpoint, "application/vnd.github+json")
+}
+
+func (g GitHub) getMedia(ctx context.Context, installation int64, endpoint, mediaType string) ([]byte, http.Header, int, error) {
 	base, err := g.base()
 	if err != nil {
 		return nil, nil, 0, err
@@ -94,7 +98,7 @@ func (g GitHub) get(ctx context.Context, installation int64, endpoint string) ([
 		return nil, nil, 0, errors.Join(ErrIdentity, g.Quota.Release(ctx, reservation))
 	}
 	request.Header.Set("Authorization", "Bearer "+token)
-	request.Header.Set("Accept", "application/vnd.github+json")
+	request.Header.Set("Accept", mediaType)
 	request.Header.Set("X-GitHub-Api-Version", "2022-11-28")
 	response, err := g.client().Do(request)
 	if err != nil {

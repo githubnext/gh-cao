@@ -509,10 +509,7 @@ function renderSettingsEditor(policyDocument) {
   const original = cloneDocument(policyDocument);
   const draft = state(cloneDocument(policyDocument));
   const resetRevision = state(0);
-  const status = /** @type {HTMLOutputElement} */ (h('output', {
-    className: 'configuration-edit-status',
-    'aria-live': 'polite'
-  }));
+  const status = /** @type {HTMLOutputElement} */ (renderLiveRegion('output', 'configuration-edit-status'));
   const settings = h('div', { className: 'configuration-settings' });
   const copyControl = createCopyControl({
     getContent: () => JSON.stringify(draft.get(), null, 2),
@@ -644,7 +641,7 @@ function renderAutomaticDataUpdatesSetting() {
       debugConfigurationView('automatic data updates toggled', { enabled: checked });
     }
   });
-  const status = h('p', { className: 'configuration-browser-setting-status', 'aria-live': 'polite' });
+  const status = renderLiveRegion('p', 'configuration-browser-setting-status');
   checkbox.setAttribute('aria-describedby', 'configuration-automatic-dashboard-data-updates-status');
   status.id = 'configuration-automatic-dashboard-data-updates-status';
   const section = h('section', { className: 'configuration-browser-settings', 'aria-labelledby': 'configuration-browser-settings-heading' },

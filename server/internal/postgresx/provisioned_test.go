@@ -47,3 +47,37 @@ func TestWeeklyPartitionsRequireFreshCanonicalStorage(t *testing.T) {
 		t.Fatalf("rejected weekly layout was mutated: exists=%v err=%v", exists, err)
 	}
 }
+
+func TestRequiredPartitionWindowToleratesUTCMidnight(t *testing.T) {
+	maintained := time.Date(2025, time.June, 14, 23, 57, 0, 0, time.UTC)
+	provisioned := futureWindowEnd(maintained, futureRunDays)
+	for _, opened := range []time.Time{maintained, maintained.Add(3*time.Minute + 45*time.Second), maintained.Add(24 * time.Hour)} {
+		if required := futureWindowEnd(opened, requiredFutureRunDays); required.After(provisioned) {
+			t.Fatalf("open at %s requires partitions to %s; maintenance at %s provisioned to %s",
+				opened.Format(time.RFC3339), required.Format(time.DateOnly), maintained.Format(time.RFC3339), provisioned.Format(time.DateOnly))
+		}
+	}
+	missed := maintained.Add(24*time.Hour + 3*time.Minute)
+	if required := futureWindowEnd(missed, requiredFutureRunDays); !required.After(provisioned) {
+		t.Fatalf("a UTC day without maintenance is not detected at %s", missed.Format(time.RFC3339))
+	}
+}
+
+func TestProvisionedPartitionsSurviveUTCMidnightUntilDailyMaintenance(t *testing.T) {
+	store, _ := nativeTestStore(t)
+	// Far in the past: never overlaps the partitions the store provisioned
+	// around the real clock when it opened.
+	maintained := time.Date(2025, time.June, 14, 23, 57, 0, 0, time.UTC)
+	if err := store.RunPartitionMaintenance(t.Context(), maintained, 30, 7); err != nil {
+		t.Fatal(err)
+	}
+	for _, opened := range []time.Time{maintained, maintained.Add(3*time.Minute + 45*time.Second), maintained.Add(24 * time.Hour)} {
+		if err := store.checkProvisionedPartitions(t.Context(), opened, 30, 7); err != nil {
+			t.Fatalf("open at %s after maintenance at %s: %v", opened.Format(time.RFC3339), maintained.Format(time.RFC3339), err)
+		}
+	}
+	missed := maintained.Add(24*time.Hour + 3*time.Minute)
+	if err := store.checkProvisionedPartitions(t.Context(), missed, 30, 7); err == nil || !strings.Contains(err.Error(), "not provisioned through the required window") {
+		t.Fatalf("a UTC day without maintenance was not reported: %v", err)
+	}
+}

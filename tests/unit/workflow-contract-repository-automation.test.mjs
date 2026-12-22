@@ -11,7 +11,10 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   const source = workflow("likec4-architecture-maintainer.md");
   const config = parse(source.split("---")[1]);
   assert.equal(config.on.schedule, "daily");
-  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
+  // The queue launches with the job token, so its runs are dispatched by the Actions bot.
+  assert.deepEqual(config.on.bots, ["github-actions[bot]"]);
+  assert.deepEqual(config.on.workflow_dispatch.inputs.work_queue_dispatch, { type: "string" });
+  assert.deepEqual(config.imports, ["shared/work-queue.md", "shared/work-queue-schedule.md"]);
   assert.equal(config.on["skip-if-match"], 'is:pr is:open "gh-aw-workflow-id: likec4-architecture-maintainer" in:body');
   assert.equal(config.if, "github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)");
   assert.deepEqual(config.permissions, {
@@ -28,7 +31,6 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
     "architecture/README.md",
     "architecture/layouts/index.likec4.snap",
     "ARCHITECTURE.md",
-    "docs/*.md",
     "docs/**/*.md",
   ]);
   assert.equal(config["safe-outputs"]["report-incomplete"]["create-issue"], false);
@@ -48,6 +50,29 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   assert.equal(jobs.agent.permissions.contents, "read");
   assert.equal(jobs.agent.permissions["pull-requests"], "read");
   assert.equal(jobs.agent.permissions["copilot-requests"], "write");
+  // A scheduled run skips the bind job, so activation and the agent do not run;
+  // it enqueues Work instead, which a bot-dispatched run binds and performs.
+  assert.match(jobs.work_queue_bind.if, /github\.event_name != 'schedule'/);
+  const enqueueJob = jobs.work_queue_enqueue;
+  assert.match(enqueueJob.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
+  assert.doesNotMatch(enqueueJob.if, /github\.event_name/);
+  assert.deepEqual([enqueueJob.needs].flat(), ["pre_activation"]);
+  assert.deepEqual(enqueueJob.steps.filter((step) => step.uses).map((step) => step.if), ["github.event_name == 'schedule'", "github.event_name == 'schedule'"]);
+  assert.deepEqual(enqueueJob.permissions, { actions: "write", contents: "write" });
+  assert.deepEqual([jobs.activation.needs].flat().sort(), ["pre_activation", "work_queue_bind", "work_queue_enqueue"]);
+  // A skipped dependency skips the agent, so only the bind job may depend on the
+  // event: anything else the agent needs must also run on a dispatched run.
+  const agentNeeds = new Set();
+  const pending = [jobs.agent.needs].flat();
+  while (pending.length > 0) {
+    const name = pending.pop();
+    if (agentNeeds.has(name)) continue;
+    agentNeeds.add(name);
+    pending.push(...[jobs[name].needs ?? []].flat());
+  }
+  const eventGated = [...agentNeeds].filter((name) => /github\.event_name/.test(jobs[name].if ?? "")).sort();
+  assert.deepEqual(eventGated, ["work_queue_bind"]);
+  assert.doesNotMatch(JSON.stringify(jobs.agent), /work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
 });
 
 test("Copilot branch cleaner limits weekly discovery and starts in dry-run mode", () => {

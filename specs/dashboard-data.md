@@ -974,7 +974,9 @@ Go server data profile SHALL:
   owner maintenance SHALL provision retained history, the current day, and 14
   upcoming days, and expire only whole days ending at or before each configured
   retention cutoff, dropping linked partitions before their Runs; runtime
-  SHALL validate the provisioned window without DDL, and weekly layouts SHALL
+  SHALL validate retained history, the current day, and 13 upcoming days
+  without DDL, so an open after UTC midnight does not wait for that day's
+  maintenance, and weekly layouts SHALL
   require fresh canonical storage without removing operational audit history;
 * serve the built dashboard and its query API over HTTP on loopback by default,
   or HTTPS only when the operator provides a certificate and key;
@@ -3543,6 +3545,38 @@ slug
 none; shipped views enumerate the bounded repository inventory or address a
 record by primary key
 ```
+
+Native inventory records `workQueueDeclaration` independently of activity.
+A valid `.github/workflows/aw.json` at the observed default-branch commit
+with an explicit `work_queue` object means `declared`; a valid file without
+that key means `not-declared`. Missing or unreadable evidence, including a
+Contents API 404, remains `unknown`. Ledger activity does not imply a declaration.
+
+Repository inventory MAY carry a read-only snapshot of `work-queue.jsonl`
+on that exact repository's `work-queue` branch. For gh-aw protocol v6,
+`workQueueStatus` is `observed` only for a readable ledger with a continuous
+transaction chain. Seed from the initial checkpoint's retained works and
+claims, then apply Work, Claim and Completion records by identity.
+`workQueueItems`, `workQueueClaims` and `workQueueFinished` count retained
+work items, claims (including retries) and completed work items respectively.
+Cancellation is not completion. Never retain payloads, handles or effects.
+
+For completions with ordered admission, matching claim and completion
+timestamps, `workQueueTimed` counts samples. `workQueueWaitSeconds` sums
+admission to the completing claim (including prior attempts) and
+`workQueueProcessingSeconds` sums that claim to completion. Use ledger `at`
+milliseconds and checkpoint `admitted_at`, never the checkpoint time as a
+substitute. Missing or reversed clocks exclude the sample, not the work.
+Divide summed durations by summed samples for fleet means; no samples means
+unknown latency. These elapsed intervals are not API execution times.
+
+PostgreSQL and IndexedDB SHALL expose the same optional Repository fields.
+Replace the observation on inventory refresh, never add snapshots together.
+Missing, invalid, oversized or inaccessible evidence is `unavailable`, not
+an empty queue. Older records without status remain unknown until refreshed;
+reprovision incompatible SQL storage and reingest, with no inferred backfill.
+Aggregate only observed active repositories, one queue each, independently
+of the Run horizon. These are retained totals, not lifetime throughput.
 
 ### workflows
 

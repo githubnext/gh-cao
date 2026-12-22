@@ -160,70 +160,8 @@ jobs:
           node .github/workflows/shared/control.mjs validate-policy .github/workflows/cao.json > "$RUNNER_TEMP/cao-validation.json"
           status=$?
           if [ "$status" -eq 0 ]; then
-            if [ -f self-care/gh-aw-main-locks.json ]; then
-              node - <<'NODE'
-                const { spawnSync } = require("node:child_process");
-                const fs = require("node:fs");
-                const parsed = JSON.parse(fs.readFileSync("self-care/gh-aw-main-locks.json", "utf8"));
-                if (
-                  !parsed ||
-                  typeof parsed !== "object" ||
-                  Array.isArray(parsed) ||
-                  Object.keys(parsed).some((key) => key !== "workflows" && key !== "repository_workflows") ||
-                  !parsed.workflows ||
-                  typeof parsed.workflows !== "object" ||
-                  Array.isArray(parsed.workflows) ||
-                  (parsed.repository_workflows !== undefined &&
-                    (typeof parsed.repository_workflows !== "string" ||
-                      !/^v\d+\.\d+\.\d+$/.test(parsed.repository_workflows)))
-                ) {
-                  throw new Error("Invalid self-care/gh-aw-main-locks.json");
-                }
-                const entries = Object.entries(parsed.workflows);
-                for (const [id, sha] of entries) {
-                  if (
-                    !/^self-care(?:-[a-z0-9-]+)?$/.test(id) ||
-                    typeof sha !== "string" ||
-                    !/^[0-9a-f]{40}$/.test(sha) ||
-                    !fs.existsSync(`.github/workflows/${id}.md`)
-                  ) {
-                    throw new Error(`Invalid allowlist entry: ${id}`);
-                  }
-                }
-                const args = [
-                  "aw",
-                  "compile",
-                  "--strict",
-                  "--no-emit",
-                  "--no-check-update",
-                  "--schedule-seed",
-                  process.env.GITHUB_REPOSITORY,
-                ];
-                if (entries.length > 0) {
-                  const skip = new Set(entries.map(([id]) => `${id}.md`));
-                  const sources = fs
-                    .readdirSync(".github/workflows")
-                    .filter((name) => name.endsWith(".md") && name.toLowerCase() !== "readme.md" && !skip.has(name))
-                    .sort()
-                    .filter((name) => {
-                      const firstLine = fs.readFileSync(`.github/workflows/${name}`, "utf8").split(/\r?\n/, 1)[0] ?? "";
-                      return firstLine.trim() === "---";
-                    })
-                    .map((name) => `.github/workflows/${name}`);
-                  if (sources.length === 0) {
-                    throw new Error("No release-pinned workflow sources remain to compile");
-                  }
-                  args.push(...sources);
-                }
-                const result = spawnSync("gh", args, { stdio: "inherit" });
-                if (result.error) throw result.error;
-                process.exit(result.status ?? 1);
-          NODE
-              status=$?
-            else
-              gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
-              status=$?
-            fi
+            gh aw compile --strict --no-emit --no-check-update --schedule-seed "$GITHUB_REPOSITORY"
+            status=$?
           fi
           echo "exit-code=$status" >> "$GITHUB_OUTPUT"
           exit "$status"

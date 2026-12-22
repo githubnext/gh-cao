@@ -6,10 +6,10 @@ const debugAnimatedNumber = createDebug('animated-number');
 
 /**
  * @param {{ animate?: boolean, signal?: AbortSignal }} [options]
- * @returns {{ element: HTMLElement, set: (value: { text: string, target?: number, href?: string }) => void }}
+ * @returns {{ element: HTMLElement, set: (value: { text: string, target?: number, href?: string, label?: string }) => void }}
  */
 export function createAnimatedNumber(options = {}) {
-  const value = state(/** @type {{ text: string, target?: number, href?: string }} */ ({ text: '' }));
+  const value = state(/** @type {{ text: string, target?: number, href?: string, label?: string }} */ ({ text: '' }));
   const element = h('strong', {});
   debugAnimatedNumber({ event: 'created', animateEnabled: options.animate === true });
 
@@ -20,7 +20,10 @@ export function createAnimatedNumber(options = {}) {
       className: animated ? 'metric-number-animated' : '',
       ...(animated ? { dataset: { key: next.target }, style: `--metric-number-target: ${next.target}` } : {})
     }, next.text);
-    return next.href ? h('a', { href: next.href }, number) : number;
+    // A bare number is not a descriptive link name, so name the link after the metric it describes.
+    return next.href
+      ? h('a', { href: next.href, ...(next.label ? { 'aria-label': `${next.label}: ${next.text}` } : {}) }, number)
+      : number;
   }, { signal: options.signal });
 
   return {

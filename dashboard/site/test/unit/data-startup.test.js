@@ -16,10 +16,20 @@ const updates = vi.hoisted(() => ({
   startAutomaticDashboardDataUpdates: vi.fn(),
 }));
 const deployment = vi.hoisted(() => ({ DEMO_MODE: false }));
+const remoteRevision = vi.hoisted(() => ({ subscribeRemoteRevision: vi.fn() }));
+const boundSources = vi.hoisted(() => ({ refreshSources: vi.fn() }));
 
 vi.mock("../../src/data-processor.js", () => dataProcessor);
 vi.mock("../../src/dashboard-data-updates.js", () => updates);
 vi.mock("../../src/deployment-profile.js", () => deployment);
+vi.mock("../../src/remote-data-backend.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  subscribeRemoteRevision: remoteRevision.subscribeRemoteRevision,
+}));
+vi.mock("../../src/source-store.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  refreshSources: boundSources.refreshSources,
+}));
 
 import { createBatchedSourceLoader, startDashboardData } from "../../src/data/startup.js";
 import { dashboardViewAliasName } from "../../src/data/queries/view-payload-compiler.js";
@@ -73,6 +83,7 @@ describe("dashboard data startup", () => {
     vi.clearAllMocks();
     deployment.DEMO_MODE = false;
     browserFirstLoad.set({ status: "inactive", dismissed: false });
+    remoteRevision.subscribeRemoteRevision.mockReturnValue(() => {});
     dataProcessor.subscribeDatabaseUpgrade.mockReturnValue(() => {});
     dataProcessor.subscribeWorkerLoadingProgress.mockReturnValue(() => {});
     document.head.replaceChildren();
@@ -677,6 +688,50 @@ describe("dashboard data startup", () => {
     expect(root.firstElementChild).toBe(dashboard);
     expect(dashboard.hasAttribute("aria-busy")).toBe(false);
     expect(updates.startAutomaticDashboardDataUpdates).not.toHaveBeenCalled();
+  });
+
+  it("re-runs self-loading bound sources when the server announces a new revision", async () => {
+    const marker = document.createElement("meta");
+    marker.name = "dashboard-data-backend";
+    marker.content = "server-http";
+    document.head.append(marker);
+    dataProcessor.refreshCanonicalDashboardSources.mockResolvedValue({ changed: false });
+    const stopRevision = vi.fn();
+    remoteRevision.subscribeRemoteRevision.mockReturnValue(stopRevision);
+
+    const stop = await startDashboardData(options());
+    await vi.waitFor(() => expect(remoteRevision.subscribeRemoteRevision).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(dataProcessor.loadDashboardSnapshotMetadata).toHaveBeenCalledTimes(2));
+    await Promise.resolve();
+    const onRevision = remoteRevision.subscribeRemoteRevision.mock.calls[0][0];
+    boundSources.refreshSources.mockClear();
+
+    vi.useFakeTimers();
+    try {
+      onRevision(93, 351);
+      onRevision(94, 352);
+      expect(boundSources.refreshSources).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(5_000);
+      expect(boundSources.refreshSources).toHaveBeenCalledOnce();
+
+      onRevision(95, 353);
+      stop();
+      vi.advanceTimersByTime(5_000);
+      expect(boundSources.refreshSources).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(stopRevision).toHaveBeenCalledOnce();
+    expect(updates.startAutomaticDashboardDataUpdates).not.toHaveBeenCalled();
+  });
+
+  it("does not subscribe to server revisions outside the hosted backend", async () => {
+    dataProcessor.refreshCanonicalDashboardSources.mockResolvedValue({ changed: false });
+
+    await startDashboardData(options());
+    await vi.waitFor(() => expect(updates.startAutomaticDashboardDataUpdates).toHaveBeenCalled());
+
+    expect(remoteRevision.subscribeRemoteRevision).not.toHaveBeenCalled();
   });
 
   it.each([false, true])("preserves the initial compilation scope for continuation loads (view binding: %s)", async (viewBinding) => {

@@ -4,6 +4,68 @@ import { assert, authoritativeDashboard, buildPresenterModuleUrl, expect, expect
 registerSmokeRoutes();
 
 for (const width of [1440, 390]) {
+  test(`Work queues opens retained evidence with the memory viewer at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const queries = authoritativeDashboard.dashboard.queries.filter(
+      (/** @type {{ name: string }} */ query) => query.name === 'work-queue-repositories'
+    );
+    await page.route('**/api/v1/work-queue*', async (route) => {
+      expect(route.request().method()).toBe('GET');
+      const selectedRepository = new URL(route.request().url()).searchParams.get('repository');
+      await route.fulfill({ json: {
+        repository: selectedRepository ?? 'owner/control',
+        declaration: '{"pools":{"daily":{}}}',
+        ledger: { commit: 'abcdef012345', content: '{"operation":"checkpoint"}\n' }
+      } });
+    });
+    await page.setContent(`
+      <meta name="dashboard-data-backend" content="server-http">
+      <div id="root"></div>
+      <script type="module">
+        import { processDataRequest } from 'http://dashboard.test/src/data-worker.js';
+        import { renderDashboard } from ${JSON.stringify(buildPresenterModuleUrl())};
+        const sources = processDataRequest({
+          operation: 'execute-dashboard-queries',
+          queries: ${JSON.stringify(queries)},
+          sourceNames: ['work-queue-repositories'],
+          sources: { repositories: { source: 'repositories', rows: [
+            { 'repository-coordinate': 'owner/target', 'work-queue-declaration': 'declared' },
+            { 'repository-coordinate': 'owner/unverified' },
+            { 'repository-coordinate': 'owner/unknown', 'work-queue-declaration': 'unknown' },
+            { 'repository-coordinate': 'owner/undeclared', 'work-queue-declaration': 'not-declared' }
+          ], metadata: {
+            'source-id': 'work-queue-inventory', 'source-kind': 'fixture',
+            'as-of': '2026-12-22T00:00:00Z', 'retrieved-at': '2026-12-22T00:00:00Z',
+            completeness: 'complete', freshness: 'fresh', availability: 'available'
+          } } }
+        });
+        window.location.hash = '#page-work-queue-explorer';
+        document.querySelector('#root').append(renderDashboard({
+          document: ${JSON.stringify(authoritativeDashboard)},
+          sources
+        }));
+      </script>
+    `);
+    const explorer = page.getByRole('region', { name: 'Work queue explorer' });
+    const repositoryPicker = explorer.getByRole('combobox', { name: 'Work queue repository' });
+    await expect(repositoryPicker.locator('option')).toHaveText([
+      'Control repository', 'owner/target (Work queue declared)', 'owner/undeclared (No declaration)',
+      'owner/unknown (Not verified by inventory)', 'owner/unverified (Not verified by inventory)'
+    ]);
+    await repositoryPicker.selectOption('owner/target');
+    await expect(explorer.getByText('owner/target', { exact: true })).toBeVisible();
+    await explorer.getByRole('button', { name: 'Queue ledger' }).click();
+    await expect(explorer.getByRole('tabpanel', { name: 'Raw' })).toContainText('"operation": "checkpoint"');
+    await explorer.getByRole('tab', { name: 'Table' }).click();
+    await expect(explorer.getByRole('cell', { name: 'checkpoint' })).toBeVisible();
+    if (width < 700) {
+      await page.goBack();
+      await expect(explorer.getByRole('button', { name: 'Queue ledger' })).toBeFocused();
+    }
+  });
+}
+
+for (const width of [1440, 390]) {
   test(`Value graph mode shows entry type and status plots at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const names = new Set([
@@ -1294,7 +1356,7 @@ test('clean navigation preserves the Overview decision hierarchy across desktop 
   await expect(cleanNavigation).toHaveText(['Overview', 'Marketplace']);
   await expect(data.locator('summary')).toHaveText('Data');
   await data.locator('summary').click();
-  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory']);
+  await expect(data.getByRole('link')).toHaveText(['Repositories', 'Workflows', 'Campaigns', 'Runs', 'Work queues', 'Issues', 'Cost', 'Value', 'Friction', 'Models & Agents', 'Model routing', 'Firewall', 'MCPs', 'Skills', 'Memory', 'Work queue explorer']);
   await expect(data.getByRole('link', { name: 'Value', exact: true })).toHaveCount(1);
   await expect(data.getByRole('link', { name: 'Friction', exact: true })).toHaveCount(1);
   await expect(evolutionSection.locator('summary')).toHaveText('Evolution');

@@ -1,6 +1,64 @@
 {
   "queries": [
     {
+      "name": "observed-work-queues",
+      "subject": "Latest retained work queue inventory per active repository.",
+      "objective": "Identify the repositories contributing to queue totals.",
+      "acceptance": "Include only observed ledgers with all three counters, preserving measured zeros.",
+      "from": "repository-work-queues",
+      "compute": [{ "as": "repository-coordinate", "function": "concat", "args": [
+        { "field": "organization" }, { "value": "/" }, { "field": "repository" }
+      ] }],
+      "filter": { "predicates": [
+        { "field": "work-queue-status", "equals": "observed" },
+        { "field": "work-queue-items", "gte": 0 },
+        { "field": "work-queue-claims", "gte": 0 },
+        { "field": "work-queue-finished", "gte": 0 }
+      ] },
+      "select": [
+        { "field": "repository-coordinate" },
+        { "field": "work-queue-items" },
+        { "field": "work-queue-claims" },
+        { "field": "work-queue-finished" },
+        { "field": "work-queue-timed" },
+        { "field": "work-queue-wait-seconds" },
+        { "field": "work-queue-processing-seconds" },
+        { "field": "observed-at" }
+      ]
+    },
+    {
+      "name": "work-queue-totals",
+      "subject": "Aggregate retained activity across observed repository queues.",
+      "objective": "Compare work volume, claim attempts and finished work.",
+      "acceptance": "Count each observed repository once and sum retained counters. Do not infer finishes from run conclusions.",
+      "from": "observed-work-queues",
+      "compute": [{ "as": "scope", "function": "literal", "args": [{ "value": "Observed queues" }] }],
+      "aggregate": {
+        "by": ["scope"],
+        "values": [
+          { "field": "repository-coordinate", "as": "queues", "reducer": "count" },
+          { "field": "work-queue-items", "as": "items", "reducer": "sum" },
+          { "field": "work-queue-claims", "as": "claims", "reducer": "sum" },
+          { "field": "work-queue-finished", "as": "finished", "reducer": "sum" },
+          { "field": "work-queue-timed", "as": "timed", "reducer": "sum" },
+          { "field": "work-queue-wait-seconds", "as": "wait-seconds", "reducer": "sum" },
+          { "field": "work-queue-processing-seconds", "as": "processing-seconds", "reducer": "sum" }
+        ]
+      }
+    },
+    {
+      "name": "work-queue-activity",
+      "subject": "Retained work queue counts and mean elapsed seconds for timed completions.",
+      "objective": "Distinguish time before the completing claim from time spent finishing work.",
+      "acceptance": "Weight each timed completion equally. Missing timestamps do not reduce the activity counts or imply zero latency.",
+      "from": "work-queue-totals",
+      "compute": [
+        { "as": "avg-wait", "function": "quotient", "args": [{ "field": "wait-seconds" }, { "field": "timed" }] },
+        { "as": "avg-processing", "function": "quotient", "args": [{ "field": "processing-seconds" }, { "field": "timed" }] },
+        { "as": "avg-total", "function": "sum", "args": [{ "field": "avg-wait" }, { "field": "avg-processing" }] }
+      ]
+    },
+    {
       "name": "local-ingestion-progress",
       "subject": "Show local CLI history discovery, collection status and observed GitHub API headroom.",
       "objective": "Distinguish ongoing seven-day backfill, quota pauses and failures from complete upstream or artifact coverage.",
@@ -1641,6 +1699,66 @@
     }
   ],
   "pages": [
+    {
+      "id": "work-queues",
+      "kind": "custom",
+      "intent": "Compare queued work, claim attempts, completions and elapsed time across repositories.",
+      "subject": "The latest retained work queue ledger for each active repository.",
+      "objective": "Identify queues where claims and completed work differ.",
+      "acceptance": "Count observed queues, work items, claim attempts and completed items. Exclude unreadable queues and cancellations from completions.",
+      "title": "Work queues",
+      "navigation-label": "Work queues",
+      "icon": "checklist",
+      "filter-bar": false,
+      "description": "Compare retained work queue activity and average completion times across repositories, independent of the run horizon.",
+      "views": [
+        {
+          "id": "work-queue-activity",
+          "title": "Work queue activity",
+          "subject": "Retained activity across readable repository queues.",
+          "objective": "Compare work items, claims and finishes at a glance.",
+          "acceptance": "Show totals only for observed queues and distinguish missing evidence from zero.",
+          "description": "Claims include retries. Finished excludes cancellations. Averages use timed completions only: wait includes retries before the completing claim, then processing runs until completion.",
+          "data": { "source": "work-queue-activity", "query-context": false },
+          "mark": "table",
+          "layout": "full-view",
+          "lazy-list": true,
+          "empty-message": "No work queue evidence is available.",
+          "encoding": { "columns": [
+            { "field": "queues", "type": "quantitative", "title": "Queues" },
+            { "field": "items", "type": "quantitative", "title": "Work items" },
+            { "field": "claims", "type": "quantitative", "title": "Claims" },
+            { "field": "finished", "type": "quantitative", "title": "Finished" },
+            { "field": "timed", "type": "quantitative", "title": "Timed" },
+            { "field": "avg-wait", "type": "quantitative", "title": "Avg. wait", "unit": "human-duration" },
+            { "field": "avg-processing", "type": "quantitative", "title": "Avg. processing", "unit": "human-duration" },
+            { "field": "avg-total", "type": "quantitative", "title": "Avg. total", "unit": "human-duration" }
+          ] }
+        },
+        {
+          "id": "work-queues-by-repository",
+          "subject": "Repository-level work queue snapshots.",
+          "objective": "Identify the queues contributing to the totals.",
+          "acceptance": "Show repository identity, retained counters and observation time for each observed queue.",
+          "data": { "source": "observed-work-queues", "query-context": false },
+          "disclosure": "supplemental",
+          "mark": "table",
+          "layout": "full",
+          "lazy-list": true,
+          "empty-message": "No repository queues were observed.",
+          "encoding": { "columns": [
+            { "field": "repository-coordinate", "type": "nominal", "title": "Repository" },
+            { "field": "work-queue-items", "type": "quantitative", "title": "Work items" },
+            { "field": "work-queue-claims", "type": "quantitative", "title": "Claims" },
+            { "field": "work-queue-finished", "type": "quantitative", "title": "Finished" },
+            { "field": "work-queue-timed", "type": "quantitative", "title": "Timed" },
+            { "field": "work-queue-wait-seconds", "type": "quantitative", "title": "Total wait", "unit": "human-duration" },
+            { "field": "work-queue-processing-seconds", "type": "quantitative", "title": "Total processing", "unit": "human-duration" },
+            { "field": "observed-at", "type": "temporal", "title": "Observed", "format": "human-friendly-timestamp" }
+          ] }
+        }
+      ]
+    },
     {
       "id": "marketplace",
       "kind": "custom",

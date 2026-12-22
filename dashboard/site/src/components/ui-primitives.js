@@ -554,17 +554,17 @@ export function renderCountBadge(count, ariaLabel) {
 }
 
 /**
- * Renders the shared "empty `aria-live="polite"` status element, populated
- * later by the caller's render loop" pattern used by the table intent-action
- * dialog, the CLI action approval dialog, the reset-dashboard confirmation,
- * and the configuration diagnostics control. Callers differ only in element
- * tag (`span` vs `output`) and class name.
- * @param {'span'|'output'} tag
+ * Renders the shared "empty `aria-live="polite"` element, populated later by
+ * the caller's render loop" pattern used by status messages, dialogs, and
+ * content panes. Callers differ in element tag, class name, and any extra
+ * attributes (for example `role`, `id`, `aria-atomic`, or `hidden`).
+ * @param {string} tag
  * @param {string} className
+ * @param {Record<string, unknown>} [extraAttrs]
  * @returns {HTMLElement}
  */
-export function renderLiveRegion(tag, className) {
-  return h(tag, { className, 'aria-live': 'polite' });
+export function renderLiveRegion(tag, className, extraAttrs) {
+  return h(tag, { className, 'aria-live': 'polite', ...extraAttrs });
 }
 
 /**
@@ -981,7 +981,7 @@ export function createCopyControl(options) {
   const statusText = state('');
   const copyState = state(/** @type {'success' | 'error' | null} */ (null));
 
-  const status = /** @type {HTMLOutputElement} */ (h('output', { className: statusClassName, 'aria-live': 'polite' }));
+  const status = /** @type {HTMLOutputElement} */ (renderLiveRegion('output', statusClassName));
   const button = /** @type {HTMLButtonElement} */ (h(
     'button',
     {

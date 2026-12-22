@@ -240,18 +240,32 @@ Precompute MUST recheck debug launch eligibility and record the debug actor,
 `launch_kind: manual-debug`, `safe_outputs_staged: true`, the actual control
 repository, and empty dispatcher correlation fields.
 
-A worker launched with a gh-aw work-queue assignment MUST belong to a self
-campaign and MUST NOT carry a dispatcher correlation ID, central repository, or
-originating-run URL. Admission and precompute MUST resolve its target to the
-control repository and its mode from the checked-in policy at the exact workflow
-SHA, and precompute MUST record `launch_kind: work-queue`.
-
 Debug applies only to the individually requested worker run. A campaign MUST
 NOT be configured, scheduled, enabled, or rolled out in debug mode. Debug MUST
 NOT be a persistent policy value, an orchestrator mode, or live mutation
 authority. Compiled shared control MUST force global gh-aw safe-output
 staging and suppress automatic activation and failure issues for debug runs.
 Repository-memory staging remains a gh-aw capability, not a CAO job replacement.
+
+A self campaign MAY queue its workers on the control repository's work queue
+instead of dispatching them. Its agent MUST then request workers only through a
+trusted safe-output job, and every queue write MUST run outside the agent job.
+That job MUST check each request against the orchestrator's precompute
+evidence and MUST NOT submit Work for a worker that still has available or
+claimed Work, or an open pull request whose body carries that worker's
+`gh-aw-workflow-id` marker. It MUST store the standard dispatch envelope of its
+own run as the Work payload, and launch each Dispatch with exactly that
+envelope plus the queue assignment. A queue-launched worker MUST revalidate
+the envelope like any dispatched worker; trusted jobs bind its run before the
+agent and record its outcome after the agent.
+
+The control repository has one work queue: the `default` pool of its
+`work-queue` branch. A workflow MUST NOT add another pool or ledger. A
+repository-local scheduled workflow outside any campaign MAY run through that
+queue. Its scheduled run MUST NOT run the agent: after the workflow's own
+activation checks pass, a trusted job submits one Work for it, unless its
+earlier Work is still available or claimed, and launches the default pool.
+Such a launch carries only the queue assignment.
 
 The orchestrator is the rollout decision point. Each worker is an independent enforcement point that revalidates the envelope before execution.
 
@@ -522,11 +536,19 @@ A worker MUST treat parent policy data as provenance, not current authority, and
 
 A newer policy MAY revoke or narrow an outstanding dispatch before worker execution. It MUST NOT widen the dispatched envelope. Continuous policy polling during model or safe-output execution is not required; immediate revocation after worker precomputation requires workflow cancellation, credential revocation, or another external execution control.
 
-Manual debug and work-queue workers have no parent dispatch envelope. They MUST
-independently resolve policy at their exact workflow SHA and MUST NOT infer
-parent authority or fabricate an orchestrator run to satisfy ordinary dispatch
-requirements. A manual debug worker MUST also recheck its human launch
-eligibility during precompute.
+Manual debug workers have no parent dispatch envelope. They MUST independently
+resolve policy at their exact workflow SHA and MUST NOT infer parent authority
+or fabricate an orchestrator run to satisfy ordinary dispatch requirements. A
+manual debug worker MUST also recheck its human launch eligibility during
+precompute.
+
+A campaign worker launched through the repository work queue MUST receive the
+orchestrator's standard dispatch envelope plus its queue assignment and MUST
+undergo the same provenance checks as any other dispatched campaign worker.
+The queue assignment binds the queue Dispatch; it does not replace or waive
+CAO dispatch provenance. A scheduled repository-local workflow outside a
+campaign MAY be launched with only a queue assignment; it MUST NOT fabricate a
+CAO orchestrator envelope.
 
 ## 7. Failure and Revocation
 
@@ -591,7 +613,11 @@ Policy and workflow source MUST be protected on the control repository's default
 
 Implementations MUST use least-privilege credentials, MUST NOT expose secrets in effective records or logs, and MUST NOT execute fetched policy as code. JSON MUST be parsed with a structured parser; `eval` or equivalent interpretation is prohibited.
 
-A job-local GitHub App installation token MUST be minted with its `repositories` scope bound to the single admitted repository for its purpose: the dispatched `target_repo` for a read credential, and `safe_output_repo` (falling back to the control repository only when no admitted destination is resolved) for a write credential used by safe outputs. An implementation MUST NOT default App token scope to the control repository when a different repository is admitted, and MUST NOT request installation-wide (`repositories: ["*"]`) access as a substitute for correct scoping.
+A job-local GitHub App installation token MUST be minted with its `repositories` scope bound to the admitted repositories for its purpose: the dispatched `target_repo` for a worker read credential, the exact precomputed `candidate_repositories` for an orchestrator agent read credential, and `safe_output_repo` (falling back to the control repository only when no admitted destination is resolved) for a write credential used by safe outputs. An implementation MUST NOT default App token scope to the control repository when a different repository is admitted, and MUST NOT request installation-wide (`repositories: ["*"]`) access as a substitute for correct scoping.
+
+An installation token covers one owner, so an orchestrator read credential MUST fail closed when its candidate batch spans more than one owner, exceeds 500 repositories, or contains an invalid repository name, rather than minting a partial token. When an App-authenticated orchestrator with GitHub tools enabled has no admitted candidates, it MUST record a `no-admitted-candidates` no-op before starting the agent and MUST NOT mint or fall back to another read credential.
+
+PAT authentication MUST be bounded to a single resource owner: the control repository's owner. Before admission and precompute, a PAT-authenticated run MUST reject any target repository, safe-output repository, or write-PAT repository outside that owner, even when policy `scope.allowed-owners` lists other owners; those owners remain available only to App-authenticated runs. A PAT used for reads or safe outputs MUST be a fine-grained token (`github_pat_` prefix); missing, classic, or unrecognized tokens MUST fail closed without credential fallback.
 
 Review mode SHOULD be the default. Live execution requires the cumulative intersection of CAO live authorization, worker live capability, sufficient credentials, and declared gh-aw safe outputs.
 
@@ -699,3 +725,4 @@ Invalid JSON, schema violations, unknown static identities, widening requests, u
 - Added conformance classes, compliance levels, tests, examples, and security and privacy considerations.
 - Defined the optional root `git` commit-identity override for local dashboard maintenance as non-authoritative metadata (CAO-CFG-008).
 - Defined single-run manual worker debug admission, rejected campaign-level debug policy and dispatches, and added provenance and forced-staging compliance cases.
+- Required orchestrator App read tokens to be scoped to the exact admitted candidate batch (single owner, at most 500 repositories) with a no-candidate no-op, and bounded PAT-authenticated runs to the control repository owner with fine-grained tokens.

@@ -465,6 +465,36 @@ describe('renderTableRegion', () => {
     expect(rendered.querySelector('[data-table-more]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('recomputes column summaries when a continuation appends rows', async () => {
+    const summaryValues = ['open', 'open'];
+    const load = vi.fn(async () => {
+      summaryValues.push('closed', 'closed');
+      return {
+        rows: Array.from({ length: 2 }, () => h('tr', null, h('td', null, 'closed')))
+          .filter((row) => row instanceof HTMLTableRowElement),
+        continuationToken: undefined
+      };
+    });
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No rows available.',
+      colSpan: 1,
+      headCells: ['Status'],
+      summaryColumns: [{ label: 'Status', type: 'nominal', values: summaryValues }],
+      bodyRows: Array.from({ length: 2 }, () => h('tr', null, h('td', null, 'open'))),
+      filterLabel: 'Filter rows',
+      lazyList: true,
+      pageSize: 2,
+      continuation: { token: 'next-page', totalRows: 4, load }
+    });
+
+    await vi.waitFor(() => expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('open100%'));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]')).click();
+    await vi.waitFor(() => expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('open50%'));
+    expect(rendered.querySelector('.table-summary-categories')?.textContent).toContain('closed50%');
+    expect(rendered.querySelectorAll('thead .table-summary-row')).toHaveLength(1);
+  });
+
   it('keeps the active sort order when a continuation appends rows', async () => {
     const row = (/** @type {string} */ repo) => /** @type {HTMLTableRowElement} */ (h('tr', null, h('td', null, repo)));
     const load = vi.fn(async () => ({
@@ -491,6 +521,31 @@ describe('renderTableRegion', () => {
     await vi.waitFor(() => expect(order()).toHaveLength(6));
 
     expect(order()).toEqual(['repo-1', 'repo-1', 'repo-2', 'repo-3', 'repo-4', 'repo-5']);
+  });
+
+  it('says a column sort covers loaded rows only while a continuation remains', async () => {
+    const row = (/** @type {string} */ repo) => /** @type {HTMLTableRowElement} */ (h('tr', null, h('td', null, repo)));
+    const load = vi.fn(async () => ({ rows: [row('repo-1')], continuationToken: undefined }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Repository'],
+      bodyRows: [row('repo-3'), row('repo-2')],
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 20,
+      continuation: { token: 'next-page', totalRows: 3, load }
+    });
+    const result = () => rendered.querySelector('.table-filter-result')?.textContent;
+
+    await vi.waitFor(() => expect(result()).toBe('Showing 2 of 3 results'));
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-sort]')).click();
+    await vi.waitFor(() => expect(result())
+      .toBe('Showing 2 of 3 results; sorted within loaded rows, load more to order the rest'));
+
+    /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]')).click();
+    await vi.waitFor(() => expect(result()).toBe('Showing 3 of 3 results'));
   });
 
   it('labels a filtered count as loaded rows only while a continuation remains', async () => {

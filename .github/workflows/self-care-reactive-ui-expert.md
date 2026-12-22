@@ -5,6 +5,30 @@ intent: Keep dashboard UI maintenance safe and efficient by replacing JavaScript
 on:
   bots: ["github-actions[bot]", "cao-githubnext-gh-aw-cao-write[bot]"]
   workflow_dispatch:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      safe_output_repo:
+        required: true
+        type: string
+      max_repos:
+        type: number
+      rollout_percent:
+        type: number
+      safe_output_mode:
+        required: true
+        type: string
+      correlation_id:
+        type: string
+      central_repo:
+        type: string
+      control_plane_run_url:
+        type: string
+      batch_label:
+        type: string
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-reactive-ui-expert" in:body'
   permissions:
     contents: read
@@ -16,13 +40,15 @@ checkout:
   current: true
 
 env:
-  SAFE_OUTPUT_REPO: ${{ github.repository }}
-  TARGET_REPO: ${{ github.repository }}
+  GH_AW_SAFE_OUTPUT_MODE: ${{ inputs.safe_output_mode || 'review' }}
+  REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
+  SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
+  TARGET_REPO: ${{ inputs.target_repo || '' }}
 
 jobs:
   pre-activation:
     outputs:
-      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}
+      cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' }}
       cao_reason: ${{ steps.cao_precompute.outputs.reason || steps.cao_admission.outputs.reason }}
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
@@ -34,10 +60,11 @@ imports:
       role: worker
       worker: reactive-ui-expert
       self_campaign: true
-      read_repository: ${{ github.repository }}
+      read_repository: ${{ inputs.target_repo }}
       read_actions: read
       read_contents: read
       read_pull_requests: read
+  - shared/work-queue.md
 
 permissions:
   contents: read
@@ -51,10 +78,11 @@ max-ai-credits: 500
 max-daily-ai-credits: -1
 timeout-minutes: 45
 concurrency:
-  group: "${{ github.workflow }}"
+  group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 tracker-id: self-care-reactive-ui-expert
+run-name: "SelfCare reactive UI expert · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 runtimes:
   node:
     version: "24"
@@ -66,10 +94,6 @@ network:
     - chrome
     - playwright
 tools:
-  work-queue:
-    require-assignment: true
-    worker: true
-    allow-submit: false
   github:
     mode: gh-proxy
     min-integrity: approved
@@ -81,7 +105,7 @@ skills:
   - .github/skills/migrate-dashboard-view
 safe-outputs:
   create-pull-request:
-    target-repo: ${{ github.repository }}
+    target-repo: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     title-prefix: "[self-care:reactive-ui] "
     labels: [self-care, self-care:reactive-ui-expert]
     draft: true
@@ -96,20 +120,23 @@ safe-outputs:
       - "aw.yml"
       - "dashboard/site/dashboard.json"
       - "dashboard/site/dashboard-fragments/*.json"
-      - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:
   - name: Install repository dependencies
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --ignore-scripts
   - name: Install dashboard dependencies
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
   - name: Cache Chromium
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
       key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
   - name: Install Chromium
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
 ---
 
@@ -157,7 +184,7 @@ After editing:
 8. Run `npm run docs:build`.
 9. Run `npm run compile` when a campaign manifest changes.
 
-Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when one candidate meets its evidence threshold and all applicable validation passes. Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. Begin the body with a concise summary of the reactive boundary and preserved behavior and list the source evidence and validation.
+Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when one candidate meets its evidence threshold and all applicable validation passes. Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. Begin the body with a concise summary of the reactive boundary and preserved behavior, list the source evidence and validation, and include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
 
 Call `noop` exactly once when no actionable non-duplicate candidate exists, evidence is insufficient, the required change exceeds the allowed boundary, or validation fails. Do not create more than one pull request, merge it, modify an existing contributor pull request, or finish with only a textual response.
 

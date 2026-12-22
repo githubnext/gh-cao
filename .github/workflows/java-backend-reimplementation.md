@@ -55,7 +55,7 @@ safe-outputs:
     report-as-issue: false
 pre-agent-steps:
   - name: Set up Java 21
-    uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+    uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6.3.0
     with:
       distribution: temurin
       java-version: "21"

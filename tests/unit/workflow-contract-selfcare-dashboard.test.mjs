@@ -9,14 +9,6 @@ import { root, stepBlock, workflow } from "./workflow-contract.helpers.mjs";
 
 // SelfCare workers that audit and improve the dashboard.
 
-const liveAuthorization = "cao_authorized: ${{ steps.cao_admission.outputs.authorized == 'true' && steps.cao_precompute.outputs.authorized == 'true' && steps.cao_precompute.outputs.safe_output_mode == 'live' }}";
-
-// Queue workers are live-only through policy-resolved admission, never through dispatch inputs.
-function assertQueueWorkerLiveOnly(source) {
-  assert.doesNotMatch(source, /inputs\.[a-z_]/);
-  assert.ok(source.includes(liveAuthorization), "cao_authorized must require the policy-resolved live mode");
-}
-
 test("SelfCare agent discoverability audits bounded access-path routing", () => {
   const source = workflow("self-care-agent-discoverability.md");
 
@@ -74,6 +66,7 @@ test("SelfCare dashboard data schema worker compares canonical contracts without
 test("SelfCare Primer brand checker audits the dashboard against retrieved guidance", () => {
   const source = workflow("self-care-primer-brand-checker.md");
   const compiled = workflow("self-care-primer-brand-checker.lock.yml");
+  const liveGuard = "if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ Primer"$/m);
   assert.match(source, /campaign: self-care/);
@@ -92,7 +85,7 @@ test("SelfCare Primer brand checker audits the dashboard against retrieved guida
   assert.match(source, /Always finish by calling exactly one safe-output tool/);
   assert.match(source, /no improvement is needed for any other reason, call `noop` once with a concise plain-text reason/);
   assert.match(source, /Never finish with only a textual response/);
-  assertQueueWorkerLiveOnly(source);
+  assert.equal(source.split(liveGuard).length - 1, 3);
   assert.match(compiled, /\\"noop\\":\{\\"max\\":2,\\"report-as-issue\\":\\"false\\"\}/);
 });
 
@@ -182,7 +175,7 @@ test("SelfCare server Go logging worker adds real tests without mocks", () => {
   assert.match(source, /go -C server test \.\/\.\.\./);
   assert.match(source, /draft: true/);
   assert.match(compiled, /self-care-server-go-logging/);
-  assert.match(compiled, /actions\/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e/);
+  assert.match(compiled, /actions\/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5/);
 });
 
 test("SelfCare dashboard reviewer checks deployments through stakeholder personas", () => {
@@ -216,8 +209,8 @@ test("SelfCare dashboard reviewer checks deployments through stakeholder persona
   assert.match(source, /close-older-key: self-care-dashboard-review/);
   assert.match(source, /labels: \[self-care, self-care:dashboard-review\]/);
   const dashboardArtifact = stepBlock(source, "Build and grade the checked-out dashboard contract");
-  assert.doesNotMatch(dashboardArtifact, /^\s+if:/m);
-  assertQueueWorkerLiveOnly(source);
+  const targetGuard = /^\s+if: \$\{\{ inputs\.target_repo == 'githubnext\/gh-cao' \}\}$/m;
+  assert.match(dashboardArtifact, targetGuard);
   assert.doesNotMatch(source, /central-agentic-ops-dashboard|actions\/artifacts|gh run download/);
   assert.match(source, /view-grader\.mjs/);
   assert.match(source, /dashboard-contract/);
@@ -245,21 +238,25 @@ test("SelfCare dashboard reviewer checks deployments through stakeholder persona
 
 test("SelfCare dashboard performance worker selects one highest-ROI small win", () => {
   const source = workflow("self-care-dashboard-performance.md");
+  const liveGuard = "if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}";
   assert.match(source, /^name: "SelfCare \/ Dashboard Performance"$/m);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: dashboard-performance/);
   assert.match(source, /^engine:\n +id: pi$/m);
   assert.match(source, /^model: router$/m);
   assert.match(source, /safe_output_mode` is `live`/);
-  assert.doesNotMatch(source, /Emit noop for unsupported dashboard performance dispatch/);
+  const noopGate = stepBlock(source, "Emit noop for unsupported dashboard performance dispatch");
+  assert.match(
+    noopGate,
+    /if: \$\{\{ inputs\.target_repo != 'githubnext\/gh-cao' \|\| \(inputs\.safe_output_mode \|\| 'review'\) != 'live' \}\}[\s\S]*\{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext\/gh-cao\."\}[\s\S]*>> "\$GH_AW_SAFE_OUTPUTS"/,
+  );
   for (const name of [
     "Install dashboard dependencies",
     "Cache Chromium",
     "Install Chromium",
     "Collect baseline performance evidence",
   ]) {
-    assert.ok(stepBlock(source, name), `${name} must remain a pre-agent step`);
+    assert.ok(stepBlock(source, name).includes(liveGuard), `${name} must remain live-only`);
   }
-  assertQueueWorkerLiveOnly(source);
   assert.match(source, /skip-if-match: 'is:pr is:open "gh-aw-workflow-id: self-care-dashboard-performance" in:body'/);
   assert.match(source, /cache-memory:\n\s+retention-days: 30\n\s+allowed-extensions: \["\.json"\]/);
   assert.match(source, /dashboard-performance-rotation\.json/);
@@ -384,22 +381,36 @@ ${collector.run}
   }
 });
 
+function assertDashboardE2EEnvironment(source) {
+  const steps = parse(source.split("---\n")[1])["pre-agent-steps"];
+  const cache = steps.find(step => step.with?.path === "~/.cache/ms-playwright");
+  assert.match(cache.uses, /^actions\/cache@/);
+  assert.match(cache.with.key, /-chromium-webkit$/);
+  const install = steps.findIndex(step => step.run === "npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit");
+  const e2e = steps.findIndex(step => /^bash scripts\/self-care-dashboard-e2e\.sh$/m.test(step.run));
+  assert.ok(install >= 0 && install < e2e, "Install Chromium and WebKit before the full dashboard E2E suite");
+  const setup = steps.slice(0, e2e).map(step => step.run).join("\n");
+  assert.match(setup, /go -C server build -o "\$PWD\/\.tmp\/cao-dashboard" \.\/cmd\/cao-dashboard/);
+  assert.match(setup, /postgresql postgresql-client/);
+  assert.match(source.split("---\n")[2], /bash (?:\.\.\/\.\.\/)?scripts\/self-care-dashboard-e2e\.sh/);
+}
+
 test("SelfCare code improvement preserves its focused dashboard component mission", () => {
   const source = workflow("self-care-code-improvement.md");
+  const liveGuard = "if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ Code Quality"$/m);
   assert.match(source, /campaign: self-care/);
   assert.match(source, /worker: code-improvement/);
   assert.match(source, /safe_output_mode` is `live`/);
-  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\.js"\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
-  assert.match(source, /uses: actions\/cache@/);
-  assert.match(source, /path: ~\/\.cache\/ms-playwright/);
-  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium/);
-  assertQueueWorkerLiveOnly(source);
+  assert.match(source, /allowed-files:\n\s+- "dashboard\/site\/src\/\*\*\/\*\.js"\n\s+- "dashboard\/site\/test\/\*\*\/\*\.js"/);
+  assertDashboardE2EEnvironment(source);
+  assert.equal(source.split(liveGuard).length - 1, 7);
 });
 
 test("SelfCare view reuse worker generalizes one Dashboard Language view", () => {
   const source = workflow("self-care-dashboard-language-refactor.md");
+  const liveGuard = "if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}";
 
   assert.match(source, /^name: "SelfCare \/ View Reuse"$/m);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: dashboard-language-refactor/);
@@ -411,10 +422,8 @@ test("SelfCare view reuse worker generalizes one Dashboard Language view", () =>
   assert.match(source, /at least one additional existing or test-fixture composition/);
   assert.match(source, /Update the runtime manifest only when a new runtime file must be bundled/);
   assert.match(source, /npm --prefix dashboard\/site run validate:corpus/);
-  assert.match(source, /uses: actions\/cache@/);
-  assert.match(source, /path: ~\/\.cache\/ms-playwright/);
-  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium webkit/);
+  assertDashboardE2EEnvironment(source);
   assert.match(source, /labels: \[self-care, self-care:dashboard-language-refactor\]/);
   assert.match(source, /title-prefix: "\[self-care:dashboard-language-refactor\] "/);
-  assertQueueWorkerLiveOnly(source);
+  assert.equal(source.split(liveGuard).length - 1, 7);
 });

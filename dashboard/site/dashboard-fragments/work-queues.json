@@ -1,0 +1,38 @@
+{
+  "queries": [
+    {
+      "name": "work-queue-repositories",
+      "subject": "Repository inventory eligible for work queue inspection.",
+      "objective": "List repositories with their observed work queue declaration status without loading queue ledgers.",
+      "acceptance": "Return full repository coordinates and declaration observations in order; missing evidence stays unknown and an inventory match never authorizes access.",
+      "from": "repositories",
+      "select": [{ "field": "repository-coordinate" }, { "field": "work-queue-declaration" }],
+      "order-by": [{ "field": "repository-coordinate", "direction": "asc" }]
+    }
+  ],
+  "pages": [
+    {
+      "id": "work-queue-explorer",
+      "kind": "custom",
+      "intent": "Inspect explicitly declared gh-aw work queues and retained ledgers for repositories in the inventory.",
+      "subject": "Declared gh-aw work queues and retained records for the selected repository.",
+      "objective": "Inspect queue settings and recorded activity without replaying or running the queue.",
+      "acceptance": "Preserve repository and ledger commit provenance; distinguish missing declarations, unpublished branches, and unavailable evidence.",
+      "title": "Work queue explorer",
+      "icon": "list-unordered",
+      "class-name": "memory-page",
+      "description": "Browse declared queue settings and retained ledger records without replaying or running the queue.",
+      "views": [
+        {
+          "id": "work-queue-browser",
+          "title": "Work queue explorer",
+          "description": "Uses the repository inventory to select a repository and the shared file viewer to inspect on-demand work queue evidence without reconstructing queue state.",
+          "data": { "sources": ["work-queue-repositories"] },
+          "mark": "element",
+          "element": "work-queue-browser",
+          "layout": "full-view"
+        }
+      ]
+    }
+  ]
+}

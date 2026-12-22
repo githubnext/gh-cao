@@ -44,8 +44,8 @@ func TestSyntheticHistoryUsageArchive(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(archive.File) != 2 || archive.File[0].Name != "aw_info.json" || archive.File[1].Name != "aw_session.jsonl" {
-			t.Fatal("usage ZIP must contain only exact-attempt identity and the UAS")
+		if len(archive.File) != 3 || archive.File[0].Name != "aw_info.json" || archive.File[1].Name != "aw_session.jsonl" || archive.File[2].Name != "github_rate_limits.jsonl" {
+			t.Fatal("usage ZIP must contain only exact-attempt identity, the UAS and GitHub API accounting")
 		}
 	}
 	response := httptest.NewRecorder()
@@ -269,8 +269,15 @@ func TestSyntheticHistoryServesCompilerVersionEvidence(t *testing.T) {
 		Prerelease bool   `json:"prerelease"`
 	}
 	get("/repos/github/gh-aw/releases?per_page=100&page=1", &releases)
-	if len(releases) != 1 || releases[0].Tag != HistoryLatestCompiler || releases[0].Draft || releases[0].Prerelease {
-		t.Fatalf("gh-aw releases = %+v", releases)
+	stable := ""
+	for _, release := range releases {
+		if !release.Draft && !release.Prerelease {
+			stable = release.Tag
+			break
+		}
+	}
+	if len(releases) != 100 || stable != HistoryLatestCompiler {
+		t.Fatalf("gh-aw releases = %d entries, newest stable %q", len(releases), stable)
 	}
 	want := []string{HistoryLatestCompiler, historyStaleCompiler, HistoryLatestCompiler}
 	shas := map[string]bool{}

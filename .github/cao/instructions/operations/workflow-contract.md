@@ -19,15 +19,16 @@ Use this checklist after the campaign outcome and worker split are stable.
 - Configure `repo-memory.branch-name: memory/<campaign-slug>` and store only
   bounded advisory dispatch state.
 - List every worker in `safe-outputs.dispatch-workflow.workflows`, bound the
-  maximum, and deduplicate `(worker, target_repo, mode)` tuples.
+  maximum, and deduplicate `(worker, target_repo, mode)` tuples. SelfCare, a
+  self campaign on the repository work queue, lists them instead as the
+  `worker` choices of its `safe-outputs.jobs.enqueue-worker` job; precompute
+  reads either list.
 - Select and rank only. Do not perform target work.
 - Finish with the standard Orchestrator Report inherited from shared control;
   do not copy or rename that contract.
-- Every direct-dispatch orchestrator imports
-  `shared/control-dispatch-telemetry.md` first and inherits the dedicated
-  `central-agentic-ops.dispatcher.run` OTEL span from it; configure OTLP
-  exporters only and do not emit a duplicate span. Work-queue producers do not
-  import it; gh-aw emits their queue telemetry.
+- Every orchestrator inherits the dedicated
+  `central-agentic-ops.dispatcher.run` OTEL span from `shared/control.md`;
+  configure OTLP exporters only and do not emit a duplicate span.
 
 ## Worker
 

@@ -183,9 +183,9 @@ or unparseable versions before repository creation or file writes. Installation
 MUST NOT invoke npm. Existing dashboard build dependency installation is
 unchanged apart from omitting development dependencies.
 
-CAO requires gh-aw v1.5.0 or newer. When the catalog manifest declares a higher
+CAO requires gh-aw v1.5.4 or newer. When the catalog manifest declares a higher
 `min-version`, that version applies instead; a lower manifest or policy
-`gh-aw-version` MUST be raised to v1.5.0. Workflow frontmatter parsing and
+`gh-aw-version` MUST be raised to v1.5.4. Workflow frontmatter parsing and
 `gh cao setup` MUST reject an older or unparseable installed gh-aw rather than
 use it.
 
@@ -199,18 +199,17 @@ The installer MUST add the repository-root `aw.yml` package. That manifest MUST
 explicitly compose only the Activity, dashboard, and validation workflows, the
 five shared control-plane resources, two control-repository skills (the
 gh-aw-provided Agentic Workflows skill and the portable `central-agentic-ops`
-task router), one Agentic Workflows agent, and the gh-aw project settings. The
-Agentic Workflows skill MUST be installed by `gh aw init` at
-`.github/skills/agentic-workflows/`. The custom agent MUST delegate to the
-installed skill instead of maintaining a second routing table. If required
-upstream guidance cannot be loaded, the agent MUST fail explicitly rather
-than use stale remembered guidance. Version-sensitive workflow behavior MUST
+task router), and the gh-aw project settings. The Agentic Workflows skill MUST
+be installed by `gh aw init` at `.github/skills/agentic-workflows/`; it
+replaces the custom Agentic Workflows agent that gh-aw retired and that
+`gh aw init`, `upgrade` and `fix` delete. Version-sensitive workflow behavior MUST
 remain constrained by the control repository's policy-pinned `gh aw` CLI, and
 shipped CAO skills MUST delegate parsing, mutation, compilation, querying, and
 verification to existing deterministic `gh aw`, `cao`, and repository
-validation commands. It MUST declare only
-`.github/agents/agentic-workflows.md` in its nonempty `agents` list so agent
-auto-discovery cannot install repository-only agents. Because gh-aw v0.91.5
+validation commands. It MUST NOT declare `agents`. Because gh-aw then
+auto-discovers agents under `agents/` and `.github/agents/`, the control
+repository MUST NOT contain either directory; repository-only Copilot
+customizations live in `.github/skills/` instead. Because gh-aw v0.91.5
 auto-scans root `skills/` even when `skills` entries are explicit, that
 directory MUST contain only the portable CAO skill declared by the root
 manifest. Additional package manifests MUST live only in campaign or component

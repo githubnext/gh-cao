@@ -150,6 +150,32 @@ See `docs/authority-envelopes.md` for the contracts and authoring example.
 Orchestrators decide rollout and selection; workers are independent,
 single-target enforcement points.
 
+SelfCare replaces step 4 with the repository work queue, the `work-queue`
+branch of the control repository. Its agent requests workers only through the
+`enqueue_worker` safe-output tool. The trusted `enqueue_worker` job checks each
+request against the orchestrator's precompute artifact, skips workers that
+still have available or claimed Work or an open pull request carrying their
+`gh-aw-workflow-id` marker, submits one Work per remaining worker
+with the standard dispatch envelope of the orchestrator run as its payload,
+then dispatches the default pool and launches one worker run per Dispatch.
+The `work_queue_maintain` job of every activated SelfCare run releases
+Dispatches whose runs ended unfinished and launches pending Work. A
+queue-launched worker revalidates its envelope as usual; trusted jobs bind its
+run before the agent and record
+its outcome after it. Every queue write goes through `.github/actions/work-queue`,
+which runs gh-aw's JavaScript work-queue runtime from `github/gh-aw-actions/setup`.
+The action pins that setup action by commit SHA, at the release named by
+`gh-aw-version` in `.github/workflows/cao.json`, and a contract test keeps the
+SHA equal to that release's `.github/aw/actions-lock.json` entry. No agent job
+holds a queue credential.
+
+This is the control repository's one work queue, its `default` pool. A
+repository-local scheduled workflow joins it by importing
+`shared/work-queue.md` and `shared/work-queue-schedule.md`: its scheduled run
+submits one Work for itself instead of running the agent, and the queue
+launches it as a bot-dispatched run carrying only the queue assignment. The
+LikeC4 architecture maintainer runs this way.
+
 A standalone agentic workflow may instead import shared control with
 `role: standalone` and its exact `workflow` slug. It declares no campaign or
 worker and needs no campaign record. `control-plane.workflows.<workflow>` owns
@@ -1931,15 +1957,14 @@ pre-existing plugin resources outside its owned runtime destinations. The
 installer adds the repository-root `aw.yml` package. That manifest explicitly
 composes only the Activity, dashboard, and validation workflows, seven shared
 control-plane resources, two control-repository skills (the gh-aw-provided
-Agentic Workflows skill and the `central-agentic-ops` task router), one Agentic
-Workflows agent, and the gh-aw project settings. The Agentic Workflows skill
-is installed by `gh aw init` at its default location and routes to upstream
-guidance. Version-sensitive behavior remains constrained by the control
-repository's policy-pinned `gh aw` CLI. The custom agent delegates to that
-installed skill instead of maintaining a second router. The
-nonempty `agents`
-declaration prevents agent auto-discovery from installing repository-only
-agents. gh-aw v0.91.5 still auto-scans the root `skills/` directory after
+Agentic Workflows skill and the `central-agentic-ops` task router), and the
+gh-aw project settings. The Agentic Workflows skill is installed by
+`gh aw init` at its default location and routes to upstream guidance; it
+replaces the custom agent gh-aw retired. Version-sensitive behavior remains
+constrained by the control repository's policy-pinned `gh aw` CLI. The manifest
+declares no `agents`, so gh-aw auto-scans `agents/` and `.github/agents/`; the
+repository keeps neither directory, and its repository-only customizations are
+skills. gh-aw v0.91.5 still auto-scans the root `skills/` directory after
 resolving explicit skill declarations, so that directory contains only the
 portable CAO skill intended for control repositories and a contract test locks
 its exact inventory.
