@@ -103,7 +103,7 @@ safe-outputs:
 steps:
   - name: Validate the standalone report target
     id: repo_status_target
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     env:
       REQUESTED_MODE: ${{ inputs.safe_output_mode || 'review' }}
       OUTPUT_REPOSITORY: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
@@ -135,7 +135,7 @@ steps:
         fs.writeFileSync(`${directory}/target.json`, JSON.stringify({ target: target || null }));
         core.setOutput('eligible', Boolean(target));
   - name: Fix the daily reporting window
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     with:
       github-token: ${{ github.token }}
       script: |
@@ -158,7 +158,7 @@ steps:
         }));
   - name: Read existing owned reports
     if: ${{ steps.repo_status_target.outputs.eligible == 'true' }}
-    uses: actions/github-script@v9
+    uses: actions/github-script@v9.0.0
     env:
       OUTPUT_REPOSITORY: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
     with:

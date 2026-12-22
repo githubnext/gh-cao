@@ -19,7 +19,7 @@ checkout:
   pull-request: false
   fetch-depth: 0
 skills:
-  - ghostdogpr/wiremap/skills/wiremap@087cb4f3b2bddff1919fd791cf61c7ae5e986061
+  - ghostdogpr/wiremap/skills/wiremap@46745565a8e46c1904ab92c680e4941d04863bb8
 max-ai-credits: 100
 timeout-minutes: 20
 concurrency:

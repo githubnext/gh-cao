@@ -79,7 +79,7 @@ pre-agent-steps:
   - name: Mint exact admitted system read credential
     if: steps.modernization_system_scope.outputs.mode == 'app'
     id: modernization_system_app
-    uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+    uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
     with:
       client-id: ${{ vars.GH_AW_GITHUB_READ_APP_ID }}
       private-key: ${{ secrets.GH_AW_GITHUB_READ_APP_PRIVATE_KEY }}

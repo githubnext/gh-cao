@@ -62,7 +62,7 @@ jobs:
     steps:
       - name: Authorize request and compute version
         id: version
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         env:
           RELEASE_BUMP: ${{ inputs.bump }}
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
@@ -246,7 +246,7 @@ jobs:
     steps:
       - name: Generate draft release notes
         id: release
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         env:
           RELEASE_TAG: ${{ needs.resolve-version.outputs.release_tag }}
         with:
@@ -298,7 +298,7 @@ jobs:
             '{id: $id, tag: $tag, sha: $sha}' \
             > "$RUNNER_TEMP/release-context/release.json"
       - name: Upload prepared release context
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: release-context-${{ github.run_id }}
           path: ${{ runner.temp }}/release-context/
@@ -326,7 +326,7 @@ jobs:
           [[ "${REVISION}" =~ ^[0-9a-f]{40}$ ]]
           [[ "$(git rev-parse HEAD)" == "${REVISION}" ]]
       - name: Setup Go
-        uses: actions/setup-go@v5.0.2
+        uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
           cache: false
@@ -347,7 +347,7 @@ jobs:
       - name: Check extension
         run: make lint test
       - name: Setup Node for release asset compilation
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "24"
       - name: Install release dashboard build dependencies
@@ -363,7 +363,7 @@ jobs:
           set -euo pipefail
           test "$("$RUNNER_TEMP/release-binaries/gh-cao-linux-amd64" --version)" = "gh cao version ${RELEASE_TAG}"
       - name: Upload extension release binaries
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: release-binaries-${{ github.run_id }}
           path: ${{ runner.temp }}/release-binaries/
@@ -384,7 +384,7 @@ jobs:
       azure_archive: ${{ steps.attach.outputs.azure_archive }}
     steps:
       - name: Download extension release binaries
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8.0.2
         with:
           name: release-binaries-${{ github.run_id }}
           path: ${{ runner.temp }}/release-binaries
@@ -554,7 +554,7 @@ jobs:
     steps:
       - name: Publish verified draft as prerelease
         id: publish
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         env:
           RELEASE_ID: ${{ needs.prepare-release.outputs.release_id }}
           RELEASE_TAG: ${{ needs.prepare-release.outputs.release_tag }}
@@ -715,7 +715,7 @@ jobs:
 
 steps:
   - name: Download prepared release context
-    uses: actions/download-artifact@v8.0.1
+    uses: actions/download-artifact@v8.0.2
     with:
       name: release-context-${{ github.run_id }}
       path: /tmp/gh-aw/agent/release-data
