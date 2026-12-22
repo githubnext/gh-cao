@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "overview-repository-coverage-kpi-vs-repositories-page",
+  "area": "overview",
+  "task": "On Overview read the Repository coverage KPI (0/3 repositories reached), follow it to the Repositories page and check the repositories and run counts shown there",
+  "persona": "Platform lead checking what Repository coverage 0% means against the repositories actually monitored",
+  "expected": "Repositories page lists all 3 monitored repositories with run evidence; 0 reached is explained by no successful worker dispatch in bare-monitoring data",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "repository-coverage-kpi",
+    "path": "overview-kpi-to-repositories-page-table",
+    "data_condition": "bare-monitoring-no-worker-dispatch"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "overview-kpi-card-drilldown-links",
+  "status": "active",
+  "created_run_id": "51015550703",
+  "runs": [
+    {
+      "run_id": "51015550703",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-09-20-00",
+      "outcome": "expected-empty",
+      "note": "0/3 reached is correct (no workflow_dispatch worker runs); Repositories chart/table 28 runs each, total 84; no error spans."
+    }
+  ]
+}
