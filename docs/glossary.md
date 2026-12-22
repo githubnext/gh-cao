@@ -338,10 +338,6 @@ The recorded source of a model-routing decision, kept as written on Audit record
 
 A campaign that runs only against its own control repository. Its orchestrator and workers set `self_campaign: true` on their `shared/control.md` import, which requires the target and any safe-output repository to be the control repository and uses the job-scoped `GITHUB_TOKEN` instead of a configured app or PAT. It does not enable a campaign, grant `live` mode, or bypass policy. See [Self campaigns](authentication.md#self-campaigns).
 
-## SelfCare work queue
-
-The `work-queue` branch of the control repository through which SelfCare runs its workers. The orchestrator agent requests a worker with the `enqueue_worker` safe-output tool; the trusted `enqueue_worker` job defers a worker that still has available or claimed Work, or an open pull request whose body carries that worker's `gh-aw-workflow-id` marker, and otherwise submits, dispatches, launches, binds and finishes Work with gh-aw's JavaScript work-queue runtime from the gh-aw release pinned in `.github/workflows/cao.json`. The orchestrator's `work_queue_maintain` job recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
-
 ## Session archive
 
 An independently default-off, private analytics store of approved complete unified-session traces, kept as immutable Parquet files (local DuckDB queries) or Blob objects (hosted ADX queries). It adds analytics without changing PostgreSQL schemas, canonical queries, ingestion, retention, or operational state, and cannot authorize collection or widen policy. See the [session archive specification](https://github.com/githubnext/gh-cao/blob/main/specs/session-archive.md).
@@ -389,6 +385,10 @@ A configured GitHub-compatible signer that a hosted or local dashboard receiver 
 ## WebMCP
 
 The generated, read-only browser tool interface that exposes each agent-facing dashboard page as one `cao_<page id>` tool, so a browser-based AI agent can discover and run dashboard pages the way an operator does. WebMCP tools are generated adapters over the same page definitions and query execution path as human rendering, so there is no second tool catalog to maintain; it is experimental and available only in browsers that implement the underlying API. See [WebMCP](dashboard-webmcp.md).
+
+## Work queue
+
+The `default` pool of the control repository's `work-queue` branch, its one work queue. SelfCare requests workers with the `enqueue_worker` safe-output tool; the trusted `enqueue_worker` job defers a worker that still has available or claimed Work, or an open pull request whose body carries that worker's `gh-aw-workflow-id` marker, and submits Work for the rest. A repository-local scheduled workflow that imports `shared/work-queue.md` and `shared/work-queue-schedule.md`, such as the LikeC4 architecture maintainer, submits its own Work from its scheduled run instead of running its agent. Trusted jobs dispatch, launch, bind and finish Work with gh-aw's JavaScript work-queue runtime from the gh-aw release pinned in `.github/workflows/cao.json`, through `.github/actions/work-queue`. SelfCare's `work_queue_maintain` job recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
 
 ## Workflow Value collection
 

@@ -39,6 +39,7 @@ SelfCare requests its workers through the repository work queue on the `work-que
 - The queue is driven by gh-aw's JavaScript work-queue runtime from the `github/gh-aw-actions/setup` release pinned in `.github/workflows/cao.json`.
 - Queue-launched workers bind and finish in trusted jobs. The orchestrator's `work_queue_maintain` job releases Dispatches whose runs ended unfinished and launches pending Work on every activated run.
 - `work_queue_maintain` runs after `enqueue_worker`, and both launch only Dispatches that are still `reserved`. The two jobs publish the same `dispatch-next` request as the run's dispatcher, so the queue returns the Dispatches the first job minted to the second.
+- This queue is the control repository's one default queue: the `default` pool of the `work-queue` branch. Scheduled repository-local workflows join it by importing `shared/work-queue.md` and `shared/work-queue-schedule.md`. Their scheduled run submits one Work for the workflow instead of running the agent, and the queue launches the workflow with only the queue assignment. The LikeC4 architecture maintainer is the first.
 
 Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `cancel-in-progress` supersession.
 
@@ -66,4 +67,6 @@ Other control-plane campaigns keep direct `dispatch-workflow` dispatch and `canc
 - The trusted `enqueue-worker` and `work_queue_maintain` jobs hold `contents: write` and `actions: write`. The direct dispatch path needed only the safe-output dispatch, so this widens write authority in trusted jobs. The PR does not justify that widening beyond the stated queue operations. Pull request 22808 adds `pull-requests: read` to `enqueue-worker` only, to list open pull requests for the deferral; the token is sent only to the API host of the run's GitHub server.
 - The queue path is not exercised live. The PR body lists `workflow_dispatch` with `return_run_details` from `github.token`, writes to the `work-queue` branch and bind's provenance check against `GITHUB_SHA` as unverified.
 - Each Work has one attempt. A failed run cancels its Work, and recovery depends on a later orchestrator run submitting the worker again.
+- Every queue job sets up the gh-aw runtime through the local action `.github/actions/work-queue`, which now holds the runtime pin for queue jobs. The API host check is gh-aw's `work_queue_host.cjs`, not a copy in the driver.
+- A scheduled queue workflow's work runs in a second, bot-dispatched run, and a failed launch of any workflow in the shared pool fails whichever queue job launched it.
 - SelfCare's behavior now depends on the gh-aw JavaScript work-queue runtime release pinned in `cao.json`. The driver calls runtime modules that gh-aw does not document as a public API, so a gh-aw upgrade can break it, as v1.5.4 did by removing the CLI. The contract tests stub those modules and cannot detect such a change.
