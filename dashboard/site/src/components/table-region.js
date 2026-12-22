@@ -490,7 +490,11 @@ function enableTableFilter(region, options, rows) {
      // Search and facet filters only see rows already loaded; while a continuation
      // remains, a filtered count must not claim to cover the complete result set.
      const filteredLoadedOnly = !unfiltered && Boolean(continuationToken);
-     resultText.set(formatResultCount(shown, total, options.resultNoun, options.resultNounPlural, filteredLoadedOnly));
+     // Column sorting orders only the rows already loaded; while a continuation
+     // remains, the readout must say so rather than imply a global ordering.
+     const sortedLoadedOnly = Boolean(continuationToken)
+       && region.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]') !== null;
+     resultText.set(formatResultCount(shown, total, options.resultNoun, options.resultNounPlural, filteredLoadedOnly, sortedLoadedOnly));
      moreHidden.set(!continuationToken && shown >= processed.length);
    });
   };
@@ -625,10 +629,12 @@ function applyProcessed(result, apply) {
  * @param {string} [noun]
  * @param {string} [pluralNoun]
  * @param {boolean} [loadedOnly] The matches cover only rows loaded so far; more remain unloaded.
+ * @param {boolean} [sortedLoadedOnly] The active column sort orders only the loaded rows.
  */
-function formatResultCount(shown, matched, noun = 'result', pluralNoun = `${noun}s`, loadedOnly = false) {
-  if (loadedOnly) return `Showing ${formatCount(shown)} of ${formatCount(matched)} loaded ${matched === 1 ? noun : pluralNoun}, more not yet loaded`;
-  return `Showing ${formatCount(shown)} of ${formatCount(matched)} ${matched === 1 ? noun : pluralNoun}`;
+function formatResultCount(shown, matched, noun = 'result', pluralNoun = `${noun}s`, loadedOnly = false, sortedLoadedOnly = false) {
+  const sortNote = sortedLoadedOnly ? '; sorted within loaded rows, load more to order the rest' : '';
+  if (loadedOnly) return `Showing ${formatCount(shown)} of ${formatCount(matched)} loaded ${matched === 1 ? noun : pluralNoun}, more not yet loaded${sortNote}`;
+  return `Showing ${formatCount(shown)} of ${formatCount(matched)} ${matched === 1 ? noun : pluralNoun}${sortNote}`;
 }
 
 /**
