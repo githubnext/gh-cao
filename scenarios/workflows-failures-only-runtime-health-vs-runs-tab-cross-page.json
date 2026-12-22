@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-failures-only-runtime-health-vs-runs-tab-cross-page",
+  "area": "workflows",
+  "task": "Open a workflow from the Workflows page and compare its runtime header counts, Run health panel and Runs tab with the failed runs in the canonical runs source",
+  "persona": "Platform SRE checking the worst workflow's failures",
+  "expected": "Failed count agrees across header, Run health and Runs tab; each conclusion bucket is labelled truthfully",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-failure-count-cross-page",
+    "path": "workflows-chart-link-to-runtime-to-runs-tab",
+    "data_condition": "failures-only"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-table-keyboard-sort-open-back",
+  "status": "active",
+  "created_run_id": "51101608189",
+  "runs": [
+    {
+      "run_id": "51101608189",
+      "source_sha": "8ac0b654870ccddbda20e02a04d5fa88ad4c14d9",
+      "evaluated_at": "2026-12-22-16-10-00",
+      "outcome": "blocked",
+      "note": "5/28 failures agree on header, Run health and Runs tab; 5 blank-conclusion runs folded into Skipped/neutral bucket (12 vs header 7 skipped); fragment outside allowed-files, blank conclusion is calibrated simulator category; no error spans."
+    }
+  ]
+}

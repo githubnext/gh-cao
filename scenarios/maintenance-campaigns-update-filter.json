@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "maintenance-gh-aw-upgrade-status-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "47971150169",
   "runs": [
     {
