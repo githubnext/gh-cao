@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-21-01-20-00",
       "outcome": "blocked",
       "note": "Replay: 24h header persists across ten pages; Runs table 12 = $runs 12 in 24h; Runs chart heading stays static 'Runs in the last week' (dashboard-fragments/inventory.json, outside allowed-files); extension/update 404 console noise by design; only probe-induced 400 spans."
+    },
+    {
+      "run_id": "50966985545",
+      "source_sha": "f6392b6d16f10df7124f73ac573f8b5dbe86e8e1",
+      "evaluated_at": "2026-12-22-04-15-00",
+      "outcome": "blocked",
+      "note": "Replay: 24h header persists across ten pages; Runs table 12 = $runs 12; Runs heading still static 'last week' and Models 'Seven-day sample' (fragments, outside allowed-files); no error spans."
     }
   ]
 }
