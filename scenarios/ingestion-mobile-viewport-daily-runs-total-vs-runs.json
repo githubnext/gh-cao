@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "ingestion-daily-runs-total-matches-repositories-runs",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49663310495",
   "runs": [
     {

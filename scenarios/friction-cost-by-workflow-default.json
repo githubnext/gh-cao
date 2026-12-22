@@ -20,13 +20,6 @@
   "created_run_id": "47766384361",
   "runs": [
     {
-      "run_id": "48452401077",
-      "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
-      "evaluated_at": "2026-12-10-02-25-00",
-      "outcome": "blocked",
-      "note": "Replay: $friction unavailable (documented legacy-friction-unavailable); no journey error spans; outside boundary."
-    },
-    {
       "run_id": "48525534142",
       "source_sha": "85cbc59049564b316b9c9d3e75a69dd81040faa7",
       "evaluated_at": "2026-12-10-10-58-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-21-08-15-00",
       "outcome": "blocked",
       "note": "Replay: $friction unavailable (documented legacy-friction-unavailable, 0 rows); no error spans/logs; outside boundary."
+    },
+    {
+      "run_id": "50975949212",
+      "source_sha": "f6392b6d16f10df7124f73ac573f8b5dbe86e8e1",
+      "evaluated_at": "2026-12-22-05-10-00",
+      "outcome": "blocked",
+      "note": "Replay: friction-by-workflow unavailable ($friction 0 rows, documented legacy-friction-unavailable); no error spans; outside boundary."
     }
   ]
 }

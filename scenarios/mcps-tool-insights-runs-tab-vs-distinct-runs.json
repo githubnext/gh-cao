@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-tool-insights-runs-tab-vs-distinct-runs",
+  "area": "mcps-skills",
+  "task": "Open MCPs, open github/list_issues, read Insights Calls by status, then open the Runs tab and compare its row count with the distinct runs that called the tool",
+  "persona": "Platform engineer investigating which MCP tool needs workflow-level reliability investigation",
+  "expected": "Insights status counts equal call volume; Related runs lists each run once or states that it lists calls",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "mcp-tool-insights-related-runs",
+    "path": "mcps-table-to-tool-insights-to-runs-tab",
+    "data_condition": "default-simulator-all-calls-success"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-table-filter-sort-no-match",
+  "status": "active",
+  "created_run_id": "50975949212",
+  "runs": [
+    {
+      "run_id": "50975949212",
+      "source_sha": "f6392b6d16f10df7124f73ac573f8b5dbe86e8e1",
+      "evaluated_at": "2026-12-22-05-10-00",
+      "outcome": "blocked",
+      "note": "Calls 107 (52 distinct runs) match source; Runs tab lists 107 rows with repeated run ids (entities.json fragment outside allowed-files); simulator MCP calls always success; no error spans."
+    }
+  ]
+}
