@@ -63,7 +63,7 @@ jobs:
   # returns the Dispatches the first minted. Run in parallel, both jobs launched
   # those Dispatches; run in order, maintain skips the ones enqueue launched.
   work_queue_maintain:
-    name: Maintain SelfCare work queue
+    name: Maintain work queue
     needs: [activation, agent, enqueue_worker]
     if: ${{ !cancelled() && needs.activation.result == 'success' }}
     runs-on: ubuntu-latest
@@ -74,23 +74,24 @@ jobs:
       actions: write
       contents: write
     steps:
-      - name: Checkout SelfCare work queue driver
+      - name: Checkout CAO work queue
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           path: .cao-work-queue
           sparse-checkout: |
-            /.github/workflows/shared/self-care-work-queue.mjs
+            /.github/actions/work-queue/
+            /.github/workflows/shared/work-queue.mjs
           sparse-checkout-cone-mode: false
           fetch-depth: 1
           persist-credentials: false
           token: ${{ github.token }}
-      - name: Set up gh-aw work queue runtime
-        uses: github/gh-aw-actions/setup@v1.5.4
       - name: Maintain the queue and launch pending Work
+        uses: ./.cao-work-queue/.github/actions/work-queue
+        with:
+          command: maintain
         env:
           GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
-        run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs maintain
 
 if: needs.pre_activation.outputs.cao_authorized == 'true'
 
@@ -147,13 +148,14 @@ safe-outputs:
           type: choice
           options: [self-care-accessibility-checker, self-care-agent-discoverability, self-care-calesi-design-principles, self-care-cli-consistency, self-care-code-improvement, self-care-dashboard-data-schema, self-care-dashboard-debug-logging, self-care-dashboard-language-refactor, self-care-dashboard-performance, self-care-dashboard-review, self-care-data-acquisition-audit, self-care-database-architecture, self-care-docs-build-time-investigator, self-care-docs-maintainer, self-care-documentation-discoverability, self-care-glossary, self-care-pages-health, self-care-primer-brand-checker, self-care-reactive-ui-expert, self-care-server-go-logging, self-care-server-soc2, self-care-specs-maintainer]
       steps:
-        - name: Checkout SelfCare work queue driver
+        - name: Checkout CAO work queue
           uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
           with:
             ref: ${{ github.workflow_sha }}
             path: .cao-work-queue
             sparse-checkout: |
-              /.github/workflows/shared/self-care-work-queue.mjs
+              /.github/actions/work-queue/
+              /.github/workflows/shared/work-queue.mjs
             sparse-checkout-cone-mode: false
             fetch-depth: 1
             persist-credentials: false
@@ -163,13 +165,13 @@ safe-outputs:
           with:
             name: cao-control-precompute
             path: ${{ runner.temp }}/cao-work-queue-precompute
-        - name: Set up gh-aw work queue runtime
-          uses: github/gh-aw-actions/setup@v1.5.4
         - name: Submit and launch SelfCare workers
+          uses: ./.cao-work-queue/.github/actions/work-queue
+          with:
+            command: enqueue
           env:
             GH_AW_WORK_QUEUE_TOKEN: ${{ github.token }}
             CAO_PRECOMPUTE: ${{ runner.temp }}/cao-work-queue-precompute/control-precompute.json
-          run: node .cao-work-queue/.github/workflows/shared/self-care-work-queue.mjs enqueue
   threat-detection: false
 
 source: githubnext/gh-cao@a4b937e2ee4e540d3ccce1377f8943315670f33d

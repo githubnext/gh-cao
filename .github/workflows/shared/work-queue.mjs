@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
-// Trusted side of the SelfCare work queue. Deterministic jobs (never the agent
-// job) run this module to drive gh-aw's JavaScript work-queue runtime
-// (work_queue.cjs and its Git ledger store), which github/gh-aw-actions/setup
-// copies from the gh-aw release pinned in .github/workflows/cao.json. The
-// ledger is the `work-queue` branch of this repository.
+// Trusted side of the control repository's work queue: the `default` pool of
+// its `work-queue` branch. Deterministic jobs (never the agent job) run this
+// module through .github/actions/work-queue to drive gh-aw's JavaScript
+// work-queue runtime (work_queue.cjs and its Git ledger store), which
+// github/gh-aw-actions/setup copies from the gh-aw release pinned in
+// .github/workflows/cao.json.
 //
 //   enqueue   SelfCare safe-output job: submit one Work per requested worker
 //             that has no pending Work and no open pull request, then dispatch
@@ -61,22 +62,6 @@ export class WorkQueueError extends Error {
 
 function env(name) {
   return process.env[name] ?? "";
-}
-
-/**
- * The host of the run's GitHub server, after checking that apiUrl is its API.
- * As gh-aw's trustedGitHubAPIURL: HTTPS without credentials, port, query or
- * fragment; the server URL is a bare origin; the API is its host or api.<host>.
- * Queue and API credentials go only to this host.
- */
-function trustedGitHubHost(apiUrl, serverUrl) {
-  const api = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
-  const server = URL.canParse(serverUrl) ? new URL(serverUrl) : null;
-  const bare = (url) => url?.protocol === "https:" && !url.username && !url.password && !url.port && !url.search && !url.hash;
-  if (!bare(api) || !bare(server) || server.pathname !== "/" || ![server.hostname, `api.${server.hostname}`].includes(api.hostname)) {
-    throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
-  }
-  return server.hostname;
 }
 
 /**
@@ -195,6 +180,20 @@ const COMMANDS = {
     const { released, cancelled, checkpointed, warnings } = await queue.maintain({ runStatus: (dispatch) => abandonedReason(github, owner, repo, dispatch), pools }, as("reconciler"));
     return { released, cancelled, checkpointed, warnings };
   },
+  /** Every open pull request of the repository. */
+  async pulls({ github, owner, repo }) {
+    const pulls = [];
+    for (let page = 1; ; page += 1) {
+      let batch;
+      try {
+        ({ data: batch } = await github.request({ method: "GET", url: `/repos/${owner}/${repo}/pulls?state=open&per_page=100&page=${page}` }));
+      } catch (error) {
+        throw new WorkQueueError("pulls_unavailable", `listing the open pull requests of ${owner}/${repo} failed: ${error.message}`);
+      }
+      pulls.push(...batch);
+      if (batch.length < 100) return { pulls };
+    }
+  },
 };
 
 /**
@@ -216,11 +215,20 @@ function openRuntime(actionsDir, environment) {
   const { openClaim } = load("work_queue_projection");
   const { abandonedReason } = load("work_queue_reconcile");
   const dispatcher = load("work_queue_dispatcher");
+  const { expectedGitHubHost, trustedGitHubAPIURL } = load("work_queue_host");
 
   const repository = environment.GITHUB_REPOSITORY ?? "";
   const [owner = "", repo = ""] = repository.split("/");
   const apiUrl = environment.GITHUB_API_URL ?? "";
-  const host = trustedGitHubHost(apiUrl, environment.GITHUB_SERVER_URL ?? "");
+  const serverUrl = environment.GITHUB_SERVER_URL ?? "";
+  // Queue and API credentials go only to the run's GitHub host.
+  let host = "";
+  try {
+    if (trustedGitHubAPIURL(serverUrl, apiUrl)) host = expectedGitHubHost(serverUrl);
+  } catch {
+    // Reported below with an API of another host.
+  }
+  if (!host) throw new WorkQueueError("api_untrusted", `GITHUB_API_URL ${apiUrl} is not the HTTPS API of ${serverUrl}`);
   const token = environment.GH_AW_WORK_QUEUE_TOKEN ?? "";
   // As gh-aw's runtime: the publishing actor is this job's repository, workflow and run.
   const actor = { repository, run_id: environment.GITHUB_RUN_ID ?? "", run_attempt: Number(environment.GITHUB_RUN_ATTEMPT) };
@@ -269,28 +277,6 @@ export function queueClient({ actionsDir = join(env("RUNNER_TEMP"), "gh-aw", "ac
     runtime = null;
   };
   return cli;
-}
-
-/**
- * Every open pull request of the repository. The token goes only to the API of
- * the run's GitHub server.
- */
-export async function openPullRequests(repository, {
-  apiUrl = env("GITHUB_API_URL"),
-  serverUrl = env("GITHUB_SERVER_URL"),
-  token = env("GH_AW_WORK_QUEUE_TOKEN"),
-} = {}) {
-  trustedGitHubHost(apiUrl, serverUrl);
-  const pulls = [];
-  for (let page = 1; ; page += 1) {
-    const response = await fetch(`${apiUrl}/repos/${repository}/pulls?state=open&per_page=100&page=${page}`, {
-      headers: { accept: "application/vnd.github+json", authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) throw new WorkQueueError("pulls_unavailable", `listing the open pull requests of ${repository} failed with HTTP ${response.status}`);
-    const batch = await response.json();
-    pulls.push(...batch);
-    if (batch.length < 100) return pulls;
-  }
 }
 
 /**
@@ -428,7 +414,7 @@ export async function enqueue(cli, { precompute, items, pulls, repository, serve
 
 export async function maintain(cli, { repository, log = console.log }) {
   const maintenance = await cli("maintain", { pools: [POOL] });
-  for (const warning of maintenance.warnings ?? []) log(`::warning title=SelfCare work queue::${warning}`);
+  for (const warning of maintenance.warnings ?? []) log(`::warning title=CAO work queue::${warning}`);
   return { maintenance, launches: await dispatchAndLaunch(cli, { repository, log }) };
 }
 
@@ -495,7 +481,7 @@ async function main(command, cli) {
     summary = await enqueue(cli, {
       precompute: JSON.parse(readFileSync(env("CAO_PRECOMPUTE"), "utf8")),
       items: JSON.parse(readFileSync(env("GH_AW_AGENT_OUTPUT"), "utf8")).items ?? [],
-      pulls: staged ? [] : await openPullRequests(repository),
+      pulls: staged ? [] : (await cli("pulls", {})).pulls,
       repository,
       serverUrl: env("GITHUB_SERVER_URL"),
       runId: env("GITHUB_RUN_ID"),
@@ -505,10 +491,10 @@ async function main(command, cli) {
   } else if (command === "maintain") {
     summary = await maintain(cli, { repository });
   } else {
-    throw new WorkQueueError("usage", "usage: self-care-work-queue.mjs <enqueue|maintain|bind|finish>");
+    throw new WorkQueueError("usage", "usage: work-queue.mjs <enqueue|schedule|maintain|bind|finish>");
   }
-  appendFileSync(env("GITHUB_STEP_SUMMARY"), `### SelfCare work queue ${command}\n\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`);
-  for (const { worker, reason } of summary.refused ?? []) console.log(`::warning title=SelfCare work queue::refused ${worker}: ${reason}`);
+  appendFileSync(env("GITHUB_STEP_SUMMARY"), `### CAO work queue ${command}\n\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`);
+  for (const { worker, reason } of summary.refused ?? []) console.log(`::warning title=CAO work queue::refused ${worker}: ${reason}`);
   console.log(JSON.stringify(summary));
   if (summary.failed?.length > 0 || summary.launches.some(({ launched }) => !launched)) process.exitCode = 1;
 }
@@ -518,7 +504,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     await main(process.argv[2], cli);
   } catch (error) {
-    console.error(`::error title=SelfCare work queue::${error.message}`);
+    console.error(`::error title=CAO work queue::${error.message}`);
     process.exitCode = 1;
   } finally {
     cli.close();
