@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-domains-table-sort-allowed-vs-source",
+  "area": "firewall",
+  "task": "On Firewall switch to the Domains table, sort by Allowed requests and compare Runs, Allowed and Blocked per domain with the firewall-observations source",
+  "persona": "Network security engineer auditing egress allowlist usage",
+  "expected": "Table Runs/Allowed/Blocked per domain equal the direct source aggregation and the sort toggles order",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "firewall-domains-table-allowed-column",
+    "path": "firewall-chart-to-table-sort-allowed",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domains-table-text-filter-no-match",
+  "status": "active",
+  "created_run_id": "51033716799",
+  "runs": [
+    {
+      "run_id": "51033716799",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-10-45-00",
+      "outcome": "expected-empty",
+      "note": "Table matches source for 9 domains (blocked total 27); only api.github.com ever allowed in simulator; no error spans."
+    }
+  ]
+}
