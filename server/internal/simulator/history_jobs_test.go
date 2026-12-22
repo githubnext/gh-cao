@@ -11,17 +11,19 @@ import (
 	"testing"
 )
 
+type historyJobEntry struct {
+	ID         int64   `json:"id"`
+	RunID      int64   `json:"run_id"`
+	Attempt    int     `json:"run_attempt"`
+	SHA        string  `json:"head_sha"`
+	Name       string  `json:"name"`
+	Status     string  `json:"status"`
+	Conclusion *string `json:"conclusion"`
+}
+
 type historyJobResponse struct {
-	Total int `json:"total_count"`
-	Jobs  []struct {
-		ID         int64   `json:"id"`
-		RunID      int64   `json:"run_id"`
-		Attempt    int     `json:"run_attempt"`
-		SHA        string  `json:"head_sha"`
-		Name       string  `json:"name"`
-		Status     string  `json:"status"`
-		Conclusion *string `json:"conclusion"`
-	} `json:"jobs"`
+	Total int               `json:"total_count"`
+	Jobs  []historyJobEntry `json:"jobs"`
 }
 
 func requestHistoryJobs(t *testing.T, api *API, method, path, etag string, want int) *httptest.ResponseRecorder {
@@ -143,7 +145,7 @@ func TestHistoryAttemptJobsPreservesRevisionFit(t *testing.T) {
 			path := fmt.Sprintf("/repos/%s/actions/runs/%d/attempts/1/jobs", repositoryName(repo), id)
 			response := requestHistoryJobs(t, api, http.MethodGet, path, "", http.StatusOK)
 			var page historyJobResponse
-			if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || page.Total != 1 || len(page.Jobs) != 1 ||
+			if err := json.Unmarshal(response.Body.Bytes(), &page); err != nil || page.Total < 1 || len(page.Jobs) != page.Total ||
 				page.Jobs[0].RunID != id || len(page.Jobs[0].SHA) != 40 {
 				t.Fatalf("invalid exact-attempt job page: %+v (%v)", page, err)
 			}

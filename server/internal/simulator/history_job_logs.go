@@ -1,6 +1,7 @@
 package simulator
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -33,6 +34,8 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		writeNotFound(w)
 		return
 	}
+	slot := int(id/historyChainJobIDStride) - 1
+	id %= historyChainJobIDStride
 	runID := id
 	if id > historySecondAttemptIDBase {
 		runID -= historySecondAttemptIDBase
@@ -49,6 +52,23 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		writeNotFound(w)
 		return
 	}
+	var chainJob *historyChainJob
+	if slot >= 0 {
+		// Only a modeled chain job of this exact attempt has a log.
+		if window, ok := historyAgentJobWindow(run, s.Seed); ok {
+			if chain, ok := historyAttemptChain(run, s.Seed, window); ok {
+				for i := range chain {
+					if chain[i].slot == slot {
+						chainJob = &chain[i]
+					}
+				}
+			}
+		}
+		if chainJob == nil {
+			writeNotFound(w)
+			return
+		}
+	}
 	if !s.allowHistoryLogDownload(w, r, run, "Synthetic job logs have expired") {
 		return
 	}
@@ -56,6 +76,12 @@ func (s Scenario) serveHistoryJobLog(w http.ResponseWriter, r *http.Request, rep
 		w.Header().Set("Location", storageOrigin+historyJobLogStoragePrefix+repository+"/"+rawID+".txt")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusFound)
+		return
+	}
+	if chainJob != nil {
+		const layout = "2006-01-02T15:04:05.000Z"
+		writeConditionalBody(w, r, "text/plain; charset=utf-8", fmt.Appendf(nil, "%s Job %s started.\n%s Job %s completed.\n",
+			chainJob.started.UTC().Format(layout), chainJob.name, chainJob.completed.UTC().Format(layout), chainJob.name))
 		return
 	}
 	log, err := historyAgentStepLog(run, s.Seed)

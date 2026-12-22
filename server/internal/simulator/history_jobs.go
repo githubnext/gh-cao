@@ -21,11 +21,12 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		writeHistoryRunsError(writer, http.StatusMethodNotAllowed, "Method Not Allowed")
 		return
 	}
-	// The existing scenario represents only the agent job. Do not infer other
-	// runner jobs from partial agent-session evidence. Successful attempts add
-	// a fitted runner step inventory around the agent session; other
-	// conclusions leave steps unmodeled because their session starts with the
-	// run. The per-job log route uses the same attempt-specific job ID.
+	// Successful attempts add a fitted runner step inventory around the agent
+	// session and the fitted non-agent job chain (pre_activation, activation,
+	// detection, safe_outputs, conclusion and the optional prefilter and evals
+	// jobs). Other conclusions model only the agent job without steps because
+	// their session starts with the run; no chain is inferred from partial
+	// evidence. The per-job log route uses the same attempt-specific job IDs.
 	sha := s.historyRunSHA(index, offset)
 	if sha == "" {
 		writeNotFound(writer)
@@ -49,8 +50,32 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 			job["started_at"] = window.started.UTC().Truncate(time.Second).Format(layout)
 			job["completed_at"] = window.completed.UTC().Truncate(time.Second).Format(layout)
 			job["steps"] = window.jobSteps()
+			if chain, ok := historyAttemptChain(run, s.Seed, window); ok {
+				// Successful attempts carry the fitted job chain around the
+				// agent job, listed in creation order.
+				const layout = time.RFC3339
+				placed := false
+				for _, other := range chain {
+					if !placed && !other.created.Before(window.created) {
+						jobs, placed = append(jobs, job), true
+					}
+					jobs = append(jobs, map[string]any{
+						"id": other.id, "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": other.name,
+						"status": "completed", "conclusion": "success",
+						"created_at":   other.created.UTC().Truncate(time.Second).Format(layout),
+						"started_at":   other.started.UTC().Truncate(time.Second).Format(layout),
+						"completed_at": other.completed.UTC().Truncate(time.Second).Format(layout),
+					})
+				}
+				if !placed {
+					jobs = append(jobs, job)
+				}
+				job = nil
+			}
 		}
-		jobs = append(jobs, job)
+		if job != nil {
+			jobs = append(jobs, job)
+		}
 	}
 	start, end, page, valid := historyPage(request, len(jobs))
 	if !valid {
