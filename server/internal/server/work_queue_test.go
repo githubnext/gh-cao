@@ -19,7 +19,7 @@ func TestWorkQueueInvalidSelectionDoesNotDefaultToControl(t *testing.T) {
 		},
 	}}
 	for _, query := range []string{"repository=", "repository=%zz", "repository=owner/a&repository=owner/b"} {
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/work-queue?"+query, nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/v1/work-queue?"+query, nil)
 		recorder := httptest.NewRecorder()
 		app.workQueueSnapshot(recorder, req)
 		if recorder.Code != http.StatusBadRequest {
@@ -58,8 +58,8 @@ func TestWorkQueueOtherRepositoryRequiresExactReadAccess(t *testing.T) {
 					return 0, nil
 				}},
 			}
-			request := httptest.NewRequest(http.MethodGet, "/api/v1/work-queue?repository=owner%2Ftarget", nil)
-			request = request.WithContext(context.WithValue(request.Context(), oauthSessionContextKey{}, oauthSession{AccessToken: "test-user-token"}))
+			ctx := context.WithValue(t.Context(), oauthSessionContextKey{}, oauthSession{AccessToken: "test-user-token"})
+			request := httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/work-queue?repository=owner%2Ftarget", nil)
 			response := httptest.NewRecorder()
 			app.workQueueSnapshot(response, request)
 			if response.Code != tt.status || (lookups == 1) != (tt.status == http.StatusServiceUnavailable) {
