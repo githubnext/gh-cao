@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-20-18-10-00",
       "outcome": "blocked",
       "note": "Replay: 390px no overflow, 13 issues, status 100% Unknown on cold start; hourly lifecycle repair by design; no error spans."
+    },
+    {
+      "run_id": "50954045917",
+      "source_sha": "67535e8a032b68fcac2877cb196b72ba19bc5b1d",
+      "evaluated_at": "2026-12-22-02-50-00",
+      "outcome": "blocked",
+      "note": "Replay: 390px no overflow, 13 issues, status 100% Unknown on cold start (hourly lifecycle repair by design); no error spans."
     }
   ]
 }

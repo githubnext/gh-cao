@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-dependency-monitor-engine-claude-prompt",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50704891232",
   "runs": [
     {

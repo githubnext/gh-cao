@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-workflow-tab-to-runtime-and-back-matches-runs",
+  "area": "repositories",
+  "task": "From Repositories open a repository, open its Workflows tab, follow the workflow to its runtime page and use browser Back; compare runs, AIC and conclusions with the direct runs source",
+  "persona": "SRE tracing one repository's workflow into its runtime page",
+  "expected": "Tab row runs/AIC agree with the runtime page and direct runs source; Back returns to the repository Workflows tab",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "repository-workflow-runtime-counts",
+    "path": "repositories-detail-workflows-tab-runtime-back",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-workflows-tab-counts-match-workflows-page",
+  "status": "active",
+  "created_run_id": "50954045917",
+  "runs": [
+    {
+      "run_id": "50954045917",
+      "source_sha": "67535e8a032b68fcac2877cb196b72ba19bc5b1d",
+      "evaluated_at": "2026-12-22-02-50-00",
+      "outcome": "pass",
+      "note": "28 runs and 86.03 AIC match $runs; 11/5/12 pie buckets match 11 success, 5 failure, 7 skipped + 5 unknown; Back restores tab; no error spans."
+    }
+  ]
+}
