@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/workqueue"
 )
 
 // InventorySnapshotRef is reviewed deployment configuration. SHA pins the
@@ -145,6 +146,22 @@ func (g GitHub) BuildInventory(ctx context.Context, scope EnrollmentScope, snaps
 		}
 	}
 	repository["visibility"] = visibility
+	repository["work-queue-status"] = "unavailable"
+	ledger, _, _, readErr := g.getMedia(ctx, scope.InstallationID, "repos/"+scope.Repository+workqueue.Endpoint, workqueue.MediaType)
+	if ctx.Err() != nil {
+		return evidence, ctx.Err()
+	}
+	if readErr == nil {
+		if activity, err := workqueue.Read(scope.Repository, ledger); err == nil {
+			repository["work-queue-status"] = "observed"
+			repository["work-queue-items"] = activity.Items
+			repository["work-queue-claims"] = activity.Claims
+			repository["work-queue-finished"] = activity.Finished
+			repository["work-queue-timed"] = activity.Timed
+			repository["work-queue-wait-seconds"] = activity.WaitSeconds
+			repository["work-queue-processing-seconds"] = activity.ProcessingSeconds
+		}
+	}
 	evidence.Sources["repositories"] = model.Source{Source: "repositories", Rows: []model.Row{repository},
 		Metadata: model.Metadata{"availability": "available", "completeness": "complete", "freshness": "current", "as-of": observed}}
 	var commit struct {
