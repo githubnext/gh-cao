@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-conclusion-failure-filter-sort-desc-vs-chart",
+  "area": "runs",
+  "task": "On Runs Table filter Run Conclusion to failure, sort Started At descending to find the latest failures, and compare with the daily chart Failed buckets and the direct runs source",
+  "persona": "On-call SRE finding the most recent failed runs",
+  "expected": "10 failure rows, newest first, matching chart Failed totals and $runs; clearing the filter restores all runs",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-conclusion-facet-and-started-at-desc",
+    "path": "runs-table-facet-filter-then-header-sort-desc-then-clear",
+    "data_condition": "failures-only-10-of-84"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-sort-started-at-loaded-rows-vs-source",
+  "status": "active",
+  "created_run_id": "51021814472",
+  "runs": [
+    {
+      "run_id": "51021814472",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-09-45-00",
+      "outcome": "pass",
+      "note": "Showing 10 of 10; newest run 30 (Dec 22 02:49Z) to run 26 (Dec 16); identical to $runs failures and chart (10); filter clear returns 84; no error spans."
+    }
+  ]
+}
