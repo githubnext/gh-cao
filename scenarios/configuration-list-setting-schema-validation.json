@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "configuration-text-setting-schema-validation",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49851893106",
   "runs": [
     {
@@ -52,7 +52,7 @@
       "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
       "evaluated_at": "2026-12-22-08-55-00",
       "outcome": "pass",
-      "note": "Replay: all three list textareas flagged aria-invalid with item-specific message, nothing drafted; fix held; no error spans."
+      "note": "Replay: all three list textareas flagged aria-invalid with item-specific message, nothing drafted; fix held; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

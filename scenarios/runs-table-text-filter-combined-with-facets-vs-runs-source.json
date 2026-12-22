@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-text-filter-combined-with-facets-vs-runs-source",
+  "area": "runs",
+  "task": "On Runs switch to Table view, text-filter by repository name, load more, combine with Repository and Conclusion facets, clear and re-filter, comparing counts with the runs source",
+  "persona": "DevOps engineer hunting failed runs in one repository",
+  "expected": "Filtered counts match the direct runs source (repo 28, failure 10, repo-00003 plus failure 1); no-match shows an empty state",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-text-filter-plus-facets",
+    "path": "runs-view-toggle-table-text-filter-load-more-facets",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-conclusion-failure-filter-sort-desc-vs-chart",
+  "status": "active",
+  "created_run_id": "51148316018",
+  "runs": [
+    {
+      "run_id": "51148316018",
+      "source_sha": "ba305eee3bfc7593a86886c0c03f14601ee8d43b",
+      "evaluated_at": "2026-12-22-19-40-00",
+      "outcome": "pass",
+      "note": "All counts match $runs (28/28, 0 for mismatched facet, 1, 10); loaded-subset caveat shown before Load more; no error spans; extension/update 404 is operator noise."
+    }
+  ]
+}

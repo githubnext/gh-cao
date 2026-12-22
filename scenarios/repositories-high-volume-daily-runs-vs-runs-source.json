@@ -16,7 +16,7 @@
     "runs_per_day": 12
   },
   "parent_id": "repository-detail-drilldown-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50478521836",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "3a914066b17067f9f983f0282403b01ac41cb282",
       "evaluated_at": "2026-12-19-11-20-00",
       "outcome": "pass",
-      "note": "Settled: 84/repo, Runs chart equals $runs per day; mid-backfill partial counts expected; no blockers."
+      "note": "Settled: 84/repo, Runs chart equals $runs per day; mid-backfill partial counts expected; no blockers. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

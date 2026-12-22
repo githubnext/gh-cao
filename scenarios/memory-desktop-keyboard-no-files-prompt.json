@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "memory-mobile-viewport-no-memory-branches",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50492639606",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "9d1960faf99c0d5283a43da5f6927b770a6e37f9",
       "evaluated_at": "2026-12-21-01-50-00",
       "outcome": "pass",
-      "note": "Replay: pane says no repository memory files published; fix held; no error spans."
+      "note": "Replay: pane says no repository memory files published; fix held; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

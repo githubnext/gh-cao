@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-21-12-15-00",
       "outcome": "blocked",
       "note": "Replay: Live-only still leaves routing at 84 runs; all runs rollout-mode unknown; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "51148316018",
+      "source_sha": "ba305eee3bfc7593a86886c0c03f14601ee8d43b",
+      "evaluated_at": "2026-12-22-19-40-00",
+      "outcome": "blocked",
+      "note": "Replay: Live-only still leaves routing at 84 runs (all runs rollout-mode unknown); fragment outside allowed-files; no error spans."
     }
   ]
 }

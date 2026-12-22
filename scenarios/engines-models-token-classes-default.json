@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "cost-spend-by-repository-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "47847209182",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "fa08eac296cc21cd24ab4dac796bc30ea201c3b5",
       "evaluated_at": "2026-12-09-17-50-00",
       "outcome": "pass",
-      "note": "Replay: all five token classes min/avg/max populated for copilot / synthetic-model (84 runs); fix held; no error spans."
+      "note": "Replay: all five token classes min/avg/max populated for copilot / synthetic-model (84 runs); fix held; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }
