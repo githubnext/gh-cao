@@ -14,7 +14,8 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 	writer.Header().Set("Content-Type", "application/json")
 	index, exists := s.repositoryIndex(requestedRepository)
 	files := category == "pulls" && len(resource) == 2 && resource[1] == "files"
-	if !exists || s.History == nil || !(len(resource) == 1 || files) || resource[0] == "" || (index == 1 && s.RemoveRepositories) {
+	timeline := category == "issues" && len(resource) == 2 && resource[1] == "timeline"
+	if !exists || s.History == nil || !(len(resource) == 1 || files || timeline) || resource[0] == "" || (index == 1 && s.RemoveRepositories) {
 		writeNotFound(writer)
 		return
 	}
@@ -31,6 +32,10 @@ func (s Scenario) serveHistorySafeOutput(writer http.ResponseWriter, request *ht
 	}
 	if files {
 		s.serveHistoryPullFiles(writer, request, requestedRepository, run.ID)
+		return
+	}
+	if timeline {
+		s.serveHistoryIssueTimeline(writer, request, requestedRepository, index, offset, run)
 		return
 	}
 	if request.Method != http.MethodGet {
