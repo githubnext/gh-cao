@@ -52,13 +52,25 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   assert.equal(jobs.agent.permissions["copilot-requests"], "write");
   // A scheduled run skips the bind job, so activation and the agent do not run;
   // it enqueues Work instead, which a bot-dispatched run binds and performs.
-  assert.deepEqual(jobs.activation.needs, ["pre_activation", "work_queue_bind"]);
   assert.match(jobs.work_queue_bind.if, /github\.event_name != 'schedule'/);
   const enqueueJob = jobs.work_queue_enqueue;
-  assert.match(enqueueJob.if, /github\.event_name == 'schedule'/);
-  assert.match(enqueueJob.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
+  assert.equal(enqueueJob.if, "${{ needs.pre_activation.outputs.activated == 'true' }}");
+  assert.deepEqual([enqueueJob.needs].flat(), ["pre_activation"]);
+  assert.deepEqual(enqueueJob.steps.filter((step) => step.uses).map((step) => step.if), ["github.event_name == 'schedule'", "github.event_name == 'schedule'"]);
   assert.deepEqual(enqueueJob.permissions, { actions: "write", contents: "write" });
-  assert.deepEqual([...enqueueJob.needs].sort(), ["activation", "pre_activation"]);
+  assert.deepEqual([jobs.activation.needs].flat().sort(), ["pre_activation", "work_queue_bind", "work_queue_enqueue"]);
+  // A skipped dependency skips the agent, so only the bind job may depend on the
+  // event: anything else the agent needs must also run on a dispatched run.
+  const agentNeeds = new Set();
+  const pending = [jobs.agent.needs].flat();
+  while (pending.length > 0) {
+    const name = pending.pop();
+    if (agentNeeds.has(name)) continue;
+    agentNeeds.add(name);
+    pending.push(...[jobs[name].needs ?? []].flat());
+  }
+  const eventGated = [...agentNeeds].filter((name) => /github\.event_name/.test(jobs[name].if ?? "")).sort();
+  assert.deepEqual(eventGated, ["work_queue_bind"]);
   assert.doesNotMatch(JSON.stringify(jobs.agent), /work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
 });
 
