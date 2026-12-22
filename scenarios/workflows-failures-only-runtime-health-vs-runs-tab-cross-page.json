@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-16-10-00",
       "outcome": "blocked",
       "note": "5/28 failures agree on header, Run health and Runs tab; 5 blank-conclusion runs folded into Skipped/neutral bucket (12 vs header 7 skipped); fragment outside allowed-files, blank conclusion is calibrated simulator category; no error spans."
+    },
+    {
+      "run_id": "51115305101",
+      "source_sha": "48a7532bb7d9d235fe581beabe8f37629504d228",
+      "evaluated_at": "2026-12-22-17-20-00",
+      "outcome": "blocked",
+      "note": "Replay: 4 failed agree on header, Run health and Runs tab; 4 blank-conclusion completed runs (simulator draw 8-9 of 10) shown as unknown on Runs tab but folded into Skipped/neutral (12 vs header 8) on Run health; fragment outside allowed-files; no error spans."
     }
   ]
 }

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "firewall-blocked-egress-triage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50513661995",
   "runs": [
     {
