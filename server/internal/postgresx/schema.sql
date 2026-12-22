@@ -2,7 +2,7 @@
 
 -- Fresh database only. Opaque artifacts remain external.
 
--- Inventory normalization contract: 2c4ffcbb77bef60d4fc51a2eea1dd3a75d582b93af3f004dad3f53d556960f0e
+-- Inventory normalization contract: 844e623609d0bf4843b2a8deca663185eff6e8b571b11d35ffefc69468ecd286
 
 CREATE TABLE IF NOT EXISTS cao_github_resources (
   namespace TEXT NOT NULL,
@@ -354,6 +354,7 @@ CREATE TABLE IF NOT EXISTS repositories (
   rollout_mode TEXT,
   lifecycle TEXT,
   visibility TEXT,
+  work_queue_declaration TEXT,
   work_queue_status TEXT,
   work_queue_items BIGINT,
   work_queue_claims BIGINT,
@@ -364,7 +365,7 @@ CREATE TABLE IF NOT EXISTS repositories (
 
   PRIMARY KEY (namespace, id),
   UNIQUE (namespace, ordinal),
-  CHECK (bit_length(present_fields) = 22),
+  CHECK (bit_length(present_fields) = 23),
   FOREIGN KEY (namespace) REFERENCES cao_state(namespace) ON DELETE CASCADE
 );
 
@@ -1605,7 +1606,7 @@ CREATE TABLE IF NOT EXISTS work_items (
 CREATE TABLE IF NOT EXISTS cao_sample_repositories (
   namespace TEXT NOT NULL REFERENCES cao_state(namespace) ON DELETE CASCADE,
   ordinal BIGINT NOT NULL CHECK (ordinal >= 0),
-  present_fields BIT VARYING NOT NULL CHECK (bit_length(present_fields) = 22),
+  present_fields BIT VARYING NOT NULL CHECK (bit_length(present_fields) = 23),
   id TEXT NOT NULL CHECK (id <> ''),
   name TEXT,
   observed_at TIMESTAMPTZ,
@@ -1621,6 +1622,7 @@ CREATE TABLE IF NOT EXISTS cao_sample_repositories (
   rollout_mode TEXT,
   lifecycle TEXT,
   visibility TEXT,
+  work_queue_declaration TEXT,
   work_queue_status TEXT,
   work_queue_items BIGINT,
   work_queue_claims BIGINT,

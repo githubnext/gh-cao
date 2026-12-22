@@ -3546,6 +3546,12 @@ none; shipped views enumerate the bounded repository inventory or address a
 record by primary key
 ```
 
+Native inventory records `workQueueDeclaration` independently of activity.
+A valid `.github/workflows/aw.json` at the observed default-branch commit
+with an explicit `work_queue` object means `declared`; a valid file without
+that key means `not-declared`. Missing or unreadable evidence, including a
+Contents API 404, remains `unknown`. Ledger activity does not imply a declaration.
+
 Repository inventory MAY carry a read-only snapshot of `work-queue.jsonl`
 on that exact repository's `work-queue` branch. For gh-aw protocol v6,
 `workQueueStatus` is `observed` only for a readable ledger with a continuous

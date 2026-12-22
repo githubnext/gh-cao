@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -52,31 +51,16 @@ type GitHubSource interface {
 	RateLimit(context.Context, int64) (int, time.Time, error)
 }
 
-// Governor shares GitHub rate-limit state across server instances.
-type Governor interface {
-	Reserve(context.Context, int64) (int, error)
-	Observe(context.Context, int64, int, time.Time) error
-	Park(context.Context, int64, time.Time) error
-	Headroom(context.Context, int64) (int, time.Time, error)
-}
-
 // RemoteResolver lazily resolves memory from GitHub and caches it in Redis.
 type RemoteResolver struct {
 	Cache             RemoteCache
 	Installations     InstallationResolver
 	Source            GitHubSource
-	Governor          Governor
+	Governor          githubapp.ReadGovernor
 	ControlRepository string
 }
 
-// ThrottledError reports when GitHub access is rate-limited or already in flight.
-type ThrottledError struct {
-	RetryAfter time.Duration
-}
-
-func (e *ThrottledError) Error() string {
-	return "repository memory is temporarily throttled"
-}
+type ThrottledError = githubapp.ReadThrottledError
 
 type cachedCampaign struct {
 	Campaign *Campaign `json:"campaign"`
@@ -271,65 +255,22 @@ func admitCacheWrite(err error) error {
 }
 
 func (r *RemoteResolver) reserve(ctx context.Context, installationID int64) error {
-	if _, err := r.Governor.Reserve(ctx, installationID); err != nil {
-		if errors.Is(err, githubapp.ErrBudgetUnknown) {
-			remaining, reset, rateErr := r.Source.RateLimit(ctx, installationID)
-			if rateErr != nil {
-				return rateErr
+	budget := githubapp.ReadBudget{
+		Governor: r.Governor,
+		Probe: func(ctx context.Context, id int64) (int, time.Time, error) {
+			if r.Source == nil {
+				return 0, time.Time{}, githubapp.ErrBudgetUnknown
 			}
-			if observeErr := r.Governor.Observe(ctx, installationID, remaining, reset); observeErr != nil {
-				return observeErr
-			}
-			_, err = r.Governor.Reserve(ctx, installationID)
-			if err == nil {
-				return nil
-			}
-		}
-		if !errors.Is(err, githubapp.ErrBudgetExhausted) &&
-			!errors.Is(err, githubapp.ErrInstallationParked) {
-			return err
-		}
-		_, parkedTo, headroomErr := r.Governor.Headroom(ctx, installationID)
-		if headroomErr != nil {
-			return headroomErr
-		}
-		retryAfter := time.Minute
-		if delay := time.Until(parkedTo); delay > 0 {
-			retryAfter = delay
-		}
-		return &ThrottledError{RetryAfter: retryAfter}
+			return r.Source.RateLimit(ctx, id)
+		},
 	}
-	return nil
+	return budget.Reserve(ctx, installationID)
 }
 
 func (r *RemoteResolver) observe(
 	ctx context.Context, installationID int64, response githubapp.APIResponse, requestErr error,
 ) error {
-	if !response.Reset.IsZero() || response.Remaining > 0 {
-		if err := r.Governor.Observe(ctx, installationID, response.Remaining, response.Reset); err != nil {
-			return err
-		}
-	}
-	var retryAt time.Time
-	switch {
-	case response.RetryAfter > 0:
-		retryAt = time.Now().UTC().Add(response.RetryAfter)
-	case response.Remaining == 0 && response.Reset.After(time.Now()):
-		retryAt = response.Reset
-	case response.StatusCode == 429:
-		retryAt = time.Now().UTC().Add(time.Minute)
-	case response.Secondary:
-		retryAt = time.Now().UTC().Add(time.Minute)
-	}
-	if !retryAt.IsZero() {
-		if err := r.Governor.Park(ctx, installationID, retryAt); err != nil {
-			return err
-		}
-		if requestErr != nil {
-			return &ThrottledError{RetryAfter: max(time.Until(retryAt), time.Second)}
-		}
-	}
-	return requestErr
+	return githubapp.ReadBudget{Governor: r.Governor}.Observe(ctx, installationID, response, requestErr)
 }
 
 // totalOmitted sums every Omissions counter, so a caller can report how many
@@ -424,9 +365,5 @@ func remoteLockName(parts ...string) string {
 
 // RetryAfterSeconds returns a bounded HTTP Retry-After value.
 func RetryAfterSeconds(err error) (int, bool) {
-	var throttled *ThrottledError
-	if !errors.As(err, &throttled) {
-		return 0, false
-	}
-	return max(1, int(math.Ceil(throttled.RetryAfter.Seconds()))), true
+	return githubapp.RetryReadAfterSeconds(err)
 }

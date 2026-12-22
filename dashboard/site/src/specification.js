@@ -5,7 +5,7 @@
 import octiconNames from './octicon-names.json' with { type: 'json' };
 import { DASHBOARD_QUERY_LIMITS } from './data/queries/declarative.js';
 import { GITHUB_QUERY_SOURCE_FIELDS } from './data/github-query-sources.js';
-import { FIELD_DEFINITION_KEYS } from './render-specification.js';
+import { FIELD_DEFINITION_KEYS, SOURCELESS_VIEW_ELEMENTS } from './render-specification.js';
 export { FIELD_DEFINITION_KEYS, MAX_TREEMAP_LEAVES, ROLLOUT_MODE_VALUES, TEMPORAL_FIELD_NAMES } from './render-specification.js';
 export {
   OUTCOME_DETAIL_SECTION_BODY_VALUES,
@@ -120,13 +120,10 @@ export const VIEW_ELEMENT_VALUES = [
   'factory-header',
   'factory-floor',
   'all-campaign-memory',
+  'work-queue-browser',
   'link-button-list',
   'markdown',
-  'command-terminal',
-  'storage-info',
-  'inventory-sync',
-  'environment-defaults',
-  'prompt-wizard'
+  ...SOURCELESS_VIEW_ELEMENTS
 ];
 export const VIEW_CHART_VALUES = ['area', 'bar', 'dot', 'heatmap', 'histogram', 'horizontal-bar', 'line', 'pie', 'scatter', 'swimlane', 'treemap'];
 export const TREEMAP_KEYS = ['method', 'ratio', 'padding'];
@@ -499,7 +496,7 @@ export const TABLE_FIELDS = {
   'marketplace-packages': ['id', 'registry-id', 'registry-name', 'registry-precedence', 'package-name', 'package-description', 'publisher', 'repository', 'repository-link', 'path', 'package-ref', 'resolved-commit', 'package-version', 'package-icon', 'package-artwork', 'package-readme', 'package-readme-path', 'package-source', 'add-command', 'stars', 'forks'],
   organizations: ['organization', 'organization-name', 'observed-at', 'organization-link'],
   campaigns: ['id', 'campaign', 'campaign-name', 'campaign-description', 'campaign-icon', 'campaign-mode', 'campaign-enabled', 'campaign-registration', 'campaign-max-repositories', 'campaign-rollout-percent', 'campaign-monthly-ai-credit-budget', 'campaign-aic-allowance', 'campaign-worker-count', 'campaign-inventory-warnings', 'campaign-min-version', 'campaign-source', 'campaign-version', 'campaign-current-version', 'campaign-update-state', 'campaign-experimental', 'campaign-readme-path', 'campaign-readme', 'observed-at', 'campaign-link'],
-  repositories: ['id', 'organization', 'repository', 'repository-name', 'repository-coordinate', 'rollout-mode', 'observed-at', 'organization-link', 'repository-link'],
+  repositories: ['id', 'organization', 'repository', 'repository-name', 'repository-coordinate', 'rollout-mode', 'work-queue-declaration', 'observed-at', 'organization-link', 'repository-link'],
   'repository-work-queues': ['organization', 'repository', 'work-queue-status', 'work-queue-items', 'work-queue-claims', 'work-queue-finished',
     'work-queue-timed', 'work-queue-wait-seconds', 'work-queue-processing-seconds', 'observed-at'],
   workflows: ['id', 'organization', 'repository', 'campaign', 'campaign-name', 'campaign-icon', 'campaign-readme-path', 'workflow', 'workflow-id', 'workflow-name', 'workflow-role', 'workflow-source-kind', 'workflow-source', 'workflow-source-version', 'workflow-source-current-version', 'workflow-source-update-state', 'workflow-active', 'workflow-registry-state', 'admission-status', 'admission-reason', 'gh-aw-version', 'gh-aw-current-version', 'gh-aw-version-label', 'gh-aw-update-state', 'rollout-mode', 'max-ai-credits', 'campaign-aic-allowance', 'campaign-worker-count', 'campaign-inventory-warnings', 'inventory-ready', 'created-at', 'updated-at', 'observed-at', 'organization-link', 'repository-link', 'workflow-link', 'external-link'],

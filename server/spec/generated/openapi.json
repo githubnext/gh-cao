@@ -28,6 +28,9 @@
       "name": "Repository memory"
     },
     {
+      "name": "Work queues"
+    },
+    {
       "name": "Ingestion and administration"
     },
     {
@@ -3468,6 +3471,114 @@
             }
           }
         },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/work-queue": {
+      "get": {
+        "operationId": "WorkQueues_snapshot",
+        "description": "Reads an explicit aw.json work_queue declaration and retained ledger from an enrolled repository. Defaults to the control repository. Hosted requests for other repositories require GitHub read access. A null snapshot means no explicit declaration; a null ledger means the declared queue has no work-queue branch. No replay or mutation is performed.",
+        "parameters": [
+          {
+            "name": "repository",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "cache-control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WorkQueueSnapshot"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "An error response. The message is diagnostic, not a stable error code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureBody"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Work queues"
+        ],
         "security": [
           {
             "BearerAuth": []
@@ -8779,6 +8890,47 @@
           }
         },
         "description": "An ordered rolling, change, previous-value or row-number operation, evaluated after aggregation and before temporal-series projection. previous preserves scalar type; row-number is one-based."
+      },
+      "WorkQueueLedger": {
+        "type": "object",
+        "required": [
+          "commit",
+          "content"
+        ],
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkQueueSnapshot": {
+        "type": "object",
+        "required": [
+          "repository",
+          "declaration",
+          "ledger"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "declaration": {
+            "type": "string"
+          },
+          "ledger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkQueueLedger"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       }
     },
     "securitySchemes": {

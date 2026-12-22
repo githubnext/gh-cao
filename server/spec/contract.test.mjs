@@ -437,7 +437,9 @@ test('structured payload fields stay in sync with Go JSON tags', () => {
     ['../internal/server/github_resources.go', 'githubReleaseResource', 'GitHubRelease'],
     ['../internal/collect/recovery.go', 'Status', 'CollectionStatus'],
     ['../internal/githubquota/usage.go', 'UsageReport', 'QuotaUsage'],
-    ['../internal/repositorymemory/memory.go', 'Campaign', 'MemoryCampaign']
+    ['../internal/repositorymemory/memory.go', 'Campaign', 'MemoryCampaign'],
+    ['../internal/workqueue/snapshot.go', 'Snapshot', 'WorkQueueSnapshot'],
+    ['../internal/workqueue/snapshot.go', 'Ledger', 'WorkQueueLedger']
   ]
   for (const [file, name, schema] of pairs) {
     const source = readFileSync(join(directory, file), 'utf8')
@@ -557,6 +559,11 @@ test('selected JSON Schemas and nullable responses are emitted', () => {
   )
   const campaign = openapi.paths['/api/v1/memory/{campaign}'].get.responses['200'].content['application/json'].schema
   assert.ok(campaign.anyOf.some(branch => branch.type === 'null'))
+  const queuePath = openapi.paths['/api/v1/work-queue']
+  assert.deepEqual(Object.keys(queuePath), ['get'])
+  assert.ok(queuePath.get.responses['200'].content['application/json'].schema.anyOf.some(branch => branch.type === 'null'))
+  assert.deepEqual(queuePath.get.responses['200'].headers['cache-control'].schema.enum, ['no-store'])
+  assert.ok(openapi.components.schemas.WorkQueueSnapshot.properties.ledger.anyOf.some(branch => branch.type === 'null'))
   for (const [path, response] of [
     ['/api/health', 'HealthResponse'],
     ['/api/v1/health', 'HealthResponse'],

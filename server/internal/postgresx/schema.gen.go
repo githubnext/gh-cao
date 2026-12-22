@@ -19,6 +19,7 @@ var entityTables = map[string]entityTable{
 		{field: "rolloutMode", name: "rollout_mode", kind: "", sql: "TEXT"},
 		{field: "lifecycle", name: "lifecycle", kind: "", sql: "TEXT"},
 		{field: "visibility", name: "visibility", kind: "", sql: "TEXT"},
+		{field: "workQueueDeclaration", name: "work_queue_declaration", kind: "", sql: "TEXT"},
 		{field: "workQueueStatus", name: "work_queue_status", kind: "", sql: "TEXT"},
 		{field: "workQueueItems", name: "work_queue_items", kind: "numeric", sql: "BIGINT"},
 		{field: "workQueueClaims", name: "work_queue_claims", kind: "numeric", sql: "BIGINT"},
@@ -1038,6 +1039,7 @@ var statisticalTables = map[string]entityTable{
 		{field: "rolloutMode", name: "rollout_mode", kind: "", sql: "TEXT"},
 		{field: "lifecycle", name: "lifecycle", kind: "", sql: "TEXT"},
 		{field: "visibility", name: "visibility", kind: "", sql: "TEXT"},
+		{field: "workQueueDeclaration", name: "work_queue_declaration", kind: "", sql: "TEXT"},
 		{field: "workQueueStatus", name: "work_queue_status", kind: "", sql: "TEXT"},
 		{field: "workQueueItems", name: "work_queue_items", kind: "numeric", sql: "BIGINT"},
 		{field: "workQueueClaims", name: "work_queue_claims", kind: "numeric", sql: "BIGINT"},
@@ -1718,6 +1720,7 @@ var inventoryBindings = map[string][]inventoryBinding{
 	"repositories": {
 		{field: "visibility", inputs: []string{"visibility"}, defaultPresent: true, defaultValue: "unknown"},
 		{field: "rolloutMode", inputs: []string{"rollout-mode"}},
+		{field: "workQueueDeclaration", inputs: []string{"work-queue-declaration"}},
 		{field: "workQueueStatus", inputs: []string{"work-queue-status"}},
 		{field: "workQueueItems", inputs: []string{"work-queue-items"}},
 		{field: "workQueueClaims", inputs: []string{"work-queue-claims"}},

@@ -70,6 +70,16 @@ func inventoryTestGitHub(t *testing.T, partial bool) (GitHub, *atomic.Int64) {
 			_, _ = fmt.Fprintln(w, `{"version":6,"id":"a","previous":null,"operations":[{"kind":"Work","work_id":"w"}]}`)
 		case "/repos/octo/api/commits/main":
 			_, _ = fmt.Fprintf(w, `{"sha":"%s"}`, strings.Repeat("c", 40))
+		case "/repos/octo/api/contents/.github/workflows/aw.json":
+			if r.URL.Query().Get("ref") != strings.Repeat("c", 40) {
+				t.Error("queue declaration was not read at the inventory revision")
+			}
+			if partial {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			encoded := base64.StdEncoding.EncodeToString([]byte(`{"work_queue":{"pools":{"daily":{}}}}`))
+			_, _ = fmt.Fprintf(w, `{"type":"file","encoding":"base64","content":%q}`, encoded)
 		case "/repos/github/gh-aw/releases":
 			if partial {
 				w.WriteHeader(http.StatusForbidden)
@@ -109,10 +119,13 @@ func TestNativeInventorySourceBoundNoSubprocess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requests.Load() != 6 || len(evidence.Sources["repositories"].Rows) != 1 || len(evidence.Sources["workflows"].Rows) != 2 {
+	if requests.Load() != 7 || len(evidence.Sources["repositories"].Rows) != 1 || len(evidence.Sources["workflows"].Rows) != 2 {
 		t.Fatalf("scope or bounded acquisition changed: %d %+v", requests.Load(), evidence.Sources)
 	}
 	repo := evidence.Sources["repositories"].Rows[0]
+	if status := repo["work-queue-declaration"]; status != "declared" {
+		t.Fatalf("work queue inventory status = %v", status)
+	}
 	if repo["work-queue-status"] != "observed" || repo["work-queue-items"] != 1 || repo["work-queue-claims"] != 0 || repo["work-queue-finished"] != 0 {
 		t.Fatalf("missing ledger activity: %v", repo)
 	}
@@ -148,6 +161,12 @@ func TestNativeInventoryPartialEvidenceAndFailClosedPolicy(t *testing.T) {
 	}
 	if evidence.Sources["workflows"].Metadata["completeness"] != "partial" {
 		t.Fatal("missing registry/version evidence was silently completed")
+	}
+	if status := evidence.Sources["repositories"].Rows[0]["work-queue-declaration"]; status != "unknown" {
+		t.Fatalf("inaccessible config incorrectly reported as a verified declaration state: %v", status)
+	}
+	if status := evidence.Sources["repositories"].Rows[0]["work-queue-status"]; status != "unavailable" {
+		t.Fatalf("inaccessible ledger incorrectly reported as observed: %v", status)
 	}
 	for _, row := range evidence.Sources["workflows"].Rows {
 		if row["gh-aw-version"] != "unknown" || row["gh-aw-current-version"] != "unknown" || row["gh-aw-update-state"] != "unknown" {

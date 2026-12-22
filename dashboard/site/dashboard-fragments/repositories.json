@@ -531,6 +531,7 @@
       "select": [
         { "field": "organization" },
         { "field": "repository-slug", "as": "repository" },
+        { "field": "work-queue-declaration" },
         { "field": "repository-dashboard-link", "as": "repository-link" }
       ],
       "order-by": [{ "field": "repository", "direction": "asc" }]
@@ -1074,6 +1075,7 @@
           "field": "repository-dashboard-link",
           "as": "repository-link"
         },
+        { "field": "work-queue-declaration" },
         {
           "field": "failed"
         }
@@ -1383,6 +1385,11 @@
                   "field": "workflows",
                   "type": "quantitative",
                   "title": "AWs"
+                },
+                {
+                  "field": "work-queue-declaration",
+                  "type": "nominal",
+                  "title": "Work queue"
                 },
                 {
                   "field": "status",

@@ -840,6 +840,20 @@
       ]
     },
     {
+      "id": "work-queue-explorer",
+      "title": "Work queue explorer",
+      "description": "Browse declared queue settings and retained ledger records without replaying or running the queue.",
+      "intent": "Inspect explicitly declared gh-aw work queues and retained ledgers for repositories in the inventory.",
+      "subject": "Declared gh-aw work queues and retained records for the selected repository.",
+      "objective": "Inspect queue settings and recorded activity without replaying or running the queue.",
+      "acceptance": "Preserve repository and ledger commit provenance; distinguish missing declarations, unpublished branches, and unavailable evidence.",
+      "experimental": false,
+      "parameters": [],
+      "queries": [
+        "work-queue-repositories"
+      ]
+    },
+    {
       "id": "campaign-runs",
       "title": "Campaign",
       "description": "Identify the selected campaign run that most requires investigation.",
@@ -5720,6 +5734,27 @@
         "backend": "postgres",
         "requirements": [
           "campaigns"
+        ]
+      }
+    },
+    {
+      "id": "work-queue-repositories",
+      "subject": "Repository inventory eligible for work queue inspection.",
+      "objective": "List repositories with their observed work queue declaration status without loading queue ledgers.",
+      "acceptance": "Return full repository coordinates and declaration observations in order; missing evidence stays unknown and an inventory match never authorizes access.",
+      "description": "",
+      "parameters": [],
+      "sources": [
+        "repositories"
+      ],
+      "used-by-pages": [
+        "work-queue-explorer"
+      ],
+      "execution": {
+        "local": true,
+        "backend": "postgres",
+        "requirements": [
+          "repositories"
         ]
       }
     },

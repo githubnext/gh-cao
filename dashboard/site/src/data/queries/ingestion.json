@@ -261,6 +261,7 @@
       "data": {
         "id": { "field": "_id" }, "owner": { "field": "_owner" }, "name": { "field": "_name" }, "fullName": { "field": "_full-name" },
         "visibility": { "field": "visibility", "default": "unknown" }, "rolloutMode": { "field": "rollout-mode" },
+        "workQueueDeclaration": { "field": "work-queue-declaration" },
         "workQueueStatus": { "field": "work-queue-status" },
         "workQueueItems": { "field": "work-queue-items" },
         "workQueueClaims": { "field": "work-queue-claims" },

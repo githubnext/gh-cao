@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/githubnext/gh-cao/server/internal/model"
+	"github.com/githubnext/gh-cao/server/internal/workqueue/declaration"
 	"github.com/githubnext/gh-cao/server/workqueue"
 )
 
@@ -178,6 +179,30 @@ func (g GitHub) BuildInventory(ctx context.Context, scope EnrollmentScope, snaps
 		}
 		commit.SHA = ""
 		failures = append(failures, model.Row{"operation": "workflow-version-discovery", "reason": "repository-revision-unavailable"})
+	}
+	// A Contents API 404 can mask missing access even for an enrolled repository.
+	// Only a readable, valid aw.json can establish absence during inventory.
+	repository["work-queue-declaration"] = "unknown"
+	if commit.SHA != "" {
+		queueSource := g
+		queueSource.Limits.Bytes = min(g.Limits.Bytes, 2*declaration.MaxBytes)
+		config, err := queueSource.inventoryContent(ctx, scope.InstallationID, scope.Repository, declaration.Path, commit.SHA)
+		totalBytes += len(config)
+		if totalBytes > InventoryMaxBytes || errors.Is(err, ErrCapacity) {
+			return evidence, ErrCapacity
+		}
+		if ctx.Err() != nil {
+			return evidence, ctx.Err()
+		}
+		if err == nil {
+			settings, err := declaration.Read(config)
+			if err == nil {
+				repository["work-queue-declaration"] = "not-declared"
+				if settings != "" {
+					repository["work-queue-declaration"] = "declared"
+				}
+			}
+		}
 	}
 	latest, err := g.inventoryLatestCompiler(ctx, scope.InstallationID)
 	if err != nil {
