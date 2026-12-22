@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-19-19-10-00",
       "outcome": "fixed",
       "note": "KPI links were named only by bare numbers (0%, 14, 49); station label now in aria-label; verified after restart; route focus and title fine; no error spans."
+    },
+    {
+      "run_id": "50958018766",
+      "source_sha": "67535e8a032b68fcac2877cb196b72ba19bc5b1d",
+      "evaluated_at": "2026-12-22-03-10-00",
+      "outcome": "pass",
+      "note": "Replay: KPI links named with station label; Enter on sidebar Runs sets title and focuses H1; fix held; no error spans."
     }
   ]
 }
