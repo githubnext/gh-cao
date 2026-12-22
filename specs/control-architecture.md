@@ -236,6 +236,14 @@ envelope plus the queue assignment. A queue-launched worker MUST revalidate
 the envelope like any dispatched worker; trusted jobs bind its run before the
 agent and record its outcome after the agent.
 
+The control repository has one work queue: the `default` pool of its
+`work-queue` branch. A workflow MUST NOT add another pool or ledger. A
+repository-local scheduled workflow outside any campaign MAY run through that
+queue. Its scheduled run MUST NOT run the agent: after the workflow's own
+activation checks pass, a trusted job submits one Work for it, unless its
+earlier Work is still available or claimed, and launches the default pool.
+Such a launch carries only the queue assignment.
+
 The orchestrator is the rollout decision point. Each worker is an independent enforcement point that revalidates the envelope before execution.
 
 ### 4.5 Standalone Workflow Execution

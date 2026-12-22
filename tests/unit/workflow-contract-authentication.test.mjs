@@ -72,6 +72,9 @@ test("generated workflows and compiler setup pin gh-aw actions to the policy ver
   const setupAction = readFileSync(join(root, ".github", "actions", "setup-gh-aw", "action.yml"), "utf8");
   assert.match(setupAction, /^\s*uses:\s+github\/gh-aw-actions\/setup-cli@/m);
   files.push([".github/actions/setup-gh-aw/action.yml", setupAction]);
+  const workQueueAction = readFileSync(join(root, ".github", "actions", "work-queue", "action.yml"), "utf8");
+  assert.match(workQueueAction, /^\s*uses:\s+github\/gh-aw-actions\/setup@/m);
+  files.push([".github/actions/work-queue/action.yml", workQueueAction]);
   let count = 0;
   for (const [name, source] of files) {
     for (const match of source.matchAll(/^\s*uses:\s+github\/gh-aw-actions\/(setup(?:-cli)?)@([^\s#]+)\s*#\s*(\S+)/gm)) {

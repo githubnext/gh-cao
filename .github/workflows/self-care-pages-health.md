@@ -64,7 +64,7 @@ imports:
       read_actions: read
       read_contents: read
       read_pull_requests: read
-  - shared/self-care-work-queue.md
+  - shared/work-queue.md
 
 permissions:
   actions: read
@@ -121,7 +121,6 @@ safe-outputs:
     max-patch-files: 20
     allowed-files:
       - "dashboard/site/index.html"
-      - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/unit/**/*.js"
       - "dashboard/site/test/e2e/**/*.js"

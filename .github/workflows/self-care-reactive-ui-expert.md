@@ -64,7 +64,7 @@ imports:
       read_actions: read
       read_contents: read
       read_pull_requests: read
-  - shared/self-care-work-queue.md
+  - shared/work-queue.md
 
 permissions:
   contents: read
@@ -120,7 +120,6 @@ safe-outputs:
       - "aw.yml"
       - "dashboard/site/dashboard.json"
       - "dashboard/site/dashboard-fragments/*.json"
-      - "dashboard/site/src/*.js"
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:

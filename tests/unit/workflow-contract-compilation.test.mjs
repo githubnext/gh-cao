@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { readSelfCareGhAwMainAllowlist, releasePinnedWorkflowSources } from "../../scripts/self-care-gh-aw-main-allowlist.mjs";
 import { generatedJobs, ghAwVersion, root, stepBlock, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Compiled workflow output contracts.
@@ -49,20 +48,12 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
     execFileSync("git", ["init", "--quiet"], { cwd: temporaryRoot });
 
     const generatedDirectory = join(temporaryRoot, ".github", "workflows");
-    const allowlist = readSelfCareGhAwMainAllowlist(root);
-    const releaseSources = releasePinnedWorkflowSources(temporaryRoot, allowlist);
-    const sourceNames = releaseSources?.map((source) => basename(source))
-      ?? readdirSync(generatedDirectory).filter((name) => name.endsWith(".md")).sort();
+    const sourceNames = readdirSync(generatedDirectory).filter((name) => name.endsWith(".md")).sort();
     const expectedLockNames = sourceNames
       .map((name) => name.replace(/\.md$/, ".lock.yml"))
       .sort();
-    // Keep allowlisted locks available to dispatch validation without regenerating them.
-    const preservedLocks = new Map(Object.keys(allowlist).map((id) => {
-      const name = `${id}.lock.yml`;
-      return [name, workflow(name, generatedDirectory)];
-    }));
     for (const lockName of readdirSync(generatedDirectory).filter((name) => name.endsWith(".lock.yml"))) {
-      if (!preservedLocks.has(lockName)) rmSync(join(generatedDirectory, lockName));
+      rmSync(join(generatedDirectory, lockName));
     }
     const controlContracts = sourceNames.flatMap((sourceName) => {
       const controlImport = workflowConfig(sourceName, generatedDirectory).imports
@@ -83,18 +74,14 @@ test("clean-room compilation emits the expected GitHub Actions settings", { time
       "--no-check-update",
       "--schedule-seed",
       "githubnext/gh-cao",
-      ...(releaseSources ?? []),
     ], { cwd: temporaryRoot, stdio: "pipe" });
 
     const lockNames = readdirSync(generatedDirectory)
-      .filter((name) => name.endsWith(".lock.yml") && !preservedLocks.has(name))
+      .filter((name) => name.endsWith(".lock.yml"))
       .sort();
     const campaignLockNames = controlContracts.map(({ lockName }) => lockName);
 
     assert.deepEqual(lockNames, expectedLockNames);
-    for (const [name, original] of preservedLocks) {
-      assert.equal(workflow(name, generatedDirectory), original, `${name} must not be regenerated`);
-    }
     for (const name of campaignLockNames) {
       const generated = workflow(name, generatedDirectory);
       const jobs = generatedJobs(generated);
