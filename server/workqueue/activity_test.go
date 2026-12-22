@@ -18,6 +18,25 @@ func TestElapsedTimeUsesCompletingClaim(t *testing.T) {
 	if err != nil || got.Timed != 0 || got.Finished != 1 {
 		t.Fatalf("reversed clocks: %+v, %v", got, err)
 	}
+	stale := strings.Replace(ledger, `"kind":"Completion","work_id":"w","claim_id":"retry"`, `"kind":"Completion","work_id":"w","claim_id":"c"`, 1)
+	if _, err := Read("octo/api", []byte(stale)); err == nil {
+		t.Fatal("cancelled claim completed a retry")
+	}
+}
+
+func TestReleasedCheckpointClaim(t *testing.T) {
+	const released = `{"version":6,"id":"a","previous":null,"operations":[{"kind":"Checkpoint","state":{"repository":"octo/api","works":{"w":{"state":"claimed","claim_id":"c","admitted_at":1000}},"claims":{"c":{"work_id":"w","dispatch_id":"d"}}}}]}
+{"version":6,"id":"b","previous":"a","at":2000,"operations":[{"kind":"Release","dispatch_id":"d"}]}`
+	if _, err := Read("octo/api", []byte(released+`
+{"version":6,"id":"c","previous":"b","at":3000,"operations":[{"kind":"Completion","work_id":"w","claim_id":"c","dispatch_id":"d"}]}`)); err == nil {
+		t.Fatal("released dispatch completed work")
+	}
+	got, err := Read("octo/api", []byte(released+`
+{"version":6,"id":"c","previous":"b","at":3000,"operations":[{"kind":"Claim","work_id":"w","claim_id":"retry","dispatch_id":"d2"}]}
+{"version":6,"id":"d","previous":"c","at":4500,"operations":[{"kind":"Completion","work_id":"w","claim_id":"retry","dispatch_id":"d2"}]}`))
+	if err != nil || got != (Activity{Items: 1, Claims: 2, Finished: 1, Timed: 1, WaitSeconds: 2, ProcessingSeconds: 1.5}) {
+		t.Fatalf("released checkpoint retry: %+v, %v", got, err)
+	}
 }
 
 func TestActivity(t *testing.T) {

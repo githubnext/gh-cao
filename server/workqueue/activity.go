@@ -18,12 +18,14 @@ type Activity struct {
 
 type work struct {
 	State      string `json:"state"`
+	ClaimID    string `json:"claim_id"`
 	AdmittedAt *int64 `json:"admitted_at"`
 }
 
 type claim struct {
-	WorkID string `json:"work_id"`
-	at     *int64
+	WorkID     string `json:"work_id"`
+	DispatchID string `json:"dispatch_id"`
+	at         *int64
 }
 
 type transaction struct {
@@ -32,10 +34,11 @@ type transaction struct {
 	ID         string  `json:"id"`
 	Previous   *string `json:"previous"`
 	Operations []struct {
-		Kind    string          `json:"kind"`
-		WorkID  string          `json:"work_id"`
-		ClaimID string          `json:"claim_id"`
-		State   json.RawMessage `json:"state"`
+		Kind       string          `json:"kind"`
+		WorkID     string          `json:"work_id"`
+		ClaimID    string          `json:"claim_id"`
+		DispatchID string          `json:"dispatch_id"`
+		State      json.RawMessage `json:"state"`
 	} `json:"operations"`
 }
 
@@ -48,6 +51,7 @@ func Read(repository string, ledger []byte) (Activity, error) {
 	}
 	works := map[string]work{}
 	claims := map[string]claim{}
+	dispatches := map[string]string{}
 	seen := map[string]bool{}
 	var result Activity
 	tip := ""
@@ -81,6 +85,9 @@ func Read(repository string, ledger []byte) (Activity, error) {
 					if _, ok := works[c.WorkID]; !ok || id == "" {
 						return Activity{}, errInvalid
 					}
+					if c.DispatchID != "" {
+						dispatches[c.DispatchID] = id
+					}
 				}
 			case "Work":
 				if exists || op.WorkID == "" {
@@ -88,14 +95,34 @@ func Read(repository string, ledger []byte) (Activity, error) {
 				}
 				works[op.WorkID] = work{State: "available", AdmittedAt: tx.At}
 			case "Claim":
-				if _, duplicate := claims[op.ClaimID]; duplicate || op.ClaimID == "" || !exists || item.State == "completed" || item.State == "cancelled" {
+				if _, duplicate := claims[op.ClaimID]; duplicate || op.ClaimID == "" || item.State != "available" {
 					return Activity{}, errInvalid
 				}
-				claims[op.ClaimID] = claim{WorkID: op.WorkID, at: tx.At}
+				if op.DispatchID != "" {
+					if dispatches[op.DispatchID] != "" {
+						return Activity{}, errInvalid
+					}
+					dispatches[op.DispatchID] = op.ClaimID
+				}
+				claims[op.ClaimID] = claim{WorkID: op.WorkID, DispatchID: op.DispatchID, at: tx.At}
+				item.ClaimID = op.ClaimID
 				item.State = "claimed"
 				works[op.WorkID] = item
+			case "ClaimCancellation", "Release":
+				id, workID := op.ClaimID, op.WorkID
+				if op.Kind == "Release" {
+					id = dispatches[op.DispatchID]
+					workID = claims[id].WorkID
+				}
+				active := works[workID]
+				if id == "" || active.State != "claimed" || active.ClaimID != id {
+					return Activity{}, errInvalid
+				}
+				active.State, active.ClaimID = "available", ""
+				works[workID] = active
 			case "Completion":
-				if item.State != "claimed" || claims[op.ClaimID].WorkID != op.WorkID {
+				c := claims[op.ClaimID]
+				if item.State != "claimed" || item.ClaimID != op.ClaimID || c.WorkID != op.WorkID || c.DispatchID != op.DispatchID {
 					return Activity{}, errInvalid
 				}
 				start, claimed, end := item.AdmittedAt, claims[op.ClaimID].at, tx.At
@@ -112,7 +139,7 @@ func Read(repository string, ledger []byte) (Activity, error) {
 				}
 				item.State = "cancelled"
 				works[op.WorkID] = item
-			case "Observation", "Dispatch", "Bound", "ClaimCancellation", "Release", "TrackerLink", "TrackerUpdate", "WorkSteer":
+			case "Observation", "Dispatch", "Bound", "TrackerLink", "TrackerUpdate", "WorkSteer":
 				// These operations neither create identities nor complete work.
 			default:
 				return Activity{}, errInvalid
