@@ -157,7 +157,7 @@ func historyAgentJobWindow(run HistoricalRun, seed int64) (historyJobWindow, boo
 	if run.Conclusion == nil || *run.Conclusion != "success" {
 		return historyJobWindow{}, false
 	}
-	_, times, err := buildHistorySession("", run, seed, false)
+	times, err := historySessionClock(run, seed)
 	if err != nil {
 		return historyJobWindow{}, false
 	}
