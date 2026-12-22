@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-extended-4w-30d-window-vs-runs-source",
+  "area": "engines-models",
+  "task": "On Models & Agents switch the header window to 4w and 30d and read the agent/model sample composition and average AIC per run, then compare with the direct runs source",
+  "persona": "Platform engineer reviewing monthly model usage",
+  "expected": "Composition and average AIC follow the retained runs (or honestly state the seven-day sample) and agree with the direct runs source",
+  "dimensions": {
+    "time_window": "extended-4w-30d",
+    "entity": "agent-model-sample-composition",
+    "path": "header-horizon-select-extended-windows",
+    "data_condition": "default-simulator-seven-day-history"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-observed-runs-match-runs-page-count",
+  "status": "active",
+  "created_run_id": "51173328014",
+  "runs": [
+    {
+      "run_id": "51173328014",
+      "source_sha": "26ce23ab714f3789b106ba4ccf3dd7f367061a1d",
+      "evaluated_at": "2026-12-22-21-40-00",
+      "outcome": "expected-empty",
+      "note": "4w/30d show same 70 sampled of 84 runs as 1w (simulator has only 7d history; chart says Seven-day sample by design); avg AIC 3.46 matches runs source, shown $0.04 via AICc significant=2 rounding; only error spans were self-issued probe queries."
+    }
+  ]
+}

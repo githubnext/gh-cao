@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "retired-archive-12",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): firewall-blocked-egress-triage-default; cost-spend-by-repository-default; overview-failed-runs-triage-default; mcps-skills-engines-usage-default; runs-conclusion-mix-default; steering-warnings-triage-default; configuration-policy-edit-discard-default; wizard-issue-triage-prompt-default; runs-daily-chart-time-window-switch; maintenance-campaigns-update-filter; maintenance-workflows-state-filter; cost-spend-window-switch-repository-ranking; firewall-blocked-domain-ranking-window; skills-invocations-table-sort-toggle; evals-table-sort-answer-load-more; firewall-domain-runs-drilldown-default; workflow-runs-tab-drilldown-lazy-table; ingestion-diagnostics-daily-counts-table-sizes; experiments-evals-graders-triage-default; configuration-diagnostics-collect-default; runs-custom-range-daily-chart-vs-table; runs-table-free-text-filter-no-match; mcps-time-window-narrow-counts-match-source; overview-mobile-viewport-window-switch; audit-event-insights-runs-drilldown; workflows-aic-window-30d-ranking; cost-workflow-runtime-24h-window-drilldown; engines-models-token-classes-default; runs-table-conclusion-repository-filter; runs-table-sort-then-load-more; skills-horizon-narrow-counts-match-source; cost-workflow-runtime-drilldown-default; cost-mobile-viewport-repository-totals-match-runs; repositories-table-text-filter-status-facet; wizard-campaign-prompt-required-targets; issues-table-run-link-column",
+  "persona": "archive",
+  "expected": "not applicable",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "retired",
+  "created_run_id": "51173328014",
+  "runs": []
+}

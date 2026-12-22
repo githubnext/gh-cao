@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "retired-archive-13",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): evals-answer-facet-filter-counts-match-source; mcps-tool-detail-run-links-default; repository-insights-window-narrow-matches-runs-tab; runs-table-engine-version-facet; run-events-collection-coverage-labels; overview-kpi-horizon-windows-match-source; navigation-sidebar-collapse-persist-across-reload-and-history; steering-mobile-viewport-workflow-drilldown; cost-repository-window-carryover-to-repository-detail; ingestion-daily-runs-total-matches-repositories-runs; wizard-dependency-monitor-engine-claude-prompt; cost-propose-fix-preview-matches-chart; navigation-skip-link-keeps-routed-page; workflows-mobile-viewport-inventory-text-filter; engines-models-mobile-viewport-window-3d-token-table-vs-source; mcps-custom-range-window-counts-match-source; workflow-runtime-route-custom-range-window; experiments-definitions-table-row-detail; workflows-cards-view-matches-inventory-table; firewall-domains-table-column-summary-matches-chart-and-source; evals-answer-distribution-window-narrow-matches-source; experiments-observed-at-not-in-future; repositories-table-aic-summary-matches-cell-units; ingestion-mobile-viewport-daily-runs-total-vs-runs; wizard-custom-automation-optional-goal-prompt; issues-status-open-closed-distribution; experiments-definitions-table-mobile-viewport-scroll; repositories-view-mode-cycle-24h-chart-cards-table-parity; runs-table-filter-hash-state-reload-back; steering-table-text-filter-no-match; audit-event-recommendation-failed-runs-match-runs-page; runs-header-data-status-indicator-settles; skills-table-text-filter-no-match-clear; model-routing-scope-time-bounds-vs-header-horizon; simulators-database-size-estimator-default; runs-table-load-more-keyboard-focus",
+  "persona": "archive",
+  "expected": "not applicable",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "retired",
+  "created_run_id": "51173328014",
+  "runs": []
+}
