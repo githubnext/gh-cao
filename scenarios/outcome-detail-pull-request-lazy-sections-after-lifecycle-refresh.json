@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "outcome-detail-reports-route-drilldown",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50789863925",
   "runs": [
     {

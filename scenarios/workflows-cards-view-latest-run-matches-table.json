@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-21-02-12-00",
       "outcome": "fixed",
       "note": "Cards showed raw ISO Latest run (2026-12-21T01:19:25Z) vs table '1 hour ago': card templates declare format without type, so cell-display skipped temporal formatting; now formats; unit test added; Mode omitted from cards (template in fragments, outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "50999809308",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-07-45-00",
+      "outcome": "pass",
+      "note": "Replay: cards and table both show relative Latest run (43 minutes ago); fix held; no error spans."
     }
   ]
 }

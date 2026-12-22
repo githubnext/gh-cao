@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-cards-view-fields-match-table",
+  "area": "issues",
+  "task": "On Issues switch the view-mode toggle from Chart to Cards to Table and compare card count, order, repository, run link and Opened time with the table rows and the issues source",
+  "persona": "Platform engineer reviewing issue safe outputs with the Cards view",
+  "expected": "Cards list the same 13 issues in the same order with the same human-friendly Opened times as the table; pull requests are excluded",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "issues-cards",
+    "path": "issues-view-mode-toggle-chart-cards-table-card-filter",
+    "data_condition": "default-simulator-13-issues-1-pull-request"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-cards-view-latest-run-matches-table",
+  "status": "active",
+  "created_run_id": "50999809308",
+  "runs": [
+    {
+      "run_id": "50999809308",
+      "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+      "evaluated_at": "2026-12-22-07-45-00",
+      "outcome": "pass",
+      "note": "13 cards = 13 table rows in the same order with matching Opened/run/repository; status Unknown before lifecycle repair (documented); no error spans."
+    }
+  ]
+}
