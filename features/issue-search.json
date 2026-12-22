@@ -1,0 +1,14 @@
+{
+  "id": "issue-search",
+  "kind": "api-surface",
+  "run_id": "50981375644",
+  "outcome": "proposed",
+  "pr": "Simulate issue and pull request search",
+  "notes": "history_search.go; no new PRNG draws, reuses historyPublications. Follow-ups: node_id on issue objects, label and body qualifiers, last Link relation.",
+  "history": [
+    {
+      "run_id": "50981375644",
+      "outcome": "proposed"
+    }
+  ]
+}

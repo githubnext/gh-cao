@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "50944945523",
+  "run_id": "50981375644",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 50944945523: realism attempt-job-chain re-implemented on current main (previous proposal never merged) with fresh+retained evidence pooled. Next run should be api-surface (pull-files, issue-search, actions-variables); realism follow-ups: job-chain-window-fit, safe-output-job-anchor, job-chain-failed-runs.",
+  "last_kind": "api-surface",
+  "notes": "Run 50981375644: api-surface issue-search proposed (GET /search/issues over synthetic publications). pull-files is merged on main (marked done). Next run should be realism; mined window had only 3 failures, all one workflow failing at the conclusion job, so job-chain-failed-runs stays todo until a larger failure sample exists. Realism candidates: job-chain-window-fit, revision-group-tail-cohorts, uas-fresh-input-warm-workloads. API follow-ups: actions-variables, workflow-dispatch-shape, issue-timeline.",
   "features": [
     {
       "id": "proxy-request-latency",
@@ -329,10 +329,12 @@
       "id": "issue-search",
       "kind": "api-surface",
       "title": "Simulate GET /search/issues",
-      "status": "todo",
-      "priority": 50,
-      "evidence": "No q, sort/order, pagination or incomplete_results shape.",
-      "pr": null
+      "status": "in-progress",
+      "priority": 70,
+      "evidence": "GET /search/issues consumed by collect projectors; now served for synthetic repositories with a bounded qualifier set, 1000-result cap, search quota, ETag.",
+      "pr": "[simulator-realism] Simulate issue and pull request search",
+      "run_id": "50981375644",
+      "outcome": "proposed"
     },
     {
       "id": "issue-timeline",
@@ -407,9 +409,9 @@
       "id": "pull-files",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/pulls/{number}/files",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
-      "evidence": "No file list for native value evidence, including page/per_page. Run 50967825881: implemented in history_pull_files.go; unfitted prior.",
+      "evidence": "On main: history_pull_files.go serves the paginated files list.",
       "pr": "Simulate pull request file lists"
     },
     {
@@ -1389,7 +1391,7 @@
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
       "priority": 56,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions).",
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit.",
       "pr": null
     },
     {
@@ -1473,6 +1475,15 @@
       "status": "todo",
       "priority": 57,
       "evidence": "pull-files uses an unfitted log-normal prior (mu 1.25, sigma 1.0); no diff statistics in mined gh aw logs. Fit when PR metadata (changed_files, additions, deletions) is available.",
+      "pr": null
+    },
+    {
+      "id": "search-code-and-users",
+      "kind": "api-surface",
+      "title": "Serve remaining search endpoints (users, repositories) with the search budget",
+      "status": "todo",
+      "priority": 40,
+      "evidence": "Only /search/issues is served; other /search/* paths fall through to the generic success handler.",
       "pr": null
     }
   ]

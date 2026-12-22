@@ -1,0 +1,12 @@
+{
+  "id": "job-chain-failed-runs",
+  "observation_run_id": "50981375644",
+  "window": "2026-12-22",
+  "sample": {
+    "runs": 51,
+    "failures": 3,
+    "workflows_failing": 1
+  },
+  "structure": "all jobs succeed except conclusion failing at its failure-handling step; agent job 200-320 s; run duration 8.1-10.5 min; turns 1-2; no distribution fitted (n=3, one workflow)",
+  "outcome": "no-change"
+}
