@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T13:17:04Z",
-   "worker_run_id": "50629706236",
-   "correlation_id": "50629176980-6550",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); ..."
-  },
-  {
    "evaluated_at": "2026-12-20T13:36:00Z",
    "worker_run_id": "50631650909",
    "correlation_id": "50631114787-6551",
@@ -514,7 +489,7 @@
     "50225370334"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list plus 20 run-view Jobs reads reconcile with stored transfer_window rows (evidence upload exact on 14/14); docs.yml unchanged since 0af9724 (2026-12-04); evidence upload median 10.5 s (p90 12; documentation-media 302.7 MB); Pages upload median 2 s (github-pages 12 MB); handoff median 8 s; deploy setup 1 s; configure 0 s; Deploy Pages median 6.5 s (p90 8); combined removable+evidence median 22 s (p90 25) = 3.5 pct of exec median 622 s (exec p90 713 s; 15 pct gate 93.3 s); 60 s and 93.3 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and di"
   },
   {
    "evaluated_at": "2026-12-20T20:34:30Z",
@@ -738,10 +713,38 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50758761863..50421928910 = 16 success of latest 20 completed docs.yml runs at 2026-12-21T23:52Z (no newer docs.yml run, none queued or in progress; cancelled 50653910068, 50421650795, 50421620688 and failed 50683045848 excluded and disclosed); stored run_timings rows reused (completed rows immutable); live Jobs spot check 50758761863 confirmed capture 272 s; docs.yml unchanged since 0af9724 (2026-12-04); capture median 272 s p90 335.5 = 45.5 pct of exec median 598 s (15 pct gate 89.7 s, 60 s gate unmet by a wide margin); top candidate (parallel dashboard-capture job) duplicates OPEN #22341 (gh issue view: OPEN, 0 comments, updatedAt 2026-12-09T00:56:44Z; no issue-update safe output configured; equivalent issue not created; not re-proposed); unmeasured capture sub-costs (second color-scheme load, go build in beforeAll) remain unmeasured (job logs 403 DIFC); no create_issue; noop; next_category -> artifact transfer and Pages packaging"
+  },
+  {
+   "evaluated_at": "2026-12-22T06:56:07Z",
+   "worker_run_id": "50994234729",
+   "correlation_id": "50993504511-6673",
+   "category": "artifact transfer and Pages packaging",
+   "evidence_run_ids": [
+    "50991664776",
+    "50981007057",
+    "50980905322",
+    "50948774124",
+    "50944859172",
+    "50758761863",
+    "50749480215",
+    "50749322817",
+    "50735353934",
+    "50699318538",
+    "50695464613",
+    "50683066025",
+    "50677762307",
+    "50653978924",
+    "50653880787",
+    "50585741140",
+    "50511319587",
+    "50509232840"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50991664776..50509232840 = 18 success of latest 20 completed docs.yml runs at 2026-12-22T06:56Z (no in-progress run; cancelled 50653910068 and failed 50683045848 excluded and disclosed; 50981007057 queued 442 s behind 50980905322 and kept as a valid success sample); source HEAD 0b68d5b, docs.yml blob b6ae38c unchanged, same step topology; Jobs API reads for 8 runs not previously scored (50991664776, 50981007057, 50980905322, 50948774124, 50944859172, 50758761863, 50749480215, 50749322817), 10 stored transfer rows reused; re-read exec matched stored run_timings for 50758761863, 50749480215, 50749322817; handoff median 8 s p90 10; configure median 0 s; upload median 2.5 s p90 4; deploy setup median 1 s; Deploy Pages median 7 s p90 7; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.7 pct of exec median 598 s (exec p90 708 s; 15 pct gate 89.7 s); 60 s and 89.7 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
   }
  ],
- "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
- "next_category": "artifact transfer and Pages packaging",
+ "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+ "next_category": "scheduling, concurrency, and avoidable rebuilds",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -987,11 +990,11 @@
   "status": "build job log for 49071808102 returned HTTP 403 DIFC (gh api actions/jobs/<id>/logs); not retried; sub-step split remains unmeasured"
  },
  "artifact_transfer_last_checked": {
-  "evaluated_at": "2026-12-21T07:20:22Z",
-  "worker_run_id": "50749569395",
-  "correlation_id": "50748958639-6602",
-  "source_sha": "766b6a62491c634de67c7eda8aefe7f515f173e1",
-  "result": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50735353934..50421504932 = 14 success of latest 20 completed docs.yml runs at 2026-12-21T07:20:22Z (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50683045848 excluded, disclosed; in-flight 50749322817 in_progress and 50749480215 pending not counted); Jobs API reads for 5 new window runs (50735353934, 50699318538, 50695464613, 50683066025, 50677762307), 9 stored transfer rows reused; handoff median 8 s p90 9; configure 0 s; upload 2 s; deploy setup 1 s; removable median 12.5 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.5 pct of exec median 620.5 s; 60 s and 93.1 s gates unmet even at full elimination; no create_issue; noop"
+  "evaluated_at": "2026-12-22T06:56:07Z",
+  "worker_run_id": "50994234729",
+  "correlation_id": "50993504511-6673",
+  "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
+  "result": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50991664776..50509232840 = 18 success of latest 20 completed docs.yml runs at 2026-12-22T06:56Z (no in-progress run; cancelled 50653910068 and failed 50683045848 excluded and disclosed; 50981007057 queued 442 s behind 50980905322 and kept as a valid success sample); source HEAD 0b68d5b, docs.yml blob b6ae38c unchanged, same step topology; Jobs API reads for 8 runs not previously scored (50991664776, 50981007057, 50980905322, 50948774124, 50944859172, 50758761863, 50749480215, 50749322817), 10 stored transfer rows reused; re-read exec matched stored run_timings for 50758761863, 50749480215, 50749322817; handoff median 8 s p90 10; configure median 0 s; upload median 2.5 s p90 4; deploy setup median 1 s; Deploy Pages median 7 s p90 7; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.7 pct of exec median 598 s (exec p90 708 s; 15 pct gate 89.7 s); 60 s and 89.7 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
  },
  "astro_same_commit_schedule_reuse": {
   "verified_at": "2026-11-26T02:22:57Z",
@@ -1162,7 +1165,7 @@
   "method": "gh cache list --key node-cache-Linux-x64-npm --ref refs/heads/main (createdAt, lastAccessedAt, size); commits?path= for lock files; no job-log reads",
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
- "window_current": "16 success runs 50758761863,50749480215,50749322817,50735353934,50699318538,50695464613,50683066025,50677762307,50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910 (latest 20 completed docs.yml runs at 2026-12-21T14:55:01Z; cancelled 50653910068,50421650795,50421620688 and failed 50683045848 excluded and disclosed)",
+ "window_current": "18 success runs 50991664776,50981007057,50980905322,50948774124,50944859172,50758761863,50749480215,50749322817,50735353934,50699318538,50695464613,50683066025,50677762307,50653978924,50653880787,50585741140,50511319587,50509232840 (latest 20 completed docs.yml runs at 2026-12-22T06:56Z; cancelled 50653910068 and failed 50683045848 excluded and disclosed)",
  "scheduling_live_check": {
   "observed_at": "2026-12-20T00:33:45Z",
   "worker_run_id": "50559399246",
@@ -1632,9 +1635,9 @@
   "note": "gh issue list --label self-care:docs-build-time-investigator on githubnext/gh-cao returned 'repository has disabled issues' at this run; no create_issue; issue_22341 not re-read in this run"
  },
  "latest_live_run_watch": {
-  "observed_at": "2026-12-20T20:34:30Z",
-  "worker_run_id": "50676237838",
-  "run": "50653978924",
-  "note": "gh run list docs.yml (30) at 2026-12-20T20:34:30Z: no docs.yml run newer than 50653978924; none queued or in progress; window unchanged at 14 success"
+  "observed_at": "2026-12-22T06:56:07Z",
+  "worker_run_id": "50994234729",
+  "run": "50991664776",
+  "note": "gh run list docs.yml (30) at 06:54Z: 5 new success runs since 50758761863 (50991664776, 50981007057, 50980905322, 50948774124, 50944859172); no docs.yml run queued or in progress; window now 18 success"
  }
 }
