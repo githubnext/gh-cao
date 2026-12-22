@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-20-23-45-00",
       "outcome": "fixed",
       "note": "Cards showed only three identical simulated.md titles (title-only template match dropped Skill, Repository, Invocations); fixed card template inference in data-view.js; re-verified 24/23/23 per repository."
+    },
+    {
+      "run_id": "50980797511",
+      "source_sha": "d02c4a7e8b3541318a278c85a47550e447804282",
+      "evaluated_at": "2026-12-22-05-40-00",
+      "outcome": "fixed",
+      "note": "Replay: cards regressed to three identical simulated.md titles (inferred run template matched title only); fixed inference in data-view.js to require a non-title column; re-verified 24/23/23 cards."
     }
   ]
 }
