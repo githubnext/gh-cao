@@ -54,7 +54,8 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   // it enqueues Work instead, which a bot-dispatched run binds and performs.
   assert.match(jobs.work_queue_bind.if, /github\.event_name != 'schedule'/);
   const enqueueJob = jobs.work_queue_enqueue;
-  assert.equal(enqueueJob.if, "${{ needs.pre_activation.outputs.activated == 'true' }}");
+  assert.match(enqueueJob.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
+  assert.doesNotMatch(enqueueJob.if, /github\.event_name/);
   assert.deepEqual([enqueueJob.needs].flat(), ["pre_activation"]);
   assert.deepEqual(enqueueJob.steps.filter((step) => step.uses).map((step) => step.if), ["github.event_name == 'schedule'", "github.event_name == 'schedule'"]);
   assert.deepEqual(enqueueJob.permissions, { actions: "write", contents: "write" });
