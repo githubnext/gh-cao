@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "gh-aw-version": "v1.5.3",
+  "gh-aw-version": "v1.5.4",
   "control-plane": {
     "scope": {
       "allowed-repositories": ["githubnext/gh-cao"]
