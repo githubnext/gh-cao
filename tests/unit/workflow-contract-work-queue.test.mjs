@@ -12,6 +12,7 @@ import {
   finish,
   maintain,
   queueClient,
+  schedule,
 } from "../../.github/workflows/shared/work-queue.mjs";
 import { root, workflow } from "./workflow-contract.helpers.mjs";
 
@@ -22,6 +23,9 @@ const DRIVER = "./.cao-work-queue/.github/actions/work-queue";
 
 const REPOSITORY = "githubnext/gh-cao";
 const workers = Object.values(JSON.parse(readFileSync(join(root, "self-care/cao.json"), "utf8")).workers).sort();
+const LIKEC4 = "likec4-architecture-maintainer";
+// Every worker of the default pool: the SelfCare workers and the scheduled LikeC4 maintainer.
+const poolWorkers = [...workers, LIKEC4];
 // The standard dispatch envelope of orchestrator run 77 (run number 5).
 const envelope = {
   target_repo: REPOSITORY, safe_output_repo: REPOSITORY, safe_output_mode: "live",
@@ -60,7 +64,7 @@ function fakeCli(replies = {}) {
   return { cli, calls };
 }
 
-test("the enqueue tool and the queue profiles name exactly the registered SelfCare workers", async () => {
+test("the enqueue tool names the registered SelfCare workers and the queue profiles add the scheduled workers", async () => {
   const enqueueJob = frontmatter("self-care.md")["safe-outputs"].jobs["enqueue-worker"];
   assert.deepEqual([...enqueueJob.inputs.worker.options].sort(), workers);
   assert.equal(enqueueJob.inputs.worker.type, "choice");
@@ -73,8 +77,8 @@ test("the enqueue tool and the queue profiles name exactly the registered SelfCa
       command: "dispatch-next",
       request: {
         parameters: {
-          pool: "default", max_claims: workers.length, max_dispatches: workers.length, concurrency: workers.length,
-          profiles: Object.fromEntries(workers.map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }])),
+          pool: "default", max_claims: poolWorkers.length, max_dispatches: poolWorkers.length, concurrency: poolWorkers.length,
+          profiles: Object.fromEntries(poolWorkers.map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }])),
         },
       },
     },
@@ -141,7 +145,7 @@ for (const id of workers) {
 }
 
 test("queue jobs get the gh-aw runtime only through the work-queue action", () => {
-  for (const name of ["self-care.md", "shared/work-queue.md"]) {
+  for (const name of ["self-care.md", "shared/work-queue.md", "shared/work-queue-schedule.md"]) {
     assert.doesNotMatch(workflow(name), /github\/gh-aw-actions\//, name);
   }
 });
@@ -465,6 +469,61 @@ test("a Dispatch missing from state, or whose Claim or Work is missing, is recor
   ]);
 });
 
+test("a scheduled worker's schedule submits its Work, then launches it with the assignment alone", async () => {
+  const state = {
+    works: { w: { pool: "default", state: "claimed", worker_profile: LIKEC4, payload: { worker: LIKEC4, inputs: {} } } },
+    claims: { c: { work_id: "w" } },
+    dispatches: { d: { state: "reserved", worker_profile: LIKEC4, workflow: `.github/workflows/${LIKEC4}.lock.yml`, claims: ["c"] } },
+  };
+  let reads = 0;
+  const { cli, calls } = fakeCli({
+    read: () => ({ state: reads++ === 0 ? { works: {}, claims: {}, dispatches: {} } : state }),
+    "dispatch-next": { dispatches: ["d"] },
+    launch: { launched: true, run_id: "901" },
+  });
+  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
+  assert.deepEqual(calls.map(({ command }) => command), ["read", "submit", "dispatch-next", "read", "launch"]);
+  assert.deepEqual(calls[1].request, {
+    work: { payload: { worker: LIKEC4, inputs: {} }, graph_id: "schedule-77", node_key: LIKEC4, pool: "default", worker_profile: LIKEC4, priority: 3 },
+  });
+  assert.deepEqual(calls.at(-1).request, { dispatch_id: "d", assignment_input: "work_queue_dispatch", inputs: {} });
+  assert.deepEqual(summary, {
+    submitted: [LIKEC4], deferred: [], launches: [{ dispatch_id: "d", worker: LIKEC4, launched: true, reason: "", run_id: "901" }],
+  });
+});
+
+test("a schedule defers while the worker's Work is pending and accepts only scheduled workers", async () => {
+  const pending = { works: { w: { pool: "default", state: "available", worker_profile: LIKEC4 } }, claims: {}, dispatches: {} };
+  const { cli, calls } = fakeCli({ read: { state: pending } });
+  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
+  assert.deepEqual(summary.deferred, [{ worker: LIKEC4, reason: "pending Work" }]);
+  assert.equal(calls.some(({ command }) => command === "submit"), false);
+
+  for (const worker of ["self-care-glossary", "evil", ""]) {
+    const refused = fakeCli();
+    await assert.rejects(
+      schedule(refused.cli, { worker, repository: REPOSITORY, runId: "77" }),
+      (error) => error instanceof WorkQueueError && error.code === "worker_invalid",
+      worker,
+    );
+    assert.deepEqual(refused.calls, [], worker);
+  }
+});
+
+test("a scheduled worker's Dispatch whose Work carries inputs or a campaign is recorded as a failed launch", async () => {
+  for (const payload of [{ worker: LIKEC4, inputs: { x: "1" } }, { campaign: "self-care", worker: LIKEC4, inputs: {} }, { worker: LIKEC4, inputs: [] }]) {
+    const state = {
+      works: { w: { payload } },
+      claims: { c: { work_id: "w" } },
+      dispatches: { d: { state: "reserved", worker_profile: LIKEC4, workflow: `.github/workflows/${LIKEC4}.lock.yml`, claims: ["c"] } },
+    };
+    const { cli, calls } = fakeCli({ maintain: {}, "dispatch-next": { dispatches: ["d"] }, read: { state } });
+    const summary = await maintain(cli, { repository: REPOSITORY, log: () => {} });
+    assert.deepEqual(calls.at(-1), { command: "launch", request: { dispatch_id: "d", failed: true } }, JSON.stringify(payload));
+    assert.deepEqual(summary.launches, [{ dispatch_id: "d", launched: false, reason: "payload_invalid" }], JSON.stringify(payload));
+  }
+});
+
 test("maintenance does not launch again a Dispatch this run's enqueue job already launched", async () => {
   const state = {
     works: { w: { payload: { campaign: "self-care", worker: "self-care-glossary", inputs: envelope } } },
@@ -490,6 +549,14 @@ test("workers accept only a version 6 assignment and bind only their own Claim",
   assert.deepEqual(own.calls, [{ command: "bind", request: { dispatch_id: "d_1" } }]);
   const other = fakeCli({ bind: assignment("self-care-docs-maintainer") });
   await assert.rejects(bind(other.cli, { assignment: valid, worker: "self-care-glossary" }), /assignment_mismatch/);
+
+  // A scheduled worker's Work names no campaign.
+  const scheduled = fakeCli({ bind: { assignment: { claims: [{ work: { worker: LIKEC4 } }] } } });
+  assert.equal(await bind(scheduled.cli, { assignment: valid, worker: LIKEC4 }), "d_1");
+  const campaign = fakeCli({ bind: assignment(LIKEC4) });
+  await assert.rejects(bind(campaign.cli, { assignment: valid, worker: LIKEC4 }), /assignment_mismatch/);
+  const unknown = fakeCli({ bind: { assignment: { claims: [{ work: { worker: "evil" } }] } } });
+  await assert.rejects(bind(unknown.cli, { assignment: valid, worker: "evil" }), /assignment_mismatch/);
 });
 
 test("finish completes the Claim only when the agent, detection, and safe outputs succeeded", async () => {
@@ -506,4 +573,8 @@ test("finish completes the Claim only when the agent, detection, and safe output
     command: "finish",
     request: { dispatch_id: "d_1", outcome: "failed", note: "activated false, cao authorized true, agent skipped, detection skipped, safe outputs skipped" },
   }]);
+  // A workflow without CAO admission reports no authorization.
+  const unadmitted = fakeCli();
+  assert.equal(await finish(unadmitted.cli, { ...success, authorized: "", agentResult: "failure" }), "failed");
+  assert.equal(unadmitted.calls[0].request.note, "activated true, agent failure, detection success, safe outputs success");
 });

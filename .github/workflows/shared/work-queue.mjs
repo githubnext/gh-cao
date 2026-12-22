@@ -10,6 +10,8 @@
 //   enqueue   SelfCare safe-output job: submit one Work per requested worker
 //             that has no pending Work and no open pull request, then dispatch
 //             and launch the default pool.
+//   schedule  A scheduled worker's own scheduled run: submit one Work for it
+//             unless it has pending Work, then dispatch and launch the default pool.
 //   maintain  SelfCare work_queue_maintain job: release abandoned Dispatches,
 //             collect garbage, checkpoint, then dispatch and launch the default pool.
 //   bind      Worker job before the agent: bind this run to its Dispatch.
@@ -20,38 +22,48 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const CAMPAIGN = "self-care";
+const SELF_CARE = "self-care";
 const POOL = "default";
 /**
  * Worker workflow_dispatch input carrying {version, dispatch_id}. gh-aw
  * reserves `work_queue_assignment` for its native queue, so launches use this name.
  */
 export const ASSIGNMENT_INPUT = "work_queue_dispatch";
-/** Queue profile of every SelfCare worker: the enqueue-worker choices of self-care.md. */
-const PROFILES = Object.fromEntries([
-  "self-care-accessibility-checker",
-  "self-care-agent-discoverability",
-  "self-care-calesi-design-principles",
-  "self-care-cli-consistency",
-  "self-care-code-improvement",
-  "self-care-dashboard-data-schema",
-  "self-care-dashboard-debug-logging",
-  "self-care-dashboard-language-refactor",
-  "self-care-dashboard-performance",
-  "self-care-dashboard-review",
-  "self-care-data-acquisition-audit",
-  "self-care-database-architecture",
-  "self-care-docs-build-time-investigator",
-  "self-care-docs-maintainer",
-  "self-care-documentation-discoverability",
-  "self-care-glossary",
-  "self-care-pages-health",
-  "self-care-primer-brand-checker",
-  "self-care-reactive-ui-expert",
-  "self-care-server-go-logging",
-  "self-care-server-soc2",
-  "self-care-specs-maintainer",
-].map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }]));
+/**
+ * Every worker of the default pool by workflow ID. A campaign worker launches
+ * with the CAO dispatch envelope its Work recorded; a scheduled worker enqueues
+ * itself from its own schedule and launches with the assignment alone.
+ * @type {Record<string, {campaign?: string}>}
+ */
+const WORKERS = {
+  ...Object.fromEntries([
+    "self-care-accessibility-checker",
+    "self-care-agent-discoverability",
+    "self-care-calesi-design-principles",
+    "self-care-cli-consistency",
+    "self-care-code-improvement",
+    "self-care-dashboard-data-schema",
+    "self-care-dashboard-debug-logging",
+    "self-care-dashboard-language-refactor",
+    "self-care-dashboard-performance",
+    "self-care-dashboard-review",
+    "self-care-data-acquisition-audit",
+    "self-care-database-architecture",
+    "self-care-docs-build-time-investigator",
+    "self-care-docs-maintainer",
+    "self-care-documentation-discoverability",
+    "self-care-glossary",
+    "self-care-pages-health",
+    "self-care-primer-brand-checker",
+    "self-care-reactive-ui-expert",
+    "self-care-server-go-logging",
+    "self-care-server-soc2",
+    "self-care-specs-maintainer",
+  ].map((worker) => [worker, { campaign: SELF_CARE }])),
+  "likec4-architecture-maintainer": {},
+};
+/** Queue profile of every worker of the default pool. */
+const PROFILES = Object.fromEntries(Object.keys(WORKERS).map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }]));
 
 export class WorkQueueError extends Error {
   constructor(code, message) {
@@ -199,7 +211,7 @@ const COMMANDS = {
 /**
  * Opens the work-queue branch through gh-aw's runtime modules in actionsDir.
  * Every command allows one attempt: a Claim completes its Work or cancels it,
- * and the next orchestrator run resubmits.
+ * and the next orchestrator or scheduled run resubmits.
  */
 function openRuntime(actionsDir, environment) {
   const load = (name) => {
@@ -280,18 +292,27 @@ export function queueClient({ actionsDir = join(env("RUNNER_TEMP"), "gh-aw", "ac
 }
 
 /**
- * The workflow_dispatch inputs of a Dispatch's worker: the envelope its Work
- * payload recorded, or an error naming why the Dispatch must not launch.
+ * The workflow_dispatch inputs of a Dispatch's worker: none for a scheduled
+ * worker, the envelope its Work payload recorded for a campaign worker, or an
+ * error naming why the Dispatch must not launch.
  */
 function launchInputs(state, dispatchId, repository) {
   const dispatch = state.dispatches[dispatchId];
   if (!dispatch) throw new WorkQueueError("dispatch_missing", `unknown Dispatch ${dispatchId}`);
-  if (!Object.hasOwn(PROFILES, dispatch.worker_profile) || dispatch.workflow !== PROFILES[dispatch.worker_profile].workflow) {
-    throw new WorkQueueError("profile_invalid", `Dispatch ${dispatchId} names no SelfCare worker`);
+  const worker = dispatch.worker_profile;
+  if (!Object.hasOwn(PROFILES, worker) || dispatch.workflow !== PROFILES[worker].workflow) {
+    throw new WorkQueueError("profile_invalid", `Dispatch ${dispatchId} names no queue worker`);
   }
+  const { campaign } = WORKERS[worker];
   const payload = state.works[state.claims[dispatch.claims[0]]?.work_id]?.payload;
-  if (payload?.campaign !== CAMPAIGN || payload.worker !== dispatch.worker_profile) {
-    throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} has no SelfCare Work for ${dispatch.worker_profile}`);
+  if (!payload || payload.worker !== worker || payload.campaign !== campaign) {
+    throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} has no Work for ${worker}`);
+  }
+  if (campaign === undefined) {
+    if (payload.inputs !== undefined && JSON.stringify(payload.inputs) !== "{}") {
+      throw new WorkQueueError("payload_invalid", `Dispatch ${dispatchId} carries inputs for scheduled worker ${worker}`);
+    }
+    return {};
   }
   const inputs = payload.inputs ?? {};
   // Exactly the standard CAO worker dispatch envelope.
@@ -313,7 +334,7 @@ function launchInputs(state, dispatchId, repository) {
  * the earlier job of this run already launched those.
  */
 async function dispatchAndLaunch(cli, { repository, log }) {
-  const limit = Object.keys(PROFILES).length;
+  const limit = Object.keys(WORKERS).length;
   const { dispatches = [] } = await cli("dispatch-next", {
     parameters: { pool: POOL, max_claims: limit, max_dispatches: limit, concurrency: limit, profiles: PROFILES },
   });
@@ -353,7 +374,7 @@ export async function enqueue(cli, { precompute, items, pulls, repository, serve
     log(`[work-queue] Staged: would enqueue ${requested.join(", ") || "none"}`);
     return { submitted: [], deferred: [], refused: [], failed: [], launches: [], staged: requested };
   }
-  if (precompute?.control_role !== "orchestrator" || precompute.campaign !== CAMPAIGN) {
+  if (precompute?.control_role !== "orchestrator" || precompute.campaign !== SELF_CARE) {
     throw new WorkQueueError("precompute_invalid", "enqueue requires SelfCare orchestrator precompute evidence");
   }
   if (precompute.authorized !== true || precompute.enabled !== true || precompute.repo_error) {
@@ -369,9 +390,7 @@ export async function enqueue(cli, { precompute, items, pulls, repository, serve
   for (const { number, body } of pulls) {
     for (const [, worker] of (body ?? "").matchAll(/gh-aw-workflow-id: ([\w.-]+)/g)) busy.set(worker, `open pull request #${number}`);
   }
-  for (const work of Object.values((await cli("read", {})).state.works)) {
-    if (work.pool === POOL && (work.state === "available" || work.state === "claimed")) busy.set(work.worker_profile, "pending Work");
-  }
+  for (const worker of await pendingWorkers(cli)) busy.set(worker, "pending Work");
 
   const summary = { submitted: [], deferred: [], refused: [], failed: [], launches: [] };
   const accepted = new Set();
@@ -386,7 +405,7 @@ export async function enqueue(cli, { precompute, items, pulls, repository, serve
   for (const worker of requested) {
     const entry = (precompute.worker_workflows ?? []).find(({ configured }) => configured === worker);
     let refusal = "";
-    if (!Object.hasOwn(PROFILES, worker)) refusal = "unknown worker";
+    if (!Object.hasOwn(WORKERS, worker) || WORKERS[worker].campaign !== SELF_CARE) refusal = "unknown worker";
     else if (accepted.has(worker)) refusal = "duplicate request";
     else if (!entry || entry.eligible !== true || entry.policy_enabled !== true) refusal = entry?.skip_reason ?? "worker not eligible";
     else if (entry.max_mode === "review") refusal = "worker max_mode is review";
@@ -401,12 +420,42 @@ export async function enqueue(cli, { precompute, items, pulls, repository, serve
     }
     try {
       await cli("submit", {
-        work: { payload: { campaign: CAMPAIGN, worker, inputs }, graph_id: `${CAMPAIGN}-${runId}`, node_key: worker, pool: POOL, worker_profile: worker, priority: 3 },
+        work: { payload: { campaign: SELF_CARE, worker, inputs }, graph_id: `${SELF_CARE}-${runId}`, node_key: worker, pool: POOL, worker_profile: worker, priority: 3 },
       });
       summary.submitted.push(worker);
     } catch (error) {
       summary.failed.push({ worker, reason: error.message });
     }
+  }
+  summary.launches = await dispatchAndLaunch(cli, { repository, log });
+  return summary;
+}
+
+/** Workers of the default pool with available or claimed Work. */
+async function pendingWorkers(cli) {
+  const pending = new Set();
+  for (const work of Object.values((await cli("read", {})).state.works)) {
+    if (work.pool === POOL && (work.state === "available" || work.state === "claimed")) pending.add(work.worker_profile);
+  }
+  return pending;
+}
+
+/**
+ * A scheduled worker's own scheduled run: submits one Work for it unless its
+ * earlier Work is still pending, then dispatches and launches the default pool.
+ */
+export async function schedule(cli, { worker, repository, runId, log = console.log }) {
+  if (!Object.hasOwn(WORKERS, worker) || WORKERS[worker].campaign !== undefined) {
+    throw new WorkQueueError("worker_invalid", `${worker} is not a scheduled queue worker`);
+  }
+  const summary = { submitted: [], deferred: [], launches: [] };
+  if ((await pendingWorkers(cli)).has(worker)) {
+    summary.deferred.push({ worker, reason: "pending Work" });
+  } else {
+    await cli("submit", {
+      work: { payload: { worker, inputs: {} }, graph_id: `schedule-${runId}`, node_key: worker, pool: POOL, worker_profile: worker, priority: 3 },
+    });
+    summary.submitted.push(worker);
   }
   summary.launches = await dispatchAndLaunch(cli, { repository, log });
   return summary;
@@ -431,7 +480,7 @@ export async function bind(cli, { assignment, worker }) {
     throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be {"version":6,"dispatch_id":"…"}`);
   }
   const claim = (await cli("bind", { dispatch_id: value.dispatch_id })).assignment?.claims?.[0];
-  if (!claim || claim.work?.campaign !== CAMPAIGN || claim.work?.worker !== worker) {
+  if (!claim || !Object.hasOwn(WORKERS, worker) || claim.work?.worker !== worker || claim.work?.campaign !== WORKERS[worker].campaign) {
     throw new WorkQueueError("assignment_mismatch", `Dispatch ${value.dispatch_id} assigns no open Claim to ${worker}`);
   }
   return value.dispatch_id;
@@ -441,13 +490,14 @@ export async function bind(cli, { assignment, worker }) {
  * Records the Dispatch outcome: completed only when the agent, threat detection
  * and safe outputs all succeeded. A run skipped before its agent
  * (pre-activation, CAO admission) fails its Claim, so the Work settles now
- * instead of waiting for maintenance; the next orchestrator run may submit it again.
+ * instead of waiting for maintenance; the next orchestrator or scheduled run may submit it again.
  */
 export async function finish(cli, { dispatchId, activated, authorized, agentResult, detectionResult, safeOutputsResult }) {
   const request = { dispatch_id: dispatchId, outcome: "completed" };
   if (![agentResult, detectionResult, safeOutputsResult].every((result) => result === "success")) {
     request.outcome = "failed";
-    request.note = Object.entries({ activated, "cao authorized": authorized, agent: agentResult, detection: detectionResult, "safe outputs": safeOutputsResult })
+    // A workflow without CAO admission has no authorized output.
+    request.note = Object.entries({ activated, ...(authorized ? { "cao authorized": authorized } : {}), agent: agentResult, detection: detectionResult, "safe outputs": safeOutputsResult })
       .map(([name, value]) => `${name} ${value || "unknown"}`).join(", ");
   }
   await cli("finish", request);
@@ -456,8 +506,8 @@ export async function finish(cli, { dispatchId, activated, authorized, agentResu
 
 async function main(command, cli) {
   const repository = env("GITHUB_REPOSITORY");
+  const worker = /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
   if (command === "bind") {
-    const worker = /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
     const dispatchId = await bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
     appendFileSync(env("GITHUB_OUTPUT"), `dispatch_id=${dispatchId}\n`);
     console.log(`[work-queue] Bound Dispatch ${dispatchId}`);
@@ -488,6 +538,8 @@ async function main(command, cli) {
       runNumber: env("GITHUB_RUN_NUMBER"),
       staged,
     });
+  } else if (command === "schedule") {
+    summary = await schedule(cli, { worker, repository, runId: env("GITHUB_RUN_ID") });
   } else if (command === "maintain") {
     summary = await maintain(cli, { repository });
   } else {

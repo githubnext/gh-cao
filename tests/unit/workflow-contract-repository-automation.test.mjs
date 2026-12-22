@@ -11,7 +11,10 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   const source = workflow("likec4-architecture-maintainer.md");
   const config = parse(source.split("---")[1]);
   assert.equal(config.on.schedule, "daily");
-  assert.ok(Object.hasOwn(config.on, "workflow_dispatch"));
+  // The queue launches with the job token, so its runs are dispatched by the Actions bot.
+  assert.deepEqual(config.on.bots, ["github-actions[bot]"]);
+  assert.deepEqual(config.on.workflow_dispatch.inputs.work_queue_dispatch, { type: "string" });
+  assert.deepEqual(config.imports, ["shared/work-queue.md", "shared/work-queue-schedule.md"]);
   assert.equal(config.on["skip-if-match"], 'is:pr is:open "gh-aw-workflow-id: likec4-architecture-maintainer" in:body');
   assert.equal(config.if, "github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)");
   assert.deepEqual(config.permissions, {
@@ -47,6 +50,16 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   assert.equal(jobs.agent.permissions.contents, "read");
   assert.equal(jobs.agent.permissions["pull-requests"], "read");
   assert.equal(jobs.agent.permissions["copilot-requests"], "write");
+  // A scheduled run skips the bind job, so activation and the agent do not run;
+  // it enqueues Work instead, which a bot-dispatched run binds and performs.
+  assert.deepEqual(jobs.activation.needs, ["pre_activation", "work_queue_bind"]);
+  assert.match(jobs.work_queue_bind.if, /github\.event_name != 'schedule'/);
+  const enqueueJob = jobs.work_queue_enqueue;
+  assert.match(enqueueJob.if, /github\.event_name == 'schedule'/);
+  assert.match(enqueueJob.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
+  assert.deepEqual(enqueueJob.permissions, { actions: "write", contents: "write" });
+  assert.deepEqual([...enqueueJob.needs].sort(), ["activation", "pre_activation"]);
+  assert.doesNotMatch(JSON.stringify(jobs.agent), /work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
 });
 
 test("Copilot branch cleaner limits weekly discovery and starts in dry-run mode", () => {

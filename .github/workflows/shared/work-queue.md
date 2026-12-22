@@ -6,8 +6,11 @@ jobs:
   work_queue_bind:
     name: Bind work queue Dispatch
     needs: [pre_activation]
-    # Runs for direct runs too, with both steps skipped: activation needs it to succeed.
-    if: ${{ needs.pre_activation.result == 'success' }}
+    # Runs for direct runs too, with both steps skipped: activation needs it to
+    # succeed. Skipped on a scheduled run, which keeps activation and the agent
+    # from running: a workflow that also imports shared/work-queue-schedule.md
+    # enqueues itself from its schedule instead.
+    if: ${{ needs.pre_activation.result == 'success' && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -44,7 +47,7 @@ jobs:
     name: Finish work queue Dispatch
     needs: [work_queue_bind, agent, detection, safe_outputs]
     detection-gate: status-only
-    if: ${{ always() }}
+    if: ${{ always() && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
