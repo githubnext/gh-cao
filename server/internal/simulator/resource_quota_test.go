@@ -98,7 +98,7 @@ func TestSearchAndGraphQLAreChargedToTheirOwnBudgets(t *testing.T) {
 	}
 	for used := 1; used <= 30; used++ {
 		reply := quotaGet(t, server, http.MethodGet, "/search/issues?q=repo:simulator/repo-00001")
-		if reply.status != http.StatusNotFound { // search results are not simulated; the budget still applies
+		if reply.status != http.StatusOK { // a scenario without history searches an empty population
 			t.Fatalf("search %d status = %d", used, reply.status)
 		}
 		if reply.header.Get("X-RateLimit-Resource") != "search" || reply.header.Get("X-RateLimit-Limit") != "30" ||
