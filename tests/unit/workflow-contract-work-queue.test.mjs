@@ -208,7 +208,7 @@ const RUNTIME_STUBS = {
   "work_queue_schema.cjs": `module.exports = { VERSION: 6, DEFAULT_BRANCH: "work-queue" };`,
   "work_queue_projection.cjs": `module.exports = { openClaim: (state, dispatch) => state.claims[dispatch.claims[0]] ?? null };`,
   "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.caoQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
-  // The rules of gh-aw v1.5.5's work_queue_host.cjs: an https URL with no
+  // The rules of gh-aw v1.5.6's work_queue_host.cjs: an https URL with no
   // credentials, port, query or fragment, a bare server origin (default
   // https://github.com), and an API on the server host or api.<host>.
   "work_queue_host.cjs": `
