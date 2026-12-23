@@ -1,0 +1,14 @@
+{
+  "id": "failed-run-elapsed",
+  "kind": "realism",
+  "run_id": "51276440790",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit failed workflow run elapsed time",
+  "notes": "history_run_elapsed.go: failure completion = pooled elapsed table draw, remainder=max(elapsed-wall,60s); PCG stream seed^0xfa11ed2e. Pre-session shift reuses success pre-share. Failed agent job listing spans the session clocks. Residual: p95 +11% from failed session wall tail.",
+  "history": [
+    {
+      "run_id": "51276440790",
+      "outcome": "proposed"
+    }
+  ]
+}

@@ -1,10 +1,21 @@
 {
   "version": 1,
-  "run_id": "51247435343",
+  "run_id": "51276440790",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 51247435343: api-surface actions-config proposed (repo variables/secrets + inherited org variables/secrets for scenario repositories). Mining ok (github/gh-aw, 46 runs) but only 10 successes, so realism fits (need >=20 successful attempts) remain unfit; next run should do a realism feature if >=20 successes, else api-surface. collaborator-permission PR (run 51161946317) is not visible in main and has no non-test consumer in the codebase; treat as low value, re-check before re-proposing. Next api-surface: org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list.",
+  "last_kind": "realism",
+  "notes": "Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
   "features": [
+    {
+      "id": "failed-run-elapsed",
+      "kind": "realism",
+      "title": "Fit failed workflow run elapsed time",
+      "status": "done",
+      "priority": 96,
+      "evidence": "56 failures (9 fresh + 47 incident): elapsed p50 484 s vs simulated 131 s; after 488 s, p95 650 vs 720.",
+      "pr": "[simulator-realism] Fit failed workflow run elapsed time",
+      "run_id": "51276440790",
+      "outcome": "proposed"
+    },
     {
       "id": "proxy-request-latency",
       "kind": "realism",
@@ -1367,7 +1378,7 @@
       "title": "Extend github_api.rate_limit events to failed runs (no pre-session window)",
       "status": "todo",
       "priority": 55,
-      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring. Run 51116510508: 47 failed sessions carry 46-66 rate-limit rows (incl. snapshots) but 40 are startup failures; wait for non-incident sample."
+      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring. Run 51116510508: 47 failed sessions carry 46-66 rate-limit rows (incl. snapshots) but 40 are startup failures; wait for non-incident sample. Run 51276440790: failed run elapsed now includes pre/post windows so head/tail anchoring covers failures."
     },
     {
       "id": "attempt-job-chain",
@@ -1407,8 +1418,8 @@
       "kind": "realism",
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
-      "priority": 56,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup failures (state not_started, exit 78) of one incident across three workflow cohorts; elapsed p50/p95 482/651 s vs simulated failed elapsed 128/436 s; chain still ran detection/safe_outputs (success) with conclusion failure. Not representative of agent-logic failures; need a non-incident failure sample before fitting.",
+      "priority": 60,
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup failures (state not_started, exit 78) of one incident across three workflow cohorts; elapsed p50/p95 482/651 s vs simulated failed elapsed 128/436 s; chain still ran detection/safe_outputs (success) with conclusion failure. Not representative of agent-logic failures; need a non-incident failure sample before fitting. Run 51276440790: 9 fresh failures (5 agent-job failures with skipped evals/push jobs, 4 conclusion-job-only failures; 3 workflows, non-incident) with jobs.json chains; failed-run-elapsed now fits elapsed only. Chain for failures still missing.",
       "pr": null
     },
     {
@@ -1528,6 +1539,15 @@
       "status": "todo",
       "priority": 58,
       "evidence": "Run 51116510508: 40 of 47 mined failures (one-day incident, three workflow cohorts) had agent state not_started with a single startup attempt failure; agent job p50 103 s, run elapsed p50 482 s, no UAS assistant session. Simulator failures always have an assistant session and end with it (elapsed p50 128 s). Need non-incident confirmation before fitting rate; see distributions/failed-run-structure.json.",
+      "pr": null
+    },
+    {
+      "id": "failed-session-wall",
+      "kind": "realism",
+      "status": "todo",
+      "priority": 62,
+      "title": "Fit failed-attempt agent session wall time",
+      "evidence": "Simulated failed session wall p50/p95 131/423 s vs real agent-job duration p50 ~98 s, p95 ~175-230 s (56 failures); the heavy sim tail forces elapsed p95 +11% over pooled.",
       "pr": null
     }
   ]

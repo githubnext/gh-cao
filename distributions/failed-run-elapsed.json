@@ -1,0 +1,79 @@
+{
+  "family": "empirical-quantile",
+  "parameters": {
+    "elapsed_ms_p0_p5_p25_p50_p75_p95_p100": [
+      385000,
+      420000,
+      447000,
+      484000,
+      534000,
+      650000,
+      959000
+    ],
+    "min_remainder_ms": 60000
+  },
+  "quantiles": {
+    "p5": 420,
+    "p25": 447,
+    "p50": 484,
+    "p75": 534,
+    "p95": 650
+  },
+  "unit": "s",
+  "sample_size": 56,
+  "goodness_of_fit": {
+    "method": "KS of 9 fresh vs pooled table",
+    "value": 0.269,
+    "critical_5pct_n9": 0.43
+  },
+  "evidence_window": {
+    "start": "2026-12-22T10:57:04Z",
+    "end": "2026-12-23T06:58:37Z"
+  },
+  "source_repositories": [
+    "one canonical public gh-aw upstream (coordinate omitted)"
+  ],
+  "fitted_at": "2026-12-23T07:50:00Z",
+  "run_id": "51276440790",
+  "fresh": {
+    "n": 9,
+    "elapsed_s": [
+      385,
+      409,
+      422,
+      456,
+      492,
+      527,
+      533,
+      600,
+      959
+    ],
+    "nonagent_s": [
+      320,
+      326,
+      329,
+      337,
+      358,
+      361,
+      369,
+      428,
+      868
+    ]
+  },
+  "simulated": {
+    "before_s": [
+      32.8,
+      79.8,
+      131.2,
+      205.8,
+      423
+    ],
+    "after_s": [
+      420.5,
+      449,
+      488,
+      549,
+      720
+    ]
+  }
+}
