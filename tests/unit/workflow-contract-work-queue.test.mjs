@@ -109,7 +109,7 @@ test("the orchestrator's agent cannot dispatch and only the enqueue job writes",
   }
 });
 
-for (const id of workers) {
+for (const id of poolWorkers) {
   test(`${id} binds and finishes queue Dispatches outside the agent and still runs directly`, () => {
     const config = frontmatter(`${id}.md`);
     assert.ok(config.imports.includes("shared/work-queue.md"));
@@ -157,9 +157,13 @@ test("queue jobs get the gh-aw runtime only through the work-queue action", () =
   }
 });
 
-test("the work-queue action forwards the Dispatch, Work and Claim that bind bound", () => {
+test("the work-queue action forwards every ID that bind writes to GITHUB_OUTPUT", async () => {
   const action = parse(readFileSync(join(root, ".github/actions/work-queue/action.yml"), "utf8"));
-  for (const name of ["dispatch_id", "work_id", "claim_id"]) assert.equal(action.outputs[name].value, `\${{ steps.driver.outputs.${name} }}`);
+  // The bind command writes each member of bind()'s result as one output.
+  const { cli } = fakeCli({ bind: { assignment: { claims: [{ claim_id: "c_1", work_id: "w_1", work: { campaign: "self-care", worker: "self-care-glossary" } }] } } });
+  const bound = await bind(cli, { assignment: '{"version":6,"dispatch_id":"d_1"}', worker: "self-care-glossary" });
+  assert.deepEqual(Object.keys(action.outputs).sort(), Object.keys(bound).sort());
+  for (const name of Object.keys(bound)) assert.equal(action.outputs[name].value, `\${{ steps.driver.outputs.${name} }}`);
 });
 
 test("each activated SelfCare run maintains the queue after the agent and the enqueue job, whatever their results", () => {
