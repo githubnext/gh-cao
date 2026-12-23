@@ -1,0 +1,14 @@
+{
+  "id": "routing-label-mix",
+  "kind": "realism",
+  "run_id": "51458597534",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit model-routing selection labels and effort tier",
+  "notes": "history_routing_labels.go; PCG stream seed^0x1ab31ed; routed 70% draw and classifier stream unchanged. Old effort low/medium/high tiers and chore/repository labels removed.",
+  "history": [
+    {
+      "run_id": "51458597534",
+      "outcome": "proposed"
+    }
+  ]
+}

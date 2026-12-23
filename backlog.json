@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51333257527",
+  "run_id": "51458597534",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 51333257527: api-surface org-actions-variable-list proposed (no realism refresh; api-surface only; mining ok but no org settings in logs). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-label-mix) then api-surface (user-account-read, dependabot-alert-list, org-secret-metadata). Run 51326569068: realism routing-classifier-latency proposed (fresh mining: 40 runs, 3 failures all one workflow with 14 s sessions; failed-session-wall left todo, n=3 one defect). Next run should do api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list), then realism (routing-label-mix, routing-adoption-share, request-deviation, failed-session-wall). Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
+  "last_kind": "realism",
+  "notes": "Run 51458597534: realism routing-label-mix proposed (fresh mining: 60 runs, 40 ok/20 failed; failed-session-wall left todo: failures 10 PR Sous Chef driver_exit, agent job p50 148 s p95 ~550 s here vs ~98/~200 incident window, cohorts disagree). New todo routing-classifier-retry-share. Next run should do api-surface (user-account-read, dependabot-alert-list, org-secret-metadata) then realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall). Run 51333257527: api-surface org-actions-variable-list proposed. Run 51326569068: realism routing-classifier-latency proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -1586,9 +1586,20 @@
       "id": "routing-label-mix",
       "kind": "realism",
       "title": "routing label mix",
-      "status": "todo",
+      "status": "done",
       "priority": 45,
-      "evidence": "Selection labels in the sample were only review/chore, multi_file/subsystem, always medium complexity and top effort from two workflows; simulator draws uniform easy/medium/hard and low/medium/high. Need a broader fleet sample.",
+      "evidence": "44 routed attempts, 15 workflows, 2026-12-23 21:15-22:43 UTC: review 57%, medium 73%, xhigh 66% vs chore/repository/uniform.",
+      "pr": "[simulator-realism] Fit model-routing selection labels and effort tier",
+      "run_id": "51458597534",
+      "outcome": "proposed"
+    },
+    {
+      "id": "routing-classifier-retry-share",
+      "kind": "realism",
+      "title": "Raise routing classifier retry share and retry delay",
+      "status": "todo",
+      "priority": 60,
+      "evidence": "Fresh window: 16 of 44 routed attempts (36%) took two classifier attempts, total latency p50 3.7 s (1.8-6.3 s); earlier window 1 of 40. Simulator retry share 2.5%. Window disagreement (router 0.6.2 now); pool or condition by cohort before refit.",
       "pr": null
     }
   ]

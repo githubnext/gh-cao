@@ -1,0 +1,72 @@
+{
+  "family": "categorical (empirical joint tables)",
+  "parameters": {
+    "type_scope": {
+      "review/multi_file": 22,
+      "chore/subsystem": 7,
+      "fix/subsystem": 4,
+      "analyze/multi_file": 3,
+      "review/subsystem": 3,
+      "chore/multi_file": 2,
+      "implement/subsystem": 1,
+      "refactor/subsystem": 1,
+      "chore/local": 1
+    },
+    "complexity": {
+      "medium": 32,
+      "hard": 7,
+      "easy": 4,
+      "trivial": 1
+    },
+    "mode_objective": {
+      "economy/economy": 28,
+      "balanced/economy": 5,
+      "economy/auto": 3,
+      "balanced/auto": 3,
+      "economy/balanced": 3,
+      "balanced/balanced": 2
+    },
+    "effort_given_mode": {
+      "economy": {
+        "xhigh": 24,
+        "medium": 7,
+        "max": 2,
+        "high": 1
+      },
+      "balanced": {
+        "xhigh": 5,
+        "high": 3,
+        "medium": 2
+      }
+    }
+  },
+  "sample_size": 44,
+  "evidence_window": {
+    "start": "2026-12-23T21:15:28Z",
+    "end": "2026-12-23T22:43:26Z",
+    "basis": "Actions creation time"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-23T23:30:00+00:00",
+  "run_id": "51458597534",
+  "goodness_of_fit": {
+    "method": "in-sample share error",
+    "value": "<=0.015 absolute"
+  },
+  "classifier_attempts": {
+    "1": 28,
+    "2": 16,
+    "single_latency_ms_p5_p50_p95": [
+      383,
+      538,
+      656
+    ],
+    "retried_latency_ms_p5_p50_p95": [
+      1803,
+      3705,
+      6299
+    ]
+  }
+}

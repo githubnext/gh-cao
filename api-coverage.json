@@ -960,5 +960,7 @@
     }
   ],
   "last_run_id": "51333257527",
-  "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history)."
+  "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
+  "last_checked_run_id": "51458597534",
+  "last_run_note": "Run 51458597534 realism-only; inventory not rescanned."
 }
