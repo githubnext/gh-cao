@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "configuration-list-setting-schema-validation",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50209359838",
   "runs": [
     {
@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-23-09-45-00",
       "outcome": "pass",
       "note": "Replay: invalid id/repo/truncated/non-array flagged aria-invalid; valid registry with ref cleared and Modified locally; fix held; no product error spans."
+    },
+    {
+      "run_id": "51314231739",
+      "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
+      "evaluated_at": "2026-12-23-11-20-00",
+      "outcome": "pass",
+      "note": "Retired: library cap; dimensions covered by other active configuration schema-validation scenarios."
     }
   ]
 }

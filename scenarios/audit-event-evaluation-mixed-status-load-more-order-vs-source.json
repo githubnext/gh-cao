@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-evaluation-mixed-status-load-more-order-vs-source",
+  "area": "audit-events",
+  "task": "Open the Evaluation task-completed audit event, compare Insights observations-by-status with the Runs tab, then load more Related runs and compare row order with the direct audits source",
+  "persona": "Platform engineer triaging evaluation results across repositories",
+  "expected": "Insights shows pass 56 / fail 9 / unavailable 5; Related runs total 70 and every Load more page continues newest-first by observed time across repositories as in the audits source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-evaluation-task-completed-mixed-status",
+    "path": "direct-hash-route-insights-to-runs-tab-load-more",
+    "data_condition": "mixed-pass-fail-unavailable-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-runs-tab-text-filter-repository-load-more",
+  "status": "active",
+  "created_run_id": "51314231739",
+  "runs": [
+    {
+      "run_id": "51314231739",
+      "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
+      "evaluated_at": "2026-12-23-11-20-00",
+      "outcome": "fixed",
+      "note": "Declared lazy-list order-by was not sent to the paged query, so page 1 showed one repository out of time order; compiler now sends it to the worker query; 70 rows match source order, no error spans."
+    }
+  ]
+}
