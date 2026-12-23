@@ -143,18 +143,21 @@ func historyDetection(run HistoricalRun, seed int64) (string, bool) {
 // pick stays on the synthetic model so token accounting is unchanged. The
 // separate PRNG keeps every other draw of the session unchanged.
 type historyRoutingChoice struct {
-	routed     bool
-	effort     string
-	complexity string
-	latencyMs  int
-	attempts   int
+	routed        bool
+	effort        string
+	complexity    string
+	taskType      string
+	scope         string
+	mode          string // resolved routing mode that selected the model
+	objectiveMode string // configured objective mode; "auto" resolves to mode
+	latencyMs     int
+	attempts      int
 }
 
 func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0x20d7e, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	choice := historyRoutingChoice{routed: rng.IntN(10) < 7}
-	choice.effort = [...]string{"low", "medium", "high"}[rng.IntN(3)]
-	choice.complexity = [...]string{"easy", "medium", "hard"}[rng.IntN(3)]
+	choice.taskType, choice.scope, choice.complexity, choice.mode, choice.objectiveMode, choice.effort = historyRoutingLabels(run, seed)
 	choice.latencyMs, choice.attempts = historyClassifierLatency(run, seed)
 	return choice
 }
@@ -310,7 +313,7 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	}
 	route := historyRoute(run, seed)
 	if route.routed {
-		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":"economy"}}`)
+		event("model.config", "workflow", `{"routing":{"enabled":true,"goal":"cost","mode":%q}}`, route.objectiveMode)
 	}
 	// The first calls precede the session start but follow the run start; the
 	// closing cluster follows the session. Merge them in time order.
@@ -331,8 +334,8 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	event("experiment.assignment", "experiment", `{"assignments":{"prompt-style":%q}}`, evaluation.variant)
 	if route.routed {
 		event("firewall.model_routing", "firewall",
-			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":"economy"},"labels":{"task_type":"chore","scope":"repository","task_complexity":%q},"mode":"economy","classifierAttempts":%d,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
-			route.complexity, route.attempts, route.effort, route.latencyMs)
+			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":%q},"labels":{"task_type":%q,"scope":%q,"task_complexity":%q},"mode":%q,"classifierAttempts":%d,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
+			route.objectiveMode, route.taskType, route.scope, route.complexity, route.mode, route.attempts, route.effort, route.latencyMs)
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
