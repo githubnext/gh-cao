@@ -1,3 +1,4 @@
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { h } from '../dom.js';
 import { octicon } from '../octicons.js';
 import { effect, onCleanup, render, state } from '../reactive.js';
@@ -6,6 +7,7 @@ import { renderMemoryFileContent } from './memory-file-content.js';
 import { renderEmptyMessage, renderLoadingMessage } from './ui-primitives.js';
 
 const FILE_HISTORY_KEY = 'caoMemoryViewer';
+const debug = createDebug('repository-file-browser');
 
 /**
  * @param {HTMLElement} layout
@@ -43,6 +45,7 @@ export function attachRepositoryFilePane(layout, pane, options) {
     file.button.setAttribute('aria-current', 'true');
     showFile();
     const controller = new AbortController();
+    const startedAt = Date.now();
     onCleanup(() => {
       controller.abort();
       file.button.removeAttribute('aria-current');
@@ -50,9 +53,15 @@ export function attachRepositoryFilePane(layout, pane, options) {
     file.read(controller.signal).then((text) => options.empty && text === ''
       ? renderEmptyMessage(options.empty)
       : renderMemoryFileContent(file.path, text, controller.signal)).then((view) => {
-      if (!controller.signal.aborted) body.set(view);
+      if (controller.signal.aborted) return;
+      debug({ event: 'file-read', status: 'ok', scope: options.key, durationMs: Date.now() - startedAt });
+      body.set(view);
     }).catch((error) => {
       if (!controller.signal.aborted && error?.name !== 'AbortError') {
+        debug({
+          event: 'file-read', status: 'error', scope: options.key,
+          errorName: diagnosticErrorName(error), durationMs: Date.now() - startedAt
+        });
         body.set(renderEmptyMessage(`${options.error} ${errorMessage(error)}`, { role: 'alert' }));
       }
     });
@@ -85,6 +94,8 @@ export function renderRepositoryFileHeader(path) {
 export function createMobileFileNavigation(root, scopeKey, parentPage, showFile, showFiles, signal, restoreFile = true) {
   const view = root.ownerDocument.defaultView;
   let active = view?.history.state?.[FILE_HISTORY_KEY] === scopeKey;
+  /** @param {'popstate' | 'history-change' | 'open'} source */
+  const logNavigation = (source) => debug({ event: 'file-navigation', source, scope: scopeKey, active });
   if (view && active && !restoreFile) {
     const rest = { ...view.history.state };
     delete rest[FILE_HISTORY_KEY];
@@ -102,6 +113,7 @@ export function createMobileFileNavigation(root, scopeKey, parentPage, showFile,
   /** @param {PopStateEvent} event */
   const onPopState = (event) => {
     active = event.state?.[FILE_HISTORY_KEY] === scopeKey;
+    logNavigation('popstate');
     if (active) showFile();
     else showFiles();
     setParent(active ? '' : parentPage);
@@ -110,6 +122,7 @@ export function createMobileFileNavigation(root, scopeKey, parentPage, showFile,
     const current = view?.history.state?.[FILE_HISTORY_KEY] === scopeKey;
     if (current === active) return;
     active = current;
+    logNavigation('history-change');
     if (active) showFile();
     else showFiles(false);
     setParent(active ? '' : parentPage);
@@ -142,6 +155,7 @@ export function createMobileFileNavigation(root, scopeKey, parentPage, showFile,
         }
       }
       active = true;
+      logNavigation('open');
       setParent('');
     }
   };
