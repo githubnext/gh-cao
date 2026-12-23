@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51276440790",
+  "run_id": "51309715727",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
+  "last_kind": "api-surface",
+  "notes": "Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
   "features": [
     {
       "id": "failed-run-elapsed",
@@ -410,10 +410,12 @@
       "id": "org-repositories",
       "kind": "api-surface",
       "title": "Simulate GET /orgs/{org}/repos",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No org repository list with type and pagination.",
-      "pr": null
+      "evidence": "Before: /orgs/{org}/repos hit the generic success handler. After: typed list with sort/type/pagination/ETag; creation times are stratified uniform order statistics (prior, no mined evidence).",
+      "pr": "[simulator-realism] Serve the organization repository list",
+      "run_id": "51309715727",
+      "outcome": "proposed"
     },
     {
       "id": "organization-installation",

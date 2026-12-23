@@ -1,0 +1,19 @@
+{
+  "id": "org-repositories",
+  "kind": "api-surface",
+  "run_id": "51309715727",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve the organization repository list",
+  "notes": "org_repositories.go; own PCG stream (seed^0x6f7267726570736f, index^0x637265617465645f). created_at = stratified uniform order statistics over a 60..1000 day window before AsOf (prior; no mined creation dates). N=20000 age quantiles p5/25/50/75/95 = 107/295/530/765/953 days, matching uniform. Only the owner org holds repos; deleted repo 1 disappears. Consumer: internal/cli/admission_scope.go --all-repos.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test ./internal/simulator/... ./internal/collectnative/... ./cmd/cao-dashboard/...": "pass"
+  },
+  "history": [
+    {
+      "run_id": "51309715727",
+      "outcome": "proposed"
+    }
+  ]
+}

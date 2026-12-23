@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "51247435343",
+  "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
+  "run_id": "51309715727",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -689,12 +689,14 @@
     },
     {
       "endpoint": "GET /orgs/{org}/repos",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
-        "internal/cli/admission_scope.go"
+        "internal/cli/admission_scope.go",
+        "server/internal/simulator/org_repositories.go"
       ],
-      "coverage": "No org repository list with type and pagination.",
-      "backlog_id": "org-repositories"
+      "coverage": "Minimal-repository rows for the simulator org; type, sort, direction, page/per_page (default 30, max 100), next Link, ETag/304, 404 unknown org, 422 invalid enum, 400 unsupported query. Other synthetic member orgs list empty.",
+      "backlog_id": "org-repositories",
+      "run_id": "51309715727"
     },
     {
       "endpoint": "GET /user/orgs",
@@ -957,6 +959,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51276440790",
+  "last_run_id": "51309715727",
   "note": "Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history)."
 }
