@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "issues-propose-fix-per-view-preview-matches-source",
+  "area": "issues",
+  "task": "On Issues open Propose fix for each of the three views (repositories chart, status panel, issues table) and check each proposal preview names its view and carries evidence rows matching the issues source",
+  "persona": "DevOps engineer asking the agent to follow up on retained agent-created issues",
+  "expected": "Each Propose fix preview names its own view, carries rows that match what the view shows and the issues source, and no API or query errors occur",
+  "dimensions": {
+    "time_window": "default-7d",
+    "entity": "issues-propose-fix-preview",
+    "path": "issues-page-propose-fix-each-view-dialog",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "issues-cards-view-fields-match-table",
+  "status": "active",
+  "created_run_id": "51246875400",
+  "runs": [
+    {
+      "run_id": "51246875400",
+      "source_sha": "141f38de39019ea23fd6e73171c30e1015542775",
+      "evaluated_at": "2026-12-23-04-45-00",
+      "outcome": "expected-empty",
+      "note": "Three previews name issues-by-repository, issues-by-status and issues-source with matching 5/3/5 counts and issue rows; status 100% Unknown and PR excluded from 13 vs source 14 are known (hourly lifecycle repair; fragments outside allowed-files); only extension/update 404 console noise; no error spans."
+    }
+  ]
+}
