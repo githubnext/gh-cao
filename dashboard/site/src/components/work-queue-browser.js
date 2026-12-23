@@ -3,8 +3,11 @@ import { effect, onCleanup, render, state } from '../reactive.js';
 import { queryRemoteWorkQueue, usesRemoteDataBackend } from '../remote-data-backend.js';
 import { bindFactorySources, createFactoryScope } from './factory-elements.js';
 import { errorMessage } from './count-formatters.js';
+import { createDebug, diagnosticErrorName } from '../debug.js';
 import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage } from './ui-primitives.js';
 import { attachRepositoryFilePane, renderRepositoryFileButton } from './repository-file-browser.js';
+
+const debugWorkQueueBrowser = createDebug('work-queue-browser');
 
 /** @param {import('./ui-elements.js').ElementRenderContext} [context] */
 export function renderWorkQueueBrowser(context) {
@@ -42,7 +45,10 @@ export function renderWorkQueueBrowser(context) {
     effect(() => {
       const repository = selected.get();
       if (repository && !source.pending() && (source.unavailable() ||
-        !source.rows().some((row) => row['repository-coordinate'] === repository))) selected.set('');
+        !source.rows().some((row) => row['repository-coordinate'] === repository))) {
+        debugWorkQueueBrowser({ event: 'selection-reset', reason: source.unavailable() ? 'inventory-unavailable' : 'repository-missing' });
+        selected.set('');
+      }
     }, { signal: scope.signal });
   }
   effect(() => {
@@ -52,11 +58,18 @@ export function renderWorkQueueBrowser(context) {
     evidence.replaceChildren(renderLoadingMessage('Loading work queue evidence...'));
     queryRemoteWorkQueue(controller.signal, repository || undefined).then((snapshot) => {
       if (controller.signal.aborted) return;
+      debugWorkQueueBrowser({
+        event: 'evidence-loaded',
+        scope: repository ? 'repository' : 'control',
+        declared: snapshot !== null,
+        ledger: Boolean(snapshot?.ledger)
+      });
       evidence.replaceChildren(snapshot
         ? renderWorkQueueFiles(snapshot, controller.signal)
         : renderEmptyMessage('No work queues are explicitly declared in .github/workflows/aw.json.'));
     }).catch((error) => {
       if (!controller.signal.aborted) {
+        debugWorkQueueBrowser({ event: 'evidence-failed', scope: repository ? 'repository' : 'control', errorName: diagnosticErrorName(error) });
         evidence.replaceChildren(renderEmptyMessage(`Work queue evidence is unavailable. ${errorMessage(error)}`, { role: 'alert' }));
       }
     });
