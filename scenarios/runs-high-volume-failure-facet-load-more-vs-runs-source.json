@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-high-volume-failure-facet-load-more-vs-runs-source",
+  "area": "runs",
+  "task": "On Runs at high volume switch to Table view, facet Run Conclusion to failure, Load more rows, and compare with the daily chart Failed buckets and the direct runs source",
+  "persona": "SRE finding the newest failed runs on a busy fleet",
+  "expected": "Failed chart buckets equal runs-source failures per UTC day; filtered rows are the newest failures in source order; loaded-subset caveat shown until more rows load",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-failure-facet",
+    "path": "chart-cards-table-toggle-facet-load-more",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "runs-table-conclusion-failure-filter-sort-desc-vs-chart",
+  "status": "active",
+  "created_run_id": "51308908479",
+  "runs": [
+    {
+      "run_id": "51308908479",
+      "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
+      "evaluated_at": "2026-12-23-10-50-00",
+      "outcome": "pass",
+      "note": "Chart Failed buckets (75) equal $runs failures per day; newest failures in source order with loaded-subset caveat; Load more during backfill returns 400 stale continuation token (fail-closed by design, table rebuilds each revision); no product defect."
+    }
+  ]
+}

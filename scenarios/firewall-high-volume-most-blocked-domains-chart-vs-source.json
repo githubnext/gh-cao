@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-22-16-45-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: legend ranked, chart labels still alphabetical; counts match firewall-observations denied totals; fix is controls.json view order-by (outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "51308908479",
+      "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
+      "evaluated_at": "2026-12-23-10-50-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: legend and denied counts match firewall-observations (138 at rev 375); pie slice labels still alphabetical (view order-by lives in controls.json fragment, outside allowed-files); no error spans."
     }
   ]
 }
