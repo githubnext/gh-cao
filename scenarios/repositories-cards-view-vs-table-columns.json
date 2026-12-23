@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-05-20-00",
       "outcome": "blocked",
       "note": "Cards show only repository and Runs; ingestion, failure rate, AIC, AWs and status dropped because the declared repository card template lists only runs (dashboard.json/fragments outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "51260333325",
+      "source_sha": "45db26bb34165ed931662cd065482481764ab1aa",
+      "evaluated_at": "2026-12-23-06-20-00",
+      "outcome": "fixed",
+      "note": "Incidentally verified: repository cards now show ingestion, failure rate, AIC, AWs, work queue and status after card inference fix; no error spans."
     }
   ]
 }

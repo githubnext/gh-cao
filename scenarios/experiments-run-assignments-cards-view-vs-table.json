@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-run-assignments-cards-view-vs-table",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments switch the page to Cards view and read a Run assignments card, comparing experiment, assigned variant, workflow, repository, run, observed time and evidence with the table row",
+  "persona": "ML platform engineer reviewing which experiment variant each run was assigned on a card layout",
+  "expected": "Each card carries the same fields as its table row, including experiment and assigned variant",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "experiment-run-assignment-cards",
+    "path": "experiments-header-cards-view-toggle",
+    "data_condition": "default-simulator-two-variants"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-cards-view-columns-match-table-after-view-toggle",
+  "status": "active",
+  "created_run_id": "51260333325",
+  "runs": [
+    {
+      "run_id": "51260333325",
+      "source_sha": "45db26bb34165ed931662cd065482481764ab1aa",
+      "evaluated_at": "2026-12-23-06-20-00",
+      "outcome": "fixed",
+      "note": "Cards dropped Experiment, Assigned variant, Observed at and Evidence (inferred run template covered 3 of 7 columns); generic all-columns card now used; also fixes Runs and Repositories cards; no error spans."
+    }
+  ]
+}
