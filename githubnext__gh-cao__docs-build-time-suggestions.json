@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T13:36:00Z",
-   "worker_run_id": "50631650909",
-   "correlation_id": "50631114787-6551",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and di..."
-  },
-  {
    "evaluated_at": "2026-12-20T13:53:44Z",
    "worker_run_id": "50633477186",
    "correlation_id": "50632950273-6552",
@@ -741,10 +716,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, unchanged verdict): window 50991664776..50509232840 = 18 success of latest 20 completed docs.yml runs at 2026-12-22T06:56Z (no in-progress run; cancelled 50653910068 and failed 50683045848 excluded and disclosed; 50981007057 queued 442 s behind 50980905322 and kept as a valid success sample); source HEAD 0b68d5b, docs.yml blob b6ae38c unchanged, same step topology; Jobs API reads for 8 runs not previously scored (50991664776, 50981007057, 50980905322, 50948774124, 50944859172, 50758761863, 50749480215, 50749322817), 10 stored transfer rows reused; re-read exec matched stored run_timings for 50758761863, 50749480215, 50749322817; handoff median 8 s p90 10; configure median 0 s; upload median 2.5 s p90 4; deploy setup median 1 s; Deploy Pages median 7 s p90 7; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.7 pct of exec median 598 s (exec p90 708 s; 15 pct gate 89.7 s); 60 s and 89.7 s gates unmet even at full elimination; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-23T07:00:10Z",
+   "worker_run_id": "51270117988",
+   "correlation_id": "51269152621-6744",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746",
+    "51097800892",
+    "50991664776",
+    "50981007057",
+    "50980905322",
+    "50948774124",
+    "50944859172",
+    "50758761863",
+    "50749480215",
+    "50749322817",
+    "50735353934"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds): window 51255951711..50735353934 = 19 success of latest 20 completed docs.yml runs (2026-12-21T05:27Z..2026-12-23T05:24Z; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding); queue median 8 s, p90 504 s; 3 of 19 waits over 60 s (51244685747 635 s, 50981007057 442 s, 50749480215 504 s) each end at predecessor completion under documentation-pages group; exec median 679 s (schedule 572 s n=3; push 686 s n=16); avoidable push triggers 3 of 19 (51254055931 45db26b and 51137642117 ba305ee touch only shared work-queue sources; 50981007057 60828b0 touches only shared control/review-bundle/modernization sources; no build importer); counterfactual median 679 to 632 s = 47 s saving, below the 60 s gate (15 pct = 101.8 s); no create_issue; noop; next_category -> dependency installation and caching"
   }
  ],
- "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "source_sha": "fa58f80c78e5268437e48f803dece46efc312500",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1090,11 +1094,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-20T18:35:51Z",
-  "worker_run_id": "50663585564",
-  "correlation_id": "50663054454-6566",
-  "source_sha": "afd95166d36235eae79d1a6afaec05e9216d0b72",
-  "verdict": "not actionable; window 14 success ending 50653978924; exec median 622 s; queue median 7.5 s p90 542.6 s; avoidable 0 of 14; in-flight supersession median saving 0 s; same-commit schedule rebuilds intentional; noop"
+  "evaluated_at": "2026-12-23T07:00:10Z",
+  "worker_run_id": "51270117988",
+  "correlation_id": "51269152621-6744",
+  "source_sha": "fa58f80c78e5268437e48f803dece46efc312500",
+  "verdict": "not actionable; 19-success window 51255951711..50735353934; queue median 8 s p90 504 s (3 of 19 waits end at predecessor completion); exec median 679 s; 3 avoidable push triggers (shared/** only), counterfactual median saving 47 s < 60 s gate; next -> dependency installation and caching"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
