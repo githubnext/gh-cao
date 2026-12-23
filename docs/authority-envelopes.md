@@ -53,7 +53,7 @@ Declare the exact workflow slug under `control-plane.operations`:
 ```json
 {
   "version": 1,
-  "gh-aw-version": "v1.5.5",
+  "gh-aw-version": "v1.5.6",
   "control-plane": {
     "scope": {
       "allowed-owners": ["acme"],
