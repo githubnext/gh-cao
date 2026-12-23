@@ -29,29 +29,13 @@ const (
 
 func nativeAPICost(cmd *cobra.Command) error {
 	input := nativeString(cmd, "input")
-	profile := nativeString(cmd, "profile")
-	if input != "" && profile != "" {
-		return errors.New("--input cannot be combined with --profile")
-	}
-	if input != "" && nativeBool(cmd, "calibrate") {
-		return errors.New("--calibrate cannot be combined with --input")
-	}
-	if profile != "" && profile != "daily-file-diet" {
-		return errors.New("--profile must be daily-file-diet")
-	}
 	format := nativeString(cmd, "format")
 	if format == "" {
 		format = "json"
 	}
-	if format != "json" && format != "markdown" {
-		return errors.New("--format must be json or markdown")
-	}
 	var scenario apicost.Scenario
 	var err error
 	if input != "" {
-		if nativeString(cmd, "server") != "" || cmd.Flags().Changed("postgres-url") {
-			return errors.New("--input cannot be combined with --server or --postgres-url")
-		}
 		scenario, err = nativeAPICostReadScenario(input)
 		if err == nil {
 			err = nativeAPICostOverrideScenario(cmd, &scenario)
@@ -69,9 +53,6 @@ func nativeAPICost(cmd *cobra.Command) error {
 			if repository == "" {
 				repository = "github/gh-aw"
 			}
-			if !repositoryPattern.MatchString(repository) {
-				return errors.New("--repository must use OWNER/REPO form")
-			}
 			population, populationErr := nativeDailyFileDietPopulation(cmd, repository)
 			if populationErr != nil {
 				return populationErr
@@ -79,9 +60,6 @@ func nativeAPICost(cmd *cobra.Command) error {
 			options.Population = &population
 			if nativeBool(cmd, "calibrate") {
 				server := nativeString(cmd, "server")
-				if server == "" {
-					return errors.New("--calibrate requires --server")
-				}
 				calibration, calibrationErr := nativeDailyFileDietServerCalibration(
 					cmd.Context(), server, http.DefaultClient, os.Getenv)
 				if calibrationErr != nil {
@@ -89,10 +67,6 @@ func nativeAPICost(cmd *cobra.Command) error {
 				}
 				options.Calibration = &calibration
 			}
-		} else if nativeString(cmd, "server") != "" || cmd.Flags().Changed("postgres-url") || cmd.Flags().Changed("repository") {
-			return errors.New("--server, --postgres-url, and --repository apply only to the retained scenario")
-		} else if nativeBool(cmd, "calibrate") {
-			return errors.New("--calibrate applies only to the retained scenario")
 		}
 		scenario, err = apicost.DailyFileDietScenario(options)
 	}
@@ -152,19 +126,6 @@ func nativeAPICostOverrideScenario(cmd *cobra.Command, scenario *apicost.Scenari
 		return err
 	} else if value != nil {
 		scenario.HorizonHours = *value
-	}
-	for _, name := range []string{
-		"scenario", "wall-minutes", "parallelism", "core-limit", "core-reserve",
-		"search-limit", "search-reserve", "search-window-minutes", "graphql-limit",
-		"graphql-reserve", "collector-grant", "tracked-issues", "new-issues",
-		"mutable-pulls", "new-receipts", "search-pages-per-term",
-		"timeline-pages-per-issue", "pull-file-pages", "snapshot-reads",
-		"graphql-points-per-request", "repository",
-		"calibrate",
-	} {
-		if cmd.Flags().Changed(name) {
-			return fmt.Errorf("--%s cannot be combined with --input", name)
-		}
 	}
 	return nil
 }

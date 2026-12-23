@@ -156,6 +156,15 @@ selection or --limit. Invalid input combinations fail before storage access.`
 		textFlag("snapshot-reads", "Snapshot cutoff reads per cadence"),
 		textFlag("graphql-points-per-request", "Modeled GraphQL point cost per request"),
 	}, execute)
+	apiCost.Long = `Simulate API capacity from retained Daily File Diet evidence or a custom scenario.
+
+Use --server or --postgres-url for retained evidence. --calibrate requires
+--server and the retained scenario. --scenario hard-bound runs offline.
+--input reads a custom scenario and cannot use built-in profile, evidence,
+calibration, or collector-specific options. It accepts --repositories,
+--horizon-hours, --collection-window-hours, and --format overrides.
+Invalid input combinations fail before scenario files or evidence are read.`
+	apiCost.PreRunE = validateAPICostInput
 	apiCost.MarkFlagsMutuallyExclusive("postgres-url", "server")
 	value := &cobra.Command{
 		Use: "value", Short: "Publish evidence or manage reviewed recurring Value collection", Args: cobra.NoArgs,
@@ -211,6 +220,57 @@ and implementation facts; uncredited windows remain labelled limitations.`
 		value,
 		passthroughCommand("update [REF] [GH_AW_OPTIONS...]", "Update installed CAO packages without widening rollout", execute),
 	)
+}
+
+func validateAPICostInput(cmd *cobra.Command, _ []string) error {
+	input, profile := nativeString(cmd, "input"), nativeString(cmd, "profile")
+	calibrate := nativeBool(cmd, "calibrate")
+	if input != "" && profile != "" {
+		return fmt.Errorf("--input cannot be combined with --profile")
+	}
+	if input != "" && cmd.Flags().Changed("calibrate") {
+		return fmt.Errorf("--calibrate cannot be combined with --input")
+	}
+	if profile != "" && profile != "daily-file-diet" {
+		return fmt.Errorf("--profile must be daily-file-diet")
+	}
+	if format := nativeString(cmd, "format"); format != "" && format != "json" && format != "markdown" {
+		return fmt.Errorf("--format must be json or markdown")
+	}
+	if input != "" {
+		if nativeString(cmd, "server") != "" || cmd.Flags().Changed("postgres-url") {
+			return fmt.Errorf("--input cannot be combined with --server or --postgres-url")
+		}
+		for _, flag := range []string{
+			"scenario", "wall-minutes", "parallelism", "core-limit", "core-reserve",
+			"search-limit", "search-reserve", "search-window-minutes", "graphql-limit",
+			"graphql-reserve", "collector-grant", "tracked-issues", "new-issues",
+			"mutable-pulls", "new-receipts", "search-pages-per-term",
+			"timeline-pages-per-issue", "pull-file-pages", "snapshot-reads",
+			"graphql-points-per-request", "repository",
+		} {
+			if cmd.Flags().Changed(flag) {
+				return fmt.Errorf("--%s cannot be combined with --input", flag)
+			}
+		}
+		return nil
+	}
+	if scenario := nativeString(cmd, "scenario"); scenario != "" && scenario != "retained" {
+		if nativeString(cmd, "server") != "" || cmd.Flags().Changed("postgres-url") || cmd.Flags().Changed("repository") {
+			return fmt.Errorf("--server, --postgres-url, and --repository apply only to the retained scenario")
+		}
+		if calibrate {
+			return fmt.Errorf("--calibrate applies only to the retained scenario")
+		}
+		return nil
+	}
+	if repository := nativeString(cmd, "repository"); repository != "" && !repositoryPattern.MatchString(repository) {
+		return fmt.Errorf("--repository must use OWNER/REPO form")
+	}
+	if calibrate && nativeString(cmd, "server") == "" {
+		return fmt.Errorf("--calibrate requires --server")
+	}
+	return nil
 }
 
 func appendFlags(base []operatorFlag, extra ...operatorFlag) []operatorFlag {

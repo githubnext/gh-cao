@@ -120,6 +120,31 @@ func TestNativeStandaloneBinary(t *testing.T) {
 			})
 		}
 	})
+	t.Run("API cost rejects invalid selections before input access", func(t *testing.T) {
+		for _, tt := range []struct {
+			args    []string
+			message string
+		}{
+			{[]string{"--calibrate"}, "--calibrate requires --server"},
+			{[]string{"--input", "missing.json", "--wall-minutes", "1"}, "--wall-minutes cannot be combined with --input"},
+			{[]string{"--input", "missing.json", "--scenario", "hard-bound"}, "--scenario cannot be combined with --input"},
+			{[]string{"--input", "missing.json", "--calibrate=false"}, "--calibrate cannot be combined with --input"},
+		} {
+			for _, storage := range []string{"", "invalid-postgres-url"} {
+				command := exec.Command(binary, append([]string{"api-cost"}, tt.args...)...)
+				command.Dir = working
+				command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working,
+					"CAO_POSTGRES_URL=" + storage, "CAO_DASHBOARD_EXECUTABLE=" + filepath.Join(working, "missing-server")}
+				var stdout, stderr bytes.Buffer
+				command.Stdout, command.Stderr = &stdout, &stderr
+				err := command.Run()
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 || stderr.String() != "error: "+tt.message+"\n" {
+					t.Fatalf("API cost input error for %q: %v, stdout=%q, stderr=%q", tt.args, err, &stdout, &stderr)
+				}
+			}
+		}
+	})
 	files, err := os.ReadDir(working)
 	if err != nil {
 		t.Fatal(err)
