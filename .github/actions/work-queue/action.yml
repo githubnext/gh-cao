@@ -8,6 +8,12 @@ outputs:
   dispatch_id:
     description: The Dispatch that bind bound to this run
     value: ${{ steps.driver.outputs.dispatch_id }}
+  work_id:
+    description: The Work of the Claim that bind bound to this run
+    value: ${{ steps.driver.outputs.work_id }}
+  claim_id:
+    description: The Claim that bind bound to this run
+    value: ${{ steps.driver.outputs.claim_id }}
 runs:
   using: composite
   steps:
