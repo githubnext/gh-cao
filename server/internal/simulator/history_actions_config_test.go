@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"math"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -110,7 +112,7 @@ func TestHistoryActionsConfigRoutes(t *testing.T) {
 	scenario := actionsConfigTestScenario()
 	api := newHistoryGitRefTestAPI(t, scenario)
 	const repo = "/repos/simulator/repo-00001/actions/"
-	get := func(path, etag string) (*http.Response, actionsConfigPage, string) {
+	get := func(path, etag string) (*httptest.ResponseRecorder, actionsConfigPage, string) {
 		t.Helper()
 		res := requestHistoryGitRef(t, api, http.MethodGet, "/api/v3"+repo+path, etag)
 		var page actionsConfigPage
@@ -119,50 +121,50 @@ func TestHistoryActionsConfigRoutes(t *testing.T) {
 				t.Fatalf("%s: %v %s", path, err, res.Body)
 			}
 		}
-		return res.Result(), page, res.Body.String()
+		return res, page, res.Body.String()
 	}
 	config := scenario.actionsConfigFor(1)
 
 	res, page, _ := get("variables?per_page=100", "")
-	if res.StatusCode != http.StatusOK || res.Header.Get("ETag") == "" || res.Header.Get("X-RateLimit-Resource") != "core" ||
+	if res.Code != http.StatusOK || res.Header().Get("ETag") == "" || res.Header().Get("X-RateLimit-Resource") != "core" ||
 		page.TotalCount != len(config.variables) || len(page.Variables) != min(len(config.variables), actionsConfigVariableMax) {
-		t.Fatalf("variables: %d %v %+v", res.StatusCode, res.Header, page)
+		t.Fatalf("variables: %d %v %+v", res.Code, res.Header(), page)
 	}
 	for _, row := range page.Variables {
 		if row["name"] == "" || row["value"] == "" || row["created_at"] == nil || row["updated_at"] == nil {
 			t.Fatalf("variable row %v", row)
 		}
 	}
-	etag := res.Header.Get("ETag")
-	if cached, _, body := get("variables?per_page=100", etag); cached.StatusCode != http.StatusNotModified || body != "" {
-		t.Fatalf("revalidation: %d %s", cached.StatusCode, body)
+	etag := res.Header().Get("ETag")
+	if cached, _, body := get("variables?per_page=100", etag); cached.Code != http.StatusNotModified || body != "" {
+		t.Fatalf("revalidation: %d %s", cached.Code, body)
 	}
 
 	// Pagination is by variable page size with a next Link.
 	first, firstPage, _ := get("variables?per_page=1", "")
-	if len(config.variables) > 1 && (first.Header.Get("Link") == "" || len(firstPage.Variables) != 1 || firstPage.TotalCount != len(config.variables)) {
-		t.Fatalf("per_page=1: %v %+v", first.Header, firstPage)
+	if len(config.variables) > 1 && (first.Header().Get("Link") == "" || len(firstPage.Variables) != 1 || firstPage.TotalCount != len(config.variables)) {
+		t.Fatalf("per_page=1: %v %+v", first.Header(), firstPage)
 	}
-	if _, last, _ := get("variables?per_page=1&page="+string(rune('0'+len(config.variables))), ""); len(last.Variables) != 1 || last.Variables[0]["name"] != config.variables[len(config.variables)-1].name {
+	if _, last, _ := get("variables?per_page=1&page="+strconv.Itoa(len(config.variables)), ""); len(last.Variables) != 1 || last.Variables[0]["name"] != config.variables[len(config.variables)-1].name {
 		t.Fatalf("last page: %+v", last)
 	}
 
 	// Detail agrees with the list; secret metadata never exposes a value.
 	name := config.variables[0].name
 	detailRes, _, body := get("variables/"+name, "")
-	if detailRes.StatusCode != http.StatusOK || !strings.Contains(body, `"value":"`+config.variables[0].value+`"`) {
-		t.Fatalf("variable detail: %d %s", detailRes.StatusCode, body)
+	if detailRes.Code != http.StatusOK || !strings.Contains(body, `"value":"`+config.variables[0].value+`"`) {
+		t.Fatalf("variable detail: %d %s", detailRes.Code, body)
 	}
 	secretRes, secretPage, secretBody := get("secrets", "")
-	if secretRes.StatusCode != http.StatusOK || secretPage.TotalCount != len(config.secrets) || strings.Contains(secretBody, `"value"`) {
-		t.Fatalf("secrets: %d %s", secretRes.StatusCode, secretBody)
+	if secretRes.Code != http.StatusOK || secretPage.TotalCount != len(config.secrets) || strings.Contains(secretBody, `"value"`) {
+		t.Fatalf("secrets: %d %s", secretRes.Code, secretBody)
 	}
-	if detail, _, text := get("secrets/"+config.secrets[0].name, ""); detail.StatusCode != http.StatusOK || strings.Contains(text, `"value"`) {
-		t.Fatalf("secret detail: %d %s", detail.StatusCode, text)
+	if detail, _, text := get("secrets/"+config.secrets[0].name, ""); detail.Code != http.StatusOK || strings.Contains(text, `"value"`) {
+		t.Fatalf("secret detail: %d %s", detail.Code, text)
 	}
 	for _, inherited := range []string{"organization-variables", "organization-secrets"} {
-		if got, _, text := get(inherited, ""); got.StatusCode != http.StatusOK {
-			t.Fatalf("%s: %d %s", inherited, got.StatusCode, text)
+		if got, _, text := get(inherited, ""); got.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", inherited, got.Code, text)
 		}
 	}
 
@@ -171,8 +173,8 @@ func TestHistoryActionsConfigRoutes(t *testing.T) {
 		"variables?page=0": 400, "variables?per_page=101": 400, "variables?name=x": 400,
 		"variables/MISSING_NAME": 404, "secrets/MISSING_NAME": 404, "organization-variables/X": 404, "variables/a/b": 404,
 	} {
-		if res, _, _ := get(path, ""); res.StatusCode != want || res.Header.Get("ETag") != "" {
-			t.Errorf("%s: %d, want %d", path, res.StatusCode, want)
+		if res, _, _ := get(path, ""); res.Code != want || res.Header().Get("ETag") != "" {
+			t.Errorf("%s: %d, want %d", path, res.Code, want)
 		}
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPatch, http.MethodDelete} {

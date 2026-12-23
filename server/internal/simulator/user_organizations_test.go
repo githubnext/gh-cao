@@ -38,7 +38,7 @@ func requestUserOrgs(t *testing.T, api *API, method, path, authorization, etag s
 
 func TestUserOrganizationCountDeterministic(t *testing.T) {
 	for seed := int64(1); seed <= 50; seed++ {
-		if userOrganizationCount(seed) != userOrganizationCount(seed) {
+		if first := userOrganizationCount(seed); userOrganizationCount(seed) != first {
 			t.Fatalf("seed %d is not reproducible", seed)
 		}
 	}

@@ -162,7 +162,7 @@ func TestOrgRepositoriesPageSortAndRevalidate(t *testing.T) {
 			t.Errorf("type=%s selects nothing, got %d", kind, len(none))
 		}
 	}
-	if _, none := fetchOrgRepositories(t, api, "/orgs/simulator/repos?per_page=100&page=9"); none != nil && len(none) != 0 {
+	if _, none := fetchOrgRepositories(t, api, "/orgs/simulator/repos?per_page=100&page=9"); len(none) != 0 {
 		t.Errorf("page beyond the end: %d", len(none))
 	}
 }

@@ -38,7 +38,7 @@ func TestWorkQueueActivity(t *testing.T) {
 		"test/fixtures/work-queue-contract.json": &fixture,
 		"dashboard-fragments/operations.json":    &fragment,
 	} {
-		data, err := os.ReadFile("../../../dashboard/site/" + path)
+		data, err := os.ReadFile("../../../dashboard/site/" + path) // #nosec G304 -- fixed checked-in fixtures named above.
 		if err != nil {
 			t.Fatal(err)
 		}
