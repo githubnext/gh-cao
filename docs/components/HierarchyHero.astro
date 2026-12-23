@@ -517,9 +517,11 @@ Open an issue with proposed fixes for human review.`}
       z-index: 1;
       width: var(--phone-width);
       margin: 0;
-      filter: drop-shadow(0 1.25rem 2.25rem var(--cao-phone-shadow));
     }
 
+    /* The phone's drop shadow lives on the shell, not the figure, so the caption
+       text is not inside the filter. The shadow halo behind the caption glyphs
+       measured 4.40:1 against the 4.5:1 WCAG 1.4.3 minimum in the light theme. */
     .phone-preview figcaption {
       margin-top: 1rem;
       color: var(--cao-story-text);
@@ -531,6 +533,7 @@ Open an issue with proposed fixes for human review.`}
     .phone-shell {
       position: relative;
       overflow: hidden;
+      filter: drop-shadow(0 1.25rem 2.25rem var(--cao-phone-shadow));
       border: 1px solid var(--cao-phone-border);
       border-radius: 1.8rem;
       padding: 0.38rem;
