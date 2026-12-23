@@ -235,4 +235,25 @@ describe('selected entity query compiler contracts', () => {
     expect(dashboardQueryDefects(payload.queries).size).toBe(0);
     expect(execute(payload.queries, payload.aliases, { runs: [{ run: '1' }] })[payload.aliases[0]].rows).toHaveLength(2);
   });
+
+  it('sends a lazy list declared order to the paged query unless a sort is chosen', () => {
+    const order = [{ field: 'observed-at', direction: 'desc' }];
+    const page = { views: [{ id: 'table', mark: 'table', 'lazy-list': true, data: { source: 'audits', 'order-by': order } }] };
+    const compile = (/** @type {Record<string, unknown>} */ options) => compileDashboardViewPayloadQueries(page, 'arbitrary-page', options);
+    const rows = [
+      { event: 'old', 'observed-at': '2026-10-01T00:00:00Z' },
+      { event: 'new', 'observed-at': '2026-10-03T00:00:00Z' },
+      { event: 'mid', 'observed-at': '2026-10-02T00:00:00Z' }
+    ];
+    const declared = compile({});
+    expect(declared.queries[0]['order-by']).toEqual(order);
+    expect(execute(declared.queries, declared.aliases, { audits: rows })[declared.aliases[0]].rows.map((row) => row.event))
+      .toEqual(['new', 'mid', 'old']);
+    const chosen = [{ field: 'event', direction: 'asc' }];
+    expect(compile({ queryContext: { orderBy: chosen } }).queries[0]['order-by']).toEqual(chosen);
+    const eager = compileDashboardViewPayloadQueries(
+      { views: [{ id: 'eager', mark: 'table', data: { source: 'audits', 'order-by': order } }] }, 'arbitrary-page', {}
+    );
+    expect(eager.queries[0]['order-by']).toBeUndefined();
+  });
 });
