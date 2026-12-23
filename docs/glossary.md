@@ -390,6 +390,18 @@ The generated, read-only browser tool interface that exposes each agent-facing d
 
 The `default` pool of the control repository's `work-queue` branch, its one work queue. SelfCare requests workers with the `enqueue_worker` safe-output tool; the trusted `enqueue_worker` job defers a worker that still has available or claimed Work, or an open pull request whose body carries that worker's `gh-aw-workflow-id` marker, and submits Work for the rest. A repository-local scheduled workflow that imports `shared/work-queue.md` and `shared/work-queue-schedule.md`, such as the LikeC4 architecture maintainer, submits its own Work from its scheduled run instead of running its agent. Trusted jobs dispatch, launch, bind and finish Work with gh-aw's JavaScript work-queue runtime from the gh-aw release pinned in `.github/workflows/cao.json`, through `.github/actions/work-queue`. SelfCare's `work_queue_maintain` job recovers abandoned runs. See [Operations](operations.md#queuing-and-resource-exhaustion).
 
+## Work queue declaration
+
+The explicit `work_queue` object in a repository's `.github/workflows/aw.json`, which the Work queue explorer and inventory read at the default-branch commit. A valid file with that object is `declared`, a valid file without it is `not-declared`, and missing or unreadable evidence is `unknown`. A ledger on the `work-queue` branch does not by itself imply a declaration. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md).
+
+## Work queue explorer
+
+The read-only, on-demand dashboard view that shows one repository's explicit work-queue declaration and its retained `work-queue.jsonl` ledger, served by `GET /api/v1/work-queue`. It reads the selected repository through its GitHub App installation, applies the declaration and ledger size limits, and returns `no-store` responses without caching or retaining the raw files. It neither replays nor mutates the queue. Hosted reads outside the control repository require viewer read access. See the [Work queue explorer ADR](https://github.com/githubnext/gh-cao/blob/main/adr/22875-read-work-queue-files-on-demand.md).
+
+## Work queue ledger
+
+The gh-aw protocol v6 `work-queue.jsonl` file retained on a repository's `work-queue` branch. Repository inventory keeps only aggregate counts and elapsed-time sums from it, never its payloads, claim effects or per-item records; a missing, invalid or broken chain is `unavailable`, never an empty queue. See the [dashboard data specification](https://github.com/githubnext/gh-cao/blob/main/specs/dashboard-data.md) and the [ledger snapshots ADR](https://github.com/githubnext/gh-cao/blob/main/adr/22876-read-work-queue-ledger-snapshots.md).
+
 ## Workflow Value collection
 
 The current bounded record of whether outcome measurement is registered and healthy for one exact repository and workflow filename stem. It carries the registration (`enabled`, `disabled`, or `unconfigured`), the latest decision and state (such as `never-captured`, `deferred`, `failed`, or `available`), and the last actual collector attempt, each with its own clock. It is retained independently of operational value evidence and does not itself measure outcomes, promote completeness or freshness, or authorize running a target workflow. See [Dashboard data model](dashboard-data-model.md).
