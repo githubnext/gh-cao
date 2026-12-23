@@ -292,6 +292,7 @@ test("compiled self-campaign jobs select the workflow token rather than configur
       for (const step of appSteps) {
         if (step.id.startsWith("cao_")) {
           // gh-aw emits step conditions bare; `if:` is always an expression.
+          assert.equal(typeof step.if, "string", `${name}: ${step.id}`);
           assert.ok(!evaluate(step.if, context), `${name}: ${step.id}`);
         } else {
           assert.equal(interpolate(step.env.GH_AW_IGNORE_IF_MISSING_PRIVATE_KEY, context), "", `${name}: ${step.id}`);
