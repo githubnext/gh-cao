@@ -48,10 +48,13 @@ tools:
     - "git diff:*"
     - "git log:*"
     - "git show:*"
-    - "npm run architecture:layout"
-    - "npm run architecture:validate"
-    - "node --test tests/unit/architecture-model.test.mjs"
-    - "npm run docs:build"
+    # Copilot CLI matches shell rules on the parsed command (`npm run`, `node`),
+    # never on its arguments, so `npm run architecture:validate` or
+    # `node --test <file>` entries are denied at run time. These grants add no
+    # reach: the agent can edit any script an argument-scoped grant would run.
+    # The sandbox (no network, read-only token, safe-output allowlist) is the bound.
+    - "npm run"
+    - "node"
 safe-outputs:
   create-pull-request:
     title-prefix: "[likec4] "
