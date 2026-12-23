@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha": "ac5da83c09e97f62cd1c52667470552e87e2f7e2",
-  "run_id": "51309715727",
+  "source_sha": "dc68e164605397f68956163a1418a8ad150b0421",
+  "run_id": "51333257527",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -825,12 +825,12 @@
     },
     {
       "endpoint": "GET /orgs/{org}/actions/variables",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/admission.go",
         "internal/cli/admission_scope.go"
       ],
-      "coverage": "Organization-scoped Actions variables are paged with per_page=100 and Link; no simulator route provides the variables envelope.",
+      "coverage": "List (per_page<=30, default 10, Link, ETag) and detail; visibility all/private only; mutations 405; selected visibility and org secrets missing.",
       "backlog_id": "org-actions-variable-list"
     },
     {
@@ -959,6 +959,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51309715727",
-  "note": "Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history)."
+  "last_run_id": "51333257527",
+  "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history)."
 }

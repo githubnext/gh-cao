@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51326569068",
+  "run_id": "51333257527",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 51326569068: realism routing-classifier-latency proposed (fresh mining: 40 runs, 3 failures all one workflow with 14 s sessions; failed-session-wall left todo, n=3 one defect). Next run should do api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list), then realism (routing-label-mix, routing-adoption-share, request-deviation, failed-session-wall). Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
+  "last_kind": "api-surface",
+  "notes": "Run 51333257527: api-surface org-actions-variable-list proposed (no realism refresh; api-surface only; mining ok but no org settings in logs). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-label-mix) then api-surface (user-account-read, dependabot-alert-list, org-secret-metadata). Run 51326569068: realism routing-classifier-latency proposed (fresh mining: 40 runs, 3 failures all one workflow with 14 s sessions; failed-session-wall left todo, n=3 one defect). Next run should do api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list), then realism (routing-label-mix, routing-adoption-share, request-deviation, failed-session-wall). Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -239,7 +239,7 @@
       "id": "collaborator-permission",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/collaborators/{login}/permission",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Before: GET .../collaborators/{login}/permission returned generic repository-metadata 200 for any login (no permission/role_name/user); after: closed 6-account roster with admin/maintain/write/triage/read/none, GitHub shape, 404 unknown login/repo, 405 non-GET, ETag/304. Consumers: githubapp scoped_token CollaboratorPermission, control.mjs debug admission, release-promotion.",
       "pr": "[simulator-realism] Serve synthetic collaborator permission levels",
@@ -553,7 +553,7 @@
       "id": "user-organizations",
       "kind": "api-surface",
       "title": "Simulate GET /user/orgs",
-      "status": "in-progress",
+      "status": "done",
       "priority": 50,
       "evidence": "Before: GET /user/orgs answered 404 (no route). After: GET /user/orgs serves simple-organization rows (simulator owner first), page/per_page (default 30, max 100), next Link, ETag/304, 401 without Authorization, 400 on unsupported query, 405 non-GET, scenario fault windows. Org count is a two-cohort log-normal prior (no real evidence).",
       "pr": "[simulator-realism] Serve the authenticated user organization list",
@@ -726,11 +726,12 @@
       "id": "org-actions-variable-list",
       "kind": "api-surface",
       "title": "Simulate GET /orgs/{org}/actions/variables",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Organization-scoped Actions variables are paged with per_page=100 and Link; no simulator route provides the variables envelope.",
-      "pr": null,
-      "run_id": "47975089186"
+      "evidence": "GET /orgs/{org}/actions/variables list+detail now served; was 404.",
+      "pr": "[simulator-realism] Serve organization Actions variables",
+      "run_id": "51333257527",
+      "outcome": "proposed"
     },
     {
       "id": "rest-issue-label-removal",

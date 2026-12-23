@@ -1,0 +1,19 @@
+{
+  "id": "org-actions-variable-list",
+  "kind": "api-surface",
+  "run_id": "51333257527",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve organization Actions variables",
+  "notes": "org_actions_variables.go; own PCG stream (seed^0x6f72677661726961, org index). Priors: admission URL 0.60, audience|URL 0.90, outage|URL 0.50, extras Poisson(1.5), private 0.15. 'selected' visibility and org secrets not served; list independent of per-repo inherited organization-variables.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test": "pass"
+  },
+  "history": [
+    {
+      "run_id": "51333257527",
+      "outcome": "proposed"
+    }
+  ]
+}
