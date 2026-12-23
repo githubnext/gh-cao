@@ -615,6 +615,11 @@ test("workers accept only a version 6 assignment and bind only their own Claim",
   const own = fakeCli({ bind: assignment("self-care-glossary") });
   assert.deepEqual(await bind(own.cli, { assignment: valid, worker: "self-care-glossary" }), { dispatch_id: "d_1", work_id: "w_1", claim_id: "c_1" });
   assert.deepEqual(own.calls, [{ command: "bind", request: { dispatch_id: "d_1" } }]);
+  // The bound IDs become GITHUB_OUTPUT lines, so a missing or multi-line ID is refused.
+  for (const ids of [{ claim_id: "c_1" }, { claim_id: "c_1\nwork_id=w_2", work_id: "w_1" }]) {
+    const malformed = fakeCli({ bind: { assignment: { claims: [{ ...ids, work: { campaign: "self-care", worker: "self-care-glossary" } }] } } });
+    await assert.rejects(bind(malformed.cli, { assignment: valid, worker: "self-care-glossary" }), /assignment_invalid/, JSON.stringify(ids));
+  }
   const other = fakeCli({ bind: assignment("self-care-docs-maintainer") });
   await assert.rejects(bind(other.cli, { assignment: valid, worker: "self-care-glossary" }), /assignment_mismatch/);
 

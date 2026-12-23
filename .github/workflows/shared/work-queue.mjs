@@ -467,6 +467,9 @@ export async function maintain(cli, { repository, log = console.log }) {
   return { maintenance, launches: await dispatchAndLaunch(cli, { repository, log }) };
 }
 
+/** A queue identifier this driver accepts as input and writes to GITHUB_OUTPUT. */
+const QUEUE_ID = /^[A-Za-z0-9_:.-]{1,256}$/;
+
 /** Binds this run to the Dispatch its work_queue_dispatch input names and returns the Dispatch, Work and Claim IDs. */
 export async function bind(cli, { assignment, worker }) {
   let value;
@@ -476,12 +479,15 @@ export async function bind(cli, { assignment, worker }) {
     // Reported below with every other malformed assignment.
   }
   if (Object.keys(Object(value)).sort().join() !== "dispatch_id,version" || value.version !== 6
-    || typeof value.dispatch_id !== "string" || !/^[A-Za-z0-9_:.-]{1,256}$/.test(value.dispatch_id)) {
+    || typeof value.dispatch_id !== "string" || !QUEUE_ID.test(value.dispatch_id)) {
     throw new WorkQueueError("assignment_invalid", `${ASSIGNMENT_INPUT} must be {"version":6,"dispatch_id":"…"}`);
   }
   const claim = (await cli("bind", { dispatch_id: value.dispatch_id })).assignment?.claims?.[0];
   if (!claim || !Object.hasOwn(WORKERS, worker) || claim.work?.worker !== worker || claim.work?.campaign !== WORKERS[worker].campaign) {
     throw new WorkQueueError("assignment_mismatch", `Dispatch ${value.dispatch_id} assigns no open Claim to ${worker}`);
+  }
+  if (![claim.work_id, claim.claim_id].every((id) => typeof id === "string" && QUEUE_ID.test(id))) {
+    throw new WorkQueueError("assignment_invalid", `Dispatch ${value.dispatch_id} assigns a Claim without valid Work and Claim IDs`);
   }
   return { dispatch_id: value.dispatch_id, work_id: claim.work_id, claim_id: claim.claim_id };
 }
