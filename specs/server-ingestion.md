@@ -657,6 +657,24 @@ unknown. Run success MUST NOT establish any of these dispositions. Comment,
 review, engagement, zero-touch, and operational-value evidence MUST NOT be
 inferred from this bounded lifecycle profile.
 
+An outcome read MUST accept only a target whose URL host equals the web host
+derived from the configured GitHub API endpoint: `github.com` for the default
+endpoint, otherwise the API host without a leading `api.`. An `http` endpoint
+whose host is a numeric loopback address can only be a local GitHub API
+simulator; it serves objects under public `github.com` identities, so its
+expected web host is `github.com`. Every other endpoint, including an `https`
+or `localhost` endpoint, MUST keep the strict API-host to web-host mapping.
+
+When an outcome is attributed to a retained output that has a linked Issue
+record, the same ingestion transaction MUST also record the observed GitHub
+status on that Issue record as `state` (upper-case), `closed`, and
+`statusObservedAt` (the acquisition clock), so status views read the same
+disposition as the output lifecycle. A closed object MUST add `stateReason` and
+`closedAt` only when the observation carries them. A reopened or open object
+MUST clear `stateReason` and `closedAt` rather than retain closing evidence.
+An observation MUST NOT replace the status of an Issue record whose
+`statusObservedAt` is later than the observation's acquisition time.
+
 The server MUST repair dispositions over retained exact output references,
 grouped by their enrolled target repository, not GitHub searches or repository
 issue inventories. The default repair pass has a
