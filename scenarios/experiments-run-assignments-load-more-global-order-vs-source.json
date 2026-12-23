@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-22-18-45-00",
       "outcome": "fixed",
       "note": "Replay: global order still restarted per Load more page at HEAD, and after page 2 the Run assignments table vanished (scrolled full-view CSS hid it because of the trailing supplemental disclosure). Fixed compiler lazy-list order-by and the CSS rule; 70 rows newest-first, table visible, no error spans."
+    },
+    {
+      "run_id": "51336939772",
+      "source_sha": "566f075ff69d78cc940dc1622a1bb9cfbc11700e",
+      "evaluated_at": "2026-12-23-13-20-00",
+      "outcome": "fixed",
+      "note": "Replay: order matched but the pinned Run assignments table was hidden after scroll because the trailing supplemental disclosure matched the :has(~ full-view) hide rule; rule now excludes .view-disclosure; re-verified table visible and 70 of 70 rows. 400s only from Load more during backfill (stale token)."
     }
   ]
 }

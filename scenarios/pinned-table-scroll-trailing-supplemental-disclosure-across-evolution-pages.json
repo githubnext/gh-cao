@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "pinned-table-scroll-trailing-supplemental-disclosure-across-evolution-pages",
+  "area": "experiments-evals-graders",
+  "task": "On Experiments, Evals and Graders switch to Table view, scroll the pinned table and confirm it stays visible beside any supplemental disclosure",
+  "persona": "Experimentation lead scrolling evidence tables on the Evolution pages",
+  "expected": "The pinned table remains visible and scrollable on every page; the supplemental definitions disclosure never hides it",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "pinned-full-view-table-with-supplemental-disclosure",
+    "path": "evolution-pages-table-mode-scroll",
+    "data_condition": "default-simulator-trailing-disclosure"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-run-assignments-load-more-global-order-vs-source",
+  "status": "active",
+  "created_run_id": "51336939772",
+  "runs": [
+    {
+      "run_id": "51336939772",
+      "source_sha": "566f075ff69d78cc940dc1622a1bb9cfbc11700e",
+      "evaluated_at": "2026-12-23-13-20-00",
+      "outcome": "fixed",
+      "note": "Experiments table was display:none once scrolled (Evals and Graders fine); fixed the hide selector and re-verified all three pages."
+    }
+  ]
+}
