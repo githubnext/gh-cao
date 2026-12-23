@@ -1063,12 +1063,12 @@ function renderMobileTableCardList(context, columns, rows, renderValue, rowLimit
   const availableRows = [...rows];
   const initialRows = availableRows.slice(0, pageSize);
   const columnFields = new Set(columns.map((column) => column.field));
-  // An inferred template (one the view did not declare) must cover at least half
+  // An inferred template (one the view did not declare) must cover more than half
   // of the table columns, counting its title. A template that matches only the
-  // title or a few columns would silently drop the rest of the table from the
-  // card and make distinct rows look identical, so such tables use the generic
-  // card built from all of their columns instead. Declared templates may still
-  // omit table-only columns.
+  // title or half of the columns would silently drop the rest of the table from the
+  // card, such as an eval's answer, and make distinct rows look identical, so such
+  // tables use the generic card built from all of their columns instead. Declared
+  // templates may still omit table-only columns.
   /** @param {NonNullable<DataViewContext['cardTemplates']>[string]} template */
   const templateFields = (template) => [template.title, template.subtitle, ...template.labels, ...template.details, ...(template.metrics ?? [])]
     .filter((field) => field !== undefined);
@@ -1078,7 +1078,7 @@ function renderMobileTableCardList(context, columns, rows, renderValue, rowLimit
   );
   /** @type {{ icon: string, title: TableField, subtitle?: TableField, labels: TableField[], details: TableField[], 'detail-labels'?: string, metrics?: TableField[], drill?: Record<string, unknown> }} */
   const definition = (typeof view.encoding?.card === 'string' ? cardTemplates[view.encoding.card] : undefined) ?? Object.values(cardTemplates)
-    .filter((template) => columnFields.has(template.title.field) && coveredColumnCount(template) * 2 >= columnFields.size)
+    .filter((template) => columnFields.has(template.title.field) && coveredColumnCount(template) * 2 > columnFields.size)
     .toSorted((left, right) => coveredColumnCount(right) - coveredColumnCount(left))[0] ?? {
       icon: 'table',
       title: columns[0] ?? { field: '' },

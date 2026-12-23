@@ -1534,6 +1534,44 @@ describe('data view renderer', () => {
     expect(text).toContain('repo-00001');
   });
 
+  it('falls back to a generic card when an inferred template covers exactly half of the table columns', () => {
+    const columns = [
+      { field: 'workflow', type: 'nominal', title: 'Workflow' },
+      { field: 'eval', type: 'nominal', title: 'Eval' },
+      { field: 'repository', type: 'nominal', title: 'Repository' },
+      { field: 'eval-result', type: 'nominal', title: 'Answer' },
+      { field: 'observed-at', type: 'temporal', title: 'Observed' },
+      { field: 'run', type: 'nominal', title: 'Run' }
+    ];
+    const rendered = renderDataView('table', {
+      pageId: 'evals',
+      title: 'Observed eval answers by workflow',
+      view: { mark: 'table', controls: 'interactive', 'lazy-list': true, layout: 'full-view', encoding: { columns } },
+      sourceName: 'eval-status-ledger',
+      rows: [{ workflow: 'simulated.md', eval: 'task-completed', repository: 'repo-00001', 'eval-result': 'NO', 'observed-at': 'today', run: '1' }],
+      cardTemplates: {
+        run: {
+          icon: 'play',
+          title: { field: 'workflow', title: 'Workflow' },
+          labels: [],
+          details: [{ field: 'run', title: 'Run' }, { field: 'repository', title: 'Repository' }]
+        }
+      },
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: (rows) => rows,
+      buildChartPoints: () => [],
+      prepareChartPoints: () => [],
+      toText: String
+    });
+
+    const text = rendered?.querySelector('[data-mobile-card-list] .entity-card-list-card')?.textContent ?? '';
+    expect(text).toContain('task-completed');
+    expect(text).toContain('NO');
+    expect(text).toContain('repo-00001');
+  });
+
   it('renders a declared card subtitle beneath the card title', () => {
     const rendered = renderDataView('table', {
       pageId: 'mcps',
