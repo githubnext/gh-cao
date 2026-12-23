@@ -20,13 +20,6 @@
   "created_run_id": "48586301283",
   "runs": [
     {
-      "run_id": "48957815783",
-      "source_sha": "5fdd80ecedd122060bf5546e136c3478b0447ecb",
-      "evaluated_at": "2026-12-12-09-45-00",
-      "outcome": "blocked",
-      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note); status panel 100% Unknown; fragment outside allowed-files; no error spans."
-    },
-    {
       "run_id": "49353461535",
       "source_sha": "93d408613ead46d97ac8fe7d5a4614f087c49c01",
       "evaluated_at": "2026-12-14-18-10-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-22-22-40-00",
       "outcome": "blocked",
       "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no note) and issue state 100% Unknown persist (lifecycle repair only at installation reconcile, before runs exist on cold start); KPI fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "51255859121",
+      "source_sha": "45db26bb34165ed931662cd065482481764ab1aa",
+      "evaluated_at": "2026-12-23-05-45-00",
+      "outcome": "blocked",
+      "note": "Replay: KPI 14 vs Issues page 13 (PR excluded, no caveat); status 100% Unknown before lifecycle repair; KPI fragment outside allowed-files; only probe-induced 400 span."
     }
   ]
 }

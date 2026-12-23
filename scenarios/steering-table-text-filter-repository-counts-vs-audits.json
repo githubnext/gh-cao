@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-table-text-filter-repository-counts-vs-audits",
+  "area": "steering",
+  "task": "On Steering switch to Table view, filter workflows by repository text, a non-matching string and clear, then compare steering event counts per repository with direct audit steering events",
+  "persona": "Platform engineer triaging steering warnings for one workflow across repositories",
+  "expected": "Table rows and per-type counts equal the audit steering events; filter narrows rows with an honest empty state and restores on clear",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "steering-table-rows",
+    "path": "steering-header-view-toggle-table-filter",
+    "data_condition": "steering-events-in-two-of-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-high-volume-top-workflows-ranking-vs-table",
+  "status": "active",
+  "created_run_id": "51255859121",
+  "runs": [
+    {
+      "run_id": "51255859121",
+      "source_sha": "45db26bb34165ed931662cd065482481764ab1aa",
+      "evaluated_at": "2026-12-23-05-45-00",
+      "outcome": "pass",
+      "note": "5 steering events (3 time, 2 tokens) match table rows and runs; filter, no-match empty state and clear behave; no product error spans."
+    }
+  ]
+}
