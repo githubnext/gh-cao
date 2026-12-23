@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "run_id": "51168193045",
+  "run_id": "51247435343",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -723,7 +723,7 @@
         "internal/cli/campaign.go",
         "internal/cli/native_setup_apps.go"
       ],
-      "coverage": "Setup-specific stubs cover selected fixture values; reusable API lacks list and ref-specific shapes.",
+      "coverage": "History GET for scenario repositories (history_actions_config.go): list and by-name detail for variables/secrets and inherited organization-variables/-secrets lists; per-repo PCG stream, auth-mode mix prior (app .45/pat .30/workflow-token .25), Poisson extras, page/per_page (variables default 10 max 30, secrets default 30 max 100, over-max clamped, >100 400), next Link, strong ETag/304, 404 unknown name/repo, 405 mutations, 400 unsupported query. Secret values never exposed. Missing: org-scoped /orgs/{org}/actions/variables, environment variables, selected_repositories visibility.",
       "backlog_id": "actions-variables"
     },
     {
@@ -733,7 +733,7 @@
         "internal/cli/campaign.go",
         "internal/cli/native_setup_apps.go"
       ],
-      "coverage": "Setup-specific stubs validate example metadata; reusable API has no scoped names-and-metadata shape.",
+      "coverage": "History GET for scenario repositories (history_actions_config.go): list and by-name detail for variables/secrets and inherited organization-variables/-secrets lists; per-repo PCG stream, auth-mode mix prior (app .45/pat .30/workflow-token .25), Poisson extras, page/per_page (variables default 10 max 30, secrets default 30 max 100, over-max clamped, >100 400), next Link, strong ETag/304, 404 unknown name/repo, 405 mutations, 400 unsupported query. Secret values never exposed. Missing: org-scoped /orgs/{org}/actions/variables, environment variables, selected_repositories visibility.",
       "backlog_id": "actions-secret-metadata"
     },
     {
@@ -773,21 +773,21 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/organization-variables",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "internal/cli/admission.go",
         "internal/cli/admission_scope.go"
       ],
-      "coverage": "No inherited Actions variable listing or pagination in the ingestion simulator.",
+      "coverage": "History GET for scenario repositories (history_actions_config.go): list and by-name detail for variables/secrets and inherited organization-variables/-secrets lists; per-repo PCG stream, auth-mode mix prior (app .45/pat .30/workflow-token .25), Poisson extras, page/per_page (variables default 10 max 30, secrets default 30 max 100, over-max clamped, >100 400), next Link, strong ETag/304, 404 unknown name/repo, 405 mutations, 400 unsupported query. Secret values never exposed. Missing: org-scoped /orgs/{org}/actions/variables, environment variables, selected_repositories visibility.",
       "backlog_id": "dependent-org-variables"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/organization-secrets",
-      "status": "missing",
+      "status": "partial",
       "consuming_sources": [
         "internal/cli/native_setup_auth.go"
       ],
-      "coverage": "No inherited secret names-and-metadata listing or pagination; secret values are not in scope.",
+      "coverage": "History GET for scenario repositories (history_actions_config.go): list and by-name detail for variables/secrets and inherited organization-variables/-secrets lists; per-repo PCG stream, auth-mode mix prior (app .45/pat .30/workflow-token .25), Poisson extras, page/per_page (variables default 10 max 30, secrets default 30 max 100, over-max clamped, >100 400), next Link, strong ETag/304, 404 unknown name/repo, 405 mutations, 400 unsupported query. Secret values never exposed. Missing: org-scoped /orgs/{org}/actions/variables, environment variables, selected_repositories visibility.",
       "backlog_id": "dependent-org-secret-metadata"
     },
     {
@@ -957,6 +957,6 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51168193045",
-  "note": "Run 51116510508: added workflow run approvals (empty history)."
+  "last_run_id": "51247435343",
+  "note": "Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history)."
 }

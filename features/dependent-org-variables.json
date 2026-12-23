@@ -1,0 +1,14 @@
+{
+  "id": "dependent-org-variables",
+  "kind": "api-surface",
+  "run_id": "51247435343",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Serve repository Actions variables and secret metadata",
+  "notes": "history_actions_config.go; structural priors, no mined evidence on repo settings; own PCG stream per (seed, repo index). Statistical test: 20k repos, mode shares and Poisson means within tolerance.",
+  "history": [
+    {
+      "run_id": "51247435343",
+      "outcome": "proposed"
+    }
+  ]
+}
