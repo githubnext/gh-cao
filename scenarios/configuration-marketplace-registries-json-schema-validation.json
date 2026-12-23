@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-22-10-20-00",
       "outcome": "fixed",
       "note": "Replay: invalid id/repo/truncated/non-array flagged aria-invalid, No changes; valid registry Modified locally; fix held; no error spans."
+    },
+    {
+      "run_id": "51297369969",
+      "source_sha": "2ad9b9c9f70efae3aebdfd92dbf9628c5e64b06a",
+      "evaluated_at": "2026-12-23-09-45-00",
+      "outcome": "pass",
+      "note": "Replay: invalid id/repo/truncated/non-array flagged aria-invalid; valid registry with ref cleared and Modified locally; fix held; no product error spans."
     }
   ]
 }

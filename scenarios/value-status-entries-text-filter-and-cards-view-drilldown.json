@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-status-entries-text-filter-and-cards-view-drilldown",
+  "area": "value",
+  "task": "From Value open Campaign Insufficient status, filter the Entry evidence table by text, switch to Cards view and open an entry's campaign Value page",
+  "persona": "Engineering manager checking Value coverage across campaigns",
+  "expected": "Filter counts match rows, entries are reachable, and unavailable Value evidence is shown honestly rather than as zero value",
+  "dimensions": {
+    "time_window": "default-all",
+    "entity": "value-status-entries",
+    "path": "value-status-text-filter-then-cards-view-to-campaign-value",
+    "data_condition": "campaigns-disabled-no-value-pipeline"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "value-type-drilldown-campaign-and-standalone-status",
+  "status": "active",
+  "created_run_id": "51297369969",
+  "runs": [
+    {
+      "run_id": "51297369969",
+      "source_sha": "2ad9b9c9f70efae3aebdfd92dbf9628c5e64b06a",
+      "evaluated_at": "2026-12-23-09-50-00",
+      "outcome": "expected-empty",
+      "note": "Filter 3/1/1/0/3 consistent; Cards view repeats the 3 entries twice (fragment outside allowed-files); value evidence unavailable, no Value collector in simulator; only probe-induced 400 spans."
+    }
+  ]
+}
