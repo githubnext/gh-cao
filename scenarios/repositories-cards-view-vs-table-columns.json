@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repositories-cards-view-vs-table-columns",
+  "area": "repositories",
+  "task": "Open Repositories, switch the table to Cards view and compare each repository card with its table row (runs, ingestion, failure rate, AIC, status)",
+  "persona": "SRE lead triaging repository health on a card layout",
+  "expected": "Each card carries the same health facts as its table row, at least status, failure rate and runs",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "repository-activity-cards",
+    "path": "repositories-header-cards-view-toggle",
+    "data_condition": "default-simulator-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-cards-view-columns-match-table-after-view-toggle",
+  "status": "active",
+  "created_run_id": "51251035390",
+  "runs": [
+    {
+      "run_id": "51251035390",
+      "source_sha": "141f38de39019ea23fd6e73171c30e1015542775",
+      "evaluated_at": "2026-12-23-05-20-00",
+      "outcome": "blocked",
+      "note": "Cards show only repository and Runs; ingestion, failure rate, AIC, AWs and status dropped because the declared repository card template lists only runs (dashboard.json/fragments outside allowed-files); no error spans."
+    }
+  ]
+}

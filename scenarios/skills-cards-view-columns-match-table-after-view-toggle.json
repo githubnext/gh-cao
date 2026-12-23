@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-22-05-40-00",
       "outcome": "fixed",
       "note": "Replay: cards regressed to three identical simulated.md titles (inferred run template matched title only); fixed inference in data-view.js to require a non-title column; re-verified 24/23/23 cards."
+    },
+    {
+      "run_id": "51251035390",
+      "source_sha": "141f38de39019ea23fd6e73171c30e1015542775",
+      "evaluated_at": "2026-12-23-05-20-00",
+      "outcome": "fixed",
+      "note": "Replay: cards regressed again to three identical simulated.md titles at HEAD (inferred template matched title only; earlier fixes not on main). Re-fixed inference in data-view.js (require a non-title matching column, else generic card) with unit test; re-verified skill/workflow/repository/invocations on all 3 cards; no error spans."
     }
   ]
 }
