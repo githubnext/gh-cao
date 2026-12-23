@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-18-45-00",
       "outcome": "fixed",
       "note": "Same root cause as Experiments: declared lazy-list order-by was not sent to the paged query (page 2 restarted at 1 hour ago); fixed and re-verified 70 rows monotone, no error spans."
+    },
+    {
+      "run_id": "51462909252",
+      "source_sha": "30a4cc746b8feb7d07d8226ee0b6f23887d2356c",
+      "evaluated_at": "2026-12-23-23-50-00",
+      "outcome": "fixed",
+      "note": "Replay: 70 rows over server pages 25/25/20 in newest-first order, table visible, chart matches source; fix held; no error spans."
     }
   ]
 }

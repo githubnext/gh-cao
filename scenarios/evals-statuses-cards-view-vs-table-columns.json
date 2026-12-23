@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "evals-statuses-cards-view-vs-table-columns",
+  "area": "experiments-evals-graders",
+  "task": "On Evals switch the observed eval answers ledger to Cards view and compare each card with its table row (eval, repository, answer, observed time, run)",
+  "persona": "Quality engineer reading eval answers on a card view",
+  "expected": "Each card shows workflow, eval, repository, answer, observed time and run",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "eval-status-ledger-cards",
+    "path": "view-mode-cards-compare-with-table",
+    "data_condition": "inferred-card-template-covers-half-of-columns"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "evals-statuses-default-order-across-load-more-pages",
+  "status": "active",
+  "created_run_id": "51462909252",
+  "runs": [
+    {
+      "run_id": "51462909252",
+      "source_sha": "30a4cc746b8feb7d07d8226ee0b6f23887d2356c",
+      "evaluated_at": "2026-12-23-23-50-00",
+      "outcome": "fixed",
+      "note": "Cards dropped Eval, Answer and Observed (inferred run template covered exactly 3 of 6 columns); inference now requires more than half, else generic all-columns card; re-verified; no error spans."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "retired-archive-20",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): runs-header-data-status-indicator-settles; runs-table-conclusion-repository-filter; runs-table-engine-version-facet; runs-table-filter-hash-state-reload-back; runs-table-free-text-filter-no-match; runs-table-load-more-keyboard-focus; runs-table-sort-started-at-loaded-rows-vs-source; runs-table-sort-then-load-more; runs-text-filter-engine-version-lagging-repository; security-findings-ledger-threat-verdicts; simulators-database-size-estimator-default; skills-horizon-narrow-counts-match-source; skills-invocations-table-sort-toggle; skills-table-text-filter-no-match-clear; steering-column-summaries-match-source-audit-events; steering-custom-range-one-day-counts-match-audits; steering-default-1w-table-repository-filter-vs-audits; steering-mobile-viewport-workflow-drilldown; steering-table-text-filter-no-match; steering-warnings-triage-default; wizard-back-navigation-change-pattern-keeps-fields; wizard-campaign-prompt-required-targets; wizard-custom-automation-optional-goal-prompt; wizard-dependency-monitor-engine-claude-prompt; wizard-issue-triage-prompt-default; wizard-linter-miner-pattern-defaults-skip-goal-generate; wizard-mobile-ci-failure-triage-back-forward-generate; wizard-mobile-viewport-optional-goal-generate-default; wizard-security-scanner-mobile-viewport-copy-prompt; work-queue-explorer-control-repository-default; work-queue-explorer-mobile-viewport-repository-switch; workflow-insights-aic-and-runs-tab-agree; workflow-runs-investigate-failed-run-prompt; workflow-runs-tab-drilldown-lazy-table; workflow-runtime-route-custom-range-window; workflow-runtime-runs-tab-window-rows-vs-header; workflows-aic-window-30d-ranking; workflows-cards-view-latest-run-matches-table; workflows-cards-view-matches-inventory-table; workflows-failed-run-counts-and-aic-agree-across-workflow-tabs; workflows-inventory-extended-2w-window-run-counts-vs-source; workflows-inventory-table-sort-and-search-vs-workflows-source; workflows-mobile-viewport-inventory-text-filter; workflows-table-keyboard-sort-open-back",
+  "persona": "archive",
+  "expected": "not applicable",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "retired",
+  "created_run_id": "51462909252",
+  "runs": []
+}
