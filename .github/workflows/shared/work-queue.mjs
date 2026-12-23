@@ -467,7 +467,7 @@ export async function maintain(cli, { repository, log = console.log }) {
   return { maintenance, launches: await dispatchAndLaunch(cli, { repository, log }) };
 }
 
-/** Binds this run to the Dispatch its work_queue_dispatch input names and returns the dispatch ID. */
+/** Binds this run to the Dispatch its work_queue_dispatch input names and returns the Dispatch, Work and Claim IDs. */
 export async function bind(cli, { assignment, worker }) {
   let value;
   try {
@@ -483,7 +483,7 @@ export async function bind(cli, { assignment, worker }) {
   if (!claim || !Object.hasOwn(WORKERS, worker) || claim.work?.worker !== worker || claim.work?.campaign !== WORKERS[worker].campaign) {
     throw new WorkQueueError("assignment_mismatch", `Dispatch ${value.dispatch_id} assigns no open Claim to ${worker}`);
   }
-  return value.dispatch_id;
+  return { dispatch_id: value.dispatch_id, work_id: claim.work_id, claim_id: claim.claim_id };
 }
 
 /**
@@ -508,9 +508,9 @@ async function main(command, cli) {
   const repository = env("GITHUB_REPOSITORY");
   const worker = /\/\.github\/workflows\/([^/@]+)\.lock\.yml@/.exec(env("GITHUB_WORKFLOW_REF"))?.[1] ?? "";
   if (command === "bind") {
-    const dispatchId = await bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
-    appendFileSync(env("GITHUB_OUTPUT"), `dispatch_id=${dispatchId}\n`);
-    console.log(`[work-queue] Bound Dispatch ${dispatchId}`);
+    const bound = await bind(cli, { assignment: env("WORK_QUEUE_DISPATCH"), worker });
+    appendFileSync(env("GITHUB_OUTPUT"), Object.entries(bound).map(([name, value]) => `${name}=${value}\n`).join(""));
+    console.log(`[work-queue] Bound Dispatch ${bound.dispatch_id}`);
     return;
   }
   if (command === "finish") {

@@ -18,6 +18,8 @@ jobs:
       actions: read
     outputs:
       dispatch_id: ${{ steps.bind.outputs.dispatch_id }}
+      work_id: ${{ steps.bind.outputs.work_id }}
+      claim_id: ${{ steps.bind.outputs.claim_id }}
       activated: ${{ needs.pre_activation.outputs.activated }}
       cao_authorized: ${{ needs.pre_activation.outputs.cao_authorized }}
     steps:
@@ -80,6 +82,14 @@ jobs:
           AGENT_RESULT: ${{ needs.agent.result }}
           DETECTION_RESULT: ${{ needs.detection.result }}
           SAFE_OUTPUTS_RESULT: ${{ needs.safe_outputs.result }}
+# gh-aw's safe-output footer names the bound Work and Claim: the safe_outputs
+# job reads them from the bind job. A direct run binds nothing and leaves both
+# empty, which omits the footer line.
+safe-outputs:
+  needs: [work_queue_bind]
+  env:
+    GH_AW_WORK_QUEUE_WORK_ID: ${{ needs.work_queue_bind.outputs.work_id }}
+    GH_AW_WORK_QUEUE_CLAIM_ID: ${{ needs.work_queue_bind.outputs.claim_id }}
 ---
 
 Deterministic jobs bind and finish this run's work queue Dispatch. Follow the mission exactly as for a direct run and never call work-queue commands yourself.

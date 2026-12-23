@@ -127,6 +127,13 @@ for (const id of workers) {
     // A direct run never reaches the driver.
     assert.equal(bindStep.if, "${{ inputs.work_queue_dispatch != '' }}");
     assert.deepEqual(bindStep.env, { GH_AW_WORK_QUEUE_TOKEN: "${{ github.token }}", WORK_QUEUE_DISPATCH: "${{ inputs.work_queue_dispatch }}" });
+    // The safe-outputs job reads the bound Work and Claim for gh-aw's attribution footer.
+    assert.equal(bindJob.outputs.work_id, "${{ steps.bind.outputs.work_id }}");
+    assert.equal(bindJob.outputs.claim_id, "${{ steps.bind.outputs.claim_id }}");
+    assert.ok(compiled.jobs.safe_outputs.needs.includes("work_queue_bind"));
+    const publish = compiled.jobs.safe_outputs.steps.find((step) => step.id === "process_safe_outputs");
+    assert.equal(publish.env.GH_AW_WORK_QUEUE_WORK_ID, "${{ needs.work_queue_bind.outputs.work_id }}");
+    assert.equal(publish.env.GH_AW_WORK_QUEUE_CLAIM_ID, "${{ needs.work_queue_bind.outputs.claim_id }}");
 
     const finishJob = compiled.jobs.work_queue_finish;
     assert.match(finishJob.if, /always\(\)/);
@@ -148,6 +155,11 @@ test("queue jobs get the gh-aw runtime only through the work-queue action", () =
   for (const name of ["self-care.md", "shared/work-queue.md", "shared/work-queue-schedule.md"]) {
     assert.doesNotMatch(workflow(name), /github\/gh-aw-actions\//, name);
   }
+});
+
+test("the work-queue action forwards the Dispatch, Work and Claim that bind bound", () => {
+  const action = parse(readFileSync(join(root, ".github/actions/work-queue/action.yml"), "utf8"));
+  for (const name of ["dispatch_id", "work_id", "claim_id"]) assert.equal(action.outputs[name].value, `\${{ steps.driver.outputs.${name} }}`);
 });
 
 test("each activated SelfCare run maintains the queue after the agent and the enqueue job, whatever their results", () => {
@@ -599,19 +611,19 @@ test("workers accept only a version 6 assignment and bind only their own Claim",
     await assert.rejects(bind(cli, { assignment: text, worker: "self-care-glossary" }), /assignment_invalid/, text);
     assert.deepEqual(calls, [], text);
   }
-  const assignment = (worker) => ({ assignment: { claims: [{ work: { campaign: "self-care", worker } }] } });
+  const assignment = (worker) => ({ assignment: { claims: [{ claim_id: "c_1", work_id: "w_1", work: { campaign: "self-care", worker } }] } });
   const own = fakeCli({ bind: assignment("self-care-glossary") });
-  assert.equal(await bind(own.cli, { assignment: valid, worker: "self-care-glossary" }), "d_1");
+  assert.deepEqual(await bind(own.cli, { assignment: valid, worker: "self-care-glossary" }), { dispatch_id: "d_1", work_id: "w_1", claim_id: "c_1" });
   assert.deepEqual(own.calls, [{ command: "bind", request: { dispatch_id: "d_1" } }]);
   const other = fakeCli({ bind: assignment("self-care-docs-maintainer") });
   await assert.rejects(bind(other.cli, { assignment: valid, worker: "self-care-glossary" }), /assignment_mismatch/);
 
   // A scheduled worker's Work names no campaign.
-  const scheduled = fakeCli({ bind: { assignment: { claims: [{ work: { worker: LIKEC4 } }] } } });
-  assert.equal(await bind(scheduled.cli, { assignment: valid, worker: LIKEC4 }), "d_1");
+  const scheduled = fakeCli({ bind: { assignment: { claims: [{ claim_id: "c_1", work_id: "w_1", work: { worker: LIKEC4 } }] } } });
+  assert.deepEqual(await bind(scheduled.cli, { assignment: valid, worker: LIKEC4 }), { dispatch_id: "d_1", work_id: "w_1", claim_id: "c_1" });
   const campaign = fakeCli({ bind: assignment(LIKEC4) });
   await assert.rejects(bind(campaign.cli, { assignment: valid, worker: LIKEC4 }), /assignment_mismatch/);
-  const unknown = fakeCli({ bind: { assignment: { claims: [{ work: { worker: "evil" } }] } } });
+  const unknown = fakeCli({ bind: { assignment: { claims: [{ claim_id: "c_1", work_id: "w_1", work: { worker: "evil" } }] } } });
   await assert.rejects(bind(unknown.cli, { assignment: valid, worker: "evil" }), /assignment_mismatch/);
 });
 
