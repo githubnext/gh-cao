@@ -208,6 +208,8 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 		{[]string{"computation", "runtime-health", "--campaign", "example", "--diagnose"}, []string{"computation", "runtime-health", "--campaign", "example", "--diagnose"}},
 		{[]string{"computation", "intelligence", "--previous", "prior.json", "--feedback", "feedback.json"}, []string{"computation", "intelligence", "--feedback", "feedback.json", "--previous", "prior.json"}},
 		{[]string{"mcp", "--port", "9010"}, []string{"mcp", "--port", "9010"}},
+		{[]string{"api-cost", "--scenario", "hard-bound", "--calibrate=false"}, []string{"api-cost", "--scenario", "hard-bound"}},
+		{[]string{"api-cost", "--input", "scenario.json", "--repositories", "3", "--horizon-hours", "6", "--collection-window-hours", "2", "--format", "markdown"}, []string{"api-cost", "--collection-window-hours", "2", "--format", "markdown", "--horizon-hours", "6", "--input", "scenario.json", "--repositories", "3"}},
 		{[]string{"setup", "auth", "token", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two", "--dry-run"}, []string{"setup-auth", "token", "--dry-run", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two"}},
 		{[]string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open", "--dry-run=false"}, []string{"setup-auth", "token", "--expires-in", "366", "--keep-existing", "--no-open"}},
 		{[]string{"setup", "auth", "token", "--replace-existing"}, []string{"setup-auth", "token", "--replace-existing"}},
@@ -232,6 +234,49 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 			}
 			if !called {
 				t.Fatal("runtime was not called")
+			}
+		})
+	}
+}
+
+func TestAPICostInputAdmission(t *testing.T) {
+	for _, tt := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--calibrate"}, "--calibrate requires --server"},
+		{[]string{"--input", "missing.json", "--profile", "daily-file-diet"}, "--input cannot be combined with --profile"},
+		{[]string{"--input", "missing.json", "--calibrate"}, "--calibrate cannot be combined with --input"},
+		{[]string{"--input", "missing.json", "--server", "https://cao.invalid"}, "--input cannot be combined with --server or --postgres-url"},
+		{[]string{"--input", "missing.json", "--postgres-url", "invalid-postgres-url"}, "--input cannot be combined with --server or --postgres-url"},
+		{[]string{"--scenario", "hard-bound", "--server", "https://cao.invalid"}, "--server, --postgres-url, and --repository apply only to the retained scenario"},
+		{[]string{"--scenario", "hard-bound", "--calibrate"}, "--calibrate applies only to the retained scenario"},
+		{[]string{"--profile", "unknown"}, "--profile must be daily-file-diet"},
+		{[]string{"--format", "unknown"}, "--format must be json or markdown"},
+		{[]string{"--repository", "invalid"}, "--repository must use OWNER/REPO form"},
+	} {
+		t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
+			root, stdout, stderr := testCommand(t, nil, nil)
+			root.SetArgs(append([]string{"api-cost"}, tt.args...))
+			if err := root.Execute(); err == nil || err.Error() != tt.want {
+				t.Fatalf("error = %v, want %q", err, tt.want)
+			}
+			if stdout.Len() != 0 || stderr.Len() != 0 {
+				t.Fatalf("unexpected output: stdout=%q stderr=%q", stdout, stderr)
+			}
+		})
+	}
+	for _, flag := range []string{"scenario", "wall-minutes", "parallelism", "repository", "calibrate"} {
+		t.Run("custom input with --"+flag, func(t *testing.T) {
+			root, _, _ := testCommand(t, nil, nil)
+			args := []string{"api-cost", "--input", "missing.json", "--" + flag + "="}
+			if flag == "calibrate" {
+				args[3] += "false"
+			}
+			root.SetArgs(args)
+			want := "--" + flag + " cannot be combined with --input"
+			if err := root.Execute(); err == nil || err.Error() != want {
+				t.Fatalf("error = %v, want %q", err, want)
 			}
 		})
 	}
