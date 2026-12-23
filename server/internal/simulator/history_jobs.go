@@ -39,6 +39,15 @@ func (s Scenario) serveHistoryAttemptJobs(writer http.ResponseWriter, request *h
 		if run.Attempt == 2 {
 			completed = historyRunUpdatedAt(run, s.Seed).UTC().Format(time.RFC3339Nano)
 		}
+		if run.Conclusion != nil && *run.Conclusion == "failure" {
+			// A failed attempt queues and runs the pre-agent jobs before its
+			// session, and its run outlives the agent job. The job spans the
+			// session clocks, which the agent step log shares.
+			if times, err := historySessionClock(run, s.Seed); err == nil {
+				at = times.start.UTC().Format(time.RFC3339)
+				completed = times.end.UTC().Format(time.RFC3339)
+			}
+		}
 		job := map[string]any{
 			"id": run.attemptResourceID(), "run_id": run.ID, "run_attempt": run.Attempt, "head_sha": sha, "name": "agent",
 			"status": run.Status, "conclusion": run.Conclusion,
