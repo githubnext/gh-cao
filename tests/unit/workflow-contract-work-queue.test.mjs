@@ -125,7 +125,7 @@ for (const id of poolWorkers) {
     assert.equal(bindStep.uses, DRIVER);
     assert.equal(bindStep.with.command, "bind");
     // A direct run never reaches the driver.
-    assert.equal(bindStep.if, "${{ inputs.work_queue_dispatch != '' }}");
+    assert.equal(bindStep.if, "inputs.work_queue_dispatch != ''");
     assert.deepEqual(bindStep.env, { GH_AW_WORK_QUEUE_TOKEN: "${{ github.token }}", WORK_QUEUE_DISPATCH: "${{ inputs.work_queue_dispatch }}" });
     // The safe-outputs job reads the bound Work and Claim for gh-aw's attribution footer.
     assert.equal(bindJob.outputs.work_id, "${{ steps.bind.outputs.work_id }}");
@@ -140,7 +140,7 @@ for (const id of poolWorkers) {
     assert.deepEqual([...finishJob.needs].sort(), ["agent", "detection", "safe_outputs", "work_queue_bind"]);
     assert.deepEqual(finishJob.permissions, { contents: "write" });
     const finishStep = finishJob.steps.find((step) => step.name === "Finish work queue Dispatch");
-    assert.equal(finishStep.if, "${{ env.WORK_QUEUE_DISPATCH_ID != '' }}");
+    assert.equal(finishStep.if, "env.WORK_QUEUE_DISPATCH_ID != ''");
     assert.equal(finishStep.uses, DRIVER);
     assert.equal(finishStep.with.command, "finish");
     assert.equal(finishStep.env.AGENT_RESULT, "${{ needs.agent.result }}");
@@ -208,7 +208,7 @@ const RUNTIME_STUBS = {
   "work_queue_schema.cjs": `module.exports = { VERSION: 6, DEFAULT_BRANCH: "work-queue" };`,
   "work_queue_projection.cjs": `module.exports = { openClaim: (state, dispatch) => state.claims[dispatch.claims[0]] ?? null };`,
   "work_queue_reconcile.cjs": `module.exports = { abandonedReason: async (github, owner, repo, dispatch) => { globalThis.caoQueue.calls.push(["abandoned", typeof github.request, owner, repo, dispatch]); return "run_terminal"; } };`,
-  // The rules of gh-aw v1.5.4's work_queue_host.cjs: an https URL with no
+  // The rules of gh-aw v1.5.5's work_queue_host.cjs: an https URL with no
   // credentials, port, query or fragment, a bare server origin (default
   // https://github.com), and an API on the server host or api.<host>.
   "work_queue_host.cjs": `

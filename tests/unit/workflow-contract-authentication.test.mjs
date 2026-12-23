@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { interpolate } from "../helpers/actions-runtime/expressions.mjs";
+import { evaluate, interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import {
   controlPrecompute,
   root,
@@ -291,7 +291,9 @@ test("compiled self-campaign jobs select the workflow token rather than configur
       assert.equal(interpolate(read.env.CAO_TARGET_READ_TOKEN, context), "workflow-token", name);
       for (const step of appSteps) {
         if (step.id.startsWith("cao_")) {
-          assert.ok(!interpolate(step.if, context), `${name}: ${step.id}`);
+          // gh-aw emits step conditions bare; `if:` is always an expression.
+          assert.equal(typeof step.if, "string", `${name}: ${step.id}`);
+          assert.ok(!evaluate(step.if, context), `${name}: ${step.id}`);
         } else {
           assert.equal(interpolate(step.env.GH_AW_IGNORE_IF_MISSING_PRIVATE_KEY, context), "", `${name}: ${step.id}`);
         }

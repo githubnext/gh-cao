@@ -579,8 +579,8 @@ test("control workflows deny before activation through one shared admission cont
     assert.match(preActivation, /CAO precompute blocked: GitHub API limited until/, generatedName);
     assert.match(stepBlock(preActivation, "\"CAO precompute blocked: GitHub API capacity unavailable\""), /::warning title=CAO precompute could not verify GitHub API capacity/);
     assert.doesNotMatch(stepBlock(preActivation, "\"CAO precompute blocked: GitHub API capacity unavailable\""), /^\s+exit 1$/m);
-    assert.match(preActivation, /Validate CAO control precompute artifact[\s\S]*?if: \$\{\{ steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outputs\.authorized != 'false' \}\}/, generatedName);
-    assert.match(preActivation, /Upload CAO control precompute artifact[\s\S]*?if: \$\{\{ always\(\) && steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outcome != 'skipped' \}\}/, generatedName);
+    assert.match(preActivation, /Validate CAO control precompute artifact[\s\S]*?if: steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outputs\.authorized != 'false'\n/, generatedName);
+    assert.match(preActivation, /Upload CAO control precompute artifact[\s\S]*?if: always\(\) && steps\.cao_admission\.outputs\.authorized == 'true' && steps\.cao_precompute\.outcome != 'skipped'\n/, generatedName);
     assert.match(activation, /needs\.pre_activation\.outputs\.cao_authorized == 'true'/, generatedName);
     assert.ok(transitivelyNeeds(jobs, "agent", "activation"), `${generatedName}: agent must depend on activation`);
   }
