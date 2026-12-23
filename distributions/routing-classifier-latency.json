@@ -1,0 +1,36 @@
+{
+  "sample_size": 40,
+  "evidence_window": {
+    "start": "2026-12-23T07:10:24Z",
+    "end": "2026-12-23T11:18:34Z",
+    "basis": "Actions creation time of mined runs"
+  },
+  "quantiles": {
+    "p5": 415,
+    "p25": 476,
+    "p50": 544,
+    "p75": 648,
+    "p95": 726
+  },
+  "family": "log-normal core (single-attempt) plus retry Bernoulli",
+  "parameters": {
+    "mu": 6.312,
+    "sigma": 0.194,
+    "core_n": 39,
+    "retry_share": 0.025,
+    "retry_delay_mu": 8.68,
+    "retry_delay_sigma": 0.2,
+    "unit": "ms"
+  },
+  "goodness_of_fit": {
+    "method": "in-sample KS",
+    "value": 0.0925
+  },
+  "run_id": "51326569068",
+  "outcome": "proposed",
+  "fitted_at": "2026-12-23T12:00:00+00:00",
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "notes": "Model-routing selection classifier latency. One of 40 retried (2 attempts, 6.5 s); retry delay is a single-observation prior. All 40 routed attempts were medium complexity, top effort tier from two workflows; label mixes not fitted."
+}

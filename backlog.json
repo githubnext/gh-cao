@@ -1,10 +1,21 @@
 {
   "version": 1,
-  "run_id": "51309715727",
+  "run_id": "51326569068",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
+  "last_kind": "realism",
+  "notes": "Run 51326569068: realism routing-classifier-latency proposed (fresh mining: 40 runs, 3 failures all one workflow with 14 s sessions; failed-session-wall left todo, n=3 one defect). Next run should do api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list), then realism (routing-label-mix, routing-adoption-share, request-deviation, failed-session-wall). Run 51309715727: api-surface org-repositories proposed (distributions not refreshed; api-surface only). Next run should do realism (top todo: revision-group-tail-cohorts, failed-session-wall) then api-surface (org-actions-variable-list, user-account-read, dependabot-alert-list). Run 51276440790: realism failed-run-elapsed proposed (failed attempt elapsed pooled 9 fresh + 47 incident failures; mining ok, 31 successes, 9 failures). Next run should do api-surface (org-actions-variable-list, org-repositories, user-account-read, dependabot-alert-list). Run 51247435343: api-surface actions-config proposed. collaborator-permission has no non-test consumer; low value.",
   "features": [
+    {
+      "id": "routing-classifier-latency",
+      "kind": "realism",
+      "title": "Fit model-routing classifier latency",
+      "status": "done",
+      "priority": 90,
+      "evidence": "40 routed attempts, 39 single-attempt p50/p95 544/726 ms vs uniform 750/1155.",
+      "pr": "[simulator-realism] Fit model-routing classifier latency",
+      "run_id": "51326569068",
+      "outcome": "proposed"
+    },
     {
       "id": "failed-run-elapsed",
       "kind": "realism",
@@ -1550,6 +1561,33 @@
       "priority": 62,
       "title": "Fit failed-attempt agent session wall time",
       "evidence": "Simulated failed session wall p50/p95 131/423 s vs real agent-job duration p50 ~98 s, p95 ~175-230 s (56 failures); the heavy sim tail forces elapsed p95 +11% over pooled.",
+      "pr": null
+    },
+    {
+      "id": "routing-request-deviation",
+      "kind": "realism",
+      "title": "routing request deviation",
+      "status": "todo",
+      "priority": 52,
+      "evidence": "31 of 635 routed request records (4.9%) deviated from the selected model/effort (sub-agent requests); simulator always emits as_selected with no deviations.",
+      "pr": null
+    },
+    {
+      "id": "routing-classification-usage-request",
+      "kind": "realism",
+      "title": "routing classification usage request",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Every one of 40 routed attempts has one routing_classification proxy token_usage record (input p50 3.1k tokens, 4 output, 490 ms); the simulator emits none.",
+      "pr": null
+    },
+    {
+      "id": "routing-label-mix",
+      "kind": "realism",
+      "title": "routing label mix",
+      "status": "todo",
+      "priority": 45,
+      "evidence": "Selection labels in the sample were only review/chore, multi_file/subsystem, always medium complexity and top effort from two workflows; simulator draws uniform easy/medium/hard and low/medium/high. Need a broader fleet sample.",
       "pr": null
     }
   ]
