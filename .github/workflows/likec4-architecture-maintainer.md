@@ -50,9 +50,11 @@ tools:
     - "git show:*"
     # Copilot CLI matches shell rules on the parsed command (`npm run`, `node`),
     # never on its arguments, so `npm run architecture:validate` or
-    # `node --test <file>` entries are denied at run time. These grants add no
-    # reach: the agent can edit any script an argument-scoped grant would run.
-    # The sandbox (no network, read-only token, safe-output allowlist) is the bound.
+    # `node --test <file>` entries are denied at run time. `npm run` therefore
+    # allows every package.json script and `node` any script. That adds no reach:
+    # the agent can already edit any script a narrower grant would run. The bound
+    # is the sandbox: `network.allowed: []`, a read-only token, and the
+    # create-pull-request file allowlist.
     - "npm run"
     - "node"
 safe-outputs:

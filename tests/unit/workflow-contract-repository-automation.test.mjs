@@ -48,7 +48,7 @@ test("LikeC4 daily maintenance confines draft PRs to architecture sources and do
   // Copilot CLI matches only the parsed command, so the required validations
   // need the bare `npm run` and `node` grants; argument-scoped entries never match.
   assert.ok(config.tools.bash.includes("npm run") && config.tools.bash.includes("node"));
-  assert.deepEqual(config.tools.bash.filter((entry) => /^(npm run|node) /.test(entry)), []);
+  assert.deepEqual(config.tools.bash.filter((entry) => /^(npm run|node)\b/.test(entry) && entry !== "npm run" && entry !== "node"), []);
 
   const jobs = parse(workflow("likec4-architecture-maintainer.lock.yml")).jobs;
   assert.equal(jobs.agent.permissions.contents, "read");
