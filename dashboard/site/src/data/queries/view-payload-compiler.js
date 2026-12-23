@@ -143,7 +143,12 @@ export function compileDashboardViewPayloadQueries(page, pageId, options = {}) {
       const alias = dashboardViewAliasName(pageId, view, viewIndex, sourceName, sourceIndex);
       aliases.push(alias);
       const search = useQueryContext && !isOptions ? options.queryContext?.search : undefined;
-      const orderBy = useQueryContext && !isOptions ? options.queryContext?.orderBy : undefined;
+      const contextOrder = useQueryContext && !isOptions ? options.queryContext?.orderBy : undefined;
+      // A lazy list pages on the server, so its declared order is query semantics: sorting each
+      // loaded page locally would restart the order at every Load more. A chosen sort replaces it.
+      const declaredOrder = !isOptions && isPlainObject(view) && view['lazy-list'] === true
+        && view.mark !== 'chart' ? declaredLazyListOrder(viewData?.['order-by']) : undefined;
+      const orderBy = contextOrder?.length ? contextOrder : declaredOrder ?? contextOrder;
       const graphKey = JSON.stringify([querySource, predicates, search, orderBy, isOptions]);
       const shared = scopedGraphs.get(graphKey);
       const compiled = shared
@@ -296,6 +301,19 @@ export function resolveDashboardQueryParameters(definitions, values) {
     };
     return resolve(definition);
   });
+}
+
+/**
+ * Keeps only well-formed `order-by` clauses of a lazy-list view declaration.
+ * @param {unknown} order
+ * @returns {Array<{ field: string, direction?: 'asc'|'desc' }> | undefined}
+ */
+function declaredLazyListOrder(order) {
+  if (!Array.isArray(order)) return undefined;
+  const clauses = order.filter((clause) => isPlainObject(clause) && typeof clause.field === 'string');
+  return clauses.length === order.length && clauses.length > 0
+    ? /** @type {Array<{ field: string, direction?: 'asc'|'desc' }>} */ (clauses)
+    : undefined;
 }
 
 /**
