@@ -178,6 +178,17 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				scenario.serveOrgRepositories(writer, request, name)
 				return
 			}
+			if name, tail, _ := strings.Cut(org, "/"); name != "" {
+				if rest, ok := strings.CutPrefix(tail, "actions/variables"); ok && (rest == "" || strings.HasPrefix(rest, "/")) {
+					setRateHeaders(writer, rate)
+					names := []string{}
+					if trimmed := strings.TrimPrefix(rest, "/"); trimmed != "" {
+						names = strings.Split(trimmed, "/")
+					}
+					scenario.serveOrgVariables(writer, request, name, names)
+					return
+				}
+			}
 		}
 		if strings.HasPrefix(request.URL.Path, "/repos/") {
 			parts := strings.Split(strings.TrimPrefix(request.URL.Path, "/repos/"), "/")
