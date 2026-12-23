@@ -319,6 +319,12 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					}
 					return
 				}
+				if len(parts) >= 4 && parts[2] == "actions" && (parts[3] == "variables" || parts[3] == "secrets" ||
+					parts[3] == "organization-variables" || parts[3] == "organization-secrets") {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryActionsConfig(writer, request, name, parts[3:])
+					return
+				}
 				first := repositoryName(0)
 				if scenario.RenameRepositories {
 					first += "-renamed"
