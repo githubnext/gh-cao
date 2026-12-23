@@ -87,7 +87,7 @@ func TestNativeStandaloneBinary(t *testing.T) {
 			}
 		}
 	})
-	t.Run("query id selects canonical records only", func(t *testing.T) {
+	t.Run("query modes reject conflicting inputs before storage access", func(t *testing.T) {
 		for _, tt := range []struct {
 			args    []string
 			message string
@@ -96,17 +96,26 @@ func TestNativeStandaloneBinary(t *testing.T) {
 			{[]string{"query", "--id="}, "--id requires --collection COLLECTION; pass QUERY_ID as a positional argument for a named query"},
 			{[]string{"query", "campaign-runs", "--id", "run:one"}, "--id cannot be combined with a named query"},
 			{[]string{"query", "campaign-runs", "--collection", "runs", "--id", "run:one"}, "--id cannot be combined with a named query"},
+			{[]string{"query", "campaign-runs", "--collection", "runs"}, "--collection cannot be combined with a named query"},
+			{[]string{"query", "campaign-runs", "--where", "status=failure"}, "--where cannot be combined with a named query"},
+			{[]string{"query", "campaign-runs", "--stdin"}, "--stdin cannot be combined with a named query"},
+			{[]string{"query", "campaign-runs", "--stdin=false"}, "--stdin cannot be combined with a named query"},
+			{[]string{"query", "--collection", "runs", "--param", "campaign=one"}, "--param and --dashboard require a named dashboard query"},
+			{[]string{"query", "--stdin", "--dashboard", "custom.json"}, "--param and --dashboard require a named dashboard query"},
 		} {
 			t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
-				command := exec.Command(binary, tt.args...)
-				command.Dir = working
-				command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working}
-				var stdout, stderr bytes.Buffer
-				command.Stdout, command.Stderr = &stdout, &stderr
-				err := command.Run()
-				var exit *exec.ExitError
-				if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 || stderr.String() != "error: "+tt.message+"\n" {
-					t.Fatalf("query input error: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+				for _, storage := range []string{"", "invalid-postgres-url"} {
+					command := exec.Command(binary, tt.args...)
+					command.Dir = working
+					command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working,
+						"CAO_POSTGRES_URL=" + storage, "CAO_DASHBOARD_EXECUTABLE=" + filepath.Join(working, "missing-server")}
+					var stdout, stderr bytes.Buffer
+					command.Stdout, command.Stderr = &stdout, &stderr
+					err := command.Run()
+					var exit *exec.ExitError
+					if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 || stderr.String() != "error: "+tt.message+"\n" {
+						t.Fatalf("query input error: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+					}
 				}
 			})
 		}

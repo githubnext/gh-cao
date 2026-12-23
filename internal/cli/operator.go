@@ -50,15 +50,29 @@ query PostgreSQL with --postgres-url or CAO_POSTGRES_URL.`
 		{name: "where", description: "Canonical FIELD=VALUE predicate (repeatable)", repeat: true},
 		textFlag("limit", "Maximum result count"), boolFlag("stdin", "Read a Dashboard Language query from stdin"),
 	}, execute)
+	query.Long = `Query PostgreSQL using one of three input forms:
+
+  gh cao query QUERY_ID [--param NAME=VALUE] [--limit N]
+  gh cao query --collection COLLECTION [--id ID] [--where FIELD=VALUE] [--limit N]
+  gh cao query --stdin
+
+Named queries cannot use --collection, --id, --where, or --stdin.
+--param and --dashboard require a named query. --stdin cannot use record
+selection or --limit. Invalid input combinations fail before storage access.`
 	query.PreRunE = func(cmd *cobra.Command, args []string) error {
-		if !cmd.Flags().Changed("id") {
+		if len(args) > 0 {
+			for _, flag := range []string{"id", "collection", "stdin", "where"} {
+				if cmd.Flags().Changed(flag) {
+					return fmt.Errorf("--%s cannot be combined with a named query", flag)
+				}
+			}
 			return nil
 		}
-		if len(args) > 0 {
-			return fmt.Errorf("--id cannot be combined with a named query")
-		}
-		if nativeString(cmd, "collection") == "" {
+		if cmd.Flags().Changed("id") && nativeString(cmd, "collection") == "" {
 			return fmt.Errorf("--id requires --collection COLLECTION; pass QUERY_ID as a positional argument for a named query")
+		}
+		if cmd.Flags().Changed("param") || cmd.Flags().Changed("dashboard") {
+			return fmt.Errorf("--param and --dashboard require a named dashboard query")
 		}
 		return nil
 	}
