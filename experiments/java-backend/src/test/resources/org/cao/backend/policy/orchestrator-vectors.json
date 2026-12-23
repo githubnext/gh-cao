@@ -1,0 +1,806 @@
+{
+  "repositories": [
+    {
+      "id": 30,
+      "full_name": "acme/zeta",
+      "archived": false,
+      "disabled": false,
+      "private": true,
+      "pushed_at": "2026-01-02T03:04:05Z",
+      "default_branch": "main"
+    },
+    {
+      "id": 7,
+      "full_name": "acme/Alpha.api",
+      "archived": true,
+      "disabled": false,
+      "private": false,
+      "pushed_at": null,
+      "default_branch": "rel\"x\\y/é😀\t "
+    },
+    {
+      "id": 12,
+      "full_name": "acme/web",
+      "archived": false,
+      "disabled": true,
+      "private": true,
+      "pushed_at": "2025-12-31T23:59:59Z",
+      "default_branch": "feature/ünï"
+    },
+    {
+      "id": 13,
+      "full_name": "acme/docs",
+      "archived": false,
+      "disabled": false,
+      "private": true,
+      "pushed_at": null,
+      "default_branch": null
+    },
+    {
+      "id": 14,
+      "full_name": "acme/api2",
+      "archived": false,
+      "disabled": false,
+      "private": true,
+      "pushed_at": "2026-02-01T00:00:00Z",
+      "default_branch": "trunk"
+    },
+    {
+      "id": 15,
+      "full_name": "acme/svc",
+      "archived": false,
+      "disabled": false,
+      "private": false,
+      "pushed_at": "2026-02-02T00:00:00Z",
+      "default_branch": "main"
+    }
+  ],
+  "workflows": [
+    {
+      "id": 101,
+      "name": "Planner",
+      "path": ".github/workflows/dependabot-update-planner.lock.yml",
+      "state": "active"
+    },
+    {
+      "id": 102,
+      "name": "Capped",
+      "path": ".github/workflows/dependabot-capped.lock.yml",
+      "state": "active"
+    },
+    {
+      "id": 103,
+      "name": "Off",
+      "path": ".github/workflows/dependabot-off.lock.yml",
+      "state": "active"
+    },
+    {
+      "id": 104,
+      "name": "Paused",
+      "path": ".github/workflows/dependabot-paused.lock.yml",
+      "state": "disabled_manually"
+    },
+    {
+      "id": 105,
+      "name": "Stranger",
+      "path": ".github/workflows/dependabot-stranger.lock.yml",
+      "state": "active"
+    }
+  ],
+  "configured_workers": [
+    "dependabot-update-planner",
+    "dependabot-capped",
+    "dependabot-off",
+    "dependabot-paused",
+    "dependabot-unavailable",
+    "dependabot-stranger"
+  ],
+  "scenarios": [
+    {
+      "name": "whole-inventory-rollout-and-dispatch-caps",
+      "policy": {
+        "version": 1,
+        "gh-aw-version": "v0.89.20",
+        "control-plane": {
+          "scope": {
+            "allowed-owners": [
+              "acme"
+            ],
+            "allowed-repositories": [
+              "acme/zeta",
+              "acme/Alpha.api",
+              "acme/web",
+              "acme/docs",
+              "acme/api2",
+              "acme/svc"
+            ]
+          },
+          "inventory": {
+            "batch-size": 100
+          },
+          "defaults": {
+            "max-repositories": 10
+          },
+          "campaigns": {
+            "dependabot": {
+              "mode": "live",
+              "rollout-percent": 50,
+              "targets": {
+                "acme/web": {
+                  "mode": "review"
+                }
+              },
+              "workers": {
+                "update-planner": {
+                  "workflow": "dependabot-update-planner"
+                },
+                "capped": {
+                  "workflow": "dependabot-capped",
+                  "max-mode": "review"
+                },
+                "off": {
+                  "workflow": "dependabot-off",
+                  "enabled": false
+                },
+                "paused": {
+                  "workflow": "dependabot-paused"
+                },
+                "unavailable": {
+                  "workflow": "dependabot-unavailable"
+                }
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "max_repos": "",
+        "rollout_percent": "",
+        "mode": ""
+      },
+      "dispatch_max": 4,
+      "safe_output_repo": "acme/control",
+      "expected": {
+        "authorized": true,
+        "reason": "authorized",
+        "control_role": "orchestrator",
+        "campaign": "dependabot",
+        "bundle": "dependabot",
+        "worker": "",
+        "enabled": true,
+        "target_repo": "",
+        "organization": "acme",
+        "max_repos": 10,
+        "max_scan_repos": 1000,
+        "dispatch_max": 4,
+        "rollout_percent": 50,
+        "effective_max_repos": 2,
+        "orchestrator_credits": 250,
+        "worker_credits_per_target": 600,
+        "monthly_credit_budget": 0,
+        "monthly_ai_credits_spent": 0,
+        "monthly_ai_credits_remaining": 0,
+        "monthly_budget_error": "",
+        "monthly_budget_target_cap": 2,
+        "safe_output_mode": "live",
+        "safe_output_repo": "acme/control",
+        "repo_source": "allowed_repos",
+        "repo_error": "",
+        "policy_source": {
+          "repository": "acme/control",
+          "path": ".github/workflows/cao.json",
+          "sha": "1111111111111111111111111111111111111111"
+        },
+        "inventory_version": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c",
+        "inventory_repository_count": 6,
+        "cell_count": 1,
+        "cell_index": 0,
+        "cell_repository_count": 6,
+        "batch_size": 100,
+        "batch_index": 0,
+        "batch_count": 1,
+        "batch_id": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c:cell-0-of-1:batch-0-of-1",
+        "total_repositories_scanned": 6,
+        "candidate_repositories": [
+          {
+            "id": 7,
+            "full_name": "acme/Alpha.api",
+            "archived": true,
+            "disabled": false,
+            "private": false,
+            "pushed_at": null,
+            "default_branch": "rel\"x\\y/é😀\t ",
+            "safe_output_mode": "live"
+          },
+          {
+            "id": 12,
+            "full_name": "acme/web",
+            "archived": false,
+            "disabled": true,
+            "private": true,
+            "pushed_at": "2025-12-31T23:59:59Z",
+            "default_branch": "feature/ünï",
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 13,
+            "full_name": "acme/docs",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": null,
+            "default_branch": null,
+            "safe_output_mode": "live"
+          },
+          {
+            "id": 14,
+            "full_name": "acme/api2",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": "2026-02-01T00:00:00Z",
+            "default_branch": "trunk",
+            "safe_output_mode": "live"
+          },
+          {
+            "id": 15,
+            "full_name": "acme/svc",
+            "archived": false,
+            "disabled": false,
+            "private": false,
+            "pushed_at": "2026-02-02T00:00:00Z",
+            "default_branch": "main",
+            "safe_output_mode": "live"
+          },
+          {
+            "id": 30,
+            "full_name": "acme/zeta",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": "2026-01-02T03:04:05Z",
+            "default_branch": "main",
+            "safe_output_mode": "live"
+          }
+        ],
+        "worker_workflows": [
+          {
+            "configured": "dependabot-update-planner",
+            "matched": true,
+            "worker": "update-planner",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 101,
+            "name": "Planner",
+            "path": ".github/workflows/dependabot-update-planner.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-capped",
+            "matched": true,
+            "worker": "capped",
+            "policy_enabled": true,
+            "max_mode": "review",
+            "id": 102,
+            "name": "Capped",
+            "path": ".github/workflows/dependabot-capped.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-off",
+            "matched": true,
+            "worker": "off",
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 103,
+            "name": "Off",
+            "path": ".github/workflows/dependabot-off.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker disabled by control-plane policy"
+          },
+          {
+            "configured": "dependabot-paused",
+            "matched": true,
+            "worker": "paused",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 104,
+            "name": "Paused",
+            "path": ".github/workflows/dependabot-paused.lock.yml",
+            "state": "disabled_manually",
+            "eligible": false,
+            "skip_reason": "worker workflow disabled"
+          },
+          {
+            "configured": "dependabot-unavailable",
+            "matched": false,
+            "worker": "unavailable",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": null,
+            "name": null,
+            "path": null,
+            "state": "",
+            "eligible": false,
+            "skip_reason": "worker workflow unavailable"
+          },
+          {
+            "configured": "dependabot-stranger",
+            "matched": true,
+            "worker": null,
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 105,
+            "name": "Stranger",
+            "path": ".github/workflows/dependabot-stranger.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker is not part of installed campaign"
+          }
+        ],
+        "activation_ready": true,
+        "inventory_status": "complete"
+      }
+    },
+    {
+      "name": "cell-and-second-batch",
+      "policy": {
+        "version": 1,
+        "gh-aw-version": "v0.89.20",
+        "control-plane": {
+          "scope": {
+            "allowed-owners": [
+              "acme"
+            ],
+            "allowed-repositories": [
+              "acme/zeta",
+              "acme/Alpha.api",
+              "acme/web",
+              "acme/docs",
+              "acme/api2",
+              "acme/svc"
+            ]
+          },
+          "inventory": {
+            "cell-count": 2,
+            "cell-index": 0,
+            "batch-size": 2,
+            "batch-index": 1
+          },
+          "defaults": {
+            "max-repositories": 10
+          },
+          "campaigns": {
+            "dependabot": {
+              "mode": "live",
+              "rollout-percent": 100,
+              "targets": {
+                "acme/web": {
+                  "mode": "review"
+                }
+              },
+              "workers": {
+                "update-planner": {
+                  "workflow": "dependabot-update-planner"
+                },
+                "capped": {
+                  "workflow": "dependabot-capped",
+                  "max-mode": "review"
+                },
+                "off": {
+                  "workflow": "dependabot-off",
+                  "enabled": false
+                },
+                "paused": {
+                  "workflow": "dependabot-paused"
+                },
+                "unavailable": {
+                  "workflow": "dependabot-unavailable"
+                }
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "max_repos": "",
+        "rollout_percent": "",
+        "mode": ""
+      },
+      "dispatch_max": 4,
+      "safe_output_repo": "acme/control",
+      "expected": {
+        "authorized": true,
+        "reason": "authorized",
+        "control_role": "orchestrator",
+        "campaign": "dependabot",
+        "bundle": "dependabot",
+        "worker": "",
+        "enabled": true,
+        "target_repo": "",
+        "organization": "acme",
+        "max_repos": 10,
+        "max_scan_repos": 1000,
+        "dispatch_max": 4,
+        "rollout_percent": 100,
+        "effective_max_repos": 1,
+        "orchestrator_credits": 250,
+        "worker_credits_per_target": 600,
+        "monthly_credit_budget": 0,
+        "monthly_ai_credits_spent": 0,
+        "monthly_ai_credits_remaining": 0,
+        "monthly_budget_error": "",
+        "monthly_budget_target_cap": 1,
+        "safe_output_mode": "live",
+        "safe_output_repo": "acme/control",
+        "repo_source": "allowed_repos",
+        "repo_error": "",
+        "policy_source": {
+          "repository": "acme/control",
+          "path": ".github/workflows/cao.json",
+          "sha": "1111111111111111111111111111111111111111"
+        },
+        "inventory_version": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c",
+        "inventory_repository_count": 6,
+        "cell_count": 2,
+        "cell_index": 0,
+        "cell_repository_count": 3,
+        "batch_size": 2,
+        "batch_index": 1,
+        "batch_count": 2,
+        "batch_id": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c:cell-0-of-2:batch-1-of-2",
+        "total_repositories_scanned": 6,
+        "candidate_repositories": [
+          {
+            "id": 30,
+            "full_name": "acme/zeta",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": "2026-01-02T03:04:05Z",
+            "default_branch": "main",
+            "safe_output_mode": "live"
+          }
+        ],
+        "worker_workflows": [
+          {
+            "configured": "dependabot-update-planner",
+            "matched": true,
+            "worker": "update-planner",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 101,
+            "name": "Planner",
+            "path": ".github/workflows/dependabot-update-planner.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-capped",
+            "matched": true,
+            "worker": "capped",
+            "policy_enabled": true,
+            "max_mode": "review",
+            "id": 102,
+            "name": "Capped",
+            "path": ".github/workflows/dependabot-capped.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-off",
+            "matched": true,
+            "worker": "off",
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 103,
+            "name": "Off",
+            "path": ".github/workflows/dependabot-off.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker disabled by control-plane policy"
+          },
+          {
+            "configured": "dependabot-paused",
+            "matched": true,
+            "worker": "paused",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 104,
+            "name": "Paused",
+            "path": ".github/workflows/dependabot-paused.lock.yml",
+            "state": "disabled_manually",
+            "eligible": false,
+            "skip_reason": "worker workflow disabled"
+          },
+          {
+            "configured": "dependabot-unavailable",
+            "matched": false,
+            "worker": "unavailable",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": null,
+            "name": null,
+            "path": null,
+            "state": "",
+            "eligible": false,
+            "skip_reason": "worker workflow unavailable"
+          },
+          {
+            "configured": "dependabot-stranger",
+            "matched": true,
+            "worker": null,
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 105,
+            "name": "Stranger",
+            "path": ".github/workflows/dependabot-stranger.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker is not part of installed campaign"
+          }
+        ],
+        "activation_ready": true,
+        "inventory_status": "complete"
+      }
+    },
+    {
+      "name": "review-narrowing-request",
+      "policy": {
+        "version": 1,
+        "gh-aw-version": "v0.89.20",
+        "control-plane": {
+          "scope": {
+            "allowed-owners": [
+              "acme"
+            ],
+            "allowed-repositories": [
+              "acme/zeta",
+              "acme/Alpha.api",
+              "acme/web",
+              "acme/docs",
+              "acme/api2",
+              "acme/svc"
+            ]
+          },
+          "inventory": {
+            "batch-size": 100
+          },
+          "defaults": {
+            "max-repositories": 10
+          },
+          "campaigns": {
+            "dependabot": {
+              "mode": "live",
+              "rollout-percent": 100,
+              "targets": {
+                "acme/web": {
+                  "mode": "review"
+                }
+              },
+              "workers": {
+                "update-planner": {
+                  "workflow": "dependabot-update-planner"
+                },
+                "capped": {
+                  "workflow": "dependabot-capped",
+                  "max-mode": "review"
+                },
+                "off": {
+                  "workflow": "dependabot-off",
+                  "enabled": false
+                },
+                "paused": {
+                  "workflow": "dependabot-paused"
+                },
+                "unavailable": {
+                  "workflow": "dependabot-unavailable"
+                }
+              }
+            }
+          }
+        }
+      },
+      "request": {
+        "max_repos": "3",
+        "rollout_percent": "40",
+        "mode": "review"
+      },
+      "dispatch_max": 4,
+      "safe_output_repo": "acme/control",
+      "expected": {
+        "authorized": true,
+        "reason": "authorized",
+        "control_role": "orchestrator",
+        "campaign": "dependabot",
+        "bundle": "dependabot",
+        "worker": "",
+        "enabled": true,
+        "target_repo": "",
+        "organization": "acme",
+        "max_repos": 3,
+        "max_scan_repos": 1000,
+        "dispatch_max": 4,
+        "rollout_percent": 40,
+        "effective_max_repos": 2,
+        "orchestrator_credits": 250,
+        "worker_credits_per_target": 600,
+        "monthly_credit_budget": 0,
+        "monthly_ai_credits_spent": 0,
+        "monthly_ai_credits_remaining": 0,
+        "monthly_budget_error": "",
+        "monthly_budget_target_cap": 2,
+        "safe_output_mode": "review",
+        "safe_output_repo": "acme/control",
+        "repo_source": "allowed_repos",
+        "repo_error": "",
+        "policy_source": {
+          "repository": "acme/control",
+          "path": ".github/workflows/cao.json",
+          "sha": "1111111111111111111111111111111111111111"
+        },
+        "inventory_version": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c",
+        "inventory_repository_count": 6,
+        "cell_count": 1,
+        "cell_index": 0,
+        "cell_repository_count": 6,
+        "batch_size": 100,
+        "batch_index": 0,
+        "batch_count": 1,
+        "batch_id": "sha256:9180d94ee2bf8384b490263ed0e5d21d2e7a209f4758b7e2de2a0ff0fa8b473c:cell-0-of-1:batch-0-of-1",
+        "total_repositories_scanned": 6,
+        "candidate_repositories": [
+          {
+            "id": 7,
+            "full_name": "acme/Alpha.api",
+            "archived": true,
+            "disabled": false,
+            "private": false,
+            "pushed_at": null,
+            "default_branch": "rel\"x\\y/é😀\t ",
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 12,
+            "full_name": "acme/web",
+            "archived": false,
+            "disabled": true,
+            "private": true,
+            "pushed_at": "2025-12-31T23:59:59Z",
+            "default_branch": "feature/ünï",
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 13,
+            "full_name": "acme/docs",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": null,
+            "default_branch": null,
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 14,
+            "full_name": "acme/api2",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": "2026-02-01T00:00:00Z",
+            "default_branch": "trunk",
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 15,
+            "full_name": "acme/svc",
+            "archived": false,
+            "disabled": false,
+            "private": false,
+            "pushed_at": "2026-02-02T00:00:00Z",
+            "default_branch": "main",
+            "safe_output_mode": "review"
+          },
+          {
+            "id": 30,
+            "full_name": "acme/zeta",
+            "archived": false,
+            "disabled": false,
+            "private": true,
+            "pushed_at": "2026-01-02T03:04:05Z",
+            "default_branch": "main",
+            "safe_output_mode": "review"
+          }
+        ],
+        "worker_workflows": [
+          {
+            "configured": "dependabot-update-planner",
+            "matched": true,
+            "worker": "update-planner",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 101,
+            "name": "Planner",
+            "path": ".github/workflows/dependabot-update-planner.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-capped",
+            "matched": true,
+            "worker": "capped",
+            "policy_enabled": true,
+            "max_mode": "review",
+            "id": 102,
+            "name": "Capped",
+            "path": ".github/workflows/dependabot-capped.lock.yml",
+            "state": "active",
+            "eligible": true,
+            "skip_reason": null
+          },
+          {
+            "configured": "dependabot-off",
+            "matched": true,
+            "worker": "off",
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 103,
+            "name": "Off",
+            "path": ".github/workflows/dependabot-off.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker disabled by control-plane policy"
+          },
+          {
+            "configured": "dependabot-paused",
+            "matched": true,
+            "worker": "paused",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": 104,
+            "name": "Paused",
+            "path": ".github/workflows/dependabot-paused.lock.yml",
+            "state": "disabled_manually",
+            "eligible": false,
+            "skip_reason": "worker workflow disabled"
+          },
+          {
+            "configured": "dependabot-unavailable",
+            "matched": false,
+            "worker": "unavailable",
+            "policy_enabled": true,
+            "max_mode": null,
+            "id": null,
+            "name": null,
+            "path": null,
+            "state": "",
+            "eligible": false,
+            "skip_reason": "worker workflow unavailable"
+          },
+          {
+            "configured": "dependabot-stranger",
+            "matched": true,
+            "worker": null,
+            "policy_enabled": false,
+            "max_mode": null,
+            "id": 105,
+            "name": "Stranger",
+            "path": ".github/workflows/dependabot-stranger.lock.yml",
+            "state": "active",
+            "eligible": false,
+            "skip_reason": "worker is not part of installed campaign"
+          }
+        ],
+        "activation_ready": true,
+        "inventory_status": "complete"
+      }
+    }
+  ]
+}

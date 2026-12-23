@@ -34,7 +34,7 @@ public final class PolicyParser {
     private static final String SCHEMA_ID =
             "https://raw.githubusercontent.com/githubnext/gh-cao/main/.github/workflows/shared/cao.schema.json";
     private static final Set<String> UNSUPPORTED_CONTROL_KEYS = Set.of(
-            "activity", "inventory", "web", "workflows", "operations", "publishing",
+            "activity", "web", "workflows", "operations", "publishing",
             "marketplace", "webhook-gateway", "token-broker");
     private static final Set<String> UNSUPPORTED_CAMPAIGN_KEYS = Set.of(
             "icon", "deploy", "workflow-values");
@@ -86,7 +86,7 @@ public final class PolicyParser {
                 throw new PolicyException("control-plane." + key + " is not supported by the Java backend yet");
             }
         }
-        keys(control, "control-plane", Set.of("scope", "defaults", "campaigns"));
+        keys(control, "control-plane", Set.of("scope", "inventory", "defaults", "campaigns"));
         ControlPolicy.Scope scope = new ControlPolicy.Scope(List.of(), List.of());
         if (control.has("scope")) {
             JsonNode node = control.get("scope");
@@ -95,6 +95,10 @@ public final class PolicyParser {
             scope = new ControlPolicy.Scope(
                     stringList(node.get("allowed-owners"), "allowed-owners", OWNER),
                     stringList(node.get("allowed-repositories"), "allowed-repositories", REPOSITORY));
+        }
+        ControlPolicy.Inventory inventory = ControlPolicy.Inventory.DEFAULT;
+        if (control.has("inventory")) {
+            inventory = parseInventory(control.get("inventory"));
         }
         ControlPolicy.Defaults defaults = new ControlPolicy.Defaults(null, null, null);
         if (control.has("defaults")) {
@@ -119,7 +123,28 @@ public final class PolicyParser {
                 campaigns.put(name, parseCampaign(node.get(name), "control-plane.campaigns." + name));
             }
         }
-        return new ControlPolicy(digest, scope, defaults, Map.copyOf(campaigns));
+        return new ControlPolicy(digest, scope, inventory, defaults, Map.copyOf(campaigns));
+    }
+
+    private static ControlPolicy.Inventory parseInventory(JsonNode node) {
+        String path = "control-plane.inventory";
+        mapping(node, path);
+        keys(node, path, Set.of("max-scan-repositories", "cell-count", "cell-index", "batch-size", "batch-index"));
+        ControlPolicy.Inventory fallback = ControlPolicy.Inventory.DEFAULT;
+        int cellCount = value(integer(node, "cell-count", 1, 1000, path), fallback.cellCount());
+        int cellIndex = value(integer(node, "cell-index", 0, Integer.MAX_VALUE, path), fallback.cellIndex());
+        if (cellIndex >= cellCount) {
+            throw new PolicyException(path + ".cell-index must be smaller than cell-count");
+        }
+        return new ControlPolicy.Inventory(
+                value(integer(node, "max-scan-repositories", 1, 100_000, path), fallback.maxScanRepositories()),
+                cellCount, cellIndex,
+                value(integer(node, "batch-size", 1, 100_000, path), fallback.batchSize()),
+                value(integer(node, "batch-index", 0, Integer.MAX_VALUE, path), fallback.batchIndex()));
+    }
+
+    private static int value(Integer declared, int fallback) {
+        return declared == null ? fallback : declared;
     }
 
     private static ControlPolicy.Campaign parseCampaign(JsonNode node, String path) {

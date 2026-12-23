@@ -17,6 +17,13 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- `OrchestratorPlanner`: orchestrator precompute for an authorized campaign (§6.3 orchestrator record):
+  deterministic inventory partitioning (`control-plane.inventory`), inventory version digest, candidate
+  modes, worker-workflow eligibility and the effective repository cap. Evidence comes from the
+  `OrchestratorEvidence` contract (no GitHub adapter yet) and is read only after policy authorizes the run; missing
+  or out-of-scope evidence fails closed. It plans only: it never dispatches. Reference vectors in
+  `src/test/resources/org/cao/backend/policy/orchestrator-vectors.json` were generated from `control.mjs`
+  with a mock `gh` (synthetic data).
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation
