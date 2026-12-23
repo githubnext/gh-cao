@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-inventory-table-text-filter-name-role-repository-vs-source",
+  "area": "workflows",
+  "task": "On Workflows switch to the table view, type workflow name, repository and role fragments into the Filter rows box and compare the visible rows with the direct workflows source",
+  "persona": "Platform engineer locating workflows quickly in the inventory",
+  "expected": "Each text filter narrows to exactly the matching source rows case-insensitively; a non-matching filter shows an empty state; clearing restores every row",
+  "dimensions": {
+    "time_window": "custom-one-day-header-carryover",
+    "entity": "workflow-inventory-table-rows",
+    "path": "workflows-chart-to-table-view-toggle-text-filter",
+    "data_condition": "default-simulator-orchestrators-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-facet-combination-no-match",
+  "status": "active",
+  "created_run_id": "51302774174",
+  "runs": [
+    {
+      "run_id": "51302774174",
+      "source_sha": "2ad9b9c9f70efae3aebdfd92dbf9628c5e64b06a",
+      "evaluated_at": "2026-12-23-10-20-00",
+      "outcome": "expected-empty",
+      "note": "Filters dependency/repo-00003/orchestrator/SYNTHETIC docs match 1/1/3/1 source rows; no-match shows empty state; clear restores 6; orchestrators show No observed run (expected); no product error spans."
+    }
+  ]
+}
