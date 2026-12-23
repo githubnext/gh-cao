@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "mcps-tool-detail-run-links-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48452401077",
   "runs": [
     {

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-actions-error-annotation-window-3d-insights-vs-runs",
+  "area": "audit-events",
+  "task": "Open the Actions job reported an error audit event (gh-aw-logs annotation), read observations-by-status on Insights and the Runs tab, then narrow the time window from 1w to 3d and compare counts, repository facet and run links",
+  "persona": "On-call DevOps engineer tracing a recurring Actions job error back to the runs that produced it",
+  "expected": "Insights observed count equals Related runs rows (10 at 1w, 4 at 3d) with the repository split matching the direct audits source",
+  "dimensions": {
+    "time_window": "1w-then-3d",
+    "entity": "audit-event-actions-error-annotation-observed",
+    "path": "direct-hash-route-insights-to-runs-tab-then-window-switch",
+    "data_condition": "ten-observed-annotations-across-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-high-threat-detection-failed-insights-vs-runs",
+  "status": "active",
+  "created_run_id": "51332378062",
+  "runs": [
+    {
+      "run_id": "51332378062",
+      "source_sha": "566f075ff69d78cc940dc1622a1bb9cfbc11700e",
+      "evaluated_at": "2026-12-23-12-50-00",
+      "outcome": "pass",
+      "note": "10 observed = 10 related runs (3,4,17,26,30,38,43,45,49,72); repo split 5/4/1 matches source; 3d narrows to 4 in both tabs; no error spans."
+    }
+  ]
+}

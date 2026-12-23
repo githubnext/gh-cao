@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-11-30-00",
       "outcome": "fixed",
       "note": "Factory-floor KPIs stayed frozen (Unavailable / 1) while source had 14 issues; hosted mode never re-ran self-loading bound sources on revision events. Fixed in startup.js; KPIs now advance live."
+    },
+    {
+      "run_id": "51332378062",
+      "source_sha": "566f075ff69d78cc940dc1622a1bb9cfbc11700e",
+      "evaluated_at": "2026-12-23-12-50-00",
+      "outcome": "pass",
+      "note": "Replay while backfill collecting: Issues & PRs 14 and Grader observations 49 match sources, weekly rhythm populated, no reload needed; fix held; only probe-induced 400 spans."
     }
   ]
 }
