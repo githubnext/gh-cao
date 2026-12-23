@@ -14,9 +14,9 @@ func historyRunUpdatedAt(run HistoricalRun, seed int64) time.Time {
 		return run.startedAt()
 	}
 	// Only runs with a recorded conclusion have a session. The queue and
-	// overhead fit covers successful runs; other conclusions end when their
-	// session ends, so GitHub never reports a completed run that finished
-	// before its own agent session.
+	// overhead fits cover successful and failed runs; other conclusions end
+	// when their session ends, so GitHub never reports a completed run that
+	// finished before its own agent session.
 	if run.Conclusion == nil {
 		return run.CreatedAt
 	}
@@ -30,13 +30,19 @@ func historyPlanSessionTiming(run HistoricalRun, seed int64, wall time.Duration)
 	if run.Conclusion == nil {
 		return times
 	}
-	if *run.Conclusion != "success" {
-		// The fitted queue and overhead cohort is successful runs only. Do not
-		// model it for other conclusions; the run ends with its session.
+	var remainder time.Duration
+	switch *run.Conclusion {
+	case "success":
+		remainder = historyRunRemainder(run, seed)
+	case "failure":
+		// A failed attempt still queues, runs the activation jobs, and ends
+		// with the detection, safe-output and conclusion jobs.
+		remainder = historyFailedRunRemainder(run, seed, wall)
+	default:
+		// No fit exists for other conclusions; the run ends with its session.
 		times.completion = times.end
 		return times
 	}
-	remainder := historyRunRemainder(run, seed)
 	times.completion = times.end.Add(remainder)
 	before := historyPreSessionDelay(run, seed, remainder)
 	if historySafeOutputKind(run, seed) == "create_issue" {
@@ -82,4 +88,25 @@ func historyRunRemainder(run HistoricalRun, seed int64) time.Duration {
 	}
 	return time.Duration(historyClockQuantile((rank-earlyShare)/(1-earlyShare),
 		[7]int{407_000, 414_000, 463_000, 491_000, 528_000, 749_000, 940_000})) * time.Millisecond
+}
+
+// historyFailedRunElapsed is the Actions elapsed time of a failed attempt,
+// drawn from a bounded empirical quantile table (p0/p5/p25/p50/p75/p95/p100,
+// ms) pooling 56 failed attempts of one public upstream: 9 fresh attempts from
+// 2026-12-23 01:42-06:58 UTC (five agent-job failures and four conclusion-job
+// failures across three workflows) and 47 attempts from the 2026-12-22
+// 10:57-16:25 UTC incident reconstructed from their published quantiles. The
+// windows agree (p50 492 s and 482 s). A failed attempt still queues, runs the
+// activation jobs and ends with the detection, safe-output and conclusion jobs,
+// unlike the former model in which the run ended with its session (p50 elapsed
+// 131 s). The observed time outside the agent job never fell below 320 s, but
+// the unfitted failed-session wall is heavier tailed than the observed agent
+// job (p95 423 s against about 175 s), so only a conservative 60 s lower bound
+// is enforced; a long session still extends the run instead of being absorbed.
+func historyFailedRunRemainder(run HistoricalRun, seed int64, wall time.Duration) time.Duration {
+	const minimum = 60 * time.Second
+	rng := rand.New(rand.NewPCG(uint64(seed)^0xfa11ed2e, uint64(run.ID)<<2|uint64(run.Attempt&3))) // #nosec G115,G404 -- reproducible simulation, not security.
+	elapsed := time.Duration(historyClockQuantile(rng.Float64(),
+		[7]int{385_000, 420_000, 447_000, 484_000, 534_000, 650_000, 959_000})) * time.Millisecond
+	return max(elapsed-wall, minimum)
 }
