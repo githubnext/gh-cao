@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-22-04-15-00",
       "outcome": "blocked",
       "note": "Replay: 24h header persists across ten pages; Runs table 12 = $runs 12; Runs heading still static 'last week' and Models 'Seven-day sample' (fragments, outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "51280386010",
+      "source_sha": "9e073a5d0fb9c7d9accf72557c74d8c4812b6d2d",
+      "evaluated_at": "2026-12-23-08-10-00",
+      "outcome": "blocked",
+      "note": "Replay: 24h header persists across ten pages and data narrows; Runs heading still static 'last week' and Models 'Seven-day sample' (fragments, outside allowed-files); no product error spans."
     }
   ]
 }

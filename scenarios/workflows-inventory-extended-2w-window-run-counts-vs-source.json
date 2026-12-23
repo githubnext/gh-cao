@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-inventory-extended-2w-window-run-counts-vs-source",
+  "area": "workflows",
+  "task": "On Workflows switch the header window from 1 week to 2 weeks and open a workflow detail; check inventory, AIC chart and run counts match the runs source when history is shorter than the window",
+  "persona": "Platform engineer widening the Workflows page to two weeks to review workflow run health",
+  "expected": "Inventory and AIC chart are unchanged between 1w and 2w, and workflow detail run, outcome and AIC counts equal the runs source",
+  "dimensions": {
+    "time_window": "switch-1w-2w",
+    "entity": "workflow-inventory-and-detail",
+    "path": "sidebar-workflows-header-select-then-workflow-detail",
+    "data_condition": "history-shorter-than-window"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflows-inventory-latest-run-default",
+  "status": "active",
+  "created_run_id": "51280386010",
+  "runs": [
+    {
+      "run_id": "51280386010",
+      "source_sha": "9e073a5d0fb9c7d9accf72557c74d8c4812b6d2d",
+      "evaluated_at": "2026-12-23-08-10-00",
+      "outcome": "pass",
+      "note": "Detail 28 runs (12 success, 4 failed, 12 skipped/none) and 24 AIC runs match direct runs query; AIC chart labels follow AICc significant=2 rounding by design; no error spans."
+    }
+  ]
+}
