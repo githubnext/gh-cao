@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "friction-cost-by-workflow-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "47784562462",
   "runs": [
     {

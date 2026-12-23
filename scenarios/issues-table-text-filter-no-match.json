@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "issues-table-repository-facet-filter",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49199387983",
   "runs": [
     {

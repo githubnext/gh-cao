@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-table-text-filter-sort-window-vs-source",
+  "area": "mcps-skills",
+  "task": "On Skills switch to Table view, filter Skills by workflow by repository text and a non-matching string, sort Invocations both ways, follow the workflow link and narrow the horizon to 24h, 3d and 1h comparing counts with the skills source",
+  "persona": "Platform engineer auditing which workflows invoke which skills",
+  "expected": "Table filter, sort and empty state work; row counts (24/23/23) and horizon-narrowed totals (70, 29, 11, 3) match the skills source; workflow link opens workflow runtime; no errors",
+  "dimensions": {
+    "time_window": "switch-1w-24h-3d-1h",
+    "entity": "skills-by-workflow-table",
+    "path": "skills-table-view-text-filter-sort-workflow-link",
+    "data_condition": "default-simulator-single-skill"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-table-filter-sort",
+  "status": "active",
+  "created_run_id": "51291351048",
+  "runs": [
+    {
+      "run_id": "51291351048",
+      "source_sha": "ae291836d253365494bd601ea1fcb3d714910e25",
+      "evaluated_at": "2026-12-23-09-10-00",
+      "outcome": "pass",
+      "note": "Filter repo-00002 -> 1 row, no-match empty state, sort asc/desc correct; 70/29/11/3 invocations at 1w/3d/24h/1h equal skills source; no error spans."
+    }
+  ]
+}
