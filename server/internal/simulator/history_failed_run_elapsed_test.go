@@ -15,7 +15,7 @@ func failedRunForElapsed(id int64) HistoricalRun {
 // with its session (p50 131 s).
 func TestHistoryFailedRunElapsedDistribution(t *testing.T) {
 	const samples = 40_000
-	var elapsed, outside []int64
+	elapsed, outside := make([]int64, 0, samples), make([]int64, 0, samples)
 	for i := range samples {
 		run := failedRunForElapsed(int64(i + 1))
 		_, times, err := buildHistorySession("", run, 42, false)

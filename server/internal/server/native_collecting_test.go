@@ -114,6 +114,9 @@ func TestNativeHostedAssemblyRunsWithoutLegacyFilesOrExecutables(t *testing.T) {
 			}}})
 		case "/repos/octo/api":
 			_, _ = w.Write([]byte(`{"full_name":"octo/api","private":true,"visibility":"private"}`))
+		case "/repos/octo/api/contents/work-queue.jsonl":
+			// No work-queue branch: inventory records the queue as unavailable.
+			http.NotFound(w, r)
 		case "/repos/octo/api/actions/workflows":
 			_, _ = w.Write([]byte(`{"total_count":1,"workflows":[{"id":1,"name":"Test","path":".github/workflows/test.lock.yml","state":"active"}]}`))
 		case "/repos/octo/api/actions/workflows/1/runs":
