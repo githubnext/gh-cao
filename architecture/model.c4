@@ -76,6 +76,12 @@ model {
     worker = component "One-target worker" {
       description "Revalidates the envelope, analyzes only its dispatched target, and emits only declared safe outputs."
     }
+    workQueue = store "Work queue (default pool)" {
+      description "The control repository's one work queue: the default pool of its work-queue branch. Trusted jobs submit Work for SelfCare's enqueue_worker requests and scheduled self-enqueueing workflows, then launch one worker run per Dispatch. No agent job holds a queue credential."
+      technology "Git branch, gh-aw work-queue runtime"
+      link https://github.com/githubnext/gh-cao/blob/main/.github/actions/work-queue/action.yml "Work queue action"
+      link https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/work-queue.mjs "Work queue driver"
+    }
     standalone = component "Standalone workflow" {
       #alternative
       description "Imports shared control with role standalone; acts directly on an admitted, capped repository set without orchestrator or workers."
@@ -279,6 +285,8 @@ model {
   control.sharedControl -> control.policy "loads at exact workflow SHA"
   control.sharedControl -> control.authority "resolves envelope"
   control.orchestrator -[dispatch]-> control.worker "one run per selected target"
+  control.orchestrator -> control.workQueue "enqueue_worker: trusted job submits Work"
+  control.workQueue -[dispatch]-> control.worker "launches one run per Dispatch with the queue assignment"
   control.orchestrator -> targetRepo "discovers and ranks (read-only)"
   control.worker -> targetRepo "analyzes dispatched target (read-only)"
   control.worker -> control.safeOutputs "emits declared outputs"
