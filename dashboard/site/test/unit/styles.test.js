@@ -12,6 +12,12 @@ describe('shared stylesheets', () => {
     expect(css).toContain('.semantic-prompt-view:has(> .semantic-prompt-action) .table-filter{padding-inline-end:72px}');
   });
 
+  it('does not hide the pinned full-view table when only a supplemental disclosure follows it', () => {
+    const css = primerStylesheet();
+    expect(css).toContain(':has(~ .custom-view[data-view-layout="full-view"]:not(.view-disclosure)){display:none}');
+    expect(css).not.toContain(':has(~ .custom-view[data-view-layout="full-view"]){display:none}');
+  });
+
   it('composes style sections in cascade order with global overrides last', () => {
     const css = primerStylesheet();
     const selectors = [
