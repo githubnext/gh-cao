@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-30d-weekly-cost-savings-vs-source-and-cost-page",
+  "area": "model-routing",
+  "task": "On Model routing switch the horizon 1w, 30d, 24h and 3d, read the weekly cost and savings chart and the how-models-were-chosen split, then cross-check with the runs and routing-aggregates sources and the Cost page total",
+  "persona": "FinOps-minded DevOps engineer validating routing savings before a wider rollout",
+  "expected": "Run totals equal the runs source, weekly savings equal baseline minus main AIC of paired runs, narrow windows shrink consistently and sparse weeks say Not enough data",
+  "dimensions": {
+    "time_window": "switch-1w-30d-24h-3d",
+    "entity": "routing-weekly-cost-and-savings",
+    "path": "model-routing-header-window-select-then-cost-page",
+    "data_condition": "default-simulator-direct-source-check"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "model-routing-cost-trend-default",
+  "status": "active",
+  "created_run_id": "51286381176",
+  "runs": [
+    {
+      "run_id": "51286381176",
+      "source_sha": "9e073a5d0fb9c7d9accf72557c74d8c4812b6d2d",
+      "evaluated_at": "2026-12-23-08-45-00",
+      "outcome": "pass",
+      "note": "84 runs at 1w and 30d, 12 at 24h, 36 at 3d match source; savings 64.47/90.09 AIC match weekly chart; Cost total 2.42 matches; no error spans."
+    }
+  ]
+}
