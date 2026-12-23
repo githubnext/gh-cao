@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queues-fleet-per-repository-details-mobile-viewport",
+  "area": "work-queues",
+  "task": "At a 390x844 mobile viewport open Work queues from the Select view menu, read the fleet totals and expand Work Queues By Repository Show details",
+  "persona": "On-call engineer on a phone checking fleet-wide work queue totals and per-repository rows",
+  "expected": "Honest empty states for totals and per-repository table, no horizontal overflow, no failed API calls",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "fleet-work-queue-totals-and-repository-details",
+    "path": "mobile-select-view-menu-show-details",
+    "data_condition": "no-work-queue-declaration-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "work-queues-fleet-totals-no-declared-queues",
+  "status": "active",
+  "created_run_id": "51457679953",
+  "runs": [
+    {
+      "run_id": "51457679953",
+      "source_sha": "30a4cc746b8feb7d07d8226ee0b6f23887d2356c",
+      "evaluated_at": "2026-12-23-23-10-00",
+      "outcome": "expected-empty",
+      "note": "Totals No values and details No repository queues were observed; $repository-work-queues 3 rows all unavailable; simulator serves no aw.json/work-queue ledger (coherent fix needs cross-cutting Git model refactor); no error spans."
+    }
+  ]
+}

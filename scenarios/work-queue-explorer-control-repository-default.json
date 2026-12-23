@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": null,
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51135869817",
   "runs": [
     {
@@ -38,7 +38,7 @@
       "source_sha": "141f38de39019ea23fd6e73171c30e1015542775",
       "evaluated_at": "2026-12-23-04-45-00",
       "outcome": "pass",
-      "note": "Replay: fix held; explicit no-declaration empty state for control repo and repo-00001..3, work-queue API 200 for all three; no error spans."
+      "note": "Replay: fix held; explicit no-declaration empty state for control repo and repo-00001..3, work-queue API 200 for all three; no error spans. Retired: dimensions covered by another active scenario."
     }
   ]
 }

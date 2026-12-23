@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "wizard-pr-iteration-loop-goal-trigger-defaults-prompt-preview",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51027209962",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
       "evaluated_at": "2026-12-22-10-20-00",
       "outcome": "pass",
-      "note": "No overflow, answers kept, preview correct; on pattern switch safe outputs reset but manual triggers and trigger details are kept (ambiguous, left); no error spans."
+      "note": "No overflow, answers kept, preview correct; on pattern switch safe outputs reset but manual triggers and trigger details are kept (ambiguous, left); no error spans. Retired: dimensions covered by another active scenario."
     }
   ]
 }
