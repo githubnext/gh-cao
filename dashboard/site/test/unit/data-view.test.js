@@ -1446,6 +1446,94 @@ describe('data view renderer', () => {
     expect(activate).toHaveBeenCalledOnce();
   });
 
+  it('does not infer a card template that matches only the table title column', () => {
+    const rendered = renderDataView('table', {
+      pageId: 'skills',
+      title: 'Skills by workflow',
+      view: {
+        mark: 'table',
+        controls: 'interactive',
+        'lazy-list': true,
+        layout: 'full-view',
+        encoding: {
+          columns: [
+            { field: 'skill', type: 'nominal', title: 'Skill' },
+            { field: 'workflow', type: 'nominal', title: 'Workflow' },
+            { field: 'repository-coordinate', type: 'nominal', title: 'Repository' },
+            { field: 'invocations', type: 'quantitative', title: 'Invocations' }
+          ]
+        }
+      },
+      sourceName: 'skill-workflow-inventory',
+      rows: [
+        { skill: 'review', workflow: 'a.md', 'repository-coordinate': 'org/one', invocations: 24 },
+        { skill: 'review', workflow: 'a.md', 'repository-coordinate': 'org/two', invocations: 23 }
+      ],
+      cardTemplates: {
+        run: {
+          icon: 'play',
+          title: { field: 'workflow', title: 'Workflow' },
+          labels: [{ field: 'run-status', title: 'Status' }],
+          details: [{ field: 'run', title: 'Run' }, { field: 'repository', title: 'Repository' }]
+        }
+      },
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: (rows) => rows,
+      buildChartPoints: () => [],
+      prepareChartPoints: () => [],
+      toText: String
+    });
+
+    const cards = [...(rendered?.querySelectorAll('[data-mobile-card-list] .entity-card-list-card') ?? [])];
+    expect(cards).toHaveLength(2);
+    expect(cards[0].textContent).toContain('review');
+    expect(cards[0].textContent).toContain('org/one');
+    expect(cards[0].textContent).toContain('24');
+    expect(cards[1].textContent).toContain('org/two');
+    expect(cards[1].textContent).toContain('23');
+  });
+
+  it('falls back to a generic card when an inferred template covers under half of the table columns', () => {
+    const columns = [
+      { field: 'experiment', type: 'nominal', title: 'Experiment' },
+      { field: 'variant', type: 'nominal', title: 'Assigned variant' },
+      { field: 'workflow', type: 'nominal', title: 'Workflow' },
+      { field: 'repository', type: 'nominal', title: 'Repository' },
+      { field: 'run', type: 'nominal', title: 'Run' },
+      { field: 'observed-at', type: 'nominal', title: 'Observed at' },
+      { field: 'evidence', type: 'nominal', title: 'Evidence' }
+    ];
+    const rendered = renderDataView('table', {
+      pageId: 'experiments',
+      title: 'Run assignments',
+      view: { mark: 'table', controls: 'interactive', 'lazy-list': true, layout: 'full-view', encoding: { columns } },
+      sourceName: 'experiment-run-assignments',
+      rows: [{ experiment: 'prompt-style', variant: 'candidate', workflow: 'simulated.md', repository: 'repo-00001', run: '1', 'observed-at': 'today', evidence: '1' }],
+      cardTemplates: {
+        run: {
+          icon: 'play',
+          title: { field: 'workflow', title: 'Workflow' },
+          labels: [],
+          details: [{ field: 'run', title: 'Run' }, { field: 'repository', title: 'Repository' }]
+        }
+      },
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: (rows) => rows,
+      buildChartPoints: () => [],
+      prepareChartPoints: () => [],
+      toText: String
+    });
+
+    const text = rendered?.querySelector('[data-mobile-card-list] .entity-card-list-card')?.textContent ?? '';
+    expect(text).toContain('prompt-style');
+    expect(text).toContain('candidate');
+    expect(text).toContain('repo-00001');
+  });
+
   it('renders a declared card subtitle beneath the card title', () => {
     const rendered = renderDataView('table', {
       pageId: 'mcps',
