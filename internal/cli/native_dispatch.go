@@ -13,9 +13,10 @@ func nativeOperator(gh ghExecutor) runtimeExecutor {
 		}
 		switch args[0] {
 		case "setup":
+			if len(args) > 1 && args[1] == "auth" {
+				return nativeSetupAuth(cmd, gh)
+			}
 			return nativeSetup(cmd, gh)
-		case "setup-auth":
-			return nativeSetupAuth(cmd, gh)
 		case "download":
 			return nativeDownload(cmd, gh)
 		case "upgrade-gh-aw":
