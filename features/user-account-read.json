@@ -1,0 +1,13 @@
+{
+  "id": "user-account-read",
+  "kind": "api-surface",
+  "outcome": "proposed",
+  "run_id": "51546153959",
+  "notes": "GET /users/{login}; structural prior, no real account data in gh aw logs. Quantile test at p50/p95 +-15% for public_repos and followers; determinism test; route tests. Remaining: GET /user, /users/{login}/orgs.",
+  "history": [
+    {
+      "run_id": "51546153959",
+      "outcome": "proposed"
+    }
+  ]
+}

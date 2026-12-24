@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51458597534",
+  "run_id": "51546153959",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 51458597534: realism routing-label-mix proposed (fresh mining: 60 runs, 40 ok/20 failed; failed-session-wall left todo: failures 10 PR Sous Chef driver_exit, agent job p50 148 s p95 ~550 s here vs ~98/~200 incident window, cohorts disagree). New todo routing-classifier-retry-share. Next run should do api-surface (user-account-read, dependabot-alert-list, org-secret-metadata) then realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall). Run 51333257527: api-surface org-actions-variable-list proposed. Run 51326569068: realism routing-classifier-latency proposed.",
+  "last_kind": "api-surface",
+  "notes": "Run 51546153959: api-surface user-account-read proposed (mining logs present but not needed). Next run should do realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall) then api-surface (dependabot-alert-list, org-secret-metadata). Run 51458597534: realism routing-label-mix proposed (fresh mining: 60 runs, 40 ok/20 failed; failed-session-wall left todo: failures 10 PR Sous Chef driver_exit, agent job p50 148 s p95 ~550 s here vs ~98/~200 incident window, cohorts disagree). New todo routing-classifier-retry-share. Next run should do api-surface (user-account-read, dependabot-alert-list, org-secret-metadata) then realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall). Run 51333257527: api-surface org-actions-variable-list proposed. Run 51326569068: realism routing-classifier-latency proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -544,10 +544,12 @@
       "id": "user-account-read",
       "kind": "api-surface",
       "title": "Simulate GET /users/{login}",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
       "evidence": "No shaped owner/account lookup in the reusable history API.",
-      "pr": null
+      "pr": "[simulator-realism] Simulate GET /users/{login} account profiles",
+      "run_id": "51546153959",
+      "outcome": "proposed"
     },
     {
       "id": "user-organizations",

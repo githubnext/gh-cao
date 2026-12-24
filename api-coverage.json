@@ -710,13 +710,14 @@
     },
     {
       "endpoint": "GET /users/{login}",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/native_setup_apps.go",
         "internal/cli/setup_hosted_cli.go"
       ],
-      "coverage": "No shaped owner/account lookup in the reusable history API.",
-      "backlog_id": "user-account-read"
+      "coverage": "Public person/organization profile (user_accounts.go): case-insensitive login, owner + sim-org-NNNN orgs + sim-user-0001..9999 people, strong ETag/304, 404 unknown/nested routes, 405, 400 any query; counts are an unfitted zero-inflated log-normal prior with shared activity latent.",
+      "backlog_id": "user-account-read",
+      "simulator": "server/internal/simulator/user_accounts.go"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/actions/variables[/{name}]",
