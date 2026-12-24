@@ -210,11 +210,12 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 		{[]string{"mcp", "--port", "9010"}, []string{"mcp", "--port", "9010"}},
 		{[]string{"api-cost", "--scenario", "hard-bound", "--calibrate=false"}, []string{"api-cost", "--scenario", "hard-bound"}},
 		{[]string{"api-cost", "--input", "scenario.json", "--repositories", "3", "--horizon-hours", "6", "--collection-window-hours", "2", "--format", "markdown"}, []string{"api-cost", "--collection-window-hours", "2", "--format", "markdown", "--horizon-hours", "6", "--input", "scenario.json", "--repositories", "3"}},
-		{[]string{"setup", "auth", "token", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two", "--dry-run"}, []string{"setup-auth", "token", "--dry-run", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two"}},
-		{[]string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open", "--dry-run=false"}, []string{"setup-auth", "token", "--expires-in", "366", "--keep-existing", "--no-open"}},
-		{[]string{"setup", "auth", "token", "--replace-existing"}, []string{"setup-auth", "token", "--replace-existing"}},
-		{[]string{"setup", "auth", "enterprise-app", "--repo", "owner/repo", "--read-client-id", "one", "--write-client-id", "two"}, []string{"setup-auth", "enterprise-app", "--read-client-id", "one", "--repo", "owner/repo", "--write-client-id", "two"}},
-		{[]string{"setup", "auth", "github-app", "--read-app-name", "cao-read", "--write-app-name", "cao-write", "--force", "--no-open", "--policy", "space dir/policy.json"}, []string{"setup-auth", "github-app", "--force", "--no-open", "--policy", "space dir/policy.json", "--read-app-name", "cao-read", "--write-app-name", "cao-write"}},
+		{[]string{"setup", "auth", "token", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two", "--dry-run"}, []string{"setup", "auth", "token", "--dry-run", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two"}},
+		{[]string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open", "--dry-run=false"}, []string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open"}},
+		{[]string{"setup", "auth", "token", "--replace-existing"}, []string{"setup", "auth", "token", "--replace-existing"}},
+		{[]string{"setup", "auth", "enterprise-app", "--repo", "owner/repo", "--read-client-id", "one", "--write-client-id", "two"}, []string{"setup", "auth", "enterprise-app", "--read-client-id", "one", "--repo", "owner/repo", "--write-client-id", "two"}},
+		{[]string{"setup", "auth", "github-app", "--read-app-name", "cao-read", "--write-app-name", "cao-write", "--force", "--no-open", "--policy", "space dir/policy.json"}, []string{"setup", "auth", "github-app", "--force", "--no-open", "--policy", "space dir/policy.json", "--read-app-name", "cao-read", "--write-app-name", "cao-write"}},
+		{[]string{"setup", "auth", "hosted-cli", "--repo", "owner/repo", "--target-repository", "owner/one", "--target-repository", "owner/two", "--app-name", "hosted", "--private-key-out", "space dir/bootstrap", "--no-open", "--dry-run"}, []string{"setup", "auth", "hosted-cli", "--app-name", "hosted", "--dry-run", "--no-open", "--private-key-out", "space dir/bootstrap", "--repo", "owner/repo", "--target-repository", "owner/one", "--target-repository", "owner/two"}},
 		{[]string{"upgrade-gh-aw", "v1.2.3"}, []string{"upgrade-gh-aw", "v1.2.3"}},
 		{[]string{"update", "--campaign", "dependabot", "main", "--engine", "copilot"}, []string{"update", "--campaign", "dependabot", "main", "--engine", "copilot"}},
 	}
@@ -236,6 +237,18 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 				t.Fatal("runtime was not called")
 			}
 		})
+	}
+}
+
+func TestNativeOperatorRejectsRetiredSetupAuthDispatch(t *testing.T) {
+	root, stdout, stderr := testCommand(t, nil, nil)
+	for _, args := range [][]string{{"setup-auth"}, {"setup-auth", "token", "--dry-run"}} {
+		if err := nativeOperator(nil)(root, args); err == nil || err.Error() != "unknown native operator command: setup-auth" {
+			t.Fatalf("retired dispatch %q = %v, want explicit unknown command", args, err)
+		}
+		if stdout.Len() != 0 || stderr.Len() != 0 {
+			t.Fatalf("retired dispatch produced output: stdout=%q stderr=%q", stdout, stderr)
+		}
 	}
 }
 

@@ -62,10 +62,6 @@ configure Actions secrets, or use enterprise-approved credentials.`,
 			return fmt.Errorf("setup auth requires github-app, enterprise-app, hosted-cli, or token")
 		},
 	}
-	authenticate := func(cmd *cobra.Command, args []string) error {
-		// Preserve the setup-auth result contract behind the Go command hierarchy.
-		return execute(cmd, append([]string{"setup-auth"}, args[2:]...))
-	}
 	common := []operatorFlag{
 		textFlag("repo", "Control repository OWNER/REPO"), textFlag("policy", "CAO policy path"),
 		{name: "write-repository", description: "Explicit safe-output repository OWNER/REPO (repeatable)", repeat: true},
@@ -75,7 +71,7 @@ configure Actions secrets, or use enterprise-approved credentials.`,
 		textFlag("read-client-id", "Existing read App client ID"), textFlag("write-client-id", "Existing write App client ID"),
 		textFlag("read-app-name", "Name for a new read App"), textFlag("write-app-name", "Name for a new write App"),
 		boolFlag("force", "Replace the selected App configuration"), boolFlag("no-open", "Print browser URLs instead of opening them"),
-	), authenticate)
+	), execute)
 	app.Long = `Configure separate private read-only and write-capable GitHub Apps.
 
 The read App covers the control repository plus the exact policy allowlist.
@@ -93,13 +89,13 @@ coverage after installation; browser approval does not change CAO policy.
 --dry-run is offline when --repo is supplied. --no-open prints browser URLs.`
 	enterprise := operatorCommand("enterprise-app", "Configure existing enterprise-owned GitHub Apps", cobra.NoArgs, appendFlags(common,
 		textFlag("read-client-id", "Read App client ID"), textFlag("write-client-id", "Write App client ID"),
-	), authenticate)
+	), execute)
 	token := operatorCommand("token", "Configure one same-owner fine-grained PAT pair", cobra.NoArgs, appendFlags(common,
 		textFlag("expires-in", "Token expiration in days, 1 through 366 (default 30)"),
 		boolFlag("no-open", "Print token-creation URLs instead of opening them"),
 		boolFlag("keep-existing", "Preserve existing token secrets"),
 		boolFlag("replace-existing", "Replace existing token secrets"),
-	), authenticate)
+	), execute)
 	token.MarkFlagsMutuallyExclusive("keep-existing", "replace-existing")
 	token.Long = `Configure one fine-grained PAT pair for the control repository's owner.
 
@@ -130,7 +126,7 @@ supplied.`
 		textFlag("private-key-out", "Temporary bootstrap file (mode 0600, never overwritten)"),
 		boolFlag("dry-run", "Print the manifest and targets without changing GitHub"),
 		boolFlag("no-open", "Print browser URLs instead of opening them"),
-	}, authenticate)
+	}, execute)
 	hosted.Long = `Create a dedicated private GitHub App for cao-dashboard execute-cli, natively in Go.
 
 Requests only actions, contents, pull_requests and workflows write plus metadata
