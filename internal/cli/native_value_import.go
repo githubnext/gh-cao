@@ -20,9 +20,6 @@ import (
 // of becoming zero.
 
 func nativeValueImport(cmd *cobra.Command, args []string) error {
-	if len(args) != 2 || len(args[0]) > 200 || !repositoryPattern.MatchString(args[0]) || !slugPattern.MatchString(args[1]) {
-		return errors.New("value import requires OWNER/REPO and an exact lowercase workflow slug")
-	}
 	content, err := nativeValueReadInput(nativeString(cmd, "report"))
 	if err != nil {
 		return errors.New(strings.ReplaceAll(err.Error(), "--input", "--report"))
