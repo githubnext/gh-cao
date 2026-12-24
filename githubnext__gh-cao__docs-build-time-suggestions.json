@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T14:21:07Z",
-   "worker_run_id": "50636365198",
-   "correlation_id": "50635824378-6553",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T14:20Z (no newer docs.yml run; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed ..."
-  },
-  {
    "evaluated_at": "2026-12-20T14:34:39Z",
    "worker_run_id": "50637761423",
    "correlation_id": "50637183363-6554",
@@ -463,7 +438,7 @@
     "50225370334"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); live gh run list (30) at 2026-12-20T20:34:30Z: no docs.yml run newer than 50653978924, none queued or in progress; source HEAD afd9516, docs.yml blob b6ae38c unchanged; stored rows recomputed locally with no Jobs or log reads: queue median 7.5 s, p90 nearest-rank 599 s; 3 of 14 waits over 60 s (599, 411, 624 s) each end at predecessor completion; exec median 622 s, p90 715 s, 15 pct gate 93.3 s; avoidable 0 of 14; schedule runs 50585741140, 50448686222, 50231973263 (median exec 623 s) are the intentional date refresh, and a hypothetical 290 s capture removal on them would move the all-run median only about 30 s (622 to 592.5 s) while weakening freshness validation; in-flight supersession median saving 0 s; build-only cancel-in-progress rejected (exec saving 0 s); no create_issue; noop; next_category -> dependency installation and caching"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 exclu"
   },
   {
    "evaluated_at": "2026-12-20T20:54:31Z",
@@ -487,7 +462,7 @@
     "50225370334"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded, disclosed); live gh run list at 2026-12-20T20:54:31Z: newest 50677762307 in progress, excluded; no new completed run. Stored rows recomputed locally: setup-node median 3 s, install median 11 s (p90 14), setup-go median 9 s, Playwright median 35 s (p90 42); dep sum median 60 s (p90 68) = 9.6 pct of exec median 622 s. 60 s gate and 15 pct gate (93.3 s) unmet; 15 pct gate exceeds the whole dependency phase. Cache: live root key b43f8e33 exact (created 2026-12-09, lastAccessed 20:47:09Z). compare afd9516...b888a08 = 1 commit, 174 files, no package.json, package-lock.json or docs.yml change. No create_issue; noop. next -> Astro documentation generation."
+   "outcome": "complete, not actionable (dependency installation and caching, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded, disclos"
   },
   {
    "evaluated_at": "2026-12-20T21:54:15Z",
@@ -510,7 +485,7 @@
     "50243125396"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): 13 success of latest 20 completed docs.yml runs at 2026-12-20T21:54:15Z (window 50683066025..50243125396; cancelled 5 and failed 50683045848 (media gate, deploy skipped) and 50403047555 excluded, disclosed); Jobs API read for new 50683066025 and 50677762307, other 11 rows from stored immutable run_timings; source c89fddd: no docs/, astro.config, package*.json, scripts/validate-agent-docs.mjs, aw.yml or docs.yml change since b888a08 (11 dashboard/server files only); Build documentation median 19 s p90 23 (linear, n 13) = 3.0 pct of exec median 623 s; 60 s and 93.5 s (15 pct) gates unmet even at full step removal; prior blockers unchanged (PUBLIC_PAGES_BUILD_COMMIT provenance rejects cross-commit reuse; deploy needs dist/; job logs 403 DIFC); no create_issue; noop; next -> reusable dashboard generation"
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): 13 success of latest 20 completed docs.yml runs at 2026-12-20T21:54:15Z (window 50683066025..50243125396; cancelled 5 and failed 50683045848 (media gate, deploy skipped) and 50403047555 excluded, disclo"
   },
   {
    "evaluated_at": "2026-12-21T00:30:44Z",
@@ -749,10 +724,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching): window 51454574264..50980905322 = 19 success of latest 20 completed docs.yml runs (2026-12-22T05:26Z..2026-12-23T22:35Z; cancelled 51244568821 excluded; in-progress 51454631513 excluded; 0 failed; 14-day limit not binding); dependency phase (setup-node+install+post-node+setup-go+Playwright) median 65 s = 9.5 pct of exec median 684 s; p90 508 s from two Playwright tails (51454574264 2832 s, 51137642117 479 s; median unaffected, tail not a median gate); Playwright median 39 s; cache root key b43f8e33 equals live exact key node-cache-Linux-x64-npm-b43f8e33 (created 2026-12-09, lastAccessed 2026-12-23T23:32Z), root package-lock last changed bd7ffc8 2026-12-09 so no key change in window, setup-node post 0-1 s on 19/19 (exact-hit inferred); removable ceiling install 12 s + Playwright 39 s = 51 s < 60 s and < 102.6 s gates; job logs 403 difc_forbidden again (build job 159004260744); no create_issue; noop; next_category -> Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-24T02:37:33Z",
+   "worker_run_id": "51492266993",
+   "correlation_id": "51491542534-6802",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746",
+    "51097800892",
+    "50991664776",
+    "50981007057"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T02:37:33Z (2026-12-22T05:26Z..2026-12-23T22:35Z created; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding; 50980905322 rolled out, 51454631513 added after completion); docs.yml unchanged since 0af9724 (2026-12-04); Build documentation (docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test) median 21 s, p90 24 (nearest rank), min 15, max 24 = 3.1 pct of exec median 684 s; removing the step saves at most 21 s, below 60 s and 102.6 s (15 pct) gates; stored rows reused for 18 completed runs; 2 spot checks (51417496452 Jobs API 21 s; 51454631513 read this run 16 s); job logs not read; #22341 now CLOSED NOT_PLANNED by gh-aw expiry at 2026-12-23T02:38Z (not a human decision; not re-proposed here, Astro category only); open-label search self-care:docs-build-time-investigator returned []; no create_issue; noop; next_category -> reusable dashboard generation"
   }
  ],
- "source_sha": "30a4cc746b8feb7d07d8226ee0b6f23887d2356c",
- "next_category": "Astro documentation generation",
+ "source_sha": "ada8952958eafe3bcbe47fb861176bff5ffab4f1",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
