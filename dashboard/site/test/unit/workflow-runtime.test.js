@@ -160,6 +160,20 @@ describe('renderWorkflowRuntime', () => {
     expect(rendered.querySelector('.workflow-runtime-metrics')?.textContent).toContain('AI Credits (last 24h)');
   });
 
+  it('labels the remainder bucket without claiming stale runs, which count as failed', () => {
+    const rendered = renderWorkflowRuntime(context({
+      runs: {
+        source: 'runs',
+        metadata: { ...completeMetadata, 'aggregate-version': 1 },
+        rows: [{ total: 28, successful: 11, failed: 5, pending: 0, approval: 0, other: 12 }]
+      }
+    }));
+    selectWorkflow(rendered);
+    const legend = rendered.querySelector('.workflow-run-health')?.textContent ?? '';
+    expect(legend).toContain('Skipped / neutral / cancelled / no conclusion');
+    expect(legend).not.toContain('stale');
+  });
+
   it('does not present missing partial AI Credit coverage as measured zero usage', () => {
     const sources = context().sources;
     sources.usage = {

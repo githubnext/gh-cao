@@ -108,7 +108,7 @@ function renderRunHealthMetric(health, available, coverage, label) {
     ['Failed', health.failed],
     ['Approval required', health.approval],
     ['Pending', health.pending],
-    ['Skipped / neutral / stale / cancelled', health.other]
+    ['Skipped / neutral / cancelled / no conclusion', health.other]
   ];
   return h(
     'div',
