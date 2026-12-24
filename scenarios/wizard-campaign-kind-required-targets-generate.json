@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-campaign-kind-required-targets-generate",
+  "area": "wizard",
+  "task": "In the Workflow wizard pick Issue Triage, choose to generate a Campaign, describe a goal, press Generate without target repositories, then supply targets and generate",
+  "persona": "Platform engineer drafting a campaign prompt",
+  "expected": "Generate is blocked with a clear required-field error focused on the targets field; with targets the prompt includes campaign instructions, targets and selected safe outputs",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-campaign-kind-targets",
+    "path": "wizard-pattern-select-campaign-generate-validation",
+    "data_condition": "campaign-targets-empty-then-filled"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-pr-iteration-loop-goal-trigger-defaults-prompt-preview",
+  "status": "active",
+  "created_run_id": "51555026583",
+  "runs": [
+    {
+      "run_id": "51555026583",
+      "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+      "evaluated_at": "2026-12-24-09-45-00",
+      "outcome": "expected-empty",
+      "note": "Validation blocks empty targets and focuses the field; prompt correct with targets; default trigger workflow_dispatch by design; no error spans."
+    }
+  ]
+}

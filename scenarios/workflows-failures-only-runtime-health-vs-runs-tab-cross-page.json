@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-22-18-58-00",
       "outcome": "fixed",
       "note": "Remainder bucket relabelled Skipped / neutral / cancelled / no conclusion (12 = 8 skipped + 4 null conclusion; stale is failed per spec); failed 4 agrees; no error spans."
+    },
+    {
+      "run_id": "51555026583",
+      "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+      "evaluated_at": "2026-12-24-09-45-00",
+      "outcome": "fixed",
+      "note": "Replay: counts agree (11/5/7+5 null of 28) but the relabel from run 51135869817 was never merged; legend still said stale; relabelled to Skipped / neutral / cancelled / no conclusion in workflow-runtime.js with unit test; re-verified; no error spans."
     }
   ]
 }
