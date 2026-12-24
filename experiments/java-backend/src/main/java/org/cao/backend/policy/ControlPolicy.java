@@ -7,8 +7,14 @@ import java.util.Map;
 public record ControlPolicy(
         String digest,
         Scope scope,
+        Inventory inventory,
         Defaults defaults,
         Map<String, Campaign> campaigns) {
+
+    /** Scan, cell and batch ceilings of {@code control-plane.inventory} with the schema defaults applied. */
+    public record Inventory(int maxScanRepositories, int cellCount, int cellIndex, int batchSize, int batchIndex) {
+        public static final Inventory DEFAULT = new Inventory(1000, 1, 0, 100_000, 0);
+    }
 
     /** Owner and repository allow-lists; empty means "not restricted by this list". */
     public record Scope(List<String> owners, List<String> repositories) { }

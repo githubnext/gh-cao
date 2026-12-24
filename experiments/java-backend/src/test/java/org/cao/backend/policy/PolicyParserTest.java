@@ -83,6 +83,22 @@ class PolicyParserTest {
     }
 
     @Test
+    void inventoryAppliesSchemaDefaultsAndValidatesBounds() {
+        assertEquals(ControlPolicy.Inventory.DEFAULT, PolicyParser.parse(bytes(MINIMAL)).inventory());
+        ControlPolicy policy = PolicyParser.parse(bytes("{\"version\":1,\"control-plane\":{\"inventory\":"
+                + "{\"cell-count\":4,\"cell-index\":3,\"batch-size\":50,\"batch-index\":2}}}"));
+        assertEquals(new ControlPolicy.Inventory(1000, 4, 3, 50, 2), policy.inventory());
+        for (String bad : new String[] {
+            "{\"max-scan-repositories\":0}", "{\"max-scan-repositories\":100001}", "{\"cell-count\":1001}",
+            "{\"cell-count\":0}", "{\"cell-index\":-1}", "{\"cell-count\":2,\"cell-index\":2}", "{\"cell-index\":1}",
+            "{\"batch-size\":0}", "{\"batch-size\":100001}", "{\"batch-index\":-1}", "{\"batch-index\":\"0\"}",
+            "{\"unknown\":1}", "[]"}) {
+            assertThrows(PolicyException.class, () -> PolicyParser.parse(bytes(
+                    "{\"version\":1,\"control-plane\":{\"inventory\":" + bad + "}}")), bad);
+        }
+    }
+
+    @Test
     void duplicateWorkflowIdentitiesInOneCampaignAreRejected() {
         assertThrows(PolicyException.class, () -> PolicyParser.parse(bytes(
                 "{\"version\":1,\"control-plane\":{\"campaigns\":{\"c\":{\"workers\":"

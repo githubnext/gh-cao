@@ -84,17 +84,21 @@ public final class PolicyResolver {
     /** Owners default to the control repository owner; owner and repository lists are cumulative. */
     static void validateScope(ControlPolicy.Scope scope, String controlRepository, String target) {
         String normalized = target.toLowerCase(Locale.ROOT);
-        String owner = normalized.substring(0, normalized.indexOf('/'));
-        List<String> owners = scope.owners().isEmpty()
-                ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
-                : scope.owners();
-        if (owners.stream().noneMatch(candidate -> candidate.equalsIgnoreCase(owner))) {
+        if (!ownerAllowed(scope, controlRepository, normalized)) {
             throw new PolicyException("target_repo owner is outside control-plane.scope.allowed-owners");
         }
         if (!scope.repositories().isEmpty()
                 && scope.repositories().stream().noneMatch(candidate -> candidate.equalsIgnoreCase(normalized))) {
             throw new PolicyException("target_repo is not allowed");
         }
+    }
+
+    static boolean ownerAllowed(ControlPolicy.Scope scope, String controlRepository, String repository) {
+        String owner = repository.substring(0, repository.indexOf('/'));
+        List<String> owners = scope.owners().isEmpty()
+                ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
+                : scope.owners();
+        return owners.stream().anyMatch(candidate -> candidate.equalsIgnoreCase(owner));
     }
 
     private static int narrow(int limit, Integer requested, String name, int maximum) {
