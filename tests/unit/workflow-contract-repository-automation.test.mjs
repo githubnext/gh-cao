@@ -7,7 +7,7 @@ import { generatedJobs, root, workflow } from "./workflow-contract.helpers.mjs";
 
 // Repository maintenance automation and release workflow contracts.
 
-test("Wiremap maintenance grants the native tools its prompt requires", () => {
+test("Wiremap maintenance grants matchable rules for native fmt and verify", () => {
   const source = workflow("wiremap-architecture-maintainer.md");
   const config = parse(source.split("---")[1]);
   assert.deepEqual(config.network.allowed, []);
