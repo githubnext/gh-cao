@@ -145,6 +145,36 @@ func TestNativeStandaloneBinary(t *testing.T) {
 			}
 		}
 	})
+	t.Run("Value evidence validates identities before execution", func(t *testing.T) {
+		for _, operation := range []string{"publish", "import"} {
+			for _, identity := range [][]string{{"org/*", "schema-check"}, {"Org/Repo", "Schema-check"}} {
+				command := exec.Command(binary, append([]string{"value", operation}, identity...)...)
+				command.Dir = working
+				command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working}
+				var stdout, stderr bytes.Buffer
+				command.Stdout, command.Stderr = &stdout, &stderr
+				err := command.Run()
+				var exit *exec.ExitError
+				want := "error: value " + operation + " requires OWNER/REPO and an exact lowercase workflow slug\n"
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 || stderr.String() != want {
+					t.Fatalf("Value identity error: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+				}
+			}
+		}
+		report := filepath.Join(t.TempDir(), "report.json")
+		writeTestFile(t, report, nativeImportTestReport("configured", "higher_is_better"))
+		command := exec.Command(binary, "value", "import", "ORG/REPO", "schema-check", "--report", report, "--reviewed-measure")
+		command.Dir = working
+		command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working}
+		var stdout, stderr bytes.Buffer
+		command.Stdout, command.Stderr = &stdout, &stderr
+		if err := command.Run(); err != nil || stderr.Len() != 0 {
+			t.Fatalf("offline Value import: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+		}
+		if _, err := nativeValuePacket(stdout.Bytes(), "org/repo", "schema-check"); err != nil {
+			t.Fatalf("offline Value import returned invalid evidence: %v", err)
+		}
+	})
 	files, err := os.ReadDir(working)
 	if err != nil {
 		t.Fatal(err)
