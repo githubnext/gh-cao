@@ -41,7 +41,14 @@ tools:
     - "git log"
     - "git show"
     - "wiremap/.tmp/bin/wiremap"
-    - "node wiremap/scripts/wiremap.mjs verify"
+    # Copilot CLI matches shell rules on the parsed command (`node`), never on
+    # its arguments, so a `node wiremap/scripts/wiremap.mjs verify` entry is
+    # denied at run time. `node` therefore allows any script and inline code
+    # (`node -e`). That adds no reach: `sed` (its `e` command) and `rg --pre`
+    # already run arbitrary programs. The bound is the sandbox:
+    # `network.allowed: []`, a read-only token, and the create-pull-request
+    # file allowlist.
+    - "node"
 safe-outputs:
   create-pull-request:
     title-prefix: "[wiremap] "
