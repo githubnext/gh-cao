@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T15:35:28Z",
-   "worker_run_id": "50644242279",
-   "correlation_id": "50643632323-6557",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs at 2026-12-20T15:35:28Z (no newer docs.yml run; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and fa"
-  },
-  {
    "evaluated_at": "2026-12-20T15:53:22Z",
    "worker_run_id": "50646121786",
    "correlation_id": "50645660485-6558",
@@ -765,10 +740,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, one stored queue value corrected): window 51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746,51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T19:19:15Z (cancelled 51244568821 excluded; 0 failed; nothing queued or in progress; newest 51543020505); 2 Jobs API reads (51543020505, 51517436156), 17 stored rows reused. CORRECTION: 51454631513 stored queue 6 s is wrong; created 22:35:25Z, build started 23:31:46Z = 3381 s behind 51454574264 (Playwright install 2832 s). Queue median 8 s, p90 nearest-rank 635 s; waits over 60 s 3 of 19 (3381, 582, 635 s), each ends at predecessor build completion under documentation-pages group. Exec median 679 s, p90 932 s. Avoidable pushes 2 of 19 (45db26b 51254055931, ba305ee 51137642117; trigger matches only shared/work-queue*.md|mjs; no docs or dashboard build importer); counterfactual queue saving 0 s, median 0 s. 15 pushes build-consumed (8 classified this run). Rejected: shared/** narrowing (0 s median; needs build-consumed allowlist for policy.mjs and actions-log.mjs); build-only cancel-in-progress (freshness and gate trade-off; up to 4598 s queue, median 0 s). Playwright tail stays a dependency-category watch. No create_issue; noop; next -> dependency installation and caching"
+  },
+  {
+   "evaluated_at": "2026-12-24T21:18:00Z",
+   "worker_run_id": "51667844814",
+   "correlation_id": "51667176784-6858",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746",
+    "51097800892"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T21:18Z (2026-12-22T15:36Z..2026-12-24T08:12Z; cancelled 51244568821 excluded; 0 failed; no newer, queued or in-progress run; checkout HEAD 49f7441 = source_sha and docs.yml blob b6ae38 unchanged); stored run_timings rows reused (completed rows immutable) plus one Jobs API spot check on 51543020505 matching stored rows; gh cache list: root exact key b43f8e33 live (lastAccessed 2026-12-24T21:14Z), post-Node 0-1 s on 19/19 (exact hit inferred, logs not re-read); dependency phase (setup-node+install+post-node+setup-go+Playwright) median 65 s p90 508 s = 9.6 pct of exec median 679 s (exec p90 932 s); medians setup-node 3, install 12, setup-go 9, Playwright 39 (p90 479, max 2832); without Playwright median 26 s; 15 pct gate 101.9 s unmet; 60 s gate met only by theoretical whole-phase removal (npm ci and Playwright are required), so not actionable; Playwright tail causes unobservable (job logs HTTP 403 DIFC, not retried), kept as watch; open issues with label self-care:docs-build-time-investigator: none; #22341 CLOSED NOT_PLANNED; 04:51Z capture-gate re-proposal not found by title search (unverified); no create_issue; noop; next -> Astro documentation generation"
   }
  ],
  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -960,29 +964,29 @@
   "window_classification_note": "Window 46112002022..45562958524: 17 push heads, all build-consumed (verified 2026-11-28 by commit file lists; earlier note for 3a1cef8 retained). Push heads with no trigger-matching files would be avoidable; none in window."
  },
  "dependency_phase_last_checked": {
-  "evaluated_at": "2026-12-23T23:36:00Z",
-  "worker_run_id": "51463744263",
-  "correlation_id": "51462992885-6794",
-  "source_sha": "30a4cc746b8feb7d07d8226ee0b6f23887d2356c",
-  "window": "51454574264..50980905322 (19 success; cancelled 51244568821 excluded)",
+  "evaluated_at": "2026-12-24T21:18:00Z",
+  "worker_run_id": "51667844814",
+  "correlation_id": "51667176784-6858",
+  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+  "window": "51543020505..51097800892 (19 success; cancelled 51244568821 excluded)",
   "n": 19,
   "setup_node_median": 3,
   "install_median": 12,
-  "install_p90": 14,
-  "setup_go_median": 11,
+  "install_p90": 15,
+  "setup_go_median": 9,
   "setup_go_p90": 15,
   "playwright_median": 39,
   "playwright_p90": 479,
   "dep_sum_median": 65,
   "dep_sum_p90": 508,
-  "exec_median": 684,
+  "exec_median": 679,
   "exec_p90": 932,
-  "dep_share_exec_median_pct": 9.5,
-  "gate_60s": "unmet (whole-phase 65 s is theoretical only; removable ceiling 51 s)",
-  "gate_15pct_s": 102.6,
+  "dep_share_exec_median_pct": 9.6,
+  "gate_60s": "unmet (whole-phase 65 s is theoretical only; npm ci and Playwright still required)",
+  "gate_15pct_s": 101.9,
   "post_node_s": "0-1 on 19/19 (exact-hit inferred)",
-  "cache_check": "gh cache list 2026-12-23T23:32Z: node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, lastAccessed 2026-12-23T23:32:14Z, 225919353 B); root package-lock last changed bd7ffc8 2026-12-09T11:02:49Z",
-  "verdict": "not actionable: median-based gates unmet; Playwright tails 2832 s and 479 s are tail-only watch items; no create_issue"
+  "cache_check": "gh cache list 2026-12-24T21:14Z: node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, lastAccessed 2026-12-24T21:14:01Z, 225919353 B); Jobs API spot check 51543020505 matched stored rows",
+  "verdict": "not actionable (unchanged); median gates unmet; Playwright tails 2832 s and 479 s stay tail-only watch items; no create_issue"
  },
  "job_topology_note": {
   "verified_at": "2026-11-18T22:20:34Z",
@@ -1681,5 +1685,11 @@
   "created_at": "2026-12-23T22:35:25Z",
   "build_started_at": "2026-12-23T23:31:46Z",
   "note": "Jobs API build started_at; predecessor 51454574264 completed 23:31:40Z"
+ },
+ "capture_gate_reproposal_check": {
+  "observed_at": "2026-12-24T21:18:00Z",
+  "worker_run_id": "51667844814",
+  "finding": "title search (state all) for dashboard capture gate Documentation Pages build job returns only #22341 (CLOSED, NOT_PLANNED, 2026-12-23T02:38:09Z); the 2026-12-24T04:51Z re-proposal recorded by worker 51512076619 is not visible; open issues with label self-care:docs-build-time-investigator: none",
+  "verdict": "unverified re-proposal; re-search by title before any reusable-dashboard create_issue"
  }
 }
