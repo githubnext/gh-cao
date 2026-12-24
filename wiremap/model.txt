@@ -6,6 +6,7 @@ service cao-dashboard on go {
   call postgresx
   call telemetry
 }
+service cao-simulator-wasm on go
 service collectnative on go {
   call api.github.com
   call telemetry
@@ -17,15 +18,20 @@ service dashboard on typescript {
   call data-worker
 }
 service data-worker on typescript {
+  call cao-simulator-wasm
   write indexeddb
 }
 service gh-cao on go {
   call gh-aw
+  call localprojection
 }
 service githubwebhook on go
 service ingest on go {
   call postgresx
   call telemetry
+}
+service localprojection on go {
+  call collectnative
 }
 service operational-postgres on go {
   write cao_dashboard
@@ -46,9 +52,15 @@ service webhookgateway on go {
   call api.github.com
   call telemetry
 }
+service work-queue on javascript {
+  call api.github.com
+}
 store cao_dashboard on postgres
 store indexeddb on indexeddb
 external api.github.com outside {
+  call githubwebhook
+}
+external cao-webhook-providers outside {
   call githubwebhook
 }
 external gh-aw outside
