@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Offline `gh api` stub for driving the real control.mjs. Fixtures come from CAO_STUB_FIXTURE (a JSON file).
+import { readFileSync } from "node:fs";
+
+const fixture = JSON.parse(readFileSync(process.env.CAO_STUB_FIXTURE, "utf8"));
+const args = process.argv.slice(2);
+if (args[0] !== "api") { process.stderr.write("unsupported\n"); process.exit(2); }
+const rest = args.slice(1);
+let endpoint = "";
+for (let i = 0; i < rest.length; i += 1) {
+  if (rest[i] === "--cache" || rest[i] === "--method" || rest[i] === "-f" || rest[i] === "--jq") { i += 1; continue; }
+  endpoint = rest[i];
+}
+const [path, query = ""] = endpoint.split("?");
+const out = (value) => { process.stdout.write(value); process.exit(0); };
+const fail = () => { process.stderr.write("not found\n"); process.exit(1); };
+
+if (path === "rate_limit") out(JSON.stringify({ resources: { core: { limit: 5000, remaining: 4999, reset: 2000000000 } } }));
+const contents = /^repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(path);
+if (contents) {
+  const file = fixture.files[contents[2]];
+  if (file === undefined) fail();
+  out(Buffer.from(file, "utf8").toString("base64"));
+}
+if (/^repos\/[^/]+\/[^/]+\/actions\/workflows$/.test(path)) {
+  const page = Number(new URLSearchParams(query).get("page") ?? "1");
+  out(page === 1 ? fixture.workflows.map((w) => JSON.stringify(w)).join("\n") : "");
+}
+const repo = /^repos\/([^/]+\/[^/]+)$/.exec(path);
+if (repo) {
+  const found = fixture.repositories.find((r) => r.full_name.toLowerCase() === repo[1].toLowerCase());
+  if (!found) fail();
+  out(JSON.stringify(found));
+}
+fail();
