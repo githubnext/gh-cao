@@ -198,6 +198,7 @@ test("Azure asset bundle contains exactly the allowlisted Docker build inputs", 
     "server/go.sum",
     "server/internal/",
     "server/postgres/",
+    "server/workqueue/",
   ]);
   const tracked = git("ls-tree", "-r", "--name-only", "--full-tree", revision).split("\n").filter(Boolean);
   const expected = [...selectAzureAssetFiles(tracked), AZURE_ASSET_MANIFEST].toSorted();
@@ -292,9 +293,28 @@ test("Azure asset selection preserves runtime model aliases while excluding test
   const fixture = "server/internal/collectnative/testdata/fixture.json";
   const selected = selectAzureAssetFiles([...tracked, aliases, fixture]);
   assert.ok(selected.includes(aliases));
+  assert.ok(selected.includes("server/workqueue/activity.go"));
   assert.ok(!selected.includes(fixture));
   const source = readFileSync(path.join(root, "server/internal/collectnative/audit_model_identity.go"), "utf8");
   assert.match(source, /^\/\/go:embed gh-aw-v1\.0\.1-model-aliases\.json$/m);
+});
+
+test("Azure asset selection includes Go dependencies of both server binaries", () => {
+  const fields = ["GoFiles", "CgoFiles", "CFiles", "CXXFiles", "MFiles", "HFiles", "FFiles", "SFiles", "SysoFiles", "EmbedFiles"];
+  const format = fields.map((field) => `{{range .${field}}}{{printf "%s/%s\\n" $.Dir .}}{{end}}`).join("");
+  const result = spawnSync("go", ["list", "-deps", "-f", format, "./cmd/cao-dashboard", "./cmd/cao-webhook-gateway"], {
+    cwd: path.join(root, "server"),
+    encoding: "utf8",
+    env: { ...process.env, CGO_ENABLED: "0", GOOS: "linux", GOARCH: "amd64" },
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  assert.equal(result.status, 0, result.stderr || result.error?.message);
+  const dependencies = result.stdout.split("\n").filter(Boolean)
+    .map((file) => path.relative(root, file).split(path.sep).join("/"))
+    .filter((file) => file !== ".." && !file.startsWith("../") && !path.isAbsolute(file));
+  assert.ok(dependencies.includes("server/workqueue/activity.go"));
+  const selected = new Set(selectAzureAssetFiles(git("ls-tree", "-r", "--name-only", "--full-tree", revision).split("\n").filter(Boolean)));
+  assert.deepEqual(dependencies.filter((file) => !selected.has(file)), [], "Go dependencies missing from Azure assets");
 });
 
 test("Azure asset selection fails closed on credentials or policy inside allowlisted directories", () => {
