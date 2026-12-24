@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-workflows-state-filter-vs-workflows-page",
+  "area": "maintenance",
+  "task": "Open Maintenance > Workflows, filter State=Unknown, and compare item counts with the Workflows inventory and the workflows source",
+  "persona": "Platform engineer reviewing which Markdown workflows can be enabled, disabled or updated",
+  "expected": "Unfiltered count equals Workflows page rows; Unknown filter lists only workflows with no registry state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "maintenance-workflow-state-facet",
+    "path": "maintenance-workflows-state-filter-then-workflows-page",
+    "data_condition": "mixed-registry-and-source-managed-orchestrators"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-repository-mixed-evidence-upgrade-status",
+  "status": "active",
+  "created_run_id": "51545480903",
+  "runs": [
+    {
+      "run_id": "51545480903",
+      "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+      "evaluated_at": "2026-12-24-08-45-00",
+      "outcome": "pass",
+      "note": "6 items = 6 Workflows rows = 6 source rows; Unknown filter shows 3 source-managed orchestrators; no error spans."
+    }
+  ]
+}
