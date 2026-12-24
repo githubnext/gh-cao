@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T15:18:28Z",
-   "worker_run_id": "50642283074",
-   "correlation_id": "50641697499-6556",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict); window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs (cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and discl"
-  },
-  {
    "evaluated_at": "2026-12-20T15:35:28Z",
    "worker_run_id": "50644242279",
    "correlation_id": "50643632323-6557",
@@ -761,10 +736,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T12:21:50Z (cancelled 51244568821 excluded; 0 failed; no in-progress run); 9 Jobs API reads for runs not stored with transfer steps + 10 stored immutable rows; handoff median 9 s p90 10; configure median 0 s; upload median 2 s p90 3; deploy setup median 1 s; Deploy Pages (GitHub-managed) median 7 s p90 15 excluded; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 679 s (exec p90 932; 15 pct gate 101.8 s; 60 s gate unmet even at full elimination); schedule runs 51517436156 (25 s) and 51255951711 (20 s) inside the same range; no create_issue; noop; next category scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-24T19:19:15Z",
+   "worker_run_id": "51650609260",
+   "correlation_id": "51649807181-6852",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746",
+    "51097800892"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, one stored queue value corrected): window 51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746,51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T19:19:15Z (cancelled 51244568821 excluded; 0 failed; nothing queued or in progress; newest 51543020505); 2 Jobs API reads (51543020505, 51517436156), 17 stored rows reused. CORRECTION: 51454631513 stored queue 6 s is wrong; created 22:35:25Z, build started 23:31:46Z = 3381 s behind 51454574264 (Playwright install 2832 s). Queue median 8 s, p90 nearest-rank 635 s; waits over 60 s 3 of 19 (3381, 582, 635 s), each ends at predecessor build completion under documentation-pages group. Exec median 679 s, p90 932 s. Avoidable pushes 2 of 19 (45db26b 51254055931, ba305ee 51137642117; trigger matches only shared/work-queue*.md|mjs; no docs or dashboard build importer); counterfactual queue saving 0 s, median 0 s. 15 pushes build-consumed (8 classified this run). Rejected: shared/** narrowing (0 s median; needs build-consumed allowlist for policy.mjs and actions-log.mjs); build-only cancel-in-progress (freshness and gate trade-off; up to 4598 s queue, median 0 s). Playwright tail stays a dependency-category watch. No create_issue; noop; next -> dependency installation and caching"
   }
  ],
  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1324,11 +1328,11 @@
   "note": "re-proposed as a new issue by worker 51512076619 under the memory re-open rule"
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-21T14:55:01Z",
-  "worker_run_id": "50826137617",
-  "correlation_id": "50825373248-6625",
-  "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "verdict": "not actionable; window 16 success ending 50758761863 (3 new runs Jobs API; 13 stored); queue median 7 s p90 457.5 s linear (4 of 16 waits >60 s, all end at predecessor completion); exec median 598 s p90 694 s; avoidable 1 of 16 (9d1960f, 476 s once; median 0 s; below 60 s / 15 pct gates); no docs.yml run newer than 50758761863 at 2026-12-21T14:55:01Z; no create_issue; noop; next -> dependency installation and caching"
+  "evaluated_at": "2026-12-24T19:19:15Z",
+  "worker_run_id": "51650609260",
+  "correlation_id": "51649807181-6852",
+  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+  "verdict": "not actionable; 19-success window 51543020505..51097800892; queue median 8 s p90 635 s; 3 of 19 waits over 60 s each end at predecessor (3381 s corrected for 51454631513); avoidable 2 of 19 with 0 s counterfactual queue saving; next -> dependency installation and caching"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-19T22:33:38Z",
@@ -1667,5 +1671,15 @@
   "worker_run_id": "51463744263",
   "run": "51454631513",
   "note": "push run in progress at 23:35Z (started 23:31:46Z under the documentation-pages group); Install locked Playwright browsers completed in 34 s (normal); not in window; the 2832 s Playwright stall on 51454574264 did not recur on the next run"
+ },
+ "queue_correction_51454631513": {
+  "observed_at": "2026-12-24T19:19:15Z",
+  "worker_run_id": "51650609260",
+  "run": "51454631513",
+  "stored_queue_s_was": 6,
+  "corrected_queue_s": 3381,
+  "created_at": "2026-12-23T22:35:25Z",
+  "build_started_at": "2026-12-23T23:31:46Z",
+  "note": "Jobs API build started_at; predecessor 51454574264 completed 23:31:40Z"
  }
 }
