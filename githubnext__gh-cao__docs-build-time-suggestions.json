@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T14:34:39Z",
-   "worker_run_id": "50637761423",
-   "correlation_id": "50637183363-6554",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged): window 50585741140..50179003526 = 15 success of latest 20 completed docs.yml runs re-checked at 2026-12-20T14:34:39Z (gh run list 30: no docs.yml run newer than 50585741140; cancelled 50421650795, 504216"
-  },
-  {
    "evaluated_at": "2026-12-20T14:52:47Z",
    "worker_run_id": "50639681977",
    "correlation_id": "50639154602-6555",
@@ -753,10 +728,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T02:37:33Z (2026-12-22T05:26Z..2026-12-23T22:35Z created; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding; 50980905322 rolled out, 51454631513 added after completion); docs.yml unchanged since 0af9724 (2026-12-04); Build documentation (docs:build = architecture:validate + astro build + validate-agent-docs + agent-docs-discovery test) median 21 s, p90 24 (nearest rank), min 15, max 24 = 3.1 pct of exec median 684 s; removing the step saves at most 21 s, below 60 s and 102.6 s (15 pct) gates; stored rows reused for 18 completed runs; 2 spot checks (51417496452 Jobs API 21 s; 51454631513 read this run 16 s); job logs not read; #22341 now CLOSED NOT_PLANNED by gh-aw expiry at 2026-12-23T02:38Z (not a human decision; not re-proposed here, Astro category only); open-label search self-care:docs-build-time-investigator returned []; no create_issue; noop; next_category -> reusable dashboard generation"
+  },
+  {
+   "evaluated_at": "2026-12-24T04:51:00Z",
+   "worker_run_id": "51512076619",
+   "correlation_id": "51511494413-6809",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746",
+    "51097800892",
+    "50991664776",
+    "50981007057"
+   ],
+   "suggestion_fingerprint": "docs-capture-gate-separate-job-v1",
+   "outcome": "actionable, re-proposed as a new issue (subject: Move the dashboard capture gate out of the Documentation Pages build job): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs (cancelled 51244568821 excluded; 0 failed; 51454574264 Playwright 2832 s outlier kept, disclosed); capture median 310 s p90 361 = 45.3 pct of exec median 684 s (was 272 s on the 16-run window); modeled per-run saving median 223 s (min 166, 32.6 pct) from a separate capture job; #22341 CLOSED NOT_PLANNED by automatic gh-aw expiry 2026-12-23T02:38Z with no human comment, so the memory re-open rule is met; same-job objection does not apply (separate runner workspace); no open issue with the campaign label; next -> artifact transfer and Pages packaging"
   }
  ],
  "source_sha": "ada8952958eafe3bcbe47fb861176bff5ffab4f1",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1036,26 +1040,33 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-21T23:52:00Z",
-  "worker_run_id": "50928585437",
-  "correlation_id": "50927955493-6652",
-  "source_sha": "071b9b99ea68cecade26b74ef207ef7188c7f7c9",
-  "window": "50758761863..50421928910",
-  "n": 16,
+  "evaluated_at": "2026-12-24T04:51:00Z",
+  "worker_run_id": "51512076619",
+  "correlation_id": "51511494413-6809",
+  "source_sha": "ada8952958eafe3bcbe47fb861176bff5ffab4f1",
+  "window": "51454631513..50981007057",
+  "n": 19,
   "capture_s": {
-   "median": 272,
-   "p90": 335.5
+   "median": 310,
+   "p90": 361
   },
   "exec_s": {
-   "median": 598,
-   "p90": 694
+   "median": 684,
+   "p90": 932
   },
   "demo_s": {
    "median": 2,
-   "p90": 2
+   "p90": 3
   },
-  "capture_share_exec_median_pct": 45.5,
-  "verdict": "not actionable (unchanged): duplicate of OPEN #22341; no create_issue"
+  "capture_share_exec_median_pct": 45.3,
+  "modeled_split": {
+   "median_exec_s": 445,
+   "per_run_saving_median_s": 223,
+   "min_saving_s": 166,
+   "max_saving_s": 257,
+   "pct_of_exec_median": 32.6
+  },
+  "verdict": "actionable: re-proposed under the 60 s / 15 pct gate; no open duplicate"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1300,14 +1311,13 @@
   "note": "Three window runs (48012411043, 47968246493, 47928869324) waited 268, 384, and 539 s queued behind the prior documentation-pages run; other 16 runs queue 3-6 s. Concurrency group documentation-pages with cancel-in-progress false serializes runs. p90 wall is driven by this serialization and by the Playwright browser install outlier (47928869324 pw 2135 s)."
  },
  "issue_22341": {
-  "observed_at": "2026-12-21T23:52:00Z",
-  "worker_run_id": "50928585437",
+  "observed_at": "2026-12-24T04:51:00Z",
   "number": 22341,
-  "state": "OPEN",
-  "updatedAt": "2026-12-09T00:56:44Z",
-  "comments": 0,
-  "topic": "move dashboard capture gate out of build job (duplicate candidate)",
-  "verified": "gh issue view at 2026-12-21T23:52:00Z"
+  "state": "CLOSED",
+  "state_reason": "NOT_PLANNED",
+  "closedAt": "2026-12-23T02:38:09Z",
+  "closer": "automatic gh-aw expiry comment; no human comment",
+  "note": "re-proposed as a new issue by worker 51512076619 under the memory re-open rule"
  },
  "scheduling_cycle_latest": {
   "evaluated_at": "2026-12-21T14:55:01Z",
