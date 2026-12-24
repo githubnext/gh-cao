@@ -30,7 +30,7 @@ authoring skills. Operational campaigns are added afterwards with `gh cao add`.
 | `#core` | `control`, `dashboard`, `ghCao` | Control-plane installer; `gh cao` is the required CLI, installed as a GitHub CLI extension. |
 | `#extension` | `campaigns`, `agentPlugin`, `gateway` | Per-campaign `aw.yml`, Agent Plugin, or opt-in server binary. |
 | `#tooling` | `docsSite`, `pagesDemo` | Non-runtime documentation and synthetic demo. |
-| `#context` | `operator`, `catalog`, `ghaw`, `reviewRepo`, `targetRepo` | Actors, platforms, and repositories CAO acts on. |
+| `#context` | `operator`, `catalog`, `ghaw`, `webhookProviders`, `reviewRepo`, `targetRepo` | Actors, platforms, and repositories CAO acts on. |
 
 Every top-level element carries exactly one layer tag, and nested elements
 inherit it. Core elements live in `model.c4` and extensions in `extensions.c4`.
