@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-23-10-50-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: legend and denied counts match firewall-observations (138 at rev 375); pie slice labels still alphabetical (view order-by lives in controls.json fragment, outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "51549698607",
+      "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+      "evaluated_at": "2026-12-24-09-12-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: denied totals match firewall-observations (80); legend ranked, slice labels still alphabetical (controls.json view order outside allowed-files); no error spans."
     }
   ]
 }

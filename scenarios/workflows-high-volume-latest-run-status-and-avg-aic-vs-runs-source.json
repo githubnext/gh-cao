@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-high-volume-latest-run-status-and-avg-aic-vs-runs-source",
+  "area": "workflows",
+  "task": "Open Workflows at high volume during backfill, read each repository's latest run status and the Average AIC per run panel, toggle Cards view, and compare with the runs source",
+  "persona": "DevOps engineer checking which workflows are failing and what they cost",
+  "expected": "Latest run status and average positive AIC ranking match the direct runs source; repositories without runs show No observed run; page updates live as backfill proceeds",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-latest-run-status-and-avg-aic",
+    "path": "navigation-workflows-cards-toggle",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "firewall-high-volume-most-blocked-domains-chart-vs-source",
+  "status": "active",
+  "created_run_id": "51549698607",
+  "runs": [
+    {
+      "run_id": "51549698607",
+      "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
+      "evaluated_at": "2026-12-24-09-12-00",
+      "outcome": "pass",
+      "note": "Latest status and AIC ranking match $runs; live refresh during backfill; no error spans."
+    }
+  ]
+}
