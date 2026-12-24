@@ -11,6 +11,10 @@ service cao-dashboard {
   call postgresx at server/internal/server/server.go | err = a.database.WithReadTransaction(ctx, func(ctx context.Context, reader dashboardstore.Reader) error {
   call telemetry at server/internal/server/server.go | ctx, span := telemetry.Tracer().Start(request.Context(), telemetry.SpanQueryExecute)
 }
+service cao-simulator-wasm {
+  at server/cmd/cao-simulator-wasm/main.go | js.Global().Set("__caoSimulator", js.ValueOf(api))
+  on go at server/go.mod | go 1.27.3
+}
 service collectnative {
   at server/internal/collectnative/collector.go | type Collector struct {
   on go at server/go.mod | go 1.27.3
@@ -30,6 +34,7 @@ service dashboard {
 service data-worker {
   at dashboard/site/src/data-worker.js | const workerScope = typeof self !== 'undefined' && 'postMessage' in self ? self : null;
   on typescript at dashboard/site/package.json | "typescript": "^7.0.2",
+  call cao-simulator-wasm at dashboard/site/src/data/demo/simulator.js | const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
   write indexeddb at dashboard/site/src/data-worker.js | const ingestion = await ingestNormalizedJsonl(
   write indexeddb at dashboard/site/src/data/storage/indexeddb.js | request = indexedDB.open(name, DATABASE_VERSION);
 }
@@ -37,6 +42,7 @@ service gh-cao {
   at cmd/gh-cao/main.go | func main() {
   on go at go.mod | go 1.27.3
   call gh-aw at internal/cli/dashboard_actions.go | childArgs := append([]string{"aw"}, args...)
+  call localprojection at internal/cli/dashboard_hydrate.go | hydrator := localprojection.NewHydrator(published)
 }
 service githubwebhook {
   at server/internal/githubwebhook/service.go | type Service interface {
@@ -47,6 +53,11 @@ service ingest {
   on go at server/go.mod | go 1.27.3
   call postgresx at server/internal/ingest/ingest.go | func Run(ctx context.Context, store *postgresx.Store, directory string, options Options) (result Result, err error) {
   call telemetry at server/internal/ingest/ingest.go | ctx, span := telemetry.Tracer().Start(ctx, telemetry.SpanIngestRun)
+}
+service localprojection {
+  at server/localprojection/local.go | func NewHydrator(published time.Time) *Hydrator {
+  on go at server/go.mod | go 1.27.3
+  call collectnative at server/localprojection/local.go | collections, runCount, err := collectnative.ProjectLocal(ctx, selection, h.published,
 }
 service operational-postgres {
   at server/internal/operational/postgres/store.go | var _ operational.Store = (*Store)(nil)
@@ -72,7 +83,7 @@ service sessionarchive {
 service telemetry {
   at server/internal/telemetry/telemetry.go | func Setup(ctx context.Context, version string) (Shutdown, error) {
   on go at server/go.mod | go 1.27.3
-  call otel-exporter-otlp-endpoint at server/internal/telemetry/telemetry.go | exporter, exporterErr := otlptracehttp.New(ctx, options...)
+  call otel-exporter-otlp-endpoint at server/internal/telemetry/telemetry.go | exporter, exporterErr = otlptracehttp.New(ctx, options...)
   call otel-exporter-otlp-endpoint at server/internal/telemetry/telemetry.go | os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
 }
 service traces {
@@ -88,6 +99,11 @@ service webhookgateway {
   call api.github.com at server/internal/collectnative/github.go | value = "https://api.github.com/"
   call telemetry at server/internal/webhookgateway/worker.go | ctx, end := gatewayStage(ctx, "worker", "")
 }
+service work-queue {
+  at .github/workflows/shared/work-queue.mjs | function openRuntime(actionsDir, environment) {
+  on javascript at .github/workflows/shared/work-queue.mjs | export class WorkQueueError extends Error {
+  call api.github.com at .github/workflows/shared/work-queue.mjs | const response = await fetch(`${apiUrl}${url}`, {
+}
 store cao_dashboard {
   at server/docker-compose.yml | POSTGRES_DB: cao_dashboard
   on postgres at server/docker-compose.yml | image: docker.io/library/postgres:16-alpine
@@ -98,4 +114,7 @@ store indexeddb {
 }
 external api.github.com {
   call githubwebhook at server/internal/server/server.go | register("POST /api/github/webhook", a.githubWebhook)
+}
+external cao-webhook-providers {
+  call githubwebhook at server/internal/server/operations.go | provider, verified := a.webhookProviders.authenticate(payload, request.Header.Values("X-Hub-Signature-256"))
 }
