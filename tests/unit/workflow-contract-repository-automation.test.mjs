@@ -7,6 +7,23 @@ import { generatedJobs, root, workflow } from "./workflow-contract.helpers.mjs";
 
 // Repository maintenance automation and release workflow contracts.
 
+test("Wiremap maintenance grants the native tools its prompt requires", () => {
+  const source = workflow("wiremap-architecture-maintainer.md");
+  const config = parse(source.split("---")[1]);
+  assert.deepEqual(config.network.allowed, []);
+  assert.deepEqual(config["safe-outputs"]["create-pull-request"]["allowed-files"], ["wiremap/model.txt", "wiremap/evidence.txt"]);
+  for (const command of ["wiremap/.tmp/bin/wiremap fmt", "node wiremap/scripts/wiremap.mjs verify BASE CANDIDATE"]) {
+    assert.ok(source.includes(`\`${command}\``), `missing required validation: ${command}`);
+  }
+  // Copilot CLI matches only the parsed command, so verify needs the bare `node`
+  // grant; argument-scoped entries never match.
+  assert.ok(config.tools.bash.includes("node") && config.tools.bash.includes("wiremap/.tmp/bin/wiremap"));
+  assert.deepEqual(config.tools.bash.filter((entry) => /^node\b/.test(entry) && entry !== "node"), []);
+  // Copilot CLI enforces the compiled --allow-tool rules, so check the lock too.
+  const lockGrants = new Set(workflow("wiremap-architecture-maintainer.lock.yml").match(/shell\(node\b[^)]*\)/g));
+  assert.deepEqual([...lockGrants], ["shell(node)"]);
+});
+
 test("LikeC4 daily maintenance confines draft PRs to architecture sources and docs", () => {
   const source = workflow("likec4-architecture-maintainer.md");
   const config = parse(source.split("---")[1]);
