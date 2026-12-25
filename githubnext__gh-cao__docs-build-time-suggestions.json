@@ -1,31 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T16:20:38Z",
-   "worker_run_id": "50649157699",
-   "correlation_id": "50648585743-6559",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334",
-    "50207458803",
-    "50207414787",
-    "50179003526"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, unchanged verdict): window 50585741140..50179003526 unchanged (15 success of latest 20 completed docs.yml runs; cancelled 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 excluded and disclosed); HE"
-  },
-  {
    "evaluated_at": "2026-12-20T16:35:54Z",
    "worker_run_id": "50650827070",
    "correlation_id": "50650348449-6560",
@@ -773,10 +748,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T00:52:36Z (cancelled 51244568821 excluded; 0 failed; live list matches stored window); Build documentation median 20 s, p90 24 (nearest rank), 2.9 pct of exec median 679 s; full removal saves at most 20 s, below 60 s and 101.8 s gates; Jobs API spot check 51543020505 = 20 s; no create_issue; noop; next_category -> reusable dashboard generation"
+  },
+  {
+   "evaluated_at": "2026-12-25T06:45:00Z",
+   "worker_run_id": "51741063778",
+   "correlation_id": "51740383014-6885",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552",
+    "51124468746"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation, not repeated): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T06:45Z (cancelled 51244568821 excluded; 0 failed); new run 51731696103 read via Jobs API (exec 673 s, build 655 s, capture 316 s; queue 8 s); oldest 51097800892 dropped, stored rows reused; capture median 297 s p90 362 = 43.9 pct of exec median 677 s (p90 932); modeled separate-capture-job saving median 209 s (30.9 pct; passes 60 s and 101.6 s gates) equals fingerprint docs-capture-gate-separate-job-v1 recorded 2026-12-24 by worker 51512076619; that filing is not visible (no open or closed issue created after 2026-12-23 with title or label); source changes since ada8952 (5 commits, none docs.yml or capture config; docs.yml blob b6ae38c unchanged) and capture median 310->297 are not material; not re-proposed; no create_issue; noop; next_category -> artifact transfer and Pages packaging"
   }
  ],
- "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
- "next_category": "reusable dashboard generation",
+ "source_sha": "d5707cd8d6e5b4f77a85cdb1755ce0c39bd6c765",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
