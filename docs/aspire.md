@@ -196,9 +196,10 @@ ignored `.tmp/aspire/collector/` directory with `0600` permissions:
 The collector reads from `github-simulator` through `CAO_COLLECT_GITHUB_API_URL`.
 All data in the `aspire-simulator` namespace is synthetic. With the defaults it
 holds 84 runs: 3 repositories × 7 days × 4 runs.
-Each run exposes a minimal `usage` ZIP containing `aw_session.jsonl` (UAS)
-and `aw_info.json` for exact repository/run/attempt verification. Synthetic
-usage, MCP, firewall, and skill events feed the normal native collector and
+Each run exposes a minimal `usage` ZIP containing `aw_session.jsonl` (UAS),
+`aw_info.json` for exact repository/run/attempt verification, and
+`github_rate_limits.jsonl` for GitHub API accounting. Synthetic usage, MCP,
+firewall, skill, and GitHub API events feed the normal native collector and
 canonical dashboard projection; no dashboard fixtures or runner logs are needed.
 Runs record the GitHub trigger `event` as `schedule` and the gh-aw sidecar
 `engine_name` as `GitHub Copilot CLI` (the value gh-aw compiles into
