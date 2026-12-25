@@ -477,6 +477,9 @@ func ResolveRegistry(ctx context.Context, registry Registry, precedence int, opt
 	}
 
 	stars, forks := repositoryCounts(ctx, opts, fmt.Sprintf("%s/repos/%s", base, repositoryPath), token)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	packages := make([]Package, 0, len(entries))
 	skippedPrivate := 0
@@ -502,6 +505,9 @@ func ResolveRegistry(ctx context.Context, registry Registry, precedence int, opt
 		}
 		if hasReadme {
 			readme = fetchReadme(ctx, opts, base, repositoryPath, token, readmeEntry.sha)
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 			if readme != "" {
 				readmePath = readmeEntry.path
 			}
