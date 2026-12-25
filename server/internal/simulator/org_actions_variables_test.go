@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"math"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -92,7 +94,7 @@ func TestOrgVariablesRoutes(t *testing.T) {
 	}
 	api := newHistoryGitRefTestAPI(t, scenario)
 	variables := scenario.orgVariablesFor(0)
-	get := func(path, etag string) (*http.Response, orgVariablesPage, string) {
+	get := func(path, etag string) (*httptest.ResponseRecorder, orgVariablesPage, string) {
 		t.Helper()
 		res := requestHistoryGitRef(t, api, http.MethodGet, "/api/v3"+path, etag)
 		var page orgVariablesPage
@@ -101,13 +103,13 @@ func TestOrgVariablesRoutes(t *testing.T) {
 				t.Fatalf("%s: %v %s", path, err, res.Body)
 			}
 		}
-		return res.Result(), page, res.Body.String()
+		return res, page, res.Body.String()
 	}
 
 	res, page, _ := get("/orgs/simulator/actions/variables?per_page=100", "")
-	if res.StatusCode != http.StatusOK || res.Header.Get("ETag") == "" || res.Header.Get("X-RateLimit-Resource") != "core" ||
+	if res.Code != http.StatusOK || res.Header().Get("ETag") == "" || res.Header().Get("X-RateLimit-Resource") != "core" ||
 		page.TotalCount != len(variables) || len(page.Variables) != len(variables) {
-		t.Fatalf("list: %d %v %+v", res.StatusCode, res.Header, page)
+		t.Fatalf("list: %d %v %+v", res.Code, res.Header(), page)
 	}
 	for position, row := range page.Variables {
 		if row["name"] != variables[position].name || row["value"] != variables[position].value ||
@@ -115,23 +117,23 @@ func TestOrgVariablesRoutes(t *testing.T) {
 			t.Fatalf("row %v", row)
 		}
 	}
-	if cached, _, body := get("/orgs/simulator/actions/variables?per_page=100", res.Header.Get("ETag")); cached.StatusCode != http.StatusNotModified || body != "" {
-		t.Fatalf("revalidation: %d %s", cached.StatusCode, body)
+	if cached, _, body := get("/orgs/simulator/actions/variables?per_page=100", res.Header().Get("ETag")); cached.Code != http.StatusNotModified || body != "" {
+		t.Fatalf("revalidation: %d %s", cached.Code, body)
 	}
-	if res, page, _ := get("/orgs/simulator/actions/variables", ""); res.StatusCode != http.StatusOK || len(page.Variables) != min(len(variables), actionsConfigVariableDef) {
-		t.Fatalf("default page size: %d %d", res.StatusCode, len(page.Variables))
+	if res, page, _ := get("/orgs/simulator/actions/variables", ""); res.Code != http.StatusOK || len(page.Variables) != min(len(variables), actionsConfigVariableDef) {
+		t.Fatalf("default page size: %d %d", res.Code, len(page.Variables))
 	}
 	first, firstPage, _ := get("/orgs/simulator/actions/variables?per_page=1", "")
-	if first.Header.Get("Link") == "" || len(firstPage.Variables) != 1 || firstPage.TotalCount != len(variables) {
-		t.Fatalf("per_page=1: %v %+v", first.Header, firstPage)
+	if first.Header().Get("Link") == "" || len(firstPage.Variables) != 1 || firstPage.TotalCount != len(variables) {
+		t.Fatalf("per_page=1: %v %+v", first.Header(), firstPage)
 	}
-	if _, last, _ := get("/orgs/simulator/actions/variables?per_page=1&page="+string(rune('0'+len(variables))), ""); len(last.Variables) != 1 || last.Variables[0]["name"] != variables[len(variables)-1].name {
+	if _, last, _ := get("/orgs/simulator/actions/variables?per_page=1&page="+strconv.Itoa(len(variables)), ""); len(last.Variables) != 1 || last.Variables[0]["name"] != variables[len(variables)-1].name {
 		t.Fatalf("last page: %+v", last)
 	}
 
 	detail, _, body := get("/orgs/simulator/actions/variables/"+variables[0].name, "")
-	if detail.StatusCode != http.StatusOK || !strings.Contains(body, `"value":"`+variables[0].value+`"`) || !strings.Contains(body, `"visibility":"`+variables[0].visibility+`"`) {
-		t.Fatalf("detail: %d %s", detail.StatusCode, body)
+	if detail.Code != http.StatusOK || !strings.Contains(body, `"value":"`+variables[0].value+`"`) || !strings.Contains(body, `"visibility":"`+variables[0].visibility+`"`) {
+		t.Fatalf("detail: %d %s", detail.Code, body)
 	}
 
 	// Explicit errors for unsupported operations and scopes.
@@ -141,8 +143,8 @@ func TestOrgVariablesRoutes(t *testing.T) {
 		"/orgs/simulator/actions/variables/a/b": 404, "/orgs/missing-org/actions/variables": 404,
 		"/orgs/sim-org-9999/actions/variables": 404,
 	} {
-		if res, _, _ := get(path, ""); res.StatusCode != want || res.Header.Get("ETag") != "" {
-			t.Errorf("%s: %d, want %d", path, res.StatusCode, want)
+		if res, _, _ := get(path, ""); res.Code != want || res.Header().Get("ETag") != "" {
+			t.Errorf("%s: %d, want %d", path, res.Code, want)
 		}
 	}
 	for _, method := range []string{http.MethodPost, http.MethodPatch, http.MethodDelete} {
