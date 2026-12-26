@@ -172,6 +172,17 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			scenario.serveUserOrganizations(writer, request)
 			return
 		}
+		if account, ok := strings.CutPrefix(request.URL.Path, "/users/"); ok {
+			setRateHeaders(writer, rate)
+			// Only the profile route is simulated; nested user routes are explicit 404s.
+			if login := strings.TrimSuffix(account, "/"); login != "" && !strings.Contains(login, "/") {
+				scenario.serveUserAccount(writer, request, login)
+			} else {
+				writer.Header().Set("Content-Type", "application/json")
+				writeNotFound(writer)
+			}
+			return
+		}
 		if org, ok := strings.CutPrefix(request.URL.Path, "/orgs/"); ok {
 			if name, tail, _ := strings.Cut(org, "/"); name != "" && (tail == "repos" || tail == "repos/") {
 				setRateHeaders(writer, rate)
