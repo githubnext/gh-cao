@@ -78,24 +78,28 @@ func TestHistoryGitTree(t *testing.T) {
 
 	var recursive testGitTree
 	decode(first, &recursive)
-	if recursive.SHA != commit.Tree.SHA || recursive.URL != origin+root || recursive.Truncated == nil || *recursive.Truncated || len(recursive.Entries) != 3 {
+	if recursive.SHA != commit.Tree.SHA || recursive.URL != origin+root || recursive.Truncated == nil || *recursive.Truncated || len(recursive.Entries) != 4 {
 		t.Fatalf("invalid root tree: %+v", recursive)
 	}
 	var source struct{ Size int }
 	decode(read(api, http.MethodGet, repo+"/contents/"+historyWorkflowPath+"?ref="+branch.SHA, "", http.StatusOK), &source)
 	object := root
-	for i, fullPath := range []string{".github", ".github/workflows", historyWorkflowPath} {
+	for i, fullPath := range []string{".github", ".github/workflows", historyWorkflowPath, historyAwConfigPath} {
 		entry := recursive.Entries[i]
 		digest, err := hex.DecodeString(entry.SHA)
 		if entry.Path != fullPath || len(digest) != 20 || err != nil {
 			t.Fatalf("invalid tree entry %d: %+v", i, entry)
 		}
 		var shallow testGitTree
+		// The workflows directory holds the lock file and aw.json side by side.
 		decode(read(api, http.MethodGet, object, etag, http.StatusOK), &shallow)
-		if shallow.URL != origin+object || len(shallow.Entries) != 1 {
+		if shallow.URL != origin+object || len(shallow.Entries) != map[bool]int{false: 1, true: 2}[i >= 2] {
 			t.Fatalf("invalid direct tree: %+v", shallow)
 		}
 		direct := shallow.Entries[0]
+		if i == 3 {
+			direct = shallow.Entries[1]
+		}
 		if direct.Path != path.Base(entry.Path) || direct.SHA != entry.SHA || direct.URL != entry.URL {
 			t.Fatalf("direct tree does not match recursive entry: %+v versus %+v", direct, entry)
 		}
@@ -104,7 +108,7 @@ func TestHistoryGitTree(t *testing.T) {
 			if entry.Type != "tree" || entry.Mode != "040000" || entry.Size != nil || entry.URL != origin+object {
 				t.Fatalf("invalid directory entry: %+v", entry)
 			}
-		} else if entry.Type != "blob" || entry.Mode != "100644" || source.Size <= 0 || entry.Size == nil || *entry.Size != source.Size ||
+		} else if wantSize := map[bool]int{true: len(historyAwConfig(1)), false: source.Size}[i == 3]; entry.Type != "blob" || entry.Mode != "100644" || wantSize <= 0 || entry.Size == nil || *entry.Size != wantSize ||
 			entry.URL != origin+repo+"/git/blobs/"+entry.SHA {
 			t.Fatalf("invalid file entry: %+v, contents size=%d", entry, source.Size)
 		}
@@ -120,7 +124,8 @@ func TestHistoryGitTree(t *testing.T) {
 	}
 	var subtree testGitTree
 	decode(read(api, http.MethodGet, trees+recursive.Entries[0].SHA+"?recursive=1", "", http.StatusOK), &subtree)
-	if len(subtree.Entries) != 2 || subtree.Entries[0].Path != "workflows" || subtree.Entries[1].Path != "workflows/simulated.lock.yml" {
+	if len(subtree.Entries) != 3 || subtree.Entries[0].Path != "workflows" || subtree.Entries[1].Path != "workflows/simulated.lock.yml" ||
+		subtree.Entries[2].Path != "workflows/aw.json" {
 		t.Fatalf("recursive subtree paths must be relative to that subtree: %+v", subtree)
 	}
 
@@ -197,10 +202,10 @@ func TestHistoryGitTreeNativeInventorySource(t *testing.T) {
 		t.Fatal(err)
 	}
 	files, err := source.ListFiles(t.Context(), revision, ".github/workflows")
-	if err != nil || !slices.Equal(files, []string{historyWorkflowPath}) {
+	if err != nil || !slices.Equal(files, []string{historyAwConfigPath, historyWorkflowPath}) {
 		t.Fatalf("unexpected inventory files: %v (%v)", files, err)
 	}
-	content, err := source.ReadFile(t.Context(), revision, files[0])
+	content, err := source.ReadFile(t.Context(), revision, historyWorkflowPath)
 	if err != nil || string(content) != historyWorkflowSource(1) {
 		t.Fatalf("unexpected workflow content: %q (%v)", content, err)
 	}

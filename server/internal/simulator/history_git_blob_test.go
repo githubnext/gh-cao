@@ -162,7 +162,7 @@ func TestHistoryGitBlobMatchesFixtureCohort(t *testing.T) {
 		repo := "/repos/" + scenario.historyRepositoryName(index)
 		tree := requestHistoryBlob(t, api, http.MethodGet, repo+"/git/trees/"+historyCommitTreeSHA(index)+"?recursive=1", "", "")
 		var listed testGitTree
-		if err := json.Unmarshal(tree.Body.Bytes(), &listed); tree.Code != http.StatusOK || err != nil || len(listed.Entries) != 3 {
+		if err := json.Unmarshal(tree.Body.Bytes(), &listed); tree.Code != http.StatusOK || err != nil || len(listed.Entries) != 4 {
 			t.Fatalf("invalid synthetic tree: status=%d, err=%v", tree.Code, err)
 		}
 		entry := listed.Entries[2]

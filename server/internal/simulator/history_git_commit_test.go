@@ -185,7 +185,7 @@ func TestHistoryGitCommitChainPreservesRevisionFit(t *testing.T) {
 			var tree testGitTree
 			get(repo+"/git/trees/"+commit.Tree.SHA+"?recursive=1", &tree)
 			if tree.SHA != commit.Tree.SHA || tree.Truncated == nil || *tree.Truncated ||
-				len(tree.Entries) != 3 || tree.Entries[2].Path != historyWorkflowPath {
+				len(tree.Entries) != 4 || tree.Entries[2].Path != historyWorkflowPath || tree.Entries[3].Path != historyAwConfigPath {
 				t.Fatalf("run group does not resolve to a complete fixture tree: %+v", tree)
 			}
 			size := end - start
