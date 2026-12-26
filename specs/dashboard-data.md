@@ -1,7 +1,7 @@
 ---
 title: Central Agentic Ops Dashboard Data Architecture Specification
 description: Canonical data model, ingestion, IndexedDB persistence, consistency, recovery, and scale requirements for the gh-cao dashboard.
-version: 1.8.6
+version: 1.8.7
 status: Working Draft
 editors:
   - GitHub Next
@@ -9,7 +9,7 @@ editors:
 
 # Central Agentic Ops Dashboard Data Architecture Specification
 
-**Version:** 1.8.6
+**Version:** 1.8.7
 **Status:** Working Draft
 **Repository:** `githubnext/gh-cao`
 **Target implementation:** Dashboard data subsystem
@@ -988,6 +988,16 @@ Go server data profile SHALL:
   Go row evaluator, which the hosted path no longer retains;
 * keep active browser views subscribed to revision changes and return fresh,
   bounded query payloads after successful ingestion.
+
+When the client cancels a request, as the dashboard does by aborting its
+in-flight requests on navigation, the request context is canceled and the
+resulting failure is not a server fault. The server MUST answer `499` with no
+response body instead of a canceled query's failure answer or any other `5xx`
+answer, MUST NOT log the cancellation at error level, and MUST NOT mark the
+request span or the PostgreSQL statement span as failed. The statement span
+SHALL retain `error.type` of `canceled`, and the request or query span SHALL
+record a `canceled` outcome, for diagnosis. A deadline expiry is not a client
+cancellation and MUST remain a failure.
 
 The default local profile is loopback-only. The separate hosted profile requires
 GitHub OAuth and explicit organization/team authorization; neither profile
@@ -5813,6 +5823,13 @@ set or enumerate unrelated worker partitions.
 ---
 
 # 74. Change Log
+
+## Version 1.8.7 — Client-cancelled request reporting
+
+* Specified in §5.2 that a request canceled by the client answers `499` with no
+  body instead of a `5xx` failure, and that canceled queries are not reported as
+  server or database failures in logs or traces, while deadline expiry remains
+  a failure.
 
 ## Version 1.8.6 — Local gh-aw bootstrap and maintenance Git readiness
 
