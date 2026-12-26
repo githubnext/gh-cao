@@ -87,6 +87,49 @@ func TestNativeStandaloneBinary(t *testing.T) {
 			}
 		}
 	})
+	t.Run("setup preparation honors flags without ambient configuration", func(t *testing.T) {
+		for _, dryRun := range []string{"true", "false"} {
+			path := filepath.Join(t.TempDir(), "settings.json")
+			args := append(setupADXTestArgs(), "--output", path, "--dry-run="+dryRun)
+			command := exec.Command(binary, args...)
+			command.Dir = working
+			command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working,
+				"CAO_ADX_DATABASE=Ambient", "CAO_ADX_ENABLED=false", "CAO_ADX_DATA_APPROVED=false"}
+			var stdout, stderr bytes.Buffer
+			command.Stdout, command.Stderr = &stdout, &stderr
+			if err := command.Run(); err != nil {
+				t.Fatalf("offline ADX preparation: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+			}
+			var settings map[string]string
+			if err := json.Unmarshal(stdout.Bytes(), &settings); err != nil || settings["CAO_ADX_DATABASE"] != "Synthetic" ||
+				settings["CAO_ADX_ENABLED"] != "true" || settings["CAO_ADX_DATA_APPROVED"] != "true" ||
+				!strings.Contains(stderr.String(), "nothing deployed or verified") {
+				t.Fatalf("explicit settings or output changed: %v, stdout=%q, stderr=%q", err, &stdout, &stderr)
+			}
+			content, err := os.ReadFile(path)
+			if dryRun == "true" {
+				if !os.IsNotExist(err) || strings.Contains(stderr.String(), "Saved ADX") {
+					t.Fatalf("dry run wrote settings: %v, stderr=%q", err, &stderr)
+				}
+			} else if err != nil || !bytes.Equal(content, stdout.Bytes()) || !strings.Contains(stderr.String(), "Saved ADX") {
+				t.Fatalf("explicit false dry run did not save settings: %v, stderr=%q", err, &stderr)
+			}
+		}
+		for _, flag := range []string{"--data-approved=false", "--single-replica=false", "--endpoint="} {
+			command := exec.Command(binary, append(setupADXTestArgs(), flag)...)
+			command.Dir = working
+			command.Env = []string{"PATH=", "NO_COLOR=1", "HOME=" + working,
+				"CAO_ADX_DATA_APPROVED=true", "CAO_ADX_SINGLE_REPLICA=true", "CAO_ADX_ENDPOINT=https://synthetic.kusto.windows.net"}
+			var stdout, stderr bytes.Buffer
+			command.Stdout, command.Stderr = &stdout, &stderr
+			err := command.Run()
+			var exit *exec.ExitError
+			if !errors.As(err, &exit) || exit.ExitCode() != 1 || stdout.Len() != 0 ||
+				!strings.HasPrefix(stderr.String(), "error: ") || strings.Count(stderr.String(), "\n") != 1 {
+				t.Fatalf("invalid explicit flag %s: %v, stdout=%q, stderr=%q", flag, err, &stdout, &stderr)
+			}
+		}
+	})
 	t.Run("query modes reject conflicting inputs before storage access", func(t *testing.T) {
 		for _, tt := range []struct {
 			args    []string
