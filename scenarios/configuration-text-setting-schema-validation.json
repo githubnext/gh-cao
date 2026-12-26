@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "configuration-number-below-minimum-blocks-copy",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49488682608",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
       "evaluated_at": "2026-12-16-17-08-00",
       "outcome": "pass",
-      "note": "Replay: http/../non-version values flagged and kept out of copied JSON; fix held; no error spans."
+      "note": "Replay: http/../non-version values flagged and kept out of copied JSON; fix held; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

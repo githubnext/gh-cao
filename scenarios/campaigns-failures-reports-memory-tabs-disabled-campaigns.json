@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-failures-reports-memory-tabs-disabled-campaigns",
+  "area": "campaigns",
+  "task": "Open Campaigns, open Synthetic Build Health, then visit its Failures, Reports and Memory tabs",
+  "persona": "Campaign operator checking one campaign across its detail tabs",
+  "expected": "Each tab settles with an honest empty state for a disabled campaign and no failed API requests",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "campaign-build-health-detail-tabs",
+    "path": "campaigns-list-to-detail-failures-reports-memory-tabs",
+    "data_condition": "campaigns-disabled-no-memory-snapshot"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-insights-drilldown-default",
+  "status": "active",
+  "created_run_id": "52014125150",
+  "runs": [
+    {
+      "run_id": "52014125150",
+      "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
+      "evaluated_at": "2026-12-26-22-10-00",
+      "outcome": "expected-empty",
+      "note": "All tabs settle with honest empty states; memory API null (no snapshot or resolver in Aspire stack); campaigns disabled by design; no error spans."
+    }
+  ]
+}
