@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "51997152196",
+  "run_id": "52011272794",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 51997152196: realism routing-classifier-retry-share proposed (fresh mining: 118 runs, 47 routed). Next run should do api-surface (dependabot-alert-list, org-secret-metadata) then realism (revision-group-tail-cohorts, failed-session-wall, routing-classifier-core-pooling). Run 51546153959: api-surface user-account-read proposed (mining logs present but not needed). Next run should do realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall) then api-surface (dependabot-alert-list, org-secret-metadata). Run 51458597534: realism routing-label-mix proposed (fresh mining: 60 runs, 40 ok/20 failed; failed-session-wall left todo: failures 10 PR Sous Chef driver_exit, agent job p50 148 s p95 ~550 s here vs ~98/~200 incident window, cohorts disagree). New todo routing-classifier-retry-share. Next run should do api-surface (user-account-read, dependabot-alert-list, org-secret-metadata) then realism (routing-classifier-retry-share, revision-group-tail-cohorts, failed-session-wall). Run 51333257527: api-surface org-actions-variable-list proposed. Run 51326569068: realism routing-classifier-latency proposed.",
+  "last_kind": "api-surface",
+  "notes": "Run 52011272794: api-surface dependabot-alert-list proposed (mining logs present: 120 runs, not needed). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-classifier-core-pooling) then api-surface (org-secret-metadata if still missing, enterprise-organization-selector, oauth-user-membership). Run 51997152196: realism routing-classifier-retry-share proposed. Run 51546153959: api-surface user-account-read proposed. Run 51458597534: realism routing-label-mix proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -241,7 +241,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/collaborators/{login}/permission",
       "status": "done",
       "priority": 50,
-      "evidence": "Before: GET .../collaborators/{login}/permission returned generic repository-metadata 200 for any login (no permission/role_name/user); after: closed 6-account roster with admin/maintain/write/triage/read/none, GitHub shape, 404 unknown login/repo, 405 non-GET, ETag/304. Consumers: githubapp scoped_token CollaboratorPermission, control.mjs debug admission, release-promotion.",
+      "evidence": "Before: GET .../collaborators/{login}/permission returned generic repository-metadata 200 for any login (no pe",
       "pr": "[simulator-realism] Serve synthetic collaborator permission levels",
       "run_id": "51161946317",
       "outcome": "proposed"
@@ -423,7 +423,7 @@
       "title": "Simulate GET /orgs/{org}/repos",
       "status": "done",
       "priority": 50,
-      "evidence": "Before: /orgs/{org}/repos hit the generic success handler. After: typed list with sort/type/pagination/ETag; creation times are stratified uniform order statistics (prior, no mined evidence).",
+      "evidence": "Before: /orgs/{org}/repos hit the generic success handler. After: typed list with sort/type/pagination/ETag; c",
       "pr": "[simulator-realism] Serve the organization repository list",
       "run_id": "51309715727",
       "outcome": "proposed"
@@ -557,7 +557,7 @@
       "title": "Simulate GET /user/orgs",
       "status": "done",
       "priority": 50,
-      "evidence": "Before: GET /user/orgs answered 404 (no route). After: GET /user/orgs serves simple-organization rows (simulator owner first), page/per_page (default 30, max 100), next Link, ETag/304, 401 without Authorization, 400 on unsupported query, 405 non-GET, scenario fault windows. Org count is a two-cohort log-normal prior (no real evidence).",
+      "evidence": "Before: GET /user/orgs answered 404 (no route). After: GET /user/orgs serves simple-organization rows (simulat",
       "pr": "[simulator-realism] Serve the authenticated user organization list",
       "run_id": "51168193045",
       "outcome": "proposed"
@@ -634,10 +634,12 @@
       "id": "dependabot-alert-list",
       "kind": "api-surface",
       "title": "Simulate GET /repos/{owner}/{repo}/dependabot/alerts",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No lifecycle array, state filter, per_page, or after cursor.",
-      "pr": null
+      "evidence": "GET /repos/github/gh-aw/dependabot/alerts and /repositories/{id}/dependabot/alerts: cursor pagination, filters, sorts, ETag; structural prior (no mined alert data).",
+      "pr": "[simulator-realism] Simulate Dependabot alert lifecycle list",
+      "run_id": "52011272794",
+      "outcome": "proposed"
     },
     {
       "id": "dependent-org-variables",
@@ -1590,7 +1592,7 @@
       "title": "routing label mix",
       "status": "done",
       "priority": 45,
-      "evidence": "44 routed attempts, 15 workflows, 2026-12-23 21:15-22:43 UTC: review 57%, medium 73%, xhigh 66% vs chore/repository/uniform.",
+      "evidence": "44 routed attempts, 15 workflows, 2026-12-23 21:15-22:43 UTC: review 57%, medium 73%, xhigh 66% vs chore/repos",
       "pr": "[simulator-realism] Fit model-routing selection labels and effort tier",
       "run_id": "51458597534",
       "outcome": "proposed"
@@ -1601,7 +1603,7 @@
       "title": "Fit routing classifier retry episodes and retry latency",
       "status": "done",
       "priority": 60,
-      "evidence": "Pooled 131 routed attempts in 3 windows: 43 retried (33%); 26/27 after 17:30 on 2026-12-26 vs 0/20 before; retried total p50 ~4.3-4.5 s vs simulated 6.5 s; share 2.5%.",
+      "evidence": "Pooled 131 routed attempts in 3 windows: 43 retried (33%); 26/27 after 17:30 on 2026-12-26 vs 0/20 before; ret",
       "pr": "[simulator-realism] Model router classifier retry episodes",
       "run_id": "51997152196",
       "outcome": "proposed"

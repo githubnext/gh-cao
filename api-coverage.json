@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_sha": "dc68e164605397f68956163a1418a8ad150b0421",
-  "run_id": "51333257527",
+  "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
+  "run_id": "52011272794",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -767,11 +767,11 @@
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/dependabot/alerts",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/collect/native_remote_value_dependabot.go"
       ],
-      "coverage": "No lifecycle array, state filter, per_page, or after cursor.",
+      "coverage": "history_dependabot_alerts.go serves github/gh-aw (and numeric alias /repositories/{id}/dependabot/alerts used in Link headers): default per_page 30, max 100, opaque after/before cursors with next/prev Link, filters state/severity/ecosystem/package/manifest/scope, sort created|updated|epss_percentage, direction, ETag/304, 422 for invalid/unsupported (page, first, last, has), 403 alerts-disabled for scenario repos, 404 otherwise, 405 non-GET. Unfiltered returns all states (assumption). Collector Next/Record validators verified against it.",
       "backlog_id": "dependabot-alert-list"
     },
     {
@@ -960,7 +960,7 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "51333257527",
+  "last_run_id": "52011272794",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
   "last_checked_run_id": "51997152196",
   "last_run_note": "Run 51997152196 realism-only; inventory not rescanned."

@@ -1,0 +1,14 @@
+{
+  "id": "dependabot-alert-list",
+  "kind": "api-surface",
+  "outcome": "proposed",
+  "run_id": "52011272794",
+  "notes": "Structural fixture; no Dependabot data in gh aw logs. Priors: count log-normal median 160 sigma .45 (101..500); advisory clusters (gap log-normal median 2 d sigma 1.2, size geometric p .45 max 8) sharing ecosystem/package/severity; severity low/med/high/crit .17/.45/.28/.10; resolution fixed/dismissed/auto .72/.16/.12 with log-normal ttr medians 5/18/1.5 d, severity multipliers 1.8/1/.6/.4, 12% never resolved, shared cluster latent rho .6; EPSS log-normal median .0009 sigma 1.6.",
+  "sample": "3000 seeds: count p5/p50/p95 101/161/326; state mix open .154 fixed .614 dismissed .126 auto .105.",
+  "history": [
+    {
+      "run_id": "52011272794",
+      "outcome": "proposed"
+    }
+  ]
+}
