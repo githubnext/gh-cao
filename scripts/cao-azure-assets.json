@@ -37,5 +37,6 @@
   "server/go.mod",
   "server/go.sum",
   "server/internal/",
-  "server/postgres/"
+  "server/postgres/",
+  "server/workqueue/"
 ]
