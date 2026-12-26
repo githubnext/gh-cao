@@ -1,0 +1,40 @@
+{
+  "sample_size": 131,
+  "evidence_window": {
+    "start": "2026-12-23T07:10:24Z",
+    "end": "2026-12-26T19:26:27Z",
+    "basis": "router selection timestamps of mined routed attempts (three disjoint windows)"
+  },
+  "family": "two-state episode Bernoulli (per 2 h UTC block) plus log-normal retry latency",
+  "parameters": {
+    "block_hours": 2,
+    "degraded_block_share": 0.33,
+    "retry_share_healthy": 0.0167,
+    "retry_share_degraded": 0.963,
+    "pooled_retry_share": 0.328,
+    "retried_total_mu": 8.34,
+    "retried_total_sigma": 0.4,
+    "retry_added_mu": 8.22,
+    "retry_added_sigma": 0.41,
+    "unit": "ms"
+  },
+  "quantiles": {
+    "p5": 2674,
+    "p25": 3172,
+    "p50": 4528,
+    "p75": 6141,
+    "p95": 7496,
+    "note": "retried selection total latency, 26 fresh attempts"
+  },
+  "goodness_of_fit": {
+    "method": "quantile error of simulated retried totals vs observed",
+    "value": "p5 -9%, p50 -6%, p95 +5%"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-26T20:00:00+00:00",
+  "run_id": "51997152196",
+  "outcome": "proposed",
+  "notes": "Episode boundary is one observed switch at ~17:30 plus a mixed 36% window; degraded-block share is a thin pooled estimate."
+}

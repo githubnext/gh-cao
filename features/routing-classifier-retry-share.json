@@ -1,0 +1,14 @@
+{
+  "id": "routing-classifier-retry-share",
+  "kind": "realism",
+  "run_id": "51997152196",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Model router classifier retry episodes",
+  "notes": "history_routing_retry.go; PCG stream seed^0x7e72a15e keyed by 2 h block; classifier stream draw order unchanged. Before share 2.5%, retried p50/p95 6461/8755 ms; after 32.6%, 4274/7852.",
+  "history": [
+    {
+      "run_id": "51997152196",
+      "outcome": "proposed"
+    }
+  ]
+}
