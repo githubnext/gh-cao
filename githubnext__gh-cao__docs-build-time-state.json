@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "d5707cd8d6e5b4f77a85cdb1755ce0c39bd6c765",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,11 +10,12 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-25T14:52:20Z",
-  "worker_run_id": "51802113670",
-  "correlation_id": "51801577129-6910",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-26T07:54:24Z",
+  "worker_run_id": "51917638019",
+  "correlation_id": "51917165115-6960",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
+   "51902639106",
    "51731696103",
    "51543020505",
    "51517436156",
@@ -32,42 +33,12 @@
    "51162166907",
    "51137642117",
    "51133857431",
-   "51131122552",
-   "51124468746"
+   "51131122552"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy Pages 7 s excluded) + 18 stored immutable rows (51097800892 rolled out); handoff median 9 s p90 10; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 677 s (exec p90 932; 15 pct gate 101.6 s; 60 s gate unmet even at full elimination); source d5707cd and docs.yml blob b6ae38c unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 51902639106..51131122552 = 19 success of latest 20 completed docs.yml runs at 2026-12-26T07:51Z (cancelled 51244568821 excluded; 0 failed; 51124468746 dropped, 51902639106 added); queue median 8 s, p90 635 s; 3 of 19 waits over 60 s (51454631513 3381 s, 51276224725 582 s, 51244685747 635 s) each end at predecessor completion under documentation-pages (cancel-in-progress false); 2 of 19 push builds avoidable (51254055931 45db26b 693 s, 51137642117 ba305ee 932 s; only shared/work-queue*.md|mjs; no docs or dashboard importer by local grep at d5707cd), counterfactual queue saving 0 s; pooled with non-overlapping 0 of 15 window (50585741140..50179003526) = 2 of 34 avoidable, expected saving about 48 s per run, below 60 s and 15 pct of median exec 673 s (101 s); median run saves 0 s; 4 schedule runs are daily synthetic-date refresh by design; cancel-in-progress still rejected; no create_issue; noop; next_category -> dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-23T07:00:10Z",
-   "worker_run_id": "51270117988",
-   "correlation_id": "51269152621-6744",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287",
-    "51162166907",
-    "51137642117",
-    "51133857431",
-    "51131122552",
-    "51124468746",
-    "51097800892",
-    "50991664776",
-    "50981007057",
-    "50980905322",
-    "50948774124",
-    "50944859172",
-    "50758761863",
-    "50749480215",
-    "50749322817",
-    "50735353934"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds): window 51255951711..50735353934 = 19 success of latest 20 completed docs.yml runs (2026-12-21T05:27Z..2026-12-23T05:24Z; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding); queue median 8 s, p90 504 s; 3 of 19 waits over 60 s (51244685747 635 s, 50981007057 442 s, 50749480215 504 s) each end at predecessor completion under documentation-pages group; exec median 679 s (schedule 572 s n=3; push 686 s n=16); avoidable push triggers 3 of 19 (51254055931 45db26b and 51137642117 ba305ee touch only shared work-queue sources; 50981007057 60828b0 touches only shared control/review-bundle/modernization sources; no build importer); counterfactual median 679 to 632 s = 47 s saving, below the 60 s gate (15 pct = 101.8 s); no create_issue; noop; next_category -> dependency installation and caching"
-  },
   {
    "evaluated_at": "2026-12-23T23:36:00Z",
    "worker_run_id": "51463744263",
@@ -328,6 +299,35 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy Pages 7 s excluded) + 18 stored immutable rows (51097800892 rolled out); handoff median 9 s p90 10; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 677 s (exec p90 932; 15 pct gate 101.6 s; 60 s gate unmet even at full elimination); source d5707cd and docs.yml blob b6ae38c unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-26T07:54:24Z",
+   "worker_run_id": "51917638019",
+   "correlation_id": "51917165115-6960",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907",
+    "51137642117",
+    "51133857431",
+    "51131122552"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 51902639106..51131122552 = 19 success of latest 20 completed docs.yml runs at 2026-12-26T07:51Z (cancelled 51244568821 excluded; 0 failed; 51124468746 dropped, 51902639106 added); queue median 8 s, p90 635 s; 3 of 19 waits over 60 s (51454631513 3381 s, 51276224725 582 s, 51244685747 635 s) each end at predecessor completion under documentation-pages (cancel-in-progress false); 2 of 19 push builds avoidable (51254055931 45db26b 693 s, 51137642117 ba305ee 932 s; only shared/work-queue*.md|mjs; no docs or dashboard importer by local grep at d5707cd), counterfactual queue saving 0 s; pooled with non-overlapping 0 of 15 window (50585741140..50179003526) = 2 of 34 avoidable, expected saving about 48 s per run, below 60 s and 15 pct of median exec 673 s (101 s); median run saves 0 s; 4 schedule runs are daily synthetic-date refresh by design; cancel-in-progress still rejected; no create_issue; noop; next_category -> dependency installation and caching"
   }
  ],
  "watch": [
@@ -368,11 +368,11 @@
   "result": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy Pages 7 s excluded) + 18 stored immutable rows (51097800892 rolled out); handoff median 9 s p90 10; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 677 s (exec p90 932; 15 pct gate 101.6 s; 60 s gate unmet even at full elimination); source d5707cd and docs.yml blob b6ae38c unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-24T19:19:15Z",
-  "worker_run_id": "51650609260",
-  "correlation_id": "51649807181-6852",
-  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
-  "verdict": "not actionable; 19-success window 51543020505..51097800892; queue median 8 s p90 635 s; 3 of 19 waits over 60 s each end at predecessor (3381 s corrected for 51454631513); avoidable 2 of 19 with 0 s counterfactual queue saving; next -> dependency installation and caching"
+  "evaluated_at": "2026-12-26T07:54:24Z",
+  "worker_run_id": "51917638019",
+  "correlation_id": "51917165115-6960",
+  "source_sha": "d5707cd8d6e5b4f77a85cdb1755ce0c39bd6c765",
+  "verdict": "not actionable; 19-success window 51902639106..51131122552; queue median 8 s p90 635 s; 3 of 19 waits over 60 s end at predecessor completion; avoidable 2 of 19 (51254055931, 51137642117) 0 s counterfactual queue; pooled non-overlapping 2 of 34 avoidable, expected about 48 s per run (below 60 s and 15 pct gate); next -> dependency installation and caching"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-23T23:36:00Z",
@@ -432,7 +432,7 @@
   "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
   "result": "complete, not actionable (Astro documentation generation, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T00:52:36Z (cancelled 51244568821 excluded; 0 failed; live list matches stored window); Build documentation median 20 s, p90 24 (nearest rank), 2.9 pct of exec median 679 s; full removal saves at most 20 s, below 60 s and 101.8 s gates; Jobs API spot check 51543020505 = 20 s; no create_issue; noop; next_category -> reusable dashboard generation"
  },
- "window_current": "19 success runs 51731696103,51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746 (latest 20 completed docs.yml runs at 2026-12-25T06:45Z; cancelled 51244568821 excluded; 0 failed)",
+ "window_current": "19 success runs 51902639106,51731696103,51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552 (latest 20 completed docs.yml runs at 2026-12-26T07:51Z; cancelled 51244568821 excluded; 0 failed)",
  "transfer_window": {
   "set_at": "2026-12-25T14:52:20Z",
   "worker_run_id": "51802113670",
@@ -711,9 +711,9 @@
   "verdict": "not actionable: same recorded fingerprint docs-capture-gate-separate-job-v1, no material timing or source change, no visible open issue; not re-proposed"
  },
  "run_timings_window": {
-  "set_at": "2026-12-25T06:45:00Z",
-  "worker_run_id": "51741063778",
-  "correlation_id": "51740383014-6885",
+  "set_at": "2026-12-26T07:54:24Z",
+  "worker_run_id": "51917638019",
+  "correlation_id": "51917165115-6960",
   "columns": [
    "run",
    "event",
@@ -734,7 +734,7 @@
    "exec_s",
    "build_docs_s"
   ],
-  "note": "Jobs API step timestamps for the 19-success window (latest 20 completed docs.yml runs at 2026-12-25T06:45Z; cancelled 51244568821 excluded; 0 failed). queue = run created to build job start; exec = build start to deploy job end. 51097800892 rolled out; 51731696103 added (Jobs API read this run). 51454631513 queue corrected from 6 to 3381 s earlier.",
+  "note": "Jobs API step timestamps for the 19-success window (latest 20 completed docs.yml runs at 2026-12-26T07:51Z; cancelled 51244568821 excluded; 0 failed). queue = run created to build job start; exec = build start to deploy job end. 51124468746 dropped and 51902639106 added (Jobs API read this run at 2026-12-26).",
   "rows": [
    [
     "51543020505",
@@ -1077,26 +1077,6 @@
     23
    ],
    [
-    "51124468746",
-    "push",
-    "success",
-    "b402115",
-    9,
-    680,
-    28,
-    3,
-    13,
-    0,
-    8,
-    33,
-    191,
-    358,
-    3,
-    10,
-    700,
-    24
-   ],
-   [
     "51731696103",
     "schedule",
     "success",
@@ -1115,6 +1095,26 @@
     9,
     673,
     22
+   ],
+   [
+    "51902639106",
+    "schedule",
+    "success",
+    "d5707cd",
+    7,
+    613,
+    39,
+    4,
+    12,
+    1,
+    8,
+    41,
+    172,
+    292,
+    2,
+    9,
+    629,
+    20
    ]
   ]
  },
