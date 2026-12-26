@@ -323,3 +323,105 @@ func TestGitHubJSONCancellationDuringRead(t *testing.T) {
 		t.Fatalf("error = %v, want cancellation during response read", err)
 	}
 }
+
+func optionalReadCancellationServer(t *testing.T, stage string) (Registry, Options, <-chan struct{}) {
+	t.Helper()
+	started := make(chan struct{})
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if (stage == "repository signals" && r.URL.Path == "/repos/example/packages") ||
+			(stage == "readme" && r.URL.Path == "/repos/example/packages/git/blobs/readme") {
+			_, _ = io.WriteString(w, `{`)
+			w.(http.Flusher).Flush()
+			close(started)
+			<-r.Context().Done()
+			return
+		}
+		switch r.URL.Path {
+		case "/repos/example/packages/commits/main":
+			_, _ = io.WriteString(w, fakeCommitSHA)
+		case "/repos/example/packages/git/trees/" + fakeCommitSHA:
+			entries := []map[string]any{}
+			if stage == "readme" {
+				entries = append(entries, manifestBlob("demo/aw.yml", "manifest"), manifestBlob("demo/README.md", "readme"))
+			}
+			writeJSON(w, map[string]any{"tree": entries})
+		case "/repos/example/packages/git/blobs/manifest":
+			writeJSON(w, map[string]any{"encoding": "base64", "content": base64.StdEncoding.EncodeToString([]byte(demoManifest))})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	return Registry{ID: "test", Repository: "example/packages", Ref: "main", APIURL: server.URL},
+		Options{HTTPClient: server.Client(), Env: fakeEnv{}.lookup}, started
+}
+
+func TestResolveRegistryPreservesOptionalReadCancellation(t *testing.T) {
+	for _, stage := range []string{"repository signals", "readme"} {
+		for _, want := range []error{context.Canceled, context.DeadlineExceeded} {
+			t.Run(stage+"/"+want.Error(), func(t *testing.T) {
+				registry, opts, started := optionalReadCancellationServer(t, stage)
+				timeout := 5 * time.Second
+				if errors.Is(want, context.DeadlineExceeded) {
+					timeout = time.Second
+				}
+				ctx, cancel := context.WithTimeout(t.Context(), timeout)
+				defer cancel()
+				type outcome struct {
+					packages []Package
+					err      error
+				}
+				result := make(chan outcome, 1)
+				go func() {
+					packages, err := ResolveRegistry(ctx, registry, 0, opts)
+					result <- outcome{packages: packages, err: err}
+				}()
+				select {
+				case <-started:
+				case got := <-result:
+					t.Fatalf("resolution finished before optional read: %v", got.err)
+				case <-ctx.Done():
+					t.Fatal("resolution did not reach optional read")
+				}
+				if errors.Is(want, context.Canceled) {
+					cancel()
+				}
+				select {
+				case got := <-result:
+					if !errors.Is(got.err, want) || got.packages != nil {
+						t.Fatalf("packages=%d, error=%v; want nil packages and %v", len(got.packages), got.err, want)
+					}
+				case <-time.After(5 * time.Second):
+					t.Fatal("resolution did not stop after cancellation")
+				}
+			})
+		}
+	}
+}
+
+func TestResolveReportsCanceledOptionalReadAsUnavailable(t *testing.T) {
+	registry, opts, started := optionalReadCancellationServer(t, "readme")
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	result := make(chan *Result, 1)
+	go func() {
+		result <- Resolve(ctx, &Config{Registries: []Registry{registry}}, "test", nil, opts)
+	}()
+	select {
+	case <-started:
+	case <-result:
+		t.Fatal("resolution finished before optional read")
+	case <-ctx.Done():
+		t.Fatal("resolution did not reach optional read")
+	}
+	cancel()
+	select {
+	case got := <-result:
+		if len(got.Packages) != 0 || len(got.Diagnostics) != 1 ||
+			got.Diagnostics[0].Status != "unavailable" || got.Diagnostics[0].Message != context.Canceled.Error() {
+			t.Fatalf("canceled resolution reported success: %#v", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("resolution did not stop after cancellation")
+	}
+}
