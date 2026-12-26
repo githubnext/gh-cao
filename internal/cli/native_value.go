@@ -37,9 +37,6 @@ type nativeValueResult struct {
 }
 
 func nativeValuePublish(cmd *cobra.Command, args []string) error {
-	if len(args) != 2 || len(args[0]) > 200 || !repositoryPattern.MatchString(args[0]) || !slugPattern.MatchString(args[1]) {
-		return errors.New("value publish requires OWNER/REPO and an exact lowercase workflow slug")
-	}
 	endpoint, local, err := nativeValueEndpoint(nativeString(cmd, "server"))
 	if err != nil {
 		return err

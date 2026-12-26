@@ -172,7 +172,7 @@ Invalid input combinations fail before scenario files or evidence are read.`
 			return fmt.Errorf("value requires publish, import, enable, or disable")
 		},
 	}
-	publish := operatorCommand("publish OWNER/REPO WORKFLOW", "Publish already measured evidence to a CAO server", cobra.ExactArgs(2), []operatorFlag{
+	publish := operatorCommand("publish OWNER/REPO WORKFLOW", "Publish already measured evidence to a CAO server", valueEvidenceArgs, []operatorFlag{
 		textFlag("server", "CAO server base URL (HTTPS except loopback)"),
 		textFlag("input", "Prepared schema-v2 Operational Value JSONL envelope (maximum 8 MiB)"),
 	}, execute)
@@ -199,7 +199,7 @@ Success is JSON; stale or conflicting captures fail without retrying.`
 	_ = enable.MarkFlagRequired("collector")
 	disable := operatorCommand("disable OWNER/REPO WORKFLOW", "Stage local revocation of recurring Value collection; retain history", cobra.ExactArgs(2), nil, execute)
 	disable.Long = "Persist an explicit disable for the exact workflow without deleting evidence. Automatic skill registration respects it. Review, commit, and deploy/push cao.json before scheduled collection stops."
-	importReport := operatorCommand("import OWNER/REPO WORKFLOW", "Convert a reviewed gh aw value report into publishable Value evidence", cobra.ExactArgs(2), []operatorFlag{
+	importReport := operatorCommand("import OWNER/REPO WORKFLOW", "Convert a reviewed gh aw value report into publishable Value evidence", valueEvidenceArgs, []operatorFlag{
 		textFlag("report", "Native gh aw value schema-1 JSON report (maximum 8 MiB)"),
 		textFlag("output", "Write the schema-v2 evidence envelope here instead of stdout"),
 		boolFlag("reviewed-measure", "Attest that a human reviewed this exact native outcome measure"),
@@ -220,6 +220,16 @@ and implementation facts; uncredited windows remain labelled limitations.`
 		value,
 		passthroughCommand("update [REF] [GH_AW_OPTIONS...]", "Update installed CAO packages without widening rollout", execute),
 	)
+}
+
+func valueEvidenceArgs(cmd *cobra.Command, args []string) error {
+	if err := cobra.ExactArgs(2)(cmd, args); err != nil {
+		return err
+	}
+	if len(args[0]) > 200 || !repositoryPattern.MatchString(args[0]) || !slugPattern.MatchString(args[1]) {
+		return fmt.Errorf("value %s requires OWNER/REPO and an exact lowercase workflow slug", cmd.Name())
+	}
+	return nil
 }
 
 func validateAPICostInput(cmd *cobra.Command, _ []string) error {

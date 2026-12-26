@@ -210,6 +210,8 @@ func TestOperatorRuntimeArguments(t *testing.T) {
 		{[]string{"mcp", "--port", "9010"}, []string{"mcp", "--port", "9010"}},
 		{[]string{"api-cost", "--scenario", "hard-bound", "--calibrate=false"}, []string{"api-cost", "--scenario", "hard-bound"}},
 		{[]string{"api-cost", "--input", "scenario.json", "--repositories", "3", "--horizon-hours", "6", "--collection-window-hours", "2", "--format", "markdown"}, []string{"api-cost", "--collection-window-hours", "2", "--format", "markdown", "--horizon-hours", "6", "--input", "scenario.json", "--repositories", "3"}},
+		{[]string{"value", "publish", "Org/Repo", "daily-review", "--server", "https://cao.invalid", "--input", "evidence.jsonl"}, []string{"value", "publish", "Org/Repo", "daily-review", "--input", "evidence.jsonl", "--server", "https://cao.invalid"}},
+		{[]string{"value", "import", "Org/Repo", "schema-check", "--report", "report.json", "--reviewed-measure"}, []string{"value", "import", "Org/Repo", "schema-check", "--report", "report.json", "--reviewed-measure"}},
 		{[]string{"setup", "auth", "token", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two", "--dry-run"}, []string{"setup", "auth", "token", "--dry-run", "--repo", "owner/repo", "--write-repository", "a/one", "--write-repository", "b/two"}},
 		{[]string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open", "--dry-run=false"}, []string{"setup", "auth", "token", "--expires-in", "366", "--keep-existing", "--no-open"}},
 		{[]string{"setup", "auth", "token", "--replace-existing"}, []string{"setup", "auth", "token", "--replace-existing"}},
@@ -295,6 +297,36 @@ func TestAPICostInputAdmission(t *testing.T) {
 	}
 }
 
+func TestValueEvidenceIdentityAdmission(t *testing.T) {
+	for _, operation := range []string{"publish", "import"} {
+		flags := []string{"--report", "missing.json"}
+		if operation == "publish" {
+			flags = []string{"--server", "https://cao.invalid", "--input", "missing.jsonl"}
+		}
+		for _, identity := range [][]string{
+			{"owner/*", "daily-review"},
+			{"owner/repo/extra", "daily-review"},
+			{"owner/" + strings.Repeat("a", 195), "daily-review"},
+			{"owner/repo", "Daily-review"},
+			{"owner/repo", ".github/workflows/daily-review.md"},
+			{"owner/repo", ""},
+		} {
+			t.Run(operation+" "+strings.Join(identity, " "), func(t *testing.T) {
+				root, stdout, stderr := testCommand(t, nil, nil)
+				args := append([]string{"value", operation}, identity...)
+				root.SetArgs(append(args, flags...))
+				want := "value " + operation + " requires OWNER/REPO and an exact lowercase workflow slug"
+				if err := root.Execute(); err == nil || err.Error() != want {
+					t.Fatalf("error = %v, want %q", err, want)
+				}
+				if stdout.Len() != 0 || stderr.Len() != 0 {
+					t.Fatalf("unexpected output: stdout=%q stderr=%q", stdout, stderr)
+				}
+			})
+		}
+	}
+}
+
 func TestOperatorInvalidInputDoesNotExecute(t *testing.T) {
 	for _, args := range [][]string{
 		{"setup", "extra"}, {"setup", "--unknown"}, {"query-info"}, {"prompt"},
@@ -316,6 +348,14 @@ func TestOperatorInvalidInputDoesNotExecute(t *testing.T) {
 		{"query", "--stdin", "--where", "x=y"}, {"query", "--stdin", "--limit", "5"},
 		{"gh", "runs", "extra"}, {"gh", "issues", "--status", "open"},
 		{"computation", "runtime-health", "--diagnose"}, {"computation", "intelligence", "--diagnose"},
+		{"value", "publish"}, {"value", "publish", "owner/repo"},
+		{"value", "publish", "owner/repo", "daily-review", "extra"},
+		{"value", "publish", "owner/repo", "daily-review", "--unknown"},
+		{"value", "publish", "owner/repo", "daily-review"},
+		{"value", "import"}, {"value", "import", "owner/repo"},
+		{"value", "import", "owner/repo", "daily-review", "extra"},
+		{"value", "import", "owner/repo", "daily-review", "--unknown"},
+		{"value", "import", "owner/repo", "daily-review"},
 		{"setup", "auth"}, {"setup", "auth", "unknown"}, {"setup", "unknown"},
 		{"setup", "auth", "token", "--keep-existing", "--replace-existing"},
 		{"setup", "auth", "token", "--keep-existing=false", "--replace-existing"},
