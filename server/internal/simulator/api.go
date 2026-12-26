@@ -246,6 +246,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 					scenario.serveHistoryRootContents(writer, request, name)
 					return
 				}
+				if file := strings.Join(parts[min(len(parts), 3):], "/"); parts[2] == "contents" && isHistoryContentsFile(file) {
+					setRateHeaders(writer, rate)
+					scenario.serveHistoryContentsFile(writer, request, name, file)
+					return
+				}
 				if parts[2] == "installation" {
 					setRateHeaders(writer, rate)
 					scenario.serveRepositoryInstallation(writer, request, name, parts[3:])
