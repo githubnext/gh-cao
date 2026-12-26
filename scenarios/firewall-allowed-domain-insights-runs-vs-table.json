@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "firewall-allowed-domain-insights-runs-vs-table",
+  "area": "firewall",
+  "task": "From Firewall open the allowed-only domain api.github.com, read Requests by firewall decision on Insights, open the Runs tab and compare its result count with the domain table",
+  "persona": "Platform engineer verifying an allowed egress domain before tightening the firewall allowlist",
+  "expected": "Insights allowed total, domain table Allowed column and Related runs result count agree; decision facet shows allowed only",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "firewall-allowed-only-domain",
+    "path": "firewall-chart-to-domain-insights-to-runs-tab",
+    "data_condition": "allowed-only-domain-default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "firewall-domain-detail-24h-window-runs-vs-source",
+  "status": "active",
+  "created_run_id": "52017621294",
+  "runs": [
+    {
+      "run_id": "52017621294",
+      "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
+      "evaluated_at": "2026-12-26-22-46-00",
+      "outcome": "pass",
+      "note": "194 allowed in table, Insights and Related runs; rows repeat run ids per request observation (source is per-observation); no product error spans."
+    }
+  ]
+}
