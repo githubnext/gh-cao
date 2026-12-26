@@ -165,21 +165,18 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 // Classifier latency of the routing selection, in ms. 40 routed Copilot and Pi
 // attempts of one public upstream, 2026-12-23 07:10-11:18 UTC: 39 single-attempt
 // selections fit a log-normal (mu 6.312, sigma 0.194, KS 0.09, p50 544 ms, p95
-// 726 ms) and one selection retried the classifier (6.5 s, two attempts). The
-// uniform 300-1200 ms draw it replaces had p50 750 ms and p95 1155 ms. The
-// retry delay is a single observation, so it is a loose log-normal prior.
+// 726 ms). The uniform 300-1200 ms draw it replaces had p50 750 ms and p95
+// 1155 ms. Retried selections (a second classifier attempt) are fitted in
+// history_routing_retry.go: they cluster in router degradation episodes.
 const (
-	historyClassifierMu         = 6.312
-	historyClassifierSigma      = 0.194
-	historyClassifierRetryShare = 1.0 / 40
-	historyClassifierRetryMu    = 8.68 // ln(5,900 ms) added by the retry
-	historyClassifierRetrySigma = 0.2
+	historyClassifierMu    = 6.312
+	historyClassifierSigma = 0.194
 )
 
 func historyClassifierLatency(run HistoricalRun, seed int64) (latencyMs, attempts int) {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0xc1a551f1, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
 	core := math.Exp(historyClassifierMu + historyClassifierSigma*rng.NormFloat64())
-	retry := rng.Float64() < historyClassifierRetryShare
+	retry := rng.Float64() < historyClassifierRetryShare(run, seed)
 	delay := math.Exp(historyClassifierRetryMu + historyClassifierRetrySigma*rng.NormFloat64())
 	if !retry {
 		return int(math.Round(core)), 1
