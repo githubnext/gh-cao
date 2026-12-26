@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-23",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): maintenance-workflows-state-filter; mcps-custom-range-window-counts-match-source; mcps-skills-engines-usage-default; mcps-table-filter-sort-no-match; mcps-time-window-narrow-counts-match-source; mcps-tool-detail-run-links-default; memory-desktop-keyboard-no-files-prompt; model-routing-cost-trend-default; model-routing-header-24h-weekly-chart-empty-message; model-routing-scope-time-bounds-vs-header-horizon; navigation-rapid-page-switch-aborted-queries-telemetry; navigation-sidebar-collapse-persist-across-reload-and-history; navigation-skip-link-keeps-routed-page; outcome-detail-pull-request-lazy-sections-after-lifecycle-refresh; overview-failed-runs-triage-default; overview-kpi-horizon-windows-match-source; overview-mobile-viewport-window-switch; overview-weekly-rhythm-empty-state-before-backfill; repositories-high-volume-daily-runs-vs-runs-source; repositories-ingestion-coverage-column; repositories-table-aic-summary-matches-cell-units; repositories-table-failure-rate-sort; repositories-table-text-filter-status-facet; repositories-view-mode-cycle-24h-chart-cards-table-parity; repository-detail-overview-kpis-window-vs-runs-source; repository-insights-24h-run-health-vs-runs-tab; repository-insights-window-narrow-matches-runs-tab; repository-runs-failure-text-filter-vs-source; repository-workflow-tab-to-runtime-and-back-matches-runs; run-events-collection-coverage-labels; run-events-failed-run-timing-vs-events; runs-conclusion-mix-default; runs-custom-range-daily-chart-vs-table; runs-daily-chart-time-window-switch; runs-header-data-status-indicator-settles; runs-table-conclusion-repository-filter; runs-table-engine-version-facet; runs-table-filter-hash-state-reload-back; runs-table-free-text-filter-no-match; runs-table-load-more-keyboard-focus; runs-table-sort-started-at-loaded-rows-vs-source; runs-table-sort-then-load-more; runs-table-text-filter-combined-with-facets-vs-runs-source; runs-text-filter-engine-version-lagging-repository; security-findings-ledger-threat-verdicts",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "52020947500",
+  "runs": []
+}

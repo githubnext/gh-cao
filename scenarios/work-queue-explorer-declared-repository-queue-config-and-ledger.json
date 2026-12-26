@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queue-explorer-declared-repository-queue-config-and-ledger",
+  "area": "work-queues",
+  "task": "On the Work queue explorer select each repository the inventory marks as having a declared work queue and read its queue configuration and ledger, then compare with the Work queues fleet page",
+  "persona": "Platform engineer auditing gh-aw work queue adoption across the fleet",
+  "expected": "Declared repositories list the queue configuration and, when the work-queue branch is published, the ledger; undeclared repositories show the explicit no-declaration state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "declared-work-queue-config-and-ledger",
+    "path": "explorer-repository-select-to-file-viewer-vs-fleet-page",
+    "data_condition": "half-fleet-declares-one-publishes-ledger"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "work-queue-explorer-control-repository-default",
+  "status": "active",
+  "created_run_id": "52020947500",
+  "runs": [
+    {
+      "run_id": "52020947500",
+      "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
+      "evaluated_at": "2026-12-26-23-35-00",
+      "outcome": "fixed",
+      "note": "Explorer API returned null for declared repo-00001/00003 because the simulator Git Data API lacked aw.json and the work-queue branch; simulator now serves both, explorer shows config and ledger; no error spans."
+    }
+  ]
+}
