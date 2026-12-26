@@ -201,10 +201,25 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				}
 			}
 		}
+		if id, ok := strings.CutSuffix(strings.TrimPrefix(request.URL.Path, "/repositories/"), "/dependabot/alerts"); ok && strings.HasPrefix(request.URL.Path, "/repositories/") {
+			// Numeric repository alias GitHub emits in Dependabot pagination links.
+			setRateHeaders(writer, rate)
+			name := "unknown/unknown"
+			if id == strconv.Itoa(dependabotRepositoryID) {
+				name = historyCompilerRepository
+			}
+			scenario.serveDependabotAlerts(writer, request, name, true)
+			return
+		}
 		if strings.HasPrefix(request.URL.Path, "/repos/") {
 			parts := strings.Split(strings.TrimPrefix(request.URL.Path, "/repos/"), "/")
 			if len(parts) >= 2 {
 				name := parts[0] + "/" + parts[1]
+				if len(parts) == 4 && parts[2] == "dependabot" && parts[3] == "alerts" {
+					setRateHeaders(writer, rate)
+					scenario.serveDependabotAlerts(writer, request, name, false)
+					return
+				}
 				if len(parts) == 2 || (len(parts) == 3 && parts[2] == "") {
 					setRateHeaders(writer, rate)
 					scenario.serveRepository(writer, request, name)
