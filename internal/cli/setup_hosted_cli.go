@@ -24,11 +24,11 @@ func nativeSetupHostedProfile() nativeSetupCredential {
 
 func nativeSetupHostedCLI(cmd *cobra.Command, gh ghExecutor) (err error) {
 	for _, name := range []string{"repo", "app-name", "private-key-out"} {
-		if cmd.Flags().Changed(name) && strings.TrimSpace(nativeSetupFlag(cmd, name)) == "" {
+		if cmd.Flags().Changed(name) && strings.TrimSpace(nativeString(cmd, name)) == "" {
 			return fmt.Errorf("--%s requires a value", name)
 		}
 	}
-	repo := strings.TrimSpace(nativeSetupFlag(cmd, "repo"))
+	repo := strings.TrimSpace(nativeString(cmd, "repo"))
 	coordinate := regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9_.-]+$`)
 	if !coordinate.MatchString(repo) {
 		return errors.New("--repo must be an exact OWNER/REPOSITORY")
@@ -48,15 +48,15 @@ func nativeSetupHostedCLI(cmd *cobra.Command, gh ghExecutor) (err error) {
 		repositories = append(repositories, target)
 	}
 	targets := nativeSetupGroups(repositories, repo, true)
-	name := strings.TrimSpace(nativeSetupFlag(cmd, "app-name"))
+	name := strings.TrimSpace(nativeString(cmd, "app-name"))
 	if name == "" {
 		name = nativeSetupAppName(repo, "cli")
 	}
 	if err := nativeSetupValidateAppName(name); err != nil {
 		return err
 	}
-	dryRun := nativeSetupBool(cmd, "dry-run")
-	keyPath := strings.TrimSpace(nativeSetupFlag(cmd, "private-key-out"))
+	dryRun := nativeBool(cmd, "dry-run")
+	keyPath := strings.TrimSpace(nativeString(cmd, "private-key-out"))
 	if !dryRun && keyPath == "" {
 		return errors.New("--private-key-out PATH is required; the private key is never printed")
 	}
@@ -110,7 +110,7 @@ func nativeSetupHostedCLI(cmd *cobra.Command, gh ghExecutor) (err error) {
 	if _, err := nativeSetupGH(cmd, gh, "api", "/users/"+owner, "--jq", ".login"); err != nil {
 		return err
 	}
-	noOpen := nativeSetupBool(cmd, "no-open")
+	noOpen := nativeBool(cmd, "no-open")
 	controlTarget := nativeSetupOwnerGroup{Owner: owner, Repositories: []string{control}}
 	app, err := nativeSetupCreateApp(cmd, gh, controlTarget, name, server+"/"+canonical, profile, noOpen)
 	if err != nil {

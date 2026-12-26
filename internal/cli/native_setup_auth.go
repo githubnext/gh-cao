@@ -103,18 +103,18 @@ func nativeSetupAuth(cmd *cobra.Command, gh ghExecutor) error {
 		return nativeSetupHostedCLI(cmd, gh)
 	}
 	for _, name := range []string{"repo", "policy", "read-client-id", "write-client-id", "read-app-name", "write-app-name", "expires-in"} {
-		if cmd.Flags().Lookup(name) != nil && cmd.Flags().Changed(name) && strings.TrimSpace(nativeSetupFlag(cmd, name)) == "" {
+		if cmd.Flags().Lookup(name) != nil && cmd.Flags().Changed(name) && strings.TrimSpace(nativeString(cmd, name)) == "" {
 			return fmt.Errorf("--%s requires a value", name)
 		}
 	}
 	write, _ := cmd.Flags().GetStringArray("write-repository")
 	options := nativeSetupAuthOptions{
-		repo: nativeSetupFlag(cmd, "repo"), policy: nativeSetupFlag(cmd, "policy"),
-		readClient: nativeSetupFlag(cmd, "read-client-id"), writeClient: nativeSetupFlag(cmd, "write-client-id"),
-		readName: nativeSetupFlag(cmd, "read-app-name"), writeName: nativeSetupFlag(cmd, "write-app-name"),
-		expires: nativeSetupFlag(cmd, "expires-in"), write: write, dryRun: nativeSetupBool(cmd, "dry-run"),
-		force: nativeSetupBool(cmd, "force"), noOpen: nativeSetupBool(cmd, "no-open"),
-		keep: nativeSetupBool(cmd, "keep-existing"), replace: nativeSetupBool(cmd, "replace-existing"),
+		repo: nativeString(cmd, "repo"), policy: nativeString(cmd, "policy"),
+		readClient: nativeString(cmd, "read-client-id"), writeClient: nativeString(cmd, "write-client-id"),
+		readName: nativeString(cmd, "read-app-name"), writeName: nativeString(cmd, "write-app-name"),
+		expires: nativeString(cmd, "expires-in"), write: write, dryRun: nativeBool(cmd, "dry-run"),
+		force: nativeBool(cmd, "force"), noOpen: nativeBool(cmd, "no-open"),
+		keep: nativeBool(cmd, "keep-existing"), replace: nativeBool(cmd, "replace-existing"),
 	}
 	result, err := nativeSetupAuthenticate(cmd, gh, cmd.Name(), options, nil)
 	if err != nil {

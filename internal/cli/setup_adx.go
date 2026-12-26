@@ -64,7 +64,7 @@ var setupADXGUID = regexp.MustCompile(`^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9
 var setupADXHostname = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.kusto\.windows\.net$`)
 
 func setupADXEnvironment(cmd *cobra.Command) (map[string]string, error) {
-	endpoint := nativeSetupFlag(cmd, "endpoint")
+	endpoint := nativeString(cmd, "endpoint")
 	u, err := url.Parse(endpoint)
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Port() != "" ||
 		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.Opaque != "" ||
@@ -72,20 +72,20 @@ func setupADXEnvironment(cmd *cobra.Command) (map[string]string, error) {
 		!setupADXHostname.MatchString(u.Host) || strings.HasPrefix(u.Host, "ingest-") {
 		return nil, errors.New("--endpoint requires a public-cloud HTTPS Kusto query endpoint without credentials, port, path or query")
 	}
-	if !setupADXIdentifier.MatchString(nativeSetupFlag(cmd, "database")) {
+	if !setupADXIdentifier.MatchString(nativeString(cmd, "database")) {
 		return nil, errors.New("--database requires an ASCII letter followed by letters, digits or underscores (maximum 100 characters)")
 	}
 	for _, name := range []string{"tenant-id", "client-id"} {
-		if !setupADXGUID.MatchString(nativeSetupFlag(cmd, name)) {
+		if !setupADXGUID.MatchString(nativeString(cmd, name)) {
 			return nil, fmt.Errorf("--%s requires a GUID", name)
 		}
 	}
-	approved := nativeSetupBool(cmd, "data-approved")
-	nonPersonal := nativeSetupBool(cmd, "non-personal-data")
+	approved := nativeBool(cmd, "data-approved")
+	nonPersonal := nativeBool(cmd, "non-personal-data")
 	if !approved && !nonPersonal {
 		return nil, errors.New("explicit --data-approved or --non-personal-data acknowledgment is required")
 	}
-	if !nativeSetupBool(cmd, "single-replica") {
+	if !nativeBool(cmd, "single-replica") {
 		return nil, errors.New("explicit --single-replica acknowledgment is required")
 	}
 	ids, _ := cmd.Flags().GetStringArray("repository-id")
@@ -114,9 +114,9 @@ func setupADXEnvironment(cmd *cobra.Command) (map[string]string, error) {
 	return map[string]string{
 		"CAO_ADX_ENABLED":              "true",
 		"CAO_ADX_ENDPOINT":             strings.TrimSuffix(endpoint, "/"),
-		"CAO_ADX_DATABASE":             nativeSetupFlag(cmd, "database"),
-		"CAO_ADX_TENANT_ID":            nativeSetupFlag(cmd, "tenant-id"),
-		"CAO_ADX_CLIENT_ID":            nativeSetupFlag(cmd, "client-id"),
+		"CAO_ADX_DATABASE":             nativeString(cmd, "database"),
+		"CAO_ADX_TENANT_ID":            nativeString(cmd, "tenant-id"),
+		"CAO_ADX_CLIENT_ID":            nativeString(cmd, "client-id"),
 		"CAO_ADX_REPOSITORY_IDS":       strings.Join(ids, ","),
 		"CAO_ADX_DATA_APPROVED":        strconv.FormatBool(approved),
 		"CAO_ADX_NON_PERSONAL_DATA":    strconv.FormatBool(nonPersonal),
@@ -138,8 +138,8 @@ func runSetupADX(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 	content = append(content, '\n')
-	path := nativeSetupFlag(cmd, "output")
-	if path != "" && !nativeSetupBool(cmd, "dry-run") {
+	path := nativeString(cmd, "output")
+	if path != "" && !nativeBool(cmd, "dry-run") {
 		if err := setupADXWriteFile(path, content); err != nil {
 			return err
 		}

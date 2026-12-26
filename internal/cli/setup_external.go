@@ -156,38 +156,38 @@ func setupExternalPrefix(provider, prefix string) bool {
 
 func prepareSetupExternal(cmd *cobra.Command, provider string, now time.Time) (setupExternalReport, error) {
 	var report setupExternalReport
-	base := nativeSetupFlag(cmd, "gateway-url")
+	base := nativeString(cmd, "gateway-url")
 	u, ok := setupExternalURL(base)
 	if !ok || u.RawPath != "" || !setupExternalClean(u.Path) {
 		return report, errors.New("--gateway-url requires a canonical HTTPS origin/base URL without credentials, query, fragment or escaped path")
 	}
-	id := nativeSetupFlag(cmd, "source-id")
+	id := nativeString(cmd, "source-id")
 	if !setupExternalID.MatchString(id) || id == "." || id == ".." || id == "compiler" || id == "github" {
 		return report, errors.New("--source-id requires 1-64 ASCII letters, digits, dots, underscores or hyphens; '.', '..', 'compiler' and 'github' are reserved")
 	}
-	prefix := nativeSetupFlag(cmd, "resource-url-prefix")
+	prefix := nativeString(cmd, "resource-url-prefix")
 	if len(prefix) > 2048 || !setupExternalPrefix(provider, prefix) {
 		return report, errors.New("--resource-url-prefix requires a canonical provider HTTPS prefix ending /: Jira /rest/api/2/issue/ or /rest/api/3/issue/, Linear https://linear.app/WORKSPACE/issue/, or Azure DevOps /ORG[/PROJECT]/_apis/wit/workItems/")
 	}
-	scope := nativeSetupFlag(cmd, "scope")
+	scope := nativeString(cmd, "scope")
 	if scope == "" || len(scope) > 256 || !setupExternalClean(scope) {
 		return report, errors.New("--scope requires an exact nonempty native scope of at most 256 bytes without whitespace or controls")
 	}
 	collection := ""
 	if provider == "ado" {
-		collection = nativeSetupFlag(cmd, "collection-id")
+		collection = nativeString(cmd, "collection-id")
 		if collection == "" || len(collection) > 256 || !setupExternalClean(collection) {
 			return report, errors.New("--collection-id requires an exact nonempty native collection ID of at most 256 bytes without whitespace or controls")
 		}
 	}
-	secret := nativeSetupFlag(cmd, "secret-env")
+	secret := nativeString(cmd, "secret-env")
 	if !cmd.Flags().Changed("secret-env") {
 		secret = "CAO_GATEWAY_SOURCE_" + strings.NewReplacer("-", "_", ".", "_").Replace(strings.ToUpper(id))
 	}
 	if !setupExternalSecret.MatchString(secret) || len(secret) > 128 || strings.HasSuffix(secret, "_PREVIOUS") {
 		return report, errors.New("--secret-env must match CAO_GATEWAY_SOURCE_[A-Z0-9_]+, at most 128 bytes, without the reserved _PREVIOUS suffix")
 	}
-	expiresText := nativeSetupFlag(cmd, "expires-at")
+	expiresText := nativeString(cmd, "expires-at")
 	expires, err := time.Parse(time.RFC3339, expiresText)
 	if err != nil || !setupExternalClean(expiresText) || !now.Before(expires) {
 		return report, errors.New("--expires-at requires a future RFC3339 timestamp")
@@ -206,7 +206,7 @@ func prepareSetupExternal(cmd *cobra.Command, provider string, now time.Time) (s
 		seen[id] = true
 		ids = append(ids, id)
 	}
-	output := nativeSetupFlag(cmd, "output")
+	output := nativeString(cmd, "output")
 	if cmd.Flags().Changed("output") && (output == "" || strings.TrimSpace(output) != output || strings.ContainsFunc(output, unicode.IsControl)) {
 		return report, errors.New("--output requires a nonempty path without surrounding whitespace or controls")
 	}
@@ -266,7 +266,7 @@ func runSetupExternal(cmd *cobra.Command, provider string) error {
 		return err
 	}
 	content = append(content, '\n')
-	if output := nativeSetupFlag(cmd, "output"); output != "" && !nativeSetupBool(cmd, "dry-run") {
+	if output := nativeString(cmd, "output"); output != "" && !nativeBool(cmd, "dry-run") {
 		if err := setupExternalWriteFile(output, content); err != nil {
 			return err
 		}
@@ -274,7 +274,7 @@ func runSetupExternal(cmd *cobra.Command, provider string) error {
 			return err
 		}
 	}
-	if nativeSetupBool(cmd, "json") {
+	if nativeBool(cmd, "json") {
 		_, err = cmd.OutOrStdout().Write(content)
 		return err
 	}

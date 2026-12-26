@@ -43,16 +43,6 @@ func nativeSetupExec(cmd *cobra.Command, name string, input io.Reader, args ...s
 	return output.String(), nil
 }
 
-func nativeSetupFlag(cmd *cobra.Command, name string) string {
-	value, _ := cmd.Flags().GetString(name)
-	return value
-}
-
-func nativeSetupBool(cmd *cobra.Command, name string) bool {
-	value, _ := cmd.Flags().GetBool(name)
-	return value
-}
-
 func nativeSetupGH(cmd *cobra.Command, gh ghExecutor, args ...string) (string, error) {
 	out, stderr, err := gh(cmd.Context(), args...)
 	if err != nil {
@@ -277,7 +267,7 @@ func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
 	if err != nil {
 		return err
 	}
-	if nativeSetupBool(cmd, "json") {
+	if nativeBool(cmd, "json") {
 		return printJSON(cmd, result)
 	}
 	if result["cancelled"] == true {
