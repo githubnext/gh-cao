@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-11-20-00",
       "outcome": "fixed",
       "note": "Declared lazy-list order-by was not sent to the paged query, so page 1 showed one repository out of time order; compiler now sends it to the worker query; 70 rows match source order, no error spans."
+    },
+    {
+      "run_id": "52034562528",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-01-15-00",
+      "outcome": "pass",
+      "note": "Replay: 70 rows over pages 25/50/70, newest-first matches audits source; 50-row DOM window is by-design and scroll-up restores head; fix held; no error spans."
     }
   ]
 }

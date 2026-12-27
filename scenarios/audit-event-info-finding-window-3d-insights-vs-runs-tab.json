@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-info-finding-window-3d-insights-vs-runs-tab",
+  "area": "audit-events",
+  "task": "Open the Workflow Completed Successfully info audit finding, narrow the horizon from 1w to 3d and compare Insights with the Runs tab",
+  "persona": "Release engineer checking how many recent runs completed successfully according to audit findings",
+  "expected": "Insights info count and Related runs total both equal the direct audits source within the 3d horizon (13 of 39 weekly observations)",
+  "dimensions": {
+    "time_window": "switch-1w-to-3d",
+    "entity": "audit-event-info-finding-workflow-completed-successfully",
+    "path": "direct-hash-route-horizon-select-insights-to-runs-tab",
+    "data_condition": "all-info-status-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-actions-error-annotation-window-3d-insights-vs-runs",
+  "status": "active",
+  "created_run_id": "52034562528",
+  "runs": [
+    {
+      "run_id": "52034562528",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-01-15-00",
+      "outcome": "pass",
+      "note": "1w info 39; 3d Insights 13 = Runs tab 13 = direct source 13; no error spans; only extension/update 404 noise."
+    }
+  ]
+}
