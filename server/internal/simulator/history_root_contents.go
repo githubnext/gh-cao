@@ -41,7 +41,7 @@ func (s Scenario) serveHistoryRootContents(writer http.ResponseWriter, request *
 	// All fixture revisions share the same workflow snapshot and its directory
 	// ancestors. Use the same subtree identity as the Git Trees endpoint.
 	dir, _, _ := strings.Cut(historyWorkflowPath, "/")
-	sha := historyGitSubtreeSHA(dir, historyWorkflowSource(index))
+	sha := historyGitSubtreeSHA(dir, historyTreeSnapshot(index))
 	base := "https://api.github.com/repos/" + repository
 	self := base + "/contents/" + dir + "?ref=" + url.QueryEscape(ref)
 	html := "https://github.com/" + repository + "/tree/" + url.PathEscape(ref) + "/" + dir

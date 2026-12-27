@@ -22,9 +22,16 @@ func (s Scenario) serveHistoryGitBlob(writer http.ResponseWriter, request *http.
 
 	// Resolve only the existing file advertised by this repository's tree. Git
 	// blob reads do not resample fixtures or scan run history.
-	source := historyWorkflowSource(index)
-	sha := historyBlobSHA(source)
-	if parts[0] != sha {
+	// Resolve the lock file and aw.json advertised by the default-branch tree
+	// and the ledger advertised by the work-queue branch tree.
+	var source, sha string
+	ledger, _ := s.historyWorkQueueBranch(index)
+	for _, candidate := range []string{historyWorkflowSource(index), string(historyAwConfig(index)), string(ledger)} {
+		if candidate != "" && parts[0] == historyBlobSHA(candidate) {
+			source, sha = candidate, parts[0]
+		}
+	}
+	if sha == "" {
 		writeNotFound(writer)
 		return
 	}

@@ -12,7 +12,17 @@ func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.R
 	index, ok := s.historyGitRepository(repository)
 	// Synthetic history has one branch, not tags, prefix matching, or
 	// arbitrary side branches. Do not invent a head for any other selector.
-	if !ok || len(parts) != 2 || parts[0] != "heads" || parts[1] != historyDefaultBranch {
+	// The work-queue branch exists only once a repository has admitted work.
+	var sha string
+	if ok && len(parts) == 2 && parts[0] == "heads" {
+		switch parts[1] {
+		case historyDefaultBranch:
+			sha = s.historyRevisionSHA(index, 0)
+		case historyWorkQueueBranch:
+			_, sha = s.historyWorkQueueBranch(index)
+		}
+	}
+	if sha == "" {
 		writeNotFound(writer)
 		return
 	}
@@ -22,8 +32,7 @@ func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.R
 		return
 	}
 
-	ref := "heads/" + historyDefaultBranch
-	sha := s.historyRevisionSHA(index, 0)
+	ref := "heads/" + parts[1]
 	base := "https://api.github.com/repos/" + repository + "/git/"
 	body, err := json.Marshal(map[string]any{
 		"ref": "refs/" + ref,

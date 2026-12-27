@@ -31,18 +31,28 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 		return
 	}
 
-	// All commits in this history share the existing lock-file snapshot. Its
-	// ancestors are themselves addressable tree objects. No history scan or
-	// new draw is needed to serve any of these objects.
+	base := "https://api.github.com/repos/" + repository + "/git/"
+	// GitHub resolves a commit SHA in place of a tree SHA. The work-queue
+	// branch is the only side branch, so only its commit addresses a second
+	// tree, which holds the published ledger.
+	if ledger, commit := s.historyWorkQueueBranch(index); ledger != nil && parts[0] == commit {
+		s.writeHistoryGitTree(writer, request, base, historyWorkQueueTreeSHA(index), []historyGitNode{{
+			path: historyWorkQueueLedger, sha: historyBlobSHA(string(ledger)), size: len(ledger)}}, "", true)
+		return
+	}
+
+	// All commits in this history share the existing lock-file snapshot and
+	// aw.json. Their ancestors are themselves addressable tree objects. No
+	// history scan or new draw is needed to serve any of these objects.
 	path := strings.Split(historyWorkflowPath, "/")
-	source := historyWorkflowSource(index)
+	snapshot := historyTreeSnapshot(index)
 	trees := []string{historyCommitTreeSHA(index)}
 	for i := 1; i < len(path); i++ {
-		trees = append(trees, historyGitSubtreeSHA(strings.Join(path[:i], "/"), source))
+		trees = append(trees, historyGitSubtreeSHA(strings.Join(path[:i], "/"), snapshot))
 	}
 	// GitHub resolves a ref name in place of a tree SHA. The synthetic history
-	// has one branch, so only HEAD and that branch name address its root tree;
-	// no other selector is invented.
+	// has one default branch, so only HEAD and that branch name address its
+	// root tree; no other selector is invented.
 	sha := parts[0]
 	if sha == "HEAD" || sha == historyDefaultBranch {
 		sha = trees[0]
@@ -53,24 +63,48 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 		return
 	}
 
+	nodes := make([]historyGitNode, 0, len(path)+1)
+	for i := 1; i < len(path); i++ {
+		nodes = append(nodes, historyGitNode{path: strings.Join(path[:i], "/"), sha: trees[i], dir: true})
+	}
+	source, config := historyWorkflowSource(index), string(historyAwConfig(index))
+	nodes = append(nodes,
+		historyGitNode{path: historyWorkflowPath, sha: historyBlobSHA(source), size: len(source)},
+		historyGitNode{path: historyAwConfigPath, sha: historyBlobSHA(config), size: len(config)})
 	// GitHub enables recursion by the presence of the parameter, including
 	// recursive=0. Without it paths are direct children of the selected tree.
-	end := depth + 1
-	if request.URL.Query().Has("recursive") {
-		end = len(path)
-	}
-	base := "https://api.github.com/repos/" + repository + "/git/"
-	entries := make([]historyGitTreeEntry, 0, end-depth)
-	for i := depth; i < end; i++ {
-		entry := historyGitTreeEntry{Path: strings.Join(path[depth:i+1], "/")}
-		if i+1 < len(path) {
-			entry.Mode, entry.Type, entry.SHA = "040000", "tree", trees[i+1]
-			entry.URL = base + "trees/" + entry.SHA
+	s.writeHistoryGitTree(writer, request, base, sha, nodes, strings.Join(path[:depth], "/"), request.URL.Query().Has("recursive"))
+}
+
+// historyGitNode is one object of the synthetic snapshot addressed by its full
+// path from the root tree.
+type historyGitNode struct {
+	path string
+	sha  string
+	size int
+	dir  bool
+}
+
+// writeHistoryGitTree lists the nodes under prefix, relative to it, either as
+// direct children or recursively.
+func (s Scenario) writeHistoryGitTree(writer http.ResponseWriter, request *http.Request, base, sha string, nodes []historyGitNode, prefix string, recursive bool) {
+	entries := make([]historyGitTreeEntry, 0, len(nodes))
+	for _, node := range nodes {
+		relative := node.path
+		if prefix != "" {
+			var under bool
+			if relative, under = strings.CutPrefix(node.path, prefix+"/"); !under {
+				continue
+			}
+		}
+		if !recursive && strings.Contains(relative, "/") {
+			continue
+		}
+		entry := historyGitTreeEntry{Path: relative, SHA: node.sha}
+		if node.dir {
+			entry.Mode, entry.Type, entry.URL = "040000", "tree", base+"trees/"+node.sha
 		} else {
-			entry.Mode, entry.Type = "100644", "blob"
-			entry.SHA = historyBlobSHA(source)
-			entry.Size = new(len(source))
-			entry.URL = base + "blobs/" + entry.SHA
+			entry.Mode, entry.Type, entry.URL, entry.Size = "100644", "blob", base+"blobs/"+node.sha, new(node.size)
 		}
 		entries = append(entries, entry)
 	}
@@ -90,7 +124,13 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 // Preserve the fixture identity returned by the Git commit route. These are
 // synthetic object IDs rather than Git wire-format hashes.
 func historyCommitTreeSHA(index int) string {
-	return historyGitObjectSHA("history-tree", historyWorkflowPath, historyWorkflowSource(index))
+	return historyGitObjectSHA("history-tree", historyWorkflowPath, historyTreeSnapshot(index))
+}
+
+// historyTreeSnapshot is the content every default-branch tree identity covers:
+// the compiled lock file and the aw.json beside it.
+func historyTreeSnapshot(index int) string {
+	return historyWorkflowSource(index) + "\x00" + string(historyAwConfig(index))
 }
 
 func historyGitSubtreeSHA(path, source string) string {

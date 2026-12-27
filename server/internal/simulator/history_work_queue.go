@@ -106,6 +106,24 @@ func (s Scenario) historyWorkQueueLedgerBytes(index int) []byte {
 	return out.Bytes()
 }
 
+// historyWorkQueueBranch returns the ledger published on the work-queue branch
+// and that branch's head commit, or nil when the repository has not published
+// the branch. The Git Data API exposes the same branch the Contents API serves.
+func (s Scenario) historyWorkQueueBranch(index int) ([]byte, string) {
+	if !historyWorkQueueInitialized(index) {
+		return nil, ""
+	}
+	ledger := s.historyWorkQueueLedgerBytes(index)
+	if ledger == nil {
+		return nil, ""
+	}
+	return ledger, historyGitObjectSHA("history-work-queue-commit", historyWorkQueueBranch, string(ledger))
+}
+
+func historyWorkQueueTreeSHA(index int) string {
+	return historyGitObjectSHA("history-work-queue-tree", historyWorkQueueLedger, string(historyAwConfig(index)))
+}
+
 func isHistoryContentsFile(path string) bool {
 	return path == historyAwConfigPath || path == historyWorkQueueLedger
 }
