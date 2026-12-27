@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "mcps-high-volume-tool-call-totals-vs-source",
+  "area": "mcps-skills",
+  "task": "On MCPs at high volume read the Top MCP tools chart and table, compare calls with a direct mcp-calls aggregation, then open a tool Insights and Runs tab",
+  "persona": "Platform engineer auditing MCP tool usage across ten repositories",
+  "expected": "Chart, table and Runs tab counts match direct mcp-calls totals for the same revision",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "mcp-tool-totals-chart-table",
+    "path": "mcps-table-to-tool-insights-to-runs-tab",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "mcps-window-switch-30d-to-1h-tool-totals-vs-source",
+  "status": "active",
+  "created_run_id": "52062448841",
+  "runs": [
+    {
+      "run_id": "52062448841",
+      "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+      "evaluated_at": "2026-12-27-05-40-00",
+      "outcome": "blocked",
+      "note": "Totals match source up to live backfill drift; Runs tab repeats run ids (502 rows, 230 runs; entities.json outside boundary); MCP calls always success (no calibrated failure data); only probe-induced 400 span."
+    }
+  ]
+}
