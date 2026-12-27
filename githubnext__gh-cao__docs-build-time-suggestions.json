@@ -1,30 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T17:54:05Z",
-   "worker_run_id": "50659087568",
-   "correlation_id": "50658451562-6564",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, verdict unchanged); window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 20 co"
-  },
-  {
    "evaluated_at": "2026-12-20T18:20:33Z",
    "worker_run_id": "50661878305",
    "correlation_id": "50661246531-6565",
@@ -793,10 +769,38 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (Astro documentation generation): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed; in_progress 52062492146 excluded). Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + node --test) median 20 s, p90 25 s, min 16, max 25 = 3.1 pct of exec median 635 s; 60 s and 15 pct (95 s) gates unmet even if the whole step were removed (max saving 20 s). Re-open trigger from ceiling check (build_docs median above 13 s) tripped, but gate still unmet; output reuse still blocked by PUBLIC_PAGES_BUILD_COMMIT provenance (docs.yml line 57). No Astro-specific cache step exists (cache at lines 48 and 54 is setup-node/setup-go). Job logs not re-read (prior HTTP 403 DIFC). Next category: reusable dashboard generation (capture step median 292 s, 46 pct of exec median)."
+  },
+  {
+   "evaluated_at": "2026-12-27T12:53:32Z",
+   "worker_run_id": "52110881124",
+   "correlation_id": "52110367173-7046",
+   "category": "reusable dashboard generation",
+   "evidence_run_ids": [
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T12:53Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; 14-day limit not binding); capture median 291.5 s p90 362 = 44.4 pct of exec median 657 s; demo median 2 s; modeled capture-split saving median 193 s (29.4 pct) clears the gate, but docs-capture-gate-separate-job-v1 is recorded (2026-12-24) and no open or visible issue exists (label search: newest #22341 CLOSED NOT_PLANNED); no material timing or source change (source 6548229 unchanged; capture median 297 on prior window); no create_issue; noop; next_category -> artifact transfer and Pages packaging"
   }
  ],
  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
- "next_category": "reusable dashboard generation",
+ "next_category": "artifact transfer and Pages packaging",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1076,33 +1080,33 @@
   "verdict": "not actionable; re-open only if Pages reuse can be proven commit-correct or build_docs median exceeds about 13 s with repeated runs"
  },
  "dashboard_generation_last_checked": {
-  "evaluated_at": "2026-12-24T04:51:00Z",
-  "worker_run_id": "51512076619",
-  "correlation_id": "51511494413-6809",
-  "source_sha": "ada8952958eafe3bcbe47fb861176bff5ffab4f1",
-  "window": "51454631513..50981007057",
-  "n": 19,
+  "evaluated_at": "2026-12-27T12:53:32Z",
+  "worker_run_id": "52110881124",
+  "correlation_id": "52110367173-7046",
+  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+  "window": "52062492146..51244521287",
+  "n": 18,
   "capture_s": {
-   "median": 310,
-   "p90": 361
+   "median": 291.5,
+   "p90": 362
   },
   "exec_s": {
-   "median": 684,
-   "p90": 932
+   "median": 657,
+   "p90": 1074
   },
   "demo_s": {
    "median": 2,
    "p90": 3
   },
-  "capture_share_exec_median_pct": 45.3,
+  "capture_share_exec_median_pct": 44.4,
   "modeled_split": {
-   "median_exec_s": 445,
-   "per_run_saving_median_s": 223,
-   "min_saving_s": 166,
-   "max_saving_s": 257,
-   "pct_of_exec_median": 32.6
+   "definition": "capture minus per-run duplicated dependency phase (checkout+setup-node+install+setup-go+Playwright install)",
+   "median_saving_s": 193,
+   "min_saving_s": -2619,
+   "max_saving_s": 304,
+   "pct_of_exec_median": 29.4
   },
-  "verdict": "actionable: re-proposed under the 60 s / 15 pct gate; no open duplicate"
+  "verdict": "not actionable: repeat suppressed; fingerprint docs-capture-gate-separate-job-v1 recorded 2026-12-24 with no visible issue; no material timing or source change; re-propose only on material change or explicit maintainer request"
  },
  "superseding_builds": {
   "evaluated_at": "2026-11-30T23:33:53Z",
@@ -1226,7 +1230,7 @@
   "method": "gh cache list --key node-cache-Linux-x64-npm --ref refs/heads/main (createdAt, lastAccessedAt, size); commits?path= for lock files; no job-log reads",
   "finding": "main exact key 7808ecf8 created 2026-11-13T20:57:12Z, 263412733 B, lastAccessed 07:16:28Z; no save since creation, so every window run restored it; lock files last changed 7c8faf4 (2026-11-13)"
  },
- "window_current": "19 success runs 51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746,51097800892 (latest 20 completed docs.yml runs at 2026-12-24T12:21:50Z; cancelled 51244568821 excluded; 0 failed)",
+ "window_current": "52062492146..51244521287",
  "scheduling_live_check": {
   "observed_at": "2026-12-20T00:33:45Z",
   "worker_run_id": "50559399246",
@@ -1711,9 +1715,9 @@
   "note": "Jobs API build started_at; predecessor 51454574264 completed 23:31:40Z"
  },
  "capture_gate_reproposal_check": {
-  "observed_at": "2026-12-24T21:18:00Z",
-  "worker_run_id": "51667844814",
-  "finding": "title search (state all) for dashboard capture gate Documentation Pages build job returns only #22341 (CLOSED, NOT_PLANNED, 2026-12-23T02:38:09Z); the 2026-12-24T04:51Z re-proposal recorded by worker 51512076619 is not visible; open issues with label self-care:docs-build-time-investigator: none",
-  "verdict": "unverified re-proposal; re-search by title before any reusable-dashboard create_issue"
+  "observed_at": "2026-12-27T12:53:32Z",
+  "worker_run_id": "52110881124",
+  "finding": "label search (state all, self-care:docs-build-time-investigator) newest is #22341 (created 2026-12-09, CLOSED NOT_PLANNED 2026-12-23); no open labeled issues; the 2026-12-24 filing is still not visible",
+  "verdict": "still unfiled; repeat suppressed (no material change)"
  }
 }
