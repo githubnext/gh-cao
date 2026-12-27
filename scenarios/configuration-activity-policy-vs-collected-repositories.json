@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "configuration-activity-policy-vs-collected-repositories",
+  "area": "configuration",
+  "task": "On Settings read the activity repositories and allowed repositories policy lists, then open Ingestion and Repositories to compare them with the repositories the dashboard actually collects",
+  "persona": "Platform admin checking that the policy scope matches what the dashboard is ingesting",
+  "expected": "Settings shows the committed policy lists; Ingestion table counts and Repositories list the 10 collected repositories; differences are explained by the synthetic simulator organization, with no error banners",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "activity-repositories-policy-vs-collected-repositories",
+    "path": "navigation-settings-to-ingestion-to-repositories",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "configuration-list-setting-schema-validation",
+  "status": "active",
+  "created_run_id": "52065335953",
+  "runs": [
+    {
+      "run_id": "52065335953",
+      "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+      "evaluated_at": "2026-12-27-06-07-51",
+      "outcome": "expected-empty",
+      "note": "Policy lists name real gh-aw repos while collection is simulator/repo-00001..10; Ingestion counts 10 repositories; Runs per ingestion empty (hosted collection writes no shard transactions) and repositories 7-10 show 0 daily runs mid-backfill (documented); Overview coverage 0/10 needs worker dispatch runs bare simulator lacks; only probe-induced 400 spans."
+    }
+  ]
+}

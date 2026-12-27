@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-27-02-50-00",
       "outcome": "fixed",
       "note": "All campaigns empty because the simulator served no memory/<campaign> refs (simulator gap); now build-health and dependency-refresh list and open 3 files each, docs-quality stays no-files; no error spans."
+    },
+    {
+      "run_id": "52065335953",
+      "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+      "evaluated_at": "2026-12-27-06-07-51",
+      "outcome": "pass",
+      "note": "Replay at 10x16: build-health and dependency-refresh list dispatch-history, dispatch-state and notes and all six files open; docs-quality disabled with no files; fix held; no error spans."
     }
   ]
 }
