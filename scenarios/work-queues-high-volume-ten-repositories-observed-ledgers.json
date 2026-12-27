@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-26-19-45-00",
       "outcome": "fixed",
       "note": "Simulator served no aw.json work_queue or work-queue ledger so all 10 repos unavailable; now repos 1,5,9 observed (11 items, 15 claims, 10 finished) and totals match per-repo sums; no error spans."
+    },
+    {
+      "run_id": "52044263949",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-02-50-00",
+      "outcome": "pass",
+      "note": "Replay at 10x16: fleet totals 3/11/15/10 match repository-work-queues rows (repos 1,5,9 observed, 7 unavailable) and per-repo table; fix held; no error spans."
     }
   ]
 }

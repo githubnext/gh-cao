@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "memory-high-volume-control-repository-campaign-memory-files",
+  "area": "memory",
+  "task": "On Memory with ten repositories expand each campaign in the file tree and open its dispatch state, history and notes files",
+  "persona": "Platform engineer auditing what each campaign orchestrator persisted between runs",
+  "expected": "Campaigns whose orchestrators persisted repo-memory list their files and each file opens; a campaign with no memory branch shows an honest no-files state",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-memory-branches-of-control-repository",
+    "path": "sidebar-data-memory-tree-open-files",
+    "data_condition": "high-volume-10-repos-memory-branches-published-for-two-of-three-campaigns"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "memory-campaign-files-browse-default",
+  "status": "active",
+  "created_run_id": "52044263949",
+  "runs": [
+    {
+      "run_id": "52044263949",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-02-50-00",
+      "outcome": "fixed",
+      "note": "All campaigns empty because the simulator served no memory/<campaign> refs (simulator gap); now build-health and dependency-refresh list and open 3 files each, docs-quality stays no-files; no error spans."
+    }
+  ]
+}
