@@ -26,7 +26,14 @@ func (s Scenario) serveHistoryGitBlob(writer http.ResponseWriter, request *http.
 	// and the ledger advertised by the work-queue branch tree.
 	var source, sha string
 	ledger, _ := s.historyWorkQueueBranch(index)
-	for _, candidate := range []string{historyWorkflowSource(index), string(historyAwConfig(index)), string(ledger)} {
+	candidates := []string{historyWorkflowSource(index), string(historyAwConfig(index)), string(ledger)}
+	for _, campaign := range historyMemoryCampaigns {
+		files, _ := s.historyMemoryBranch(index, campaign)
+		for _, file := range files {
+			candidates = append(candidates, string(file.content))
+		}
+	}
+	for _, candidate := range candidates {
 		if candidate != "" && parts[0] == historyBlobSHA(candidate) {
 			source, sha = candidate, parts[0]
 		}

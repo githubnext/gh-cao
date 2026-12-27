@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.Request, repository string, parts []string) {
@@ -13,14 +14,20 @@ func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.R
 	// Synthetic history has one branch, not tags, prefix matching, or
 	// arbitrary side branches. Do not invent a head for any other selector.
 	// The work-queue branch exists only once a repository has admitted work.
-	var sha string
+	// Campaign memory lives on memory/<campaign> branches of the control
+	// repository once an orchestrator has persisted state.
+	var sha, name string
 	if ok && len(parts) == 2 && parts[0] == "heads" {
+		name = parts[1]
 		switch parts[1] {
 		case historyDefaultBranch:
 			sha = s.historyRevisionSHA(index, 0)
 		case historyWorkQueueBranch:
 			_, sha = s.historyWorkQueueBranch(index)
 		}
+	} else if campaign, memory := strings.CutPrefix(strings.Join(parts, "/"), "heads/"+historyMemoryBranchPrefix); ok && memory {
+		name = historyMemoryBranchPrefix + campaign
+		_, sha = s.historyMemoryBranch(index, campaign)
 	}
 	if sha == "" {
 		writeNotFound(writer)
@@ -32,7 +39,7 @@ func (s Scenario) serveHistoryGitRef(writer http.ResponseWriter, request *http.R
 		return
 	}
 
-	ref := "heads/" + parts[1]
+	ref := "heads/" + name
 	base := "https://api.github.com/repos/" + repository + "/git/"
 	body, err := json.Marshal(map[string]any{
 		"ref": "refs/" + ref,
