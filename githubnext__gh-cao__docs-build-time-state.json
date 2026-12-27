@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-27T15:51:55Z",
-  "worker_run_id": "52132730588",
-  "correlation_id": "52132190226-7055",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-27T18:54:28Z",
+  "worker_run_id": "52154873113",
+  "correlation_id": "52154380029-7064",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
    "52062492146",
    "51994091875",
@@ -35,38 +35,9 @@
    "51244521287"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T15:52Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no in-progress run; 14-day limit not binding); 4 Jobs API reads (52062492146, 51994091875, 51994047386, 51902639106) + 14 stored immutable transfer rows; handoff (build completed to deploy started) median 8 p90 9; configure median 0 p90 1; upload median 2 p90 4; deploy setup median 1 p90 1; removable (handoff+configure+upload+deploy setup) median 12 p90 14; evidence upload median 9.5 p90 11; combined removable+evidence median 21 p90 24 = 3.2 pct of exec median 657 s (exec p90 1074; 15 pct gate 98.6 s; 60 s gate unmet even if all combined steps were removed); Deploy Pages (GitHub-managed publish step) median 7 p90 13 not removable; 51454574264 2832 s Playwright outlier stays in exec (disclosed; not a transfer-step effect); docs.yml blob b6ae38c and HEAD 6548229 unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in progress; newest 52062492146 unchanged); stored run_timings rows reused (set 2026-12-27T12:53Z); 13 immutable commit file-list reads (classification stored in commit_paths_window_2026_12_27); 12 of 13 push runs build-consumed, 51254055931 (45db26b) avoidable per stored 2026-12-26 classification; queue median 8 s p90 635 s; 4 of 18 waits over 60 s (51994091875 567 s, 51276224725 582 s, 51244685747 635 s, 51454631513 3381 s) each end at predecessor build completion under documentation-pages (cancel-in-progress false; predecessors 4e4fb6a, 91ffece, 5128cab, d12a315 all build-consumed); exec median 657 p90 1074; redundant same-day schedule 51255951711 (45db26b, 12 min after its push, 599 s) plus avoidable push 693 s = 1292 s pooled = 71.8 s per run, but median execution saving 0 s and counterfactual queue saving 0 s; gate 15 pct of median exec 98.5 s and 60 s median gate unmet; no create_issue; noop; next_category -> dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-24T04:51:00Z",
-   "worker_run_id": "51512076619",
-   "correlation_id": "51511494413-6809",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "51454631513",
-    "51454574264",
-    "51417496452",
-    "51325889569",
-    "51290893784",
-    "51276224725",
-    "51276158344",
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287",
-    "51162166907",
-    "51137642117",
-    "51133857431",
-    "51131122552",
-    "51124468746",
-    "51097800892",
-    "50991664776",
-    "50981007057"
-   ],
-   "suggestion_fingerprint": "docs-capture-gate-separate-job-v1",
-   "outcome": "actionable, re-proposed as a new issue (subject: Move the dashboard capture gate out of the Documentation Pages build job): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs (cancelled 51244568821 excluded; 0 failed; 51454574264 Playwright 2832 s outlier kept, disclosed); capture median 310 s p90 361 = 45.3 pct of exec median 684 s (was 272 s on the 16-run window); modeled per-run saving median 223 s (min 166, 32.6 pct) from a separate capture job; #22341 CLOSED NOT_PLANNED by automatic gh-aw expiry 2026-12-23T02:38Z with no human comment, so the memory re-open rule is met; same-job objection does not apply (separate runner workspace); no open issue with the campaign label; next -> artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-24T12:21:50Z",
    "worker_run_id": "51583124768",
@@ -325,10 +296,37 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T15:52Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no in-progress run; 14-day limit not binding); 4 Jobs API reads (52062492146, 51994091875, 51994047386, 51902639106) + 14 stored immutable transfer rows; handoff (build completed to deploy started) median 8 p90 9; configure median 0 p90 1; upload median 2 p90 4; deploy setup median 1 p90 1; removable (handoff+configure+upload+deploy setup) median 12 p90 14; evidence upload median 9.5 p90 11; combined removable+evidence median 21 p90 24 = 3.2 pct of exec median 657 s (exec p90 1074; 15 pct gate 98.6 s; 60 s gate unmet even if all combined steps were removed); Deploy Pages (GitHub-managed publish step) median 7 p90 13 not removable; 51454574264 2832 s Playwright outlier stays in exec (disclosed; not a transfer-step effect); docs.yml blob b6ae38c and HEAD 6548229 unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-27T18:54:28Z",
+   "worker_run_id": "52154873113",
+   "correlation_id": "52154380029-7064",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in..."
   }
  ],
  "watch": [
-  "Run 50136919893 (64f3d3d, push, 19:20Z) failed at Check documentation media before publishing (Playwright media gate; deploy skipped); correctness failure excluded from timing windows and disclosed; re-evaluate only if it recurs",
   "Install locked Playwright browsers tails on successful runs: 1373 s (49352343314), 1467 s (48811585137), 1321 s (50107372370, 2026-12-17); medians (39.5 s) unaffected; cause unobservable (job log 403 DIFC); re-open only with per-project or log evidence yielding a concrete change with measured net effect",
   "Capture go build cold-compile (dashboard-pages-preview.mjs:56) unmeasured; setup-go v5.0.2 restores GOCACHE on hit; re-open only with per-step evidence and a measured net saving",
   "Queue waits over 60 s (50421928910 411 s, 50225603276 624 s, 50207458803 630 s) end at their predecessor; in-flight supersession now 3 of 15 window successes (50207414787, 50225370334, 50421504932; 1600 s remaining build compute, median saving 0 s). Build-only cancel-in-progress rejected: freshness and gate-signal trade-off; re-open only with a per-commit-gate-preserving design or owner acceptance",
@@ -357,7 +355,8 @@
   "2026-12-25T06:45Z (worker 51741063778): reusable dashboard generation not repeated; docs-capture-gate-separate-job-v1 recorded as filed 2026-12-24 but not visible in title or label search; re-propose only on a material timing change or explicit maintainer request; modeled saving 209 s median",
   "2026-12-25 (worker 51802113670): artifact transfer re-evaluated on 19-success window 51731696103..51124468746 (one Jobs API read for 51731696103; 18 stored rows); removable median 12 s + evidence upload median 10 s = 22 s (3.2 pct of exec median 677 s); gates unmet even at full elimination; not re-proposed; next category scheduling, concurrency, and avoidable rebuilds",
   "2026-12-26 (worker 52002262385): dependency re-evaluated on 18-success window 51994091875..51162166907; dependency phase median 65 s = 10.2 pct of exec median 635 s; not actionable. New observations for the scheduling category: 51994091875 (554362e, push, 19:03:10Z) queued 567 s behind 51994047386 (documentation-pages group, build start 19:12:37Z after predecessor deploy end 19:12:29Z); pending 51994068430 superseded by it and cancelled 19:03:12Z (expected pending-replacement, excluded). Capture 388 s and media 188 s on 51994091875 are the window maxima for capture; capture median 291.5 s p90 362 s, not material for the dashboard category. Scheduling and dashboard categories re-evaluate in later cycles.",
-  "2026-12-27 (worker 52110881124): reusable dashboard generation re-evaluated on 18-success window 52062492146..51244521287; capture median 291.5 s p90 362 (44.4 pct of exec median 657 s); docs-capture-gate-separate-job-v1 still has no visible issue, so the repeat is suppressed; new observation: 52062492146 (schedule, 6548229, 05:24Z) Install locked Playwright browsers 636 s (second over-600 s install in window after 51454574264 at 2832 s); exec 1074 s on that run is the new window p90 but not the median; dependency category re-evaluates in its next cycle; next category artifact transfer and Pages packaging"
+  "2026-12-27 (worker 52110881124): reusable dashboard generation re-evaluated on 18-success window 52062492146..51244521287; capture median 291.5 s p90 362 (44.4 pct of exec median 657 s); docs-capture-gate-separate-job-v1 still has no visible issue, so the repeat is suppressed; new observation: 52062492146 (schedule, 6548229, 05:24Z) Install locked Playwright browsers 636 s (second over-600 s install in window after 51454574264 at 2832 s); exec 1074 s on that run is the new window p90 but not the median; dependency category re-evaluates in its next cycle; next category artifact transfer and Pages packaging",
+  "2026-12-27 (worker 52154873113): scheduling evaluated on 18-success window 52062492146..51244521287; not actionable. New: 51255951711 (schedule, 45db26b, 05:24:49Z) reran the commit already built by push 51254055931 (05:12:58Z) on the same UTC date, exec 599 s; same-day skip would save 599 s on 1 of 18 runs; with 45db26b path-narrowing pooled 1292 s = 71.8 s per run but median saving 0 s and queue counterfactual 0 s; gate is median-based (98.5 s at 15 pct), so no issue. Re-open only if the gate is re-scoped to pooled compute or median execution changes."
  ],
  "artifact_transfer_last_checked": {
   "evaluated_at": "2026-12-27T15:51:55Z",
@@ -367,11 +366,11 @@
   "result": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T15:52Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no in-progress run; 14-day limit not binding); 4 Jobs API reads (52062492146, 51994091875, 51994047386, 51902639106) + 14 stored immutable transfer rows; handoff (build completed to deploy started) median 8 p90 9; configure median 0 p90 1; upload median 2 p90 4; deploy setup median 1 p90 1; removable (handoff+configure+upload+deploy setup) median 12 p90 14; evidence upload median 9.5 p90 11; combined removable+evidence median 21 p90 24 = 3.2 pct of exec median 657 s (exec p90 1074; 15 pct gate 98.6 s; 60 s gate unmet even if all combined steps were removed); Deploy Pages (GitHub-managed publish step) median 7 p90 13 not removable; 51454574264 2832 s Playwright outlier stays in exec (disclosed; not a transfer-step effect); docs.yml blob b6ae38c and HEAD 6548229 unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-26T07:54:24Z",
-  "worker_run_id": "51917638019",
-  "correlation_id": "51917165115-6960",
-  "source_sha": "d5707cd8d6e5b4f77a85cdb1755ce0c39bd6c765",
-  "verdict": "not actionable; 19-success window 51902639106..51131122552; queue median 8 s p90 635 s; 3 of 19 waits over 60 s end at predecessor completion; avoidable 2 of 19 (51254055931, 51137642117) 0 s counterfactual queue; pooled non-overlapping 2 of 34 avoidable, expected about 48 s per run (below 60 s and 15 pct gate); next -> dependency installation and caching"
+  "evaluated_at": "2026-12-27T18:54:28Z",
+  "worker_run_id": "52154873113",
+  "correlation_id": "52154380029-7064",
+  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+  "verdict": "not actionable; 18-success window 52062492146..51244521287; queue median 8 s p90 635 s; 4 of 18 waits over 60 s end at predecessor build completion; avoidable push 45db26b (693 s) and same-day redundant schedule 51255951711 (599 s) give 71.8 s pooled per run but 0 s median saving; next -> dependency installation and caching"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-23T23:36:00Z",
@@ -1135,5 +1134,26 @@
   "closer": "automatic gh-aw expiry comment; no human comment",
   "note": "27 Dec label search (state all): still the newest labeled issue; no docs-capture issue filed after 2026-12-23; open labeled issues: none"
  },
- "last_checked_note": "2026-12-27T15:51Z: artifact transfer and Pages packaging evaluated (worker 52132730588, correlation 52132190226-7055); not actionable (combined removable+evidence median 21 s = 3.2 pct of exec median 657 s); next_category -> scheduling, concurrency, and avoidable rebuilds"
+ "last_checked_note": "2026-12-27T18:54Z: scheduling evaluated (worker 52154873113, correlation 52154380029-7064); not actionable (4 of 18 queue waits over 60 s end at predecessor build completion; median queue 8 s; avoidable and redundant runs give 0 s median saving); next_category -> dependency installation and caching",
+ "commit_paths_window_2026_12_27": {
+  "verified_at": "2026-12-27T18:54:28Z",
+  "worker_run_id": "52154873113",
+  "correlation_id": "52154380029-7064",
+  "method": "gh api repos/githubnext/gh-cao/commits/<sha> file lists (immutable; read once); classified against docs.yml on.push.paths; build-consumed = docs/**, dashboard/site/src, root aw.yml, */aw.yml catalog manifests",
+  "verdicts": {
+   "4e4fb6a": "build-consumed dashboard/site/src/components/workflow-runtime.js (51994047386)",
+   "554362e": "build-consumed docs/aspire.md (51994091875)",
+   "d12a315": "build-consumed docs/glossary.md (51454574264)",
+   "91ffece": "build-consumed dashboard/site/src/components/data-view.js (51276158344)",
+   "5128cab": "build-consumed dashboard/site/src/components/repository-file-browser.js (51244521287)",
+   "886e646": "build-consumed dashboard/site/src/components/work-queue-browser.js (51276224725)",
+   "de240ce": "build-consumed docs/dashboard-data-architecture.md (51244685747)",
+   "0a95b01": "build-consumed dashboard/site/src/data/queries/view-payload-compiler.js (51325889569)",
+   "ae29183": "build-consumed root aw.yml, */aw.yml, docs/*.md (51290893784)",
+   "0d200d0": "build-consumed root aw.yml, */aw.yml, docs/*.md (130 files; 22 trigger matches) (51417496452)",
+   "d915563": "build-consumed dashboard/site/src/styles-views.js (51454631513)",
+   "7976d6a": "build-consumed dashboard/site/src/components/data-view.js (51543020505)",
+   "45db26b": "avoidable: only shared/work-queue*.md|mjs (carried from 2026-12-26 classification; 51254055931 push, 51255951711 schedule redundant same-day)"
+  }
+ }
 }
