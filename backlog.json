@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52011272794",
+  "run_id": "52033374623",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 52011272794: api-surface dependabot-alert-list proposed (mining logs present: 120 runs, not needed). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-classifier-core-pooling) then api-surface (org-secret-metadata if still missing, enterprise-organization-selector, oauth-user-membership). Run 51997152196: realism routing-classifier-retry-share proposed. Run 51546153959: api-surface user-account-read proposed. Run 51458597534: realism routing-label-mix proposed.",
+  "last_kind": "realism",
+  "notes": "Run 52033374623: realism failed-session-wall proposed. Next: api-surface (org-secret-metadata/enterprise-organization-selector/oauth-user-membership), then realism startup-failure-mode (5 of 30 fresh failures were 38-57 s Scooby Doo startup failures with no session), revision-group-tail-cohorts. Run 52011272794: api-surface dependabot-alert-list proposed (mining logs present: 120 runs, not needed). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-classifier-core-pooling) then api-surface (org-secret-metadata if still missing, enterprise-organization-selector, oauth-user-membership). Run 51997152196: realism routing-classifier-retry-share proposed. Run 51546153959: api-surface user-account-read proposed. Run 51458597534: realism routing-label-mix proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -1562,11 +1562,13 @@
     {
       "id": "failed-session-wall",
       "kind": "realism",
-      "status": "todo",
+      "status": "done",
       "priority": 62,
       "title": "Fit failed-attempt agent session wall time",
-      "evidence": "Simulated failed session wall p50/p95 131/423 s vs real agent-job duration p50 ~98 s, p95 ~175-230 s (56 failures); the heavy sim tail forces elapsed p95 +11% over pooled.",
-      "pr": null
+      "evidence": "Pooled 77 failures (30 fresh + 47 incident): agent job p5/p50/p95 62/121/198 s vs simulated 33/132/429 s; after 62/121/197.",
+      "pr": "[simulator-realism] Fit failed-attempt agent session wall time",
+      "run_id": "52033374623",
+      "outcome": "proposed"
     },
     {
       "id": "routing-request-deviation",
@@ -1615,6 +1617,15 @@
       "status": "todo",
       "priority": 40,
       "evidence": "Fresh 21 single attempts p50/p95 468/623 ms vs fitted 544/726 (-14%); pooled n=60 mu 6.25 sigma 0.22.",
+      "pr": null
+    },
+    {
+      "id": "failed-request-count-cohort",
+      "kind": "realism",
+      "title": "Fit failed-session request count (narrow 10-17 band in fresh cohort)",
+      "status": "todo",
+      "priority": 50,
+      "evidence": "Fresh 25 failed sessions with usage: requests p5/p50/p95 10/12/17 vs success-fitted log-normal p95 ~30; 23 of 25 one workflow.",
       "pr": null
     }
   ]

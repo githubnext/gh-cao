@@ -1,0 +1,14 @@
+{
+  "id": "failed-session-wall",
+  "kind": "realism",
+  "run_id": "52033374623",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit failed-attempt agent session wall time",
+  "notes": "history_failed_session_wall.go: monotone piecewise-linear quantile transfer of natural failed wall to pooled agent-job marginal; stretches request latencies + interior idle, proxyMillis follows (AIC contract). No new PRNG. Residual: fresh sample 23/30 PR Sous Chef; 5 startup failures w/o session not separately modeled.",
+  "history": [
+    {
+      "run_id": "52033374623",
+      "outcome": "proposed"
+    }
+  ]
+}
