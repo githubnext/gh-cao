@@ -172,6 +172,22 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			scenario.serveUserOrganizations(writer, request)
 			return
 		}
+		if request.URL.Path == "/user" || request.URL.Path == "/user/" {
+			setRateHeaders(writer, rate)
+			scenario.serveAuthenticatedUser(writer, request)
+			return
+		}
+		if rest, ok := strings.CutPrefix(request.URL.Path, "/user/memberships/"); ok {
+			setRateHeaders(writer, rate)
+			// Only the single-organization lookup is simulated; the list and nested routes are explicit 404s.
+			if org, found := strings.CutPrefix(rest, "orgs/"); found && org != "" && !strings.Contains(strings.TrimSuffix(org, "/"), "/") {
+				scenario.serveOrgMembership(writer, request, strings.TrimSuffix(org, "/"))
+			} else {
+				writer.Header().Set("Content-Type", "application/json")
+				writeNotFound(writer)
+			}
+			return
+		}
 		if account, ok := strings.CutPrefix(request.URL.Path, "/users/"); ok {
 			setRateHeaders(writer, rate)
 			// Only the profile route is simulated; nested user routes are explicit 404s.
@@ -190,6 +206,14 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				return
 			}
 			if name, tail, _ := strings.Cut(org, "/"); name != "" {
+				if teamPath, ok := strings.CutPrefix(tail, "teams/"); ok {
+					if team, member, ok := strings.Cut(teamPath, "/memberships/"); ok && team != "" && member != "" &&
+						!strings.Contains(team, "/") && !strings.Contains(strings.TrimSuffix(member, "/"), "/") {
+						setRateHeaders(writer, rate)
+						scenario.serveTeamMembership(writer, request, name, team, strings.TrimSuffix(member, "/"))
+						return
+					}
+				}
 				if rest, ok := strings.CutPrefix(tail, "actions/variables"); ok && (rest == "" || strings.HasPrefix(rest, "/")) {
 					setRateHeaders(writer, rate)
 					names := []string{}
