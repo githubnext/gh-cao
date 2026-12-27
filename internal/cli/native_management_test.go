@@ -519,6 +519,54 @@ func TestNativeManagementUpdateRejectsWrongRecordedRevision(t *testing.T) {
 	}
 }
 
+func TestNativeManagementExactUpdateScannerOption(t *testing.T) {
+	for _, test := range []struct {
+		name, pkg string
+		options   []string
+		want      []string
+	}{
+		{"root default", catalogRepository, nil, []string{"--no-security-scanner"}},
+		{"root explicit", catalogRepository, []string{"--no-security-scanner"}, []string{"--no-security-scanner"}},
+		{"root explicit among options", catalogRepository, []string{"--verbose", "--no-security-scanner", "--banner"}, []string{"--verbose", "--no-security-scanner", "--banner"}},
+		{"campaign default", catalogRepository + "/one", nil, nil},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			nativeManagementDirectory(t)
+			writeTestFile(t, policyPath, nativeManagementPolicy)
+			revision := strings.Repeat("b", 40)
+			writeTestFile(t, ".github/aw/packages/package.json", `{"package":"`+test.pkg+`","resolvedCommit":"`+strings.Repeat("a", 40)+`"}`)
+			stopped := errors.New("stop before materialization")
+			calls := 0
+			gh := func(_ context.Context, args ...string) (string, string, error) {
+				calls++
+				switch {
+				case reflect.DeepEqual(args, []string{"aw", "version"}):
+					return "v1.5.6", "", nil
+				case args[0] == "api" && strings.Contains(strings.Join(args, " "), "/commits/"):
+					return revision, "", nil
+				case len(args) > 1 && args[0] == "aw" && args[1] == "add":
+					want := append([]string{"aw", "add", test.pkg + "@" + revision, "--force"}, test.want...)
+					if !reflect.DeepEqual(args, want) {
+						t.Fatalf("update arguments = %q, want %q", args, want)
+					}
+					return "", "", stopped
+				default:
+					t.Fatalf("unexpected update call %q", args)
+					return "", "", nil
+				}
+			}
+			cmd, output := nativeManagementCommand()
+			arguments := append([]string{revision[:7]}, test.options...)
+			if err := nativeUpdate(cmd, arguments, gh); !errors.Is(err, stopped) {
+				t.Fatalf("error = %v, want update failure", err)
+			}
+			if calls != 3 || output.Len() != 0 {
+				t.Fatalf("calls = %d, output = %q", calls, output)
+			}
+		})
+	}
+}
+
 func TestNativeManagementPreparedReleaseRollback(t *testing.T) {
 	nativeManagementDirectory(t)
 	revision := strings.Repeat("a", 40)

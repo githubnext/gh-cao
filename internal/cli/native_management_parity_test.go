@@ -50,18 +50,21 @@ func TestNativeManagementEnglishNumericVersionParity(t *testing.T) {
 func TestNativeManagementPrereleaseSelectionParity(t *testing.T) {
 	for _, test := range []struct {
 		name, current, releases, expected string
-		major                             bool
+		options                           []string
 	}{
-		{"numeric", "v1.2.3-alpha.2", "v1.2.3-alpha.10\nv1.2.3-alpha.3", "v1.2.3-alpha.10", false},
-		{"English case order", "v1.2.3-alpha", "v1.2.3-Alpha\nv1.2.3-alpha", "v1.2.3-Alpha", false},
-		{"equivalent numeric tags retain API order", "v1.2.3-alpha.1", "v1.2.3-alpha.02\nv1.2.3-alpha.2", "v1.2.3-alpha.2", false},
-		{"leading zero case order", "v1.2.3-alpha.1", "v1.2.3-alpha02A\nv1.2.3-alpha2a", "v1.2.3-alpha02A", false},
-		{"punctuation", "v1.2.3-alpha-1", "v1.2.3-alpha.2\nv1.2.3-alpha-10", "v1.2.3-alpha.2", false},
-		{"no downgrade", "v1.2.3-Alpha", "v1.2.3-alpha", "v1.2.3-Alpha", false},
-		{"same major only", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v1.3.0-beta", false},
-		{"explicit major", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v2.0.0-alpha", true},
-		{"numeric major identity", "v01.2.3-alpha", "v1.3.0-beta", "v1.3.0-beta", false},
-		{"stable beats prerelease", "v1.2.3-alpha", "v1.2.3\nv1.2.3-rc.999", "v1.2.3", false},
+		{"numeric", "v1.2.3-alpha.2", "v1.2.3-alpha.10\nv1.2.3-alpha.3", "v1.2.3-alpha.10", nil},
+		{"English case order", "v1.2.3-alpha", "v1.2.3-Alpha\nv1.2.3-alpha", "v1.2.3-Alpha", nil},
+		{"equivalent numeric tags retain API order", "v1.2.3-alpha.1", "v1.2.3-alpha.02\nv1.2.3-alpha.2", "v1.2.3-alpha.2", nil},
+		{"leading zero case order", "v1.2.3-alpha.1", "v1.2.3-alpha02A\nv1.2.3-alpha2a", "v1.2.3-alpha02A", nil},
+		{"punctuation", "v1.2.3-alpha-1", "v1.2.3-alpha.2\nv1.2.3-alpha-10", "v1.2.3-alpha.2", nil},
+		{"no downgrade", "v1.2.3-Alpha", "v1.2.3-alpha", "v1.2.3-Alpha", nil},
+		{"same major only", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v1.3.0-beta", nil},
+		{"explicit major", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v2.0.0-alpha", []string{"--major"}},
+		{"major among other options", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v2.0.0-alpha", []string{"--verbose", "--major", "--force"}},
+		{"similar option is not major", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v1.3.0-beta", []string{"--majority"}},
+		{"inline value is not bare major", "v1.2.3-alpha", "v2.0.0-alpha\nv1.3.0-beta", "v1.3.0-beta", []string{"--major=false"}},
+		{"numeric major identity", "v01.2.3-alpha", "v1.3.0-beta", "v1.3.0-beta", nil},
+		{"stable beats prerelease", "v1.2.3-alpha", "v1.2.3\nv1.2.3-rc.999", "v1.2.3", nil},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			nativeManagementDirectory(t)
@@ -72,10 +75,7 @@ func TestNativeManagementPrereleaseSelectionParity(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			options := nativeUpdateOptions{prereleases: true}
-			if test.major {
-				options.options = []string{"--major"}
-			}
+			options := nativeUpdateOptions{prereleases: true, options: test.options}
 			gh := func(_ context.Context, args ...string) (string, string, error) {
 				if !strings.Contains(strings.Join(args, " "), "/releases?per_page=100") {
 					t.Fatalf("unexpected release call %q", args)
