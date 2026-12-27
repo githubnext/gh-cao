@@ -215,7 +215,7 @@ func nativeSetupAuthenticate(cmd *cobra.Command, gh ghExecutor, method string, o
 		}
 	}
 	read := []string{}
-	scope := nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])
+	scope := nativeObject(nativeObject(policy["control-plane"])["scope"])
 	if value, exists := scope["allowed-repositories"]; exists {
 		var ok bool
 		read, ok = nativeSetupStrings(value)

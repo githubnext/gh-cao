@@ -13,7 +13,7 @@ import (
 func TestAdmissionOperatorJourney(t *testing.T) {
 	nativeSetupTestDirectory(t)
 	policy := nativeSetupTestPolicy()
-	scope := nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])
+	scope := nativeObject(nativeObject(policy["control-plane"])["scope"])
 	scope["allowed-repositories"] = []string{"org/control", "org/project"}
 	nativeSetupTestSave(t, policy)
 	variables := map[string]map[string]string{

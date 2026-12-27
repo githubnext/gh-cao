@@ -100,11 +100,6 @@ func nativeSetupReadPolicy(path string) (map[string]any, error) {
 	return policy, nil
 }
 
-func nativeSetupMap(value any) map[string]any {
-	result, _ := value.(map[string]any)
-	return result
-}
-
 func nativeSetupStrings(value any) ([]string, bool) {
 	if values, ok := value.([]string); ok {
 		return values, true
@@ -273,7 +268,7 @@ func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
 	if result["cancelled"] == true {
 		return nil
 	}
-	publication := nativeSetupMap(result["publication"])
+	publication := nativeObject(result["publication"])
 	if publication["status"] == "published" {
 		_, err = io.WriteString(cmd.OutOrStdout(), setupPublishOutput(publication, nativeSetupColorEnabled(cmd.OutOrStdout())))
 		return err
@@ -283,18 +278,18 @@ func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
 }
 
 func nativeSetupBoundedPolicy(policy map[string]any, repo string) error {
-	control := nativeSetupMap(policy["control-plane"])
-	campaigns := nativeSetupMap(control["campaigns"])
+	control := nativeObject(policy["control-plane"])
+	campaigns := nativeObject(control["campaigns"])
 	if campaigns == nil || len(campaigns) != 0 {
 		return errors.New("non-interactive setup requires a bare control plane with no declared campaigns")
 	}
 	if value, exists := control["workflows"]; exists {
-		if workflows := nativeSetupMap(value); workflows == nil || len(workflows) != 0 {
+		if workflows := nativeObject(value); workflows == nil || len(workflows) != 0 {
 			return errors.New("non-interactive setup requires a bare control plane with no declared standalone workflows")
 		}
 	}
 	if value, exists := control["operations"]; exists {
-		if operations := nativeSetupMap(value); operations == nil || len(operations) != 0 {
+		if operations := nativeObject(value); operations == nil || len(operations) != 0 {
 			return errors.New("non-interactive setup requires a bare control plane with no declared operations")
 		}
 	}
@@ -303,13 +298,13 @@ func nativeSetupBoundedPolicy(policy map[string]any, repo string) error {
 		return ok && len(values) == 1 && strings.EqualFold(values[0], expected)
 	}
 	if raw, exists := control["scope"]; exists {
-		scope := nativeSetupMap(raw)
+		scope := nativeObject(raw)
 		if scope == nil || len(scope) != 2 || !exact(scope["allowed-owners"], strings.Split(repo, "/")[0]) || !exact(scope["allowed-repositories"], repo) {
 			return errors.New("non-interactive setup refuses to replace existing repository scope; run setup from an interactive terminal to review it")
 		}
 	}
 	if raw, exists := control["activity"]; exists {
-		activity := nativeSetupMap(raw)
+		activity := nativeObject(raw)
 		if activity == nil || !exact(activity["repositories"], repo) {
 			return errors.New("non-interactive setup refuses to replace existing Activity scope; run setup from an interactive terminal to review it")
 		}
@@ -367,21 +362,21 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 	if err != nil {
 		return nil, fmt.Errorf("CAO policy is invalid; fix the existing policy before rerunning setup: %w", err)
 	}
-	control := nativeSetupMap(policy["control-plane"])
-	if prompt == nil && nativeSetupMap(control["activity"])["public-only"] == true {
+	control := nativeObject(policy["control-plane"])
+	if prompt == nil && nativeObject(control["activity"])["public-only"] == true {
 		publicOnly = true
 	}
-	campaigns := nativeSetupMap(control["campaigns"])
+	campaigns := nativeObject(control["campaigns"])
 	if campaigns == nil || len(campaigns) != 0 {
 		return nil, errors.New("setup only configures a bare control plane with no declared campaigns")
 	}
 	if value, exists := control["workflows"]; exists {
-		if workflows := nativeSetupMap(value); workflows == nil || len(workflows) != 0 {
+		if workflows := nativeObject(value); workflows == nil || len(workflows) != 0 {
 			return nil, errors.New("setup only configures a bare control plane with no declared standalone workflows")
 		}
 	}
 	if value, exists := control["operations"]; exists {
-		if operations := nativeSetupMap(value); operations == nil || len(operations) != 0 {
+		if operations := nativeObject(value); operations == nil || len(operations) != 0 {
 			return nil, errors.New("setup only configures a bare control plane with no declared operations")
 		}
 	}
@@ -394,12 +389,12 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 		if controlRepo.Visibility != "public" {
 			return nil, fmt.Errorf("non-interactive setup requires a public control repository; %s is %s", repo, controlRepo.Visibility)
 		}
-		if err = nativeSetupBoundedPolicy(policy, controlRepo.Repository); err != nil && (!publicOnly || nativeSetupMap(control["activity"])["public-only"] != true) {
+		if err = nativeSetupBoundedPolicy(policy, controlRepo.Repository); err != nil && (!publicOnly || nativeObject(control["activity"])["public-only"] != true) {
 			return nil, err
 		}
 		if publicOnly {
-			if len(requested) == 0 && nativeSetupMap(control["activity"])["public-only"] == true {
-				requested, _ = nativeSetupStrings(nativeSetupMap(control["activity"])["repositories"])
+			if len(requested) == 0 && nativeObject(control["activity"])["public-only"] == true {
+				requested, _ = nativeSetupStrings(nativeObject(control["activity"])["repositories"])
 			}
 			inspected, e := nativeSetupExpand(cmd, gh, controlRepo, strings.Join(requested, ","), true)
 			if e != nil {
@@ -548,7 +543,7 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 	}
 	control["scope"] = map[string]any{"allowed-owners": owners, "allowed-repositories": repositories}
 	if prompt == nil || profile == "public-only" {
-		activity := nativeSetupMap(control["activity"])
+		activity := nativeObject(control["activity"])
 		if activity == nil {
 			activity = map[string]any{}
 		}
@@ -557,7 +552,7 @@ func nativeSetupControl(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupPro
 			activity["public-only"] = true
 		}
 		control["activity"] = activity
-	} else if activity := nativeSetupMap(control["activity"]); activity["public-only"] == true {
+	} else if activity := nativeObject(control["activity"]); activity["public-only"] == true {
 		activity["repositories"] = repositories
 		delete(activity, "public-only")
 	}

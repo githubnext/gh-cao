@@ -310,7 +310,7 @@ func TestNativeSetupAppPreselectionDryRunLimit(t *testing.T) {
 			for i := 1; i < count; i++ {
 				repositories = append(repositories, fmt.Sprintf("org/repo-%d", i))
 			}
-			nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = repositories
+			nativeObject(nativeObject(policy["control-plane"])["scope"])["allowed-repositories"] = repositories
 			gh := func(context.Context, ...string) (string, string, error) {
 				t.Fatal("dry-run must not resolve metadata, browse, or write credentials")
 				return "", "", nil
@@ -521,7 +521,7 @@ func TestNativeSetupAppPreselectionScopes(t *testing.T) {
 				}
 			}
 			policy := nativeSetupTestPolicy()
-			scope := nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])
+			scope := nativeObject(nativeObject(policy["control-plane"])["scope"])
 			scope["allowed-owners"] = []string{"org", "unrelated"}
 			scope["allowed-repositories"] = []string{"org/evidence", "ORG/evidence"}
 			result, err := nativeSetupAuthenticate(cmd, gh, "github-app", options, policy)

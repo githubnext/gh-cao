@@ -168,7 +168,7 @@ func TestSetupPublishesAllPreparedComponentsWithoutUnrelatedFiles(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	publication := nativeSetupMap(result["publication"])
+	publication := nativeObject(result["publication"])
 	if !prompt.asked || publication["status"] != "published" || publication["actionsStatus"] != "pending" ||
 		publication["actionsURL"] != "https://github.com/org/control/actions" {
 		t.Fatalf("publication result: %#v", publication)
@@ -216,7 +216,7 @@ func TestNativeSetupPublicationOutput(t *testing.T) {
 				if err := json.Unmarshal([]byte(output), &result); err != nil {
 					t.Fatal(err)
 				}
-				publication := nativeSetupMap(result["publication"])
+				publication := nativeObject(result["publication"])
 				if publication["status"] != "published" || publication["actionsStatus"] != "pending" {
 					t.Fatalf("misleading JSON result: %s", output)
 				}
