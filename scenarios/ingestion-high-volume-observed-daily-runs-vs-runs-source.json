@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ingestion-high-volume-observed-daily-runs-vs-runs-source",
+  "area": "ingestion-health",
+  "task": "On the Indexing page at high volume compare the Observed daily runs per-day counts with the runs and daily-run-counts sources grouped by day",
+  "persona": "Platform operator validating ingestion coverage during backfill",
+  "expected": "Per-day counts equal runs grouped by day and daily-run-counts totals, allowing for live backfill drift",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "observed-daily-runs",
+    "path": "direct-hash-route-indexing",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "ingestion-backfill-queue-totals-match-runs-source",
+  "status": "active",
+  "created_run_id": "52069196590",
+  "runs": [
+    {
+      "run_id": "52069196590",
+      "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+      "evaluated_at": "2026-12-27-06-50-00",
+      "outcome": "pass",
+      "note": "Daily counts matched runs and daily-run-counts within live drift; Runs per ingestion empty as expected for native collector."
+    }
+  ]
+}
