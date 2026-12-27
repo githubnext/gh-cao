@@ -301,6 +301,10 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	if workload.toolCalls > 0 {
 		wall += idle.between
 	}
+	if *run.Conclusion == "failure" {
+		// Real failures end sooner than the success-fitted workload implies.
+		wall = historyFitFailedWall(&workload, &idle, requests, toolMillis+idle.startup+idle.wrapup)
+	}
 	timing := historyPlanSessionTiming(run, seed, time.Duration(wall)*time.Millisecond)
 	if anchorIssue {
 		timing.issue = historyAnchoredIssueTime(run, seed, timing)

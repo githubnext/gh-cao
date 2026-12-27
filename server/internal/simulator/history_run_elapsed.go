@@ -103,6 +103,7 @@ func historyRunRemainder(run HistoricalRun, seed int64) time.Duration {
 // the unfitted failed-session wall is heavier tailed than the observed agent
 // job (p95 423 s against about 175 s), so only a conservative 60 s lower bound
 // is enforced; a long session still extends the run instead of being absorbed.
+// The failed session wall is now fitted separately (history_failed_session_wall.go).
 func historyFailedRunRemainder(run HistoricalRun, seed int64, wall time.Duration) time.Duration {
 	const minimum = 60 * time.Second
 	rng := rand.New(rand.NewPCG(uint64(seed)^0xfa11ed2e, uint64(run.ID)<<2|uint64(run.Attempt&3))) // #nosec G115,G404 -- reproducible simulation, not security.
