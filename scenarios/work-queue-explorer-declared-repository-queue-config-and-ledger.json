@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-26-23-35-00",
       "outcome": "fixed",
       "note": "Explorer API returned null for declared repo-00001/00003 because the simulator Git Data API lacked aw.json and the work-queue branch; simulator now serves both, explorer shows config and ledger; no error spans."
+    },
+    {
+      "run_id": "52040722736",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-02-15-00",
+      "outcome": "pass",
+      "note": "Replay: config and ledger render for declared repos, no-declaration state for repo-00002; fix held; no error spans."
     }
   ]
 }

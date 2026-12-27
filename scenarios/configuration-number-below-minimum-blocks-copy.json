@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "configuration-policy-edit-discard-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "49010329255",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "1cee124b2a44a62b3f8487d7c6f7bed26a55a387",
       "evaluated_at": "2026-12-16-16-50-00",
       "outcome": "pass",
-      "note": "Replay: -5 flagged aria-invalid, draft stays No changes, copied JSON has no -5; earlier fix held; only extension-update 404 console noise."
+      "note": "Replay: -5 flagged aria-invalid, draft stays No changes, copied JSON has no -5; earlier fix held; only extension-update 404 console noise. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

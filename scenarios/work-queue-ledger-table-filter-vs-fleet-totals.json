@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queue-ledger-table-filter-vs-fleet-totals",
+  "area": "work-queues",
+  "task": "Open the published work-queue ledger of a declared repository in the explorer, compare Raw and Table views, filter records, then reconcile counts and timing with the Work queues fleet page",
+  "persona": "SRE reconciling ledger evidence with fleet work queue totals",
+  "expected": "Raw operation counts, Table record count and filters agree, and fleet items, claims, finished and average timings match values computed from the ledger",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "work-queue-ledger-records",
+    "path": "explorer-ledger-raw-table-filter-to-fleet-page-details",
+    "data_condition": "one-published-ledger-with-cancelled-claims"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "work-queue-explorer-declared-repository-queue-config-and-ledger",
+  "status": "active",
+  "created_run_id": "52040722736",
+  "runs": [
+    {
+      "run_id": "52040722736",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-02-15-00",
+      "outcome": "pass",
+      "note": "16 records, 4 work/6 claims/4 finished match fleet; avg wait 2m34s and processing 55s match ledger; details show totals; no product error spans."
+    }
+  ]
+}

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "overview-issues-prs-kpi-vs-issues-page-count",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51039053349",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "566f075ff69d78cc940dc1622a1bb9cfbc11700e",
       "evaluated_at": "2026-12-23-12-50-00",
       "outcome": "pass",
-      "note": "Replay while backfill collecting: Issues & PRs 14 and Grader observations 49 match sources, weekly rhythm populated, no reload needed; fix held; only probe-induced 400 spans."
+      "note": "Replay while backfill collecting: Issues & PRs 14 and Grader observations 49 match sources, weekly rhythm populated, no reload needed; fix held; only probe-induced 400 spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

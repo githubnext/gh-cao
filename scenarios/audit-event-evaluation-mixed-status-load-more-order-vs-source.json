@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "audit-event-runs-tab-text-filter-repository-load-more",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51314231739",
   "runs": [
     {
@@ -31,7 +31,7 @@
       "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
       "evaluated_at": "2026-12-27-01-15-00",
       "outcome": "pass",
-      "note": "Replay: 70 rows over pages 25/50/70, newest-first matches audits source; 50-row DOM window is by-design and scroll-up restores head; fix held; no error spans."
+      "note": "Replay: 70 rows over pages 25/50/70, newest-first matches audits source; 50-row DOM window is by-design and scroll-up restores head; fix held; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }
