@@ -188,8 +188,9 @@ export function buildChartPoints(pageId, title, rows, x, y, color, hrefField, we
  * @param {Record<string, any> | null} color
  * @param {unknown} dataConfig
  * @param {Record<string, any> | null} [section]
+ * @param {boolean} [rankByValue] Rank by descending value after explicit `order-by` (part-to-whole charts such as pie).
  */
-export function prepareChartPoints(points, x, y, color, dataConfig, section = null) {
+export function prepareChartPoints(points, x, y, color, dataConfig, section = null, rankByValue = false) {
   const prepared = [...points];
   const orderBy = /** @type {TableField[]} */ (isPlainObject(dataConfig) && Array.isArray(dataConfig['order-by'])
     ? dataConfig['order-by'].filter((item) => isPlainObject(item) && typeof item.field === 'string')
@@ -201,6 +202,10 @@ export function prepareChartPoints(points, x, y, color, dataConfig, section = nu
         chartPointOutputValue(right, item.field, x, y, color, section)
       );
       if (comparison !== 0) return item.direction === 'desc' ? -comparison : comparison;
+    }
+    if (rankByValue) {
+      const valueComparison = compareValues(right.y, left.y);
+      if (valueComparison !== 0) return valueComparison;
     }
     const xComparison = compareValues(
       chartPointOutputValue(left, x?.field, x, y, color, section),
