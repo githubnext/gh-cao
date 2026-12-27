@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
- "source_sha": "a8bce0ff1a0586ca8355489e5a4abc87e4486573",
- "next_category": "Astro documentation generation",
+ "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-26T20:16:44Z",
-  "worker_run_id": "52002262385",
-  "correlation_id": "52001772465-6997",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-27T05:33:53Z",
+  "worker_run_id": "52062929865",
+  "correlation_id": "52062492137-7024",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
    "51994091875",
    "51994047386",
@@ -35,9 +35,37 @@
    "51162166907"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (dependency installation and caching): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs at 2026-12-26T20:15Z (cancelled 51994068430 superseded pending and 51244568821 excluded; 0 failed); new 51994047386 and 51994091875 added, 51137642117, 51133857431, 51131122552 dropped; setup-node median 3 s, install median 11 s (p90 14), setup-go median 9 s (p90 15), Playwright install median 40 s (p90 62; 2832 s tail on 51454574264 unaffected); dependency phase median 65 s = 10.2 pct of exec median 635 s; push 64 s vs schedule 65.5 s; 60 s and 95.3 s gates unmet (whole-phase removal is theoretical, npm ci and Playwright required); npm cache b43f8e33 live (created 2026-12-09, root lock unchanged since bd7ffc8), post-node 0-1 s on 18/18 = exact hit; job logs not read (403 DIFC history); no create_issue; noop; next_category -> Astro documentation generation"
+  "outcome": "complete, not actionable (Astro documentation generation): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed; in_progress 52062492146 excluded). Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + node --test) median 20 s, p90 25 s, min 16, max 25 = 3.1 pct of ex"
  },
  "recent_evaluations": [
+  {
+   "evaluated_at": "2026-12-27T05:33:53Z",
+   "worker_run_id": "52062929865",
+   "correlation_id": "52062492137-7024",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287",
+    "51162166907"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed; in_progress 52062492146 excluded). Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + node --test) median 20 s, p90 25 s, min 16, max 25 = 3.1 pct of ex"
+  },
   {
    "evaluated_at": "2026-12-24T02:37:33Z",
    "worker_run_id": "51492266993",
@@ -298,34 +326,6 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 51902639106..51131122552 = 19 success of latest 20 completed docs.yml runs at 2026-12-26T07:51Z (cancelled 51244568821 excluded; 0 failed; 51124468746 dropped, 51902639106 added); queue median 8 s, p90 635 s; 3 of 19 waits over 60 s (51454631513 3381 s, 51276224725 582 s, 51244685747 635 s) each end at predecessor completion under documentation-pages (cancel-in-progress false); 2 of 19 push builds avoidable (51254055931 45db26b 693 s, 51137642117 ba305ee 932 s; only shared/work-queue*.md|mjs; no docs or dashboard importer by local grep at d5707cd), counterfactual queue saving 0 s; pooled with non-overlapping 0 of 15 window (50585741140..50179003526) = 2 of 34 avoidable, expected saving about 48 s per run, below 60 s and 15 pct of median exec 673 s (101 s); median run saves 0 s; 4 schedule runs are daily synthetic-date refresh by design; cancel-in-progress still rejected; no create_issue; noop; next_category -> dependency installation and caching"
-  },
-  {
-   "evaluated_at": "2026-12-26T20:16:44Z",
-   "worker_run_id": "52002262385",
-   "correlation_id": "52001772465-6997",
-   "category": "dependency installation and caching",
-   "evidence_run_ids": [
-    "51994091875",
-    "51994047386",
-    "51902639106",
-    "51731696103",
-    "51543020505",
-    "51517436156",
-    "51454631513",
-    "51454574264",
-    "51417496452",
-    "51325889569",
-    "51290893784",
-    "51276224725",
-    "51276158344",
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287",
-    "51162166907"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs at 2026-12-26T20:15Z (cancelled 51994068430 superseded pending and 51244568821 excluded; 0 failed); new 51994047386 and 51994091875 added, 51137642117, 51133857431, 51131122552 dropped; setup-node median 3 s, install median 11 s (p90 14), setup-go median 9 s (p90 15), Playwright install median 40 s (p90 62; 2832 s tail on 51454574264 unaffected); dependency phase median 65 s = 10.2 pct of exec median 635 s; push 64 s vs schedule 65.5 s; 60 s and 95.3 s gates unmet (whole-phase removal is theoretical, npm ci and Playwright required); npm cache b43f8e33 live (created 2026-12-09, root lock unchanged since bd7ffc8), post-node 0-1 s on 18/18 = exact hit; job logs not read (403 DIFC history); no create_issue; noop; next_category -> Astro documentation generation"
   }
  ],
  "watch": [
@@ -425,11 +425,11 @@
   "verdict": "not actionable (unchanged); median gates unmet; Playwright 2832 s tail stays tail-only watch; no create_issue"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-25T00:52:36Z",
-  "worker_run_id": "51696754884",
-  "correlation_id": "51696052459-6868",
-  "source_sha": "49f7441590817c96e1738d21699e1cae5cf3fd9a",
-  "result": "complete, not actionable (Astro documentation generation, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T00:52:36Z (cancelled 51244568821 excluded; 0 failed; live list matches stored window); Build documentation median 20 s, p90 24 (nearest rank), 2.9 pct of exec median 679 s; full removal saves at most 20 s, below 60 s and 101.8 s gates; Jobs API spot check 51543020505 = 20 s; no create_issue; noop; next_category -> reusable dashboard generation"
+  "evaluated_at": "2026-12-27T05:33:53Z",
+  "worker_run_id": "52062929865",
+  "correlation_id": "52062492137-7024",
+  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+  "result": "complete, not actionable; Build documentation median 20 p90 25 n=18 = 3.1 pct of exec median 635; gate unmet even at full removal; ceiling trigger (13 s) tripped but gate still unmet; no create_issue"
  },
  "window_current": "18 success runs 51994091875,51994047386,51902639106,51731696103,51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907 (latest 20 completed docs.yml runs at 2026-12-26T20:15Z; cancelled 51994068430 and 51244568821 excluded; 0 failed)",
  "transfer_window": {
@@ -1146,5 +1146,5 @@
   "closer": "automatic gh-aw expiry comment; no human comment",
   "note": "12-25 title and label re-search (state all): no docs-capture issue created after 2026-12-23; the 12-24 filing recorded by 51512076619 is not visible"
  },
- "last_checked_note": "2026-12-26T20:15Z: dependency category evaluated (worker 52002262385, correlation 52001772465-6997); next_category Astro documentation generation"
+ "last_checked_note": "2026-12-27T05:33Z: Astro documentation generation evaluated (worker 52062929865, correlation 52062492137-7024); not actionable; next_category reusable dashboard generation"
 }
