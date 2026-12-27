@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-top-workflow-ranking-matches-runtime-runs",
+  "area": "steering",
+  "task": "On Steering at 1w read the type pie and top-workflow ranking, then follow the top workflow to its runtime and Runs pages",
+  "persona": "Platform lead investigating which workflow gets steered most",
+  "expected": "Ranking and table totals equal direct firewall.steering audits, the link opens the matching workflow runtime and Runs pages, and a narrower carried-over horizon shows an honest empty state",
+  "dimensions": {
+    "time_window": "carryover-3d-then-1w",
+    "entity": "steering-top-workflows-link",
+    "path": "steering-ranking-to-workflow-runtime-to-runs",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-window-narrow-empty-state",
+  "status": "active",
+  "created_run_id": "52033075285",
+  "runs": [
+    {
+      "run_id": "52033075285",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-00-58-00",
+      "outcome": "pass",
+      "note": "3d empty (events 4-7 days old); 1w 5 events match direct audits; link and Runs page work; no blockers."
+    }
+  ]
+}

@@ -20,13 +20,6 @@
   "created_run_id": "48593094668",
   "runs": [
     {
-      "run_id": "48908706741",
-      "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
-      "evaluated_at": "2026-12-12-01-10-00",
-      "outcome": "blocked",
-      "note": "Replay: header 28->12 at 3d but pie stays 28; workflow-runtime-health-summary lacks day-bucket window filter (fragment outside allowed-files); no error spans."
-    },
-    {
       "run_id": "48931092132",
       "source_sha": "4534fb54ec7fae2d2a467b6d0692370fb93335d9",
       "evaluated_at": "2026-12-12-04-55-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-22-22-15-00",
       "outcome": "blocked",
       "note": "Replay: 3d header 12 runs but Run health pie still 28 (workflow-runtime-health-summary lacks time binding; fragment workflow-runs.json outside allowed-files); no error spans."
+    },
+    {
+      "run_id": "52033075285",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-00-58-00",
+      "outcome": "blocked",
+      "note": "Replay: 3d header 12 runs but Run health pie still 28 (summary lacks time binding; fragment workflow-runs.json outside allowed-files); no error spans."
     }
   ]
 }
