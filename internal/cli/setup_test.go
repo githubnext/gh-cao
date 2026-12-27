@@ -137,7 +137,7 @@ func TestSetupGitHubAppDryRunIsNative(t *testing.T) {
 		t.Run(host, func(t *testing.T) {
 			t.Setenv("GH_HOST", host)
 			policy := nativeSetupTestPolicy()
-			scope := nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])
+			scope := nativeObject(nativeObject(policy["control-plane"])["scope"])
 			scope["allowed-repositories"] = []string{"org/control", "org/evidence"}
 			for _, reuse := range []bool{false, true} {
 				t.Run(fmt.Sprintf("reuse=%t", reuse), func(t *testing.T) {
@@ -213,7 +213,7 @@ func TestSetupGitHubAppRejectsInvalidSelection(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("PATH", "")
 	policy := nativeSetupTestPolicy()
-	scope := nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])
+	scope := nativeObject(nativeObject(policy["control-plane"])["scope"])
 	scope["allowed-owners"] = []string{"org", "other"}
 	scope["allowed-repositories"] = []string{"org/control", "other/evidence"}
 	data, err := json.Marshal(policy)

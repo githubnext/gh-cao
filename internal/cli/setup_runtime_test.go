@@ -194,9 +194,9 @@ func TestSetupBootstrapsFreshControlCheckout(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			control := nativeSetupMap(policy["control-plane"])
-			scope, _ := nativeSetupStrings(nativeSetupMap(control["scope"])["allowed-repositories"])
-			if !reflect.DeepEqual(scope, []string{"org/control"}) || len(nativeSetupMap(control["campaigns"])) != 0 || policy["gh-aw-version"] != minimumGHAWVersion {
+			control := nativeObject(policy["control-plane"])
+			scope, _ := nativeSetupStrings(nativeObject(control["scope"])["allowed-repositories"])
+			if !reflect.DeepEqual(scope, []string{"org/control"}) || len(nativeObject(control["campaigns"])) != 0 || policy["gh-aw-version"] != minimumGHAWVersion {
 				t.Fatalf("unexpected initial authority: %#v", policy)
 			}
 			before, _ := os.ReadFile(policyPath)
@@ -416,7 +416,7 @@ func TestSetupFreshCommandJSON(t *testing.T) {
 func TestSetupMissingRuntimePreservesExistingPolicy(t *testing.T) {
 	nativeSetupTestDirectory(t)
 	policy := nativeSetupTestPolicy()
-	control := nativeSetupMap(policy["control-plane"])
+	control := nativeObject(policy["control-plane"])
 	control["activity"] = map[string]any{"retention-days": 31}
 	control["custom-metadata"] = map[string]any{"preserve": true}
 	nativeSetupTestSave(t, policy)
@@ -436,9 +436,9 @@ func TestSetupMissingRuntimePreservesExistingPolicy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	control = nativeSetupMap(saved["control-plane"])
-	if nativeSetupMap(control["activity"])["retention-days"] != json.Number("31") ||
-		nativeSetupMap(control["custom-metadata"])["preserve"] != true ||
+	control = nativeObject(saved["control-plane"])
+	if nativeObject(control["activity"])["retention-days"] != json.Number("31") ||
+		nativeObject(control["custom-metadata"])["preserve"] != true ||
 		saved["gh-aw-version"] != "v0.92.0" {
 		t.Fatalf("existing policy metadata or compiler pin was replaced: %#v", saved)
 	}

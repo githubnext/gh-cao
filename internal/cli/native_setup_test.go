@@ -104,11 +104,11 @@ func TestNativeSetupBoundedPolicy(t *testing.T) {
 		{"case insensitive", func(c map[string]any) {
 			c["scope"] = map[string]any{"allowed-owners": []string{"ORG"}, "allowed-repositories": []string{"ORG/Control"}}
 		}, true},
-		{"wildcard", func(c map[string]any) { nativeSetupMap(c["scope"])["allowed-repositories"] = []string{"org/*"} }, false},
+		{"wildcard", func(c map[string]any) { nativeObject(c["scope"])["allowed-repositories"] = []string{"org/*"} }, false},
 		{"additional repo", func(c map[string]any) {
-			nativeSetupMap(c["scope"])["allowed-repositories"] = []string{"org/control", "org/target"}
+			nativeObject(c["scope"])["allowed-repositories"] = []string{"org/control", "org/target"}
 		}, false},
-		{"unknown scope", func(c map[string]any) { nativeSetupMap(c["scope"])["future-authority"] = true }, false},
+		{"unknown scope", func(c map[string]any) { nativeObject(c["scope"])["future-authority"] = true }, false},
 		{"broad activity", func(c map[string]any) { c["activity"] = map[string]any{"repositories": []string{"org/target"}} }, false},
 		{"malformed activity", func(c map[string]any) { c["activity"] = nil }, false},
 		{"campaign", func(c map[string]any) { c["campaigns"] = map[string]any{"repo-assist": map[string]any{}} }, false},
@@ -126,7 +126,7 @@ func TestNativeSetupBoundedPolicy(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			policy := nativeSetupTestPolicy()
-			test.edit(nativeSetupMap(policy["control-plane"]))
+			test.edit(nativeObject(policy["control-plane"]))
 			if err := nativeSetupBoundedPolicy(policy, "org/control"); (err == nil) != test.want {
 				t.Fatalf("valid = %v, want %v: %v", err == nil, test.want, err)
 			}
@@ -139,7 +139,7 @@ func TestNativeSetupNonInteractive(t *testing.T) {
 		t.Run("failure="+failure, func(t *testing.T) {
 			nativeSetupTestDirectory(t)
 			policy := nativeSetupTestPolicy()
-			control := nativeSetupMap(policy["control-plane"])
+			control := nativeObject(policy["control-plane"])
 			control["activity"] = map[string]any{"repositories": []string{"org/control"}, "retention-days": 31}
 			nativeSetupTestSave(t, policy)
 			before, _ := os.ReadFile(policyPath)
@@ -191,7 +191,7 @@ func TestNativeSetupNonInteractive(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			activity := nativeSetupMap(nativeSetupMap(saved["control-plane"])["activity"])
+			activity := nativeObject(nativeObject(saved["control-plane"])["activity"])
 			if activity["retention-days"] != json.Number("31") {
 				t.Fatal("Activity metadata was lost")
 			}
@@ -257,8 +257,8 @@ func TestNativeSetupPublicMonitoring(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			control := nativeSetupMap(saved["control-plane"])
-			if nativeSetupMap(control["activity"])["public-only"] != true || len(nativeSetupMap(control["campaigns"])) != 0 {
+			control := nativeObject(saved["control-plane"])
+			if nativeObject(control["activity"])["public-only"] != true || len(nativeObject(control["campaigns"])) != 0 {
 				t.Fatalf("wrong observation-only policy: %#v", control)
 			}
 			// Rerunning without scope arguments preserves and revalidates enrollment.
@@ -458,9 +458,9 @@ func TestNativeSetupGuidedAuthenticationByVisibility(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			control := nativeSetupMap(saved["control-plane"])
-			actualRepos, _ := nativeSetupStrings(nativeSetupMap(control["scope"])["allowed-repositories"])
-			if !reflect.DeepEqual(actualRepos, wantRepos) || nativeSetupMap(control["activity"])["public-only"] != true {
+			control := nativeObject(saved["control-plane"])
+			actualRepos, _ := nativeSetupStrings(nativeObject(control["scope"])["allowed-repositories"])
+			if !reflect.DeepEqual(actualRepos, wantRepos) || nativeObject(control["activity"])["public-only"] != true {
 				t.Fatalf("incorrect public monitoring policy: %#v", control)
 			}
 		})
@@ -514,7 +514,7 @@ func TestNativeSetupDoesNotUsePages(t *testing.T) {
 func TestNativeSetupTokenDryRun(t *testing.T) {
 	nativeSetupTestDirectory(t)
 	policy := nativeSetupTestPolicy()
-	nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"org/control", "org/target", "org/read-only"}
+	nativeObject(nativeObject(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"org/control", "org/target", "org/read-only"}
 	options := nativeSetupAuthOptions{repo: "org/control", write: []string{"org/reviews"}, expires: "30", dryRun: true}
 	gh := func(context.Context, ...string) (string, string, error) {
 		t.Fatal("dry run called GitHub")
@@ -542,7 +542,7 @@ func TestNativeSetupTokenDryRun(t *testing.T) {
 			t.Fatalf("accepted expiration %q", invalid)
 		}
 	}
-	nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"org/*"}
+	nativeObject(nativeObject(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"org/*"}
 	if _, err := nativeSetupAuthenticate(nativeSetupTestCommand(), gh, "token", options, policy); err == nil {
 		t.Fatal("wildcard credential reach accepted")
 	}
@@ -636,7 +636,7 @@ func TestNativeSetupTokenSingleOwnerAndMigration(t *testing.T) {
 			policy := nativeSetupTestPolicy()
 			options := nativeSetupAuthOptions{repo: "org/control", dryRun: true}
 			if role == "read" {
-				nativeSetupMap(nativeSetupMap(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"other/target"}
+				nativeObject(nativeObject(policy["control-plane"])["scope"])["allowed-repositories"] = []string{"other/target"}
 			} else {
 				options.write = []string{"other/reviews"}
 			}
@@ -847,10 +847,10 @@ func TestNativeSetupAppManifestBrowserProtocol(t *testing.T) {
 					if err := json.Unmarshal([]byte(html.UnescapeString(manifest[1])), &body); err != nil {
 						t.Fatal(err)
 					}
-					if body["public"] != false || nativeSetupMap(body["hook_attributes"])["active"] != false {
+					if body["public"] != false || nativeObject(body["hook_attributes"])["active"] != false {
 						t.Fatalf("unsafe manifest: %#v", body)
 					}
-					if body["name"] != test.appName || body["url"] != test.homepage || nativeSetupMap(body["hook_attributes"])["url"] != test.homepage {
+					if body["name"] != test.appName || body["url"] != test.homepage || nativeObject(body["hook_attributes"])["url"] != test.homepage {
 						t.Fatalf("manifest did not round-trip HTML and JSON encoding: %#v", body)
 					}
 					callback := body["redirect_url"].(string)
@@ -938,7 +938,7 @@ func TestNativeSetupRefusesOperationsBeforeMutation(t *testing.T) {
 			t.Run(fmt.Sprintf("workflows=%t/guided=%t", workflows, guided), func(t *testing.T) {
 				nativeSetupTestDirectory(t)
 				policy := nativeSetupTestPolicy()
-				control := nativeSetupMap(policy["control-plane"])
+				control := nativeObject(policy["control-plane"])
 				control["operations"] = map[string]any{"audit": map[string]any{"enabled": false}}
 				if workflows {
 					control["workflows"] = map[string]any{}
@@ -1068,12 +1068,12 @@ func TestNativeSetupGuidedTokenAppliesOnlyConsentedScope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	control := nativeSetupMap(policy["control-plane"])
-	repos, _ := nativeSetupStrings(nativeSetupMap(control["scope"])["allowed-repositories"])
+	control := nativeObject(policy["control-plane"])
+	repos, _ := nativeSetupStrings(nativeObject(control["scope"])["allowed-repositories"])
 	if !reflect.DeepEqual(repos, []string{"org/control", "org/target"}) {
 		t.Fatalf("wrong approved read scope: %v", repos)
 	}
-	if len(nativeSetupMap(control["campaigns"])) != 0 {
+	if len(nativeObject(control["campaigns"])) != 0 {
 		t.Fatal("guided setup installed a campaign")
 	}
 }

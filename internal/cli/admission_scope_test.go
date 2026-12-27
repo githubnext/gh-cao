@@ -74,7 +74,7 @@ func TestAdmissionCAOPolicyScope(t *testing.T) {
 			if exact {
 				scope["allowed-repositories"] = []string{"org/two", "org/one"}
 			}
-			nativeSetupMap(policy["control-plane"])["scope"] = scope
+			nativeObject(policy["control-plane"])["scope"] = scope
 			nativeSetupTestSave(t, policy)
 			discovered := false
 			var reads []string

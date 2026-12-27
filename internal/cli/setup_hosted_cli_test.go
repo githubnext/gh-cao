@@ -52,7 +52,7 @@ func TestHostedCLISetupOfflineContract(t *testing.T) {
 			m := result.Manifest
 			if m["name"] != "cao-acme-control-cli" || m["public"] != false || m["request_oauth_on_install"] != false ||
 				m["redirect_url"] != "http://127.0.0.1:0/callback" || m["url"] != "https://"+host+"/acme/control" ||
-				nativeSetupMap(m["hook_attributes"])["active"] != false || len(m["default_events"].([]any)) != 0 {
+				nativeObject(m["hook_attributes"])["active"] != false || len(m["default_events"].([]any)) != 0 {
 				t.Fatalf("unsafe manifest: %#v", m)
 			}
 			permissions, _ := json.Marshal(m["default_permissions"])
