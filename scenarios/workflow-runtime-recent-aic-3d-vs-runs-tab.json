@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-recent-aic-3d-vs-runs-tab",
+  "area": "workflows",
+  "task": "On a workflow runtime page at a 3 day horizon, compare the Recent AI Credits tile with the Runs tab run count and the direct runs and usage sources",
+  "persona": "FinOps-minded SRE checking one workflow's recent AI Credit spend",
+  "expected": "Recent AI Credits and its telemetry run count follow the 3d window and agree with the Runs tab and canonical sources; runs without usage are reported as not plotted",
+  "dimensions": {
+    "time_window": "3d-vs-1w",
+    "entity": "workflow-runtime-recent-aic",
+    "path": "workflows-to-workflow-runtime-to-runs-tab",
+    "data_condition": "default-simulator-runs-without-usage"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runtime-health-window-3d-daily-observations",
+  "status": "active",
+  "created_run_id": "52037644522",
+  "runs": [
+    {
+      "run_id": "52037644522",
+      "source_sha": "9bdb8dd5ff9866e416da5aea7f5ffb10d1b309f1",
+      "evaluated_at": "2026-12-27-01-45-00",
+      "outcome": "pass",
+      "note": "3d tile 26.9 AIC/10 telemetry runs and 12 runs match direct source; 1w 91.6/28 match; no error spans; extension/update 404 expected."
+    }
+  ]
+}
