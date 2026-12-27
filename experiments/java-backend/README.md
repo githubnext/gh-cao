@@ -26,7 +26,19 @@ The fail-closed policy/authority kernel for the control-plane subset of
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
   Other routes return 404.
+- `canonical` package: strict verified-snapshot ingestion (`payload-hashes.json`, run-phase shards for `campaigns`,
+  `repositories`, `workflows`, `runs`) into Java-owned PostgreSQL tables with atomic replace, idempotent revisions and
+  rollback on bad evidence (`specs/dashboard-data.md` §36). `/api/health` and `/api/readiness` report `data` from the
+  published revision. Record shards, inventory parsing, queries and read routes are not implemented.
 - `Dockerfile`: non-root, provider-neutral; no data or credentials baked in.
+
+Canonical storage (same endpoint; owner provisions, runtime ingests with SELECT/INSERT/UPDATE/DELETE on
+`cao_canonical_state` and `canonical_*`; the server now requires the canonical namespace to be provisioned):
+
+```sh
+CAO_POSTGRES_URL=postgres://owner@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain provision
+CAO_POSTGRES_URL=postgres://runtime@127.0.0.1:5432/cao java -cp "$CP" org.cao.backend.canonical.CanonicalMain ingest /path/to/verified-snapshot
+```
 
 Provision (schema owner only, once) then run (after `verify`):
 
@@ -42,7 +54,7 @@ SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.
 Startup fails (non-zero) for an invalid, insecure or unprovisioned store.
 
-Run without storage (after `verify`): `CAO_PORT=8080 java -cp "experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*" org.cao.backend.http.Main`.
+Run without storage (after `verify`; no canonical data, reports unavailable): `CAO_PORT=8080 java -cp "experiments/java-backend/target/cao-java-backend-0.1.0-SNAPSHOT.jar:experiments/java-backend/target/lib/*" org.cao.backend.http.Main`.
 Env: `CAO_BIND` (default `127.0.0.1`, numeric IP; non-loopback requires `CAO_ALLOW_NON_LOOPBACK=true`),
 `CAO_PORT` (default 8080), `CAO_SHUTDOWN_GRACE_SECONDS` (default 10).
 Container: `docker build -t cao-java-backend experiments/java-backend` (not executed here).

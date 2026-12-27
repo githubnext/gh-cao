@@ -1,6 +1,7 @@
 package org.cao.backend.http;
 
 import java.util.Map;
+import org.cao.backend.canonical.CanonicalStore;
 import org.cao.backend.operational.PostgresEndpoint;
 import org.cao.backend.operational.PostgresOperationalStore;
 
@@ -17,12 +18,15 @@ public final class Main {
         Map<String, String> env = System.getenv();
         ServerConfig config = ServerConfig.fromEnvironment(env);
         PostgresOperationalStore store = openStore(env);
-        ServiceState state = store == null ? ServiceState.unconfigured() : new PostgresServiceState(store);
+        CanonicalStore canonical = store == null ? null : openCanonical(env);
+        ServiceState state = store == null ? ServiceState.unconfigured()
+            : new PostgresServiceState(store, canonical);
         ApiServer server = new ApiServer(config, state);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop(config.shutdownGraceSeconds());
             if (store != null) {
                 store.close();
+                canonical.close();
             }
         }));
         server.start();
@@ -41,5 +45,15 @@ public final class Main {
         String canonical = env.getOrDefault(DATABASE_NAMESPACE, DEFAULT_NAMESPACE);
         String namespace = env.getOrDefault(OPERATIONAL_NAMESPACE, canonical);
         return PostgresOperationalStore.open(PostgresEndpoint.parse(url), namespace);
+    }
+
+    /**
+     * Opens the pre-provisioned canonical namespace ({@code CAO_DATABASE_NAMESPACE}, else
+     * {@code hosted-dashboard}) on the same PostgreSQL endpoint. An unprovisioned namespace or a
+     * different schema digest fails startup: the server never serves a store it did not verify.
+     */
+    static CanonicalStore openCanonical(Map<String, String> env) {
+        String namespace = env.getOrDefault(DATABASE_NAMESPACE, DEFAULT_NAMESPACE);
+        return CanonicalStore.open(PostgresEndpoint.parse(env.get(POSTGRES_URL)), namespace);
     }
 }
