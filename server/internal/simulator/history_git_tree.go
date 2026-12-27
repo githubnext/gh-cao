@@ -32,9 +32,16 @@ func (s Scenario) serveHistoryGitTree(writer http.ResponseWriter, request *http.
 	}
 
 	base := "https://api.github.com/repos/" + repository + "/git/"
-	// GitHub resolves a commit SHA in place of a tree SHA. The work-queue
-	// branch is the only side branch, so only its commit addresses a second
-	// tree, which holds the published ledger.
+	// GitHub resolves a commit SHA in place of a tree SHA. Only the
+	// work-queue branch and the control repository's memory branches are side
+	// branches; their commits address trees holding the published files.
+	for _, campaign := range historyMemoryCampaigns {
+		if files, commit := s.historyMemoryBranch(index, campaign); files != nil && parts[0] == commit {
+			s.writeHistoryGitTree(writer, request, base, s.historyMemoryTreeSHA(index, campaign), historyMemoryNodes(files), "", true)
+			return
+		}
+	}
+
 	if ledger, commit := s.historyWorkQueueBranch(index); ledger != nil && parts[0] == commit {
 		s.writeHistoryGitTree(writer, request, base, historyWorkQueueTreeSHA(index), []historyGitNode{{
 			path: historyWorkQueueLedger, sha: historyBlobSHA(string(ledger)), size: len(ledger)}}, "", true)
