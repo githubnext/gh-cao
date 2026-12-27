@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
- "next_category": "dependency installation and caching",
+ "next_category": "Astro documentation generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-27T18:54:28Z",
-  "worker_run_id": "52154873113",
-  "correlation_id": "52154380029-7064",
-  "category": "scheduling, concurrency, and avoidable rebuilds",
+  "evaluated_at": "2026-12-27T20:53:48Z",
+  "worker_run_id": "52169379756",
+  "correlation_id": "52168787335-7070",
+  "category": "dependency installation and caching",
   "evidence_run_ids": [
    "52062492146",
    "51994091875",
@@ -35,38 +35,9 @@
    "51244521287"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in progress; newest 52062492146 unchanged); stored run_timings rows reused (set 2026-12-27T12:53Z); 13 immutable commit file-list reads (classification stored in commit_paths_window_2026_12_27); 12 of 13 push runs build-consumed, 51254055931 (45db26b) avoidable per stored 2026-12-26 classification; queue median 8 s p90 635 s; 4 of 18 waits over 60 s (51994091875 567 s, 51276224725 582 s, 51244685747 635 s, 51454631513 3381 s) each end at predecessor build completion under documentation-pages (cancel-in-progress false; predecessors 4e4fb6a, 91ffece, 5128cab, d12a315 all build-consumed); exec median 657 p90 1074; redundant same-day schedule 51255951711 (45db26b, 12 min after its push, 599 s) plus avoidable push 693 s = 1292 s pooled = 71.8 s per run, but median execution saving 0 s and counterfactual queue saving 0 s; gate 15 pct of median exec 98.5 s and 60 s median gate unmet; no create_issue; noop; next_category -> dependency installation and caching"
+  "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T20:53:48Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; newest 52062492146 unchanged, no docs.yml runs since 18:54Z; source 6548229 unchanged); stored run_timings rows reused (immutable completed runs); n=18 medians: setup-node 3 s, install 11 s, setup-go 9 s, Playwright 40 s; dependency sum median 65 s p90 658 s; exec median 657 s p90 1074 s; 15 pct gate 98.6 s unmet (dependency share 9.9 pct); 60 s gate unmet (realistic removable ceiling about 51 s = install + Playwright, before cache restore cost); Playwright tails 2832 s (51454574264) and 636 s (52062492146) on successful runs, cause unobservable (build job logs HTTP 403 DIFC, not retried), median unaffected, watch only; live root cache node-cache-Linux-x64-npm-b43f8e33 listed (lastAccessed 2026-12-27T20:43Z); open self-care:docs-build-time-investigator issues none; no create_issue; noop; next_category -> Astro documentation generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-24T12:21:50Z",
-   "worker_run_id": "51583124768",
-   "correlation_id": "51582382241-6831",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "51543020505",
-    "51517436156",
-    "51454631513",
-    "51454574264",
-    "51417496452",
-    "51325889569",
-    "51290893784",
-    "51276224725",
-    "51276158344",
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287",
-    "51162166907",
-    "51137642117",
-    "51133857431",
-    "51131122552",
-    "51124468746",
-    "51097800892"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T12:21:50Z (cancelled 51244568821 excluded; 0 failed; no in-progress run); 9 Jobs API reads for runs not stored with transfer steps + 10 stored immutable rows; handoff median 9 s p90 10; configure median 0 s; upload median 2 s p90 3; deploy setup median 1 s; Deploy Pages (GitHub-managed) median 7 s p90 15 excluded; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 679 s (exec p90 932; 15 pct gate 101.8 s; 60 s gate unmet even at full elimination); schedule runs 51517436156 (25 s) and 51255951711 (20 s) inside the same range; no create_issue; noop; next category scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-24T19:19:15Z",
    "worker_run_id": "51650609260",
@@ -324,6 +295,34 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in..."
+  },
+  {
+   "evaluated_at": "2026-12-27T20:53:48Z",
+   "worker_run_id": "52169379756",
+   "correlation_id": "52168787335-7070",
+   "category": "dependency installation and caching",
+   "evidence_run_ids": [
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T20:53:48Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; newest 52062492146 unchanged, no docs.yml runs since 18:54Z; source 6548229 unchanged); stored run_timings rows reused (immutable completed runs); n=18 medians: setup-node 3 s, install 11 s, setup-go 9 s, Playwright 40 s; dependency sum median 65 s p90 658 s; exec median 657 s p90 1074 s; 15 pct gate 98.6 s unmet (dependency share 9.9 pct); 60 s gate unmet (realistic removable ceiling about 51 s = install + Playwright, before cache restore cost); Playwright tails 2832 s (51454574264) and 636 s (52062492146) on successful runs, cause unobservable (build job logs HTTP 403 DIFC, not retried), median unaffected, watch only; live root cache node-cache-Linux-x64-npm-b43f8e33 listed (lastAccessed 2026-12-27T20:43Z); open self-care:docs-build-time-investigator issues none; no create_issue; noop; next_category -> Astro documentation generation"
   }
  ],
  "watch": [
@@ -399,11 +398,11 @@
  },
  "compaction_note": "artifact transfer and Pages packaging evaluated at 2026-12-25T14:52:20Z (worker 51802113670, correlation 51801577129-6910); not repeated; next_category advanced to scheduling, concurrency, and avoidable rebuilds",
  "dependency_last_checked": {
-  "evaluated_at": "2026-12-26T20:16:44Z",
-  "worker_run_id": "52002262385",
-  "correlation_id": "52001772465-6997",
-  "source_sha": "a8bce0ff1a0586ca8355489e5a4abc87e4486573",
-  "window": "51994091875..51162166907",
+  "evaluated_at": "2026-12-27T20:53:48Z",
+  "worker_run_id": "52169379756",
+  "correlation_id": "52168787335-7070",
+  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
+  "window": "52062492146..51244521287",
   "n": 18,
   "setup_node_median": 3,
   "install_median": 11,
@@ -411,17 +410,15 @@
   "setup_go_median": 9,
   "setup_go_p90": 15,
   "playwright_median": 40,
-  "playwright_p90": 62,
+  "playwright_p90": 636,
   "dep_sum_median": 65,
-  "dep_sum_p90": 122,
-  "exec_median": 635,
-  "exec_p90": 764,
-  "dep_share_exec_median_pct": 10.2,
-  "gate_60s": "unmet (whole-phase 65 s theoretical only)",
-  "gate_15pct_s": 95.3,
-  "post_node_s": "0-1 on 18/18 (exact-hit inferred)",
-  "cache_check": "gh cache list 2026-12-26T20:14Z: node-cache-Linux-x64-npm-b43f8e33 live (created 2026-12-09T11:03:23Z, lastAccessed 2026-12-26T20:14:55Z, 225919353 B); root lock last changed bd7ffc8 (2026-12-09T11:02:49Z)",
-  "verdict": "not actionable (unchanged); median gates unmet; Playwright 2832 s tail stays tail-only watch; no create_issue"
+  "dep_sum_p90": 658,
+  "exec_median": 657,
+  "exec_p90": 1074,
+  "dep_share_exec_median_pct": 9.9,
+  "gate_60s": "unmet (theoretical whole-phase 65 s; realistic removable ceiling about 51 s)",
+  "gate_15pct_s": 98.6,
+  "verdict": "not actionable (unchanged); Playwright tails are watch items with unobservable cause (job logs 403 DIFC); no create_issue"
  },
  "astro_category_last_checked": {
   "evaluated_at": "2026-12-27T05:33:53Z",
@@ -1134,7 +1131,7 @@
   "closer": "automatic gh-aw expiry comment; no human comment",
   "note": "27 Dec label search (state all): still the newest labeled issue; no docs-capture issue filed after 2026-12-23; open labeled issues: none"
  },
- "last_checked_note": "2026-12-27T18:54Z: scheduling evaluated (worker 52154873113, correlation 52154380029-7064); not actionable (4 of 18 queue waits over 60 s end at predecessor build completion; median queue 8 s; avoidable and redundant runs give 0 s median saving); next_category -> dependency installation and caching",
+ "last_checked_note": "2026-12-27T20:53:48Z: dependency installation and caching evaluated (worker 52169379756, correlation 52168787335-7070); not actionable (n=18, median dependency sum 65 s, 15 pct gate 98.6 s unmet, realistic removable ceiling about 51 s; Playwright tails 2832 s and 636 s unexplained, logs 403); next_category -> Astro documentation generation",
  "commit_paths_window_2026_12_27": {
   "verified_at": "2026-12-27T18:54:28Z",
   "worker_run_id": "52154873113",
