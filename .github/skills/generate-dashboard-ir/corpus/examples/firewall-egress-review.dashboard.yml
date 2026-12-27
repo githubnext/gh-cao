@@ -1,0 +1,153 @@
+language-version: "0.1.0"
+dashboard:
+  id: firewall-egress-review
+  title: Firewall egress review
+  defaults:
+    scope:
+      repositories:
+        - githubnext/gh-cao
+      workflows:
+        - .github/workflows/dependency-update-planner.md
+    time:
+      range: 30d
+  queries:
+    - name: firewall-denied-domain-totals
+      subject: Observed denied request totals per destination domain for the dependency update planner workflow.
+      objective: Rank the destinations that blocked the planner's requests so an operator can decide which block needs investigation first.
+      acceptance: Sums request-count only over observations whose decision is denied, grouped by domain; evidence-only rows without a decision are excluded, and a domain without a denied observation is absent rather than zero.
+      from: firewall-observations
+      filter:
+        predicates:
+          - field: decision
+            equals: denied
+      aggregate:
+        by: [organization, repository, workflow, domain]
+        values:
+          - { field: request-count, as: denied-requests, reducer: sum }
+      order-by:
+        - field: denied-requests
+          direction: desc
+        - field: domain
+          direction: asc
+        - field: workflow
+          direction: asc
+      limit: 10
+  pages:
+    - id: firewall-egress-review
+      kind: custom
+      title: Firewall egress review
+      description: Shows whether the dependency update planner's agent firewall produced firewall evidence, which denied destinations blocked its requests, which denied observations need an operator decision, and its native egress-allowlist attainment over time.
+      views:
+        - id: egress-evidence-activation
+          title: Runs with firewall evidence
+          description: Count of distinct runs of the dependency update planner that have at least one retained firewall observation in the selected horizon.
+          subject: Retained firewall observations for the dependency update planner workflow, including destination decisions and evidence-state rows.
+          objective: Show how many runs produced firewall evidence before reading any denial as a blocked-traffic signal.
+          acceptance: Counts distinct run identities only; a run without any firewall observation is not counted and is not treated as a run with zero denied requests.
+          data:
+            source: firewall-observations
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+          mark: metric
+          layout: third
+          disclosure: essential
+          encoding:
+            value:
+              field: run
+              type: quantitative
+              aggregate: distinct-count
+              title: Runs with firewall evidence
+        - id: egress-denied-domains
+          title: Denied requests by domain
+          description: The ten destination domains with the largest summed denied request counts for the selected workflow.
+          subject: Denied firewall destination totals per domain for the dependency update planner workflow.
+          objective: Show which destinations blocked the most requests so the operator can prioritize investigation.
+          acceptance: Ranks domains by the sum of request-count over denied observations only; the ranking is not an authorization decision and does not count observation records.
+          data:
+            source: firewall-denied-domain-totals
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+            limit: 10
+          mark: chart
+          chart: horizontal-bar
+          layout: half
+          disclosure: essential
+          empty-message: No denied destination requests are retained for this workflow in the horizon; this does not confirm that every run produced firewall evidence.
+          encoding:
+            x:
+              field: domain
+              type: nominal
+              title: Domain
+            y:
+              field: denied-requests
+              type: quantitative
+              title: Denied requests
+        - id: egress-denied-queue
+          title: Denied destination queue
+          description: Denied destination observations for the selected workflow, newest first, with the run link needed to investigate each block.
+          subject: Retained denied firewall destination observations for the dependency update planner workflow.
+          objective: Give the operator each blocked destination with its request count and source run so the operator can decide whether the block is expected.
+          acceptance: Lists only denied observations, newest first with observation identity as the tie-breaker, bounded to 20 rows and linked to each run; allowed and evidence-only rows never appear.
+          data:
+            source: firewall-observations
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+              decision: denied
+            order-by:
+              - field: observed-at
+                direction: desc
+              - field: firewall-observation
+                direction: asc
+            limit: 20
+          mark: table
+          controls: interactive
+          layout: full
+          disclosure: essential
+          empty-message: No denied destination observations are retained for this workflow in the horizon; this is not proof that no request was blocked.
+          encoding:
+            href:
+              field: run-link
+              type: nominal
+            columns:
+              - field: domain
+                type: nominal
+                title: Destination
+              - field: request-count
+                type: quantitative
+                title: Requests
+              - field: run-conclusion
+                type: ordinal
+                title: Run conclusion
+                display: status
+              - field: observed-at
+                type: temporal
+                title: Observed
+        - id: egress-attainment-trend
+          title: Egress allowlist attainment
+          description: Operational-value observations show the native egress-allowlist attainment published by gh-aw over time, with interim and matured values kept distinct.
+          subject: Published egress-allowlist-attainment observations for the dependency update planner workflow.
+          objective: Show whether egress-allowlist attainment is rising, flat, or unavailable without treating a missing observation as zero attainment.
+          acceptance: Plots each native ratio observation without averaging across maturity states; null observations remain gaps and maturity status remains visible.
+          data:
+            source: operational-values
+            filters:
+              workflow: .github/workflows/dependency-update-planner.md
+              operational-value-definition: egress-allowlist-attainment
+          mark: chart
+          chart: dot
+          layout: half
+          disclosure: essential
+          encoding:
+            x:
+              field: observed-at
+              type: temporal
+              time-unit: day
+              title: Observed
+            y:
+              field: operational-value
+              type: quantitative
+              title: Attainment
+            color:
+              field: maturity-status
+              type: nominal
+              title: Maturity

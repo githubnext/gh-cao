@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "firewall-egress-review",
+  "task": {
+    "actor": "Repository operator",
+    "subject": "The dependency update planner standalone workflow in githubnext/gh-cao, its run-level firewall destination observations, and its native egress-allowlist attainment",
+    "intent": "Show whether the dependency update planner's agent firewall denied destination requests in the horizon, which denied destinations received the most blocked requests, which individual denied observations need an operator decision and where they came from, and how the native egress-allowlist attainment evolves, so the operator can decide whether to extend the allowlist or leave the block in place before the next scheduled run.",
+    "activationConditions": [
+      "The githubnext/gh-cao repository declares a standalone workflow at .github/workflows/dependency-update-planner.md.",
+      "The planner runs with the agent firewall enabled and publishes at least one firewall observation within the 30-day horizon, either a destination decision or an explicit evidence-state observation for a run.",
+      "The gh-aw operational-value protocol publishes egress-allowlist-attainment observations for that workflow."
+    ],
+    "requiredEffects": [
+      "Each run in the horizon that has at least one firewall observation is counted once as firewall evidence, so an operator can see which runs have evidence at all.",
+      "Denied destinations are ranked by the sum of their request-count over denied observations, grouped by domain, with the ten largest totals shown; request counts are summed rather than counted as records.",
+      "Each denied destination observation appears once in a bounded queue at observation grain, newest first and then by observation identity, with its domain, request count, run conclusion, observation time, and a run link.",
+      "Each published egress-allowlist-attainment observation appears with its native ratio and maturity status; the denied request totals are never presented as the attainment metric."
+    ],
+    "noopConditions": [
+      "No denied destination observation is retained for the workflow in the horizon; an empty ranking and queue are not proof that no request was blocked.",
+      "A run without any firewall observation is absent evidence rather than a run with zero denied requests, and it is not counted as firewall evidence.",
+      "The firewall or operational-values source is unavailable; the dashboard must report an unavailable state rather than an empty or zero denial total."
+    ],
+    "successConditions": [
+      "The operator can identify each denied destination, its summed request count, and the run to open without inferring blocked traffic from allowed observations.",
+      "Allowed observations and evidence-only rows never appear in the denied ranking or the denied queue.",
+      "Egress-allowlist-attainment remains a native ratio with maturity visible, and an unavailable value stays a gap rather than zero attainment."
+    ],
+    "uncertainties": [
+      "A denied destination is observed evidence of a blocked request; it does not establish that the destination is needed, safe, or malicious.",
+      "A blocked request count does not establish that the planner's dependency update was delayed or failed.",
+      "Egress-allowlist-attainment is gh-aw's native result and is maturity-dependent; an interim value is not final attainment, and a high ratio does not prove that the allowlist is minimal.",
+      "A run without a firewall observation may reflect a collection gap rather than an absence of network egress."
+    ]
+  },
+  "operationalValue": {
+    "upstream": "gh-aw",
+    "orderedMetrics": [
+      {
+        "id": "egress-allowlist-attainment",
+        "unit": "ratio",
+        "direction": "higher_is_better"
+      }
+    ],
+    "preservation": "Preserve the upstream metric identity, order, native finite value or null, ratio unit, higher-is-better direction, and maturity status. Denied request counts are a separate observed measure and must never replace or be combined with the attainment metric."
+  },
+  "logicalSources": {
+    "firewall-observations": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9301",
+          "firewall-observation": "9301-allowed-api",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "engine": "copilot",
+          "domain": "api.example.org",
+          "decision": "allowed",
+          "request-count": 42,
+          "observed-at": "2026-08-28T06:10:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/dependency-update-planner.md",
+            "label": "Dependency update planner"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9301",
+          "firewall-observation": "9301-denied-registry",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "engine": "copilot",
+          "domain": "registry.example.net",
+          "decision": "denied",
+          "request-count": 7,
+          "observed-at": "2026-08-28T06:10:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9301",
+            "label": "Run 9301"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/dependency-update-planner.md",
+            "label": "Dependency update planner"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9302",
+          "firewall-observation": "9302-evidence",
+          "run-conclusion": "failure",
+          "rollout-mode": "review",
+          "engine": "copilot",
+          "observed-at": "2026-08-29T06:08:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9302",
+            "label": "Run 9302"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/dependency-update-planner.md",
+            "label": "Dependency update planner"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9303",
+          "firewall-observation": "9303-denied-registry",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "engine": "copilot",
+          "domain": "registry.example.net",
+          "decision": "denied",
+          "request-count": 3,
+          "observed-at": "2026-08-30T06:09:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9303",
+            "label": "Run 9303"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/dependency-update-planner.md",
+            "label": "Dependency update planner"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "run": "9303",
+          "firewall-observation": "9303-denied-cdn",
+          "run-conclusion": "success",
+          "rollout-mode": "review",
+          "engine": "copilot",
+          "domain": "cdn.example.net",
+          "decision": "denied",
+          "request-count": 1,
+          "observed-at": "2026-08-30T06:09:00Z",
+          "run-link": {
+            "relation": "run",
+            "href": "https://github.com/githubnext/gh-cao/actions/runs/9303",
+            "label": "Run 9303"
+          },
+          "workflow-link": {
+            "relation": "workflow",
+            "href": "https://github.com/githubnext/gh-cao/blob/HEAD/.github/workflows/dependency-update-planner.md",
+            "label": "Dependency update planner"
+          }
+        }
+      ]
+    },
+    "operational-values": {
+      "rows": [
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "operational-value-definition": "egress-allowlist-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Egress allowlist attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.6,
+          "maturity-status": "interim",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-27T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "operational-value-definition": "egress-allowlist-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Egress allowlist attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": 0.8,
+          "maturity-status": "matured",
+          "coverage-status": "complete",
+          "observed-at": "2026-08-30T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        },
+        {
+          "organization": "githubnext",
+          "repository": "gh-cao",
+          "workflow": ".github/workflows/dependency-update-planner.md",
+          "operational-value-definition": "egress-allowlist-attainment",
+          "operational-value-role": "primary",
+          "operational-value-name": "Egress allowlist attainment",
+          "operational-value-unit": "ratio",
+          "operational-value-direction": "higher_is_better",
+          "operational-value": null,
+          "maturity-status": "unavailable",
+          "coverage-status": "unavailable",
+          "missing-reason": "firewall-evidence-unavailable",
+          "observed-at": "2026-08-31T00:00:00Z",
+          "repository-link": {
+            "relation": "repository",
+            "href": "https://github.com/githubnext/gh-cao",
+            "label": "githubnext/gh-cao"
+          }
+        }
+      ]
+    }
+  },
+  "dashboard": "firewall-egress-review.dashboard.yml"
+}
