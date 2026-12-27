@@ -1,0 +1,14 @@
+{
+  "id": "oauth-user-membership",
+  "kind": "api-surface",
+  "outcome": "proposed",
+  "run_id": "52062870018",
+  "pr": "[simulator-realism] Serve authenticated user and organization/team membership lookups",
+  "notes": "user_memberships.go; own PCG streams (salts authusr/member/teams). Priors: team count lognormal(1.4,0.9) p50/p95 4/18, team member P0.3, pending 0.05, maintainer 0.1, org admin 0.12, 2FA 0.9. Tests: determinism, quantile ±15%, share tests, routes, faults.",
+  "history": [
+    {
+      "run_id": "52062870018",
+      "outcome": "proposed"
+    }
+  ]
+}

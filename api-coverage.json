@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
-  "run_id": "52011272794",
+  "run_id": "52062870018",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -741,12 +741,13 @@
     },
     {
       "endpoint": "OAuth user and membership REST lookups",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/server/oauth.go"
       ],
-      "coverage": "GET /user, /user/memberships/orgs/{org} and /orgs/{org}/teams/{team}/memberships/{user} not served by core simulator.",
-      "backlog_id": "oauth-user-membership"
+      "coverage": "user_memberships.go: GET /user (private-user shape, seed-keyed sim-user-NNNN consistent with /users/{login}, ETag/304, 401 unauth, 400 query, 405), GET /user/memberships/orgs/{org} (active for listed orgs, role admin/member; 404 otherwise), GET /orgs/{org}/teams/sim-team-NNNN/memberships/{user} (team count lognormal prior, active/pending, member/maintainer). Priors only.",
+      "backlog_id": "oauth-user-membership",
+      "simulator": "server/internal/simulator/user_memberships.go"
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/commits",
@@ -960,7 +961,7 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "52011272794",
+  "last_run_id": "52062870018",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
   "last_checked_run_id": "51997152196",
   "last_run_note": "Run 51997152196 realism-only; inventory not rescanned."
