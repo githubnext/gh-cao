@@ -7,6 +7,11 @@
       "dashboard": "examples/failed-run-investigation.dashboard.yml"
     },
     {
+      "id": "firewall-egress-review",
+      "metadata": "examples/firewall-egress-review.json",
+      "dashboard": "examples/firewall-egress-review.dashboard.yml"
+    },
+    {
       "id": "runtime-budget-attainment",
       "metadata": "examples/runtime-budget-attainment.json",
       "dashboard": "examples/runtime-budget-attainment.dashboard.yml"
