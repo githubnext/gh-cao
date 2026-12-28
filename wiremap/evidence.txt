@@ -5,6 +5,8 @@ service authority {
 service cao-dashboard {
   at server/internal/server/server.go | type App struct {
   on go at server/go.mod | go 1.27.3
+  call api.github.com at server/internal/server/marketplace.go | result := marketplace.Resolve(ctx, config, generation, storeMarketplaceCache{store: store}, marketplace.Options{})
+  call api.github.com at server/internal/marketplace/marketplace.go | base = "https://api.github.com"
   call collectnative at server/internal/server/native_collecting.go | native.collector = collectnative.Collector{Provider: provider, Traces: traces, Store: acquisition, Timeout: config.CollectionTimeout}
   call githubwebhook at server/internal/server/server.go | app.webhooks = githubwebhook.NewRegistry()
   call ingest at server/internal/server/server.go | result, err := ingest.Run(startupCtx, database, a.config.SourceDirectory, ingest.Options{DatabaseQueriesPath: a.config.DatabaseQueriesPath})
