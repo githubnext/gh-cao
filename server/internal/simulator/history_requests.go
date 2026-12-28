@@ -26,6 +26,9 @@ func historyRequestCount(run HistoricalRun, seed int64, slots int) int {
 	} else {
 		rank = 1 - longShare + longShare*(float64(slots-historyLongTurnsMin)+rng.Float64())/historyLongTurnsSpan
 	}
+	if run.Conclusion != nil && *run.Conclusion == "failure" {
+		return historyFailedRequestCount(rank)
+	}
 	count := math.Round(math.Exp(historyRequestLogMean + historyRequestLogSigma*math.Sqrt2*math.Erfinv(2*rank-1)))
 	return int(min(historyMaxRequests, max(1, count)))
 }
