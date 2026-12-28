@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52062870018",
+  "run_id": "52310054897",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 52062870018: api-surface oauth-user-membership proposed (mining logs unused). Next: realism (revision-group-tail-cohorts, routing-classifier-core-pooling, startup-failure-mode), then api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup). Run 52033374623: realism failed-session-wall proposed. Next: api-surface (org-secret-metadata/enterprise-organization-selector/oauth-user-membership), then realism startup-failure-mode (5 of 30 fresh failures were 38-57 s Scooby Doo startup failures with no session), revision-group-tail-cohorts. Run 52011272794: api-surface dependabot-alert-list proposed (mining logs present: 120 runs, not needed). Next run should do realism (revision-group-tail-cohorts, failed-session-wall, routing-classifier-core-pooling) then api-surface (org-secret-metadata if still missing, enterprise-organization-selector, oauth-user-membership). Run 51997152196: realism routing-classifier-retry-share proposed. Run 51546153959: api-surface user-account-read proposed. Run 51458597534: realism routing-label-mix proposed.",
+  "last_kind": "realism",
+  "notes": "Run 52310054897: realism failed-request-count-cohort proposed (mining 60 runs, 21 failures; 5 zero-usage startup failures across 4 workflows). Next: api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup), then realism startup-failure-mode (5 of 21 fresh failures had no session, 2.1-6.6 min run duration), revision-group-tail-cohorts. Run 52062870018: api-surface oauth-user-membership proposed (mining logs unused). Next: realism (revision-group-tail-cohorts, routing-classifier-core-pooling, startup-failure-mode), then api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup). Run 52033374623: realism failed-session-wall proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -638,7 +638,7 @@
       "title": "Simulate GET /repos/{owner}/{repo}/dependabot/alerts",
       "status": "done",
       "priority": 50,
-      "evidence": "GET /repos/github/gh-aw/dependabot/alerts and /repositories/{id}/dependabot/alerts: cursor pagination, filters, sorts, ETag; structural prior (no mined alert data).",
+      "evidence": "GET /repos/github/gh-aw/dependabot/alerts and /repositories/{id}/dependabot/alerts: cursor pagination, filters, sorts, E",
       "pr": "[simulator-realism] Simulate Dependabot alert lifecycle list",
       "run_id": "52011272794",
       "outcome": "proposed"
@@ -1398,7 +1398,7 @@
       "title": "Extend github_api.rate_limit events to failed runs (no pre-session window)",
       "status": "todo",
       "priority": 55,
-      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring. Run 51116510508: 47 failed sessions carry 46-66 rate-limit rows (incl. snapshots) but 40 are startup failures; wait for non-incident sample. Run 51276440790: failed run elapsed now includes pre/post windows so head/tail anchoring covers failures."
+      "evidence": "6 of 24 mined sessions were failures with 10-16 response-header events; current model is success-only. Need larger failure sample. Run 50656804479: UAS events now mirror artifact rows for all conclusions; timeline anchors fitted on success only (35 success, 2 failure) so failures keep session anchoring. Run 51116510508: 47 failed sessions carry 46-66 rate-limit rows (incl. snapshots) but 40 are st"
     },
     {
       "id": "attempt-job-chain",
@@ -1439,7 +1439,7 @@
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
       "priority": 60,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup failures (state not_started, exit 78) of one incident across three workflow cohorts; elapsed p50/p95 482/651 s vs simulated failed elapsed 128/436 s; chain still ran detection/safe_outputs (success) with conclusion failure. Not representative of agent-logic failures; need a non-incident failure sample before fitting. Run 51276440790: 9 fresh failures (5 agent-job failures with skipped evals/push jobs, 4 conclusion-job-only failures; 3 workflows, non-incident) with jobs.json chains; failed-run-elapsed now fits elapsed only. Chain for failures still missing.",
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup fai",
       "pr": null
     },
     {
@@ -1504,7 +1504,7 @@
       "title": "Reconcile run-to-agent and agent-to-end windows with job-chain durations",
       "status": "todo",
       "priority": 62,
-      "evidence": "Chain scaled to existing windows inflates pre_activation/activation p50 ~30% (29/93 s vs 22/70 pooled): simulated run-start-to-agent window p50 143 s vs ~100 s natural chain; ~4% of successful attempts have windows too short and stay agent-only. Needs topology-conditioned window refit. Run 50991850090 (n=49-50 fresh): pre_activation p50/p95 23/36.6 s vs sim 29.4/49.6; activation 80/129 vs 93/147; run-start-to-agent window real p50/p95 129/193 vs sim 144/239; window correlates 0.96 with activation (no-prefilter, n=32) and -0.12 with pre_activation, so residual should go to activation, but real windows are 10-15% shorter than the session model produces, so reallocation alone inflates activation.",
+      "evidence": "Chain scaled to existing windows inflates pre_activation/activation p50 ~30% (29/93 s vs 22/70 pooled): simulated run-start-to-agent window p50 143 s vs ~100 s natural chain; ~4% of successful attempts have windows too short and stay agent-only. Needs topology-conditioned window refit. Run 50991850090 (n=49-50 fresh): pre_activation p50/p95 23/36.6 s vs sim 29.4/49.6; activation 80/129 vs 93/147; ",
       "pr": null
     },
     {
@@ -1558,7 +1558,7 @@
       "title": "Model agent startup failures (agent never started, exit 78) as a distinct failure class",
       "status": "todo",
       "priority": 58,
-      "evidence": "Run 51116510508: 40 of 47 mined failures (one-day incident, three workflow cohorts) had agent state not_started with a single startup attempt failure; agent job p50 103 s, run elapsed p50 482 s, no UAS assistant session. Simulator failures always have an assistant session and end with it (elapsed p50 128 s). Need non-incident confirmation before fitting rate; see distributions/failed-run-structure.json.",
+      "evidence": "Run 51116510508: 40 of 47 mined failures (one-day incident, three workflow cohorts) had agent state not_started with a single startup attempt failure; agent job p50 103 s, run elapsed p50 482 s, no UAS assistant session. Simulator failures always have an assistant session and end with it (elapsed p50 128 s). Need non-incident confirmation before fitting rate; see distributions/failed-run-structure",
       "pr": null
     },
     {
@@ -1567,7 +1567,7 @@
       "status": "done",
       "priority": 62,
       "title": "Fit failed-attempt agent session wall time",
-      "evidence": "Pooled 77 failures (30 fresh + 47 incident): agent job p5/p50/p95 62/121/198 s vs simulated 33/132/429 s; after 62/121/197.",
+      "evidence": "Pooled 77 failures (30 fresh + 47 incident): agent job p5/p50/p95 62/121/198 s vs simulated 33/132/429 s; after 62/121/1",
       "pr": "[simulator-realism] Fit failed-attempt agent session wall time",
       "run_id": "52033374623",
       "outcome": "proposed"
@@ -1625,10 +1625,12 @@
       "id": "failed-request-count-cohort",
       "kind": "realism",
       "title": "Fit failed-session request count (narrow 10-17 band in fresh cohort)",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Fresh 25 failed sessions with usage: requests p5/p50/p95 10/12/17 vs success-fitted log-normal p95 ~30; 23 of 25 one workflow.",
-      "pr": null
+      "evidence": "Pooled 39 failed sessions (25 fresh 12-26/27 + 14 fresh 12-28): requests p5/p50/p95 9/12/16 vs simulated 5/12/30; after ",
+      "pr": "[simulator-realism] Fit failed-attempt proxy request counts",
+      "run_id": "52310054897",
+      "outcome": "proposed"
     }
   ]
 }

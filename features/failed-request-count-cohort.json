@@ -1,0 +1,36 @@
+{
+  "id": "failed-request-count-cohort",
+  "kind": "realism",
+  "run_id": "52310054897",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit failed-attempt proxy request counts",
+  "family": "mixture: log-normal body (97%) + success-fitted upper-decile tail (3%)",
+  "parameters": {
+    "log_mean": 2.48,
+    "log_sigma": 0.18,
+    "tail_share": 0.03,
+    "tail_floor_rank": 0.9
+  },
+  "sample_size": 39,
+  "goodness_of_fit": {
+    "method": "bounded KS vs 14 raw observations",
+    "value": 0.09
+  },
+  "simulator": {
+    "before_quantiles": {
+      "p5": 5,
+      "p25": 8,
+      "p50": 12,
+      "p75": 17,
+      "p95": 30
+    },
+    "after_quantiles": {
+      "p5": 9,
+      "p25": 11,
+      "p50": 12,
+      "p75": 14,
+      "p95": 17
+    },
+    "samples": 60000
+  }
+}

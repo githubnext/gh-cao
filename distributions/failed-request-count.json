@@ -1,0 +1,26 @@
+{
+  "metric": "failed-request-count",
+  "family": "mixture log-normal body + success tail",
+  "parameters": {
+    "log_mean": 2.48,
+    "log_sigma": 0.18,
+    "tail_share": 0.03
+  },
+  "quantiles": {
+    "p5": 9,
+    "p25": 11,
+    "p50": 12,
+    "p75": 13,
+    "p95": 16
+  },
+  "sample_size": 39,
+  "evidence_window": {
+    "start": "2026-12-26T20:29:00Z",
+    "end": "2026-12-28T13:43:49Z"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream"
+  ],
+  "fitted_at": "2026-12-28",
+  "run_id": "52310054897"
+}
