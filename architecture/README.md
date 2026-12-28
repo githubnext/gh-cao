@@ -183,6 +183,6 @@ route. Drill-down and flow views keep automatic layout.
   supporting services (Key Vault, registry, networking, logs) are not modeled.
 - The dashboard data specification served by the installed CAO plugin
   (v1.8.3) still describes a production static Pages/IndexedDB deployment and
-  SQLite for local/headless consumers. The checked-out specification (v1.8.6)
+  SQLite for local/headless consumers. The checked-out specification (v1.8.7)
   and `serve_pages.go` retire both, so the map follows the checkout. Update the
   storage profiles if a later contract reintroduces either backend.
