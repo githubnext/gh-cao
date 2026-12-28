@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-27",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): audit-event-evaluation-mixed-status-load-more-order-vs-source; audit-event-insights-runs-drilldown; audit-event-runs-tab-text-filter-repository-load-more; configuration-list-setting-schema-validation; configuration-policy-edit-discard-default; configuration-theme-dark-persist-reload; cost-repository-window-carryover-to-repository-detail; cost-workflow-runtime-24h-window-drilldown; engines-models-token-classes-default; evals-failed-run-answer-vs-run-events-and-source; experiments-definitions-table-mobile-viewport-scroll; experiments-observed-at-not-in-future; firewall-domain-runs-drilldown-default; graders-table-column-summaries-after-load-more; ingestion-diagnostics-daily-counts-table-sizes; issues-table-run-link-column; maintenance-gh-aw-upgrade-status-default; mcps-skills-engines-usage-default; mcps-tool-detail-run-links-default; model-routing-header-24h-weekly-chart-empty-message; navigation-sidebar-collapse-persist-across-reload-and-history; overview-failed-runs-triage-default; overview-kpis-refresh-during-backfill; repositories-high-volume-daily-runs-vs-runs-source; repositories-table-failure-rate-sort; repository-detail-overview-kpis-window-vs-runs-source; run-events-collection-coverage-labels; runs-custom-range-daily-chart-vs-table; runs-table-conclusion-repository-filter; runs-table-free-text-filter-no-match; runs-table-sort-started-at-loaded-rows-vs-source; runs-text-filter-engine-version-lagging-repository; skills-horizon-narrow-counts-match-source; skills-window-1h-cards-and-table-vs-runs; steering-default-1w-table-repository-filter-vs-audits; steering-table-text-filter-repository-counts-vs-audits; wizard-campaign-prompt-required-targets; wizard-issue-triage-prompt-default; wizard-mobile-ci-failure-triage-back-forward-generate; work-queue-explorer-control-repository-default; workflow-insights-aic-and-runs-tab-agree; workflow-runtime-recent-aic-3d-vs-runs-tab; workflows-aic-window-30d-ranking; workflows-failed-run-counts-and-aic-agree-across-workflow-tabs; workflows-inventory-table-sort-and-search-vs-workflows-source",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "52314769716",
+  "runs": []
+}

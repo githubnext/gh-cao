@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-27-05-40-00",
       "outcome": "blocked",
       "note": "Totals match source up to live backfill drift; Runs tab repeats run ids (502 rows, 230 runs; entities.json outside boundary); MCP calls always success (no calibrated failure data); only probe-induced 400 span."
+    },
+    {
+      "run_id": "52314769716",
+      "source_sha": "2f937ff7fbe657676667bc020a0a155b70e562e3",
+      "evaluated_at": "2026-12-28-14-58-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: chart/table totals match mcp-calls up to live backfill drift (2 tools, all success); Tool Runs tab still repeats run ids (643 rows vs ~240 runs; entities.json outside boundary); MCP calls always success (uncalibrated); no product error spans."
     }
   ]
 }

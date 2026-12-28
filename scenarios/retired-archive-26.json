@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-26",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): audit-event-critical-security-threat-insights-vs-runs; audit-event-info-finding-window-3d-insights-vs-runs-tab; audit-event-recommendation-failed-runs-match-runs-page; configuration-diagnostics-collect-default; configuration-number-below-minimum-blocks-copy; configuration-text-setting-schema-validation; cost-propose-fix-preview-matches-chart; cost-spend-window-switch-repository-ranking; engines-models-mobile-viewport-window-3d-token-table-vs-source; evals-answer-facet-filter-counts-match-source; evals-table-sort-answer-load-more; experiments-evals-graders-triage-default; firewall-blocked-egress-triage-default; firewall-window-switch-blocked-totals-match-source; ingestion-daily-runs-total-matches-repositories-runs; issues-status-open-closed-distribution; maintenance-campaigns-update-filter; mcps-custom-range-window-counts-match-source; mcps-time-window-narrow-counts-match-source; model-routing-cost-trend-default; navigation-rapid-page-switch-aborted-queries-telemetry; outcome-detail-pull-request-lazy-sections-after-lifecycle-refresh; overview-kpi-horizon-windows-match-source; overview-weekly-rhythm-empty-state-before-backfill; repositories-table-aic-summary-matches-cell-units; repositories-view-mode-cycle-24h-chart-cards-table-parity; repository-runs-failure-text-filter-vs-source; runs-conclusion-mix-default; runs-header-data-status-indicator-settles; runs-table-filter-hash-state-reload-back; runs-table-propose-fix-action-reachable; runs-table-text-filter-combined-with-facets-vs-runs-source; simulators-database-size-estimator-default; skills-table-text-filter-no-match-clear; steering-custom-range-one-day-counts-match-audits; steering-table-text-filter-no-match; wizard-back-navigation-change-pattern-keeps-fields; wizard-dependency-monitor-engine-claude-prompt; wizard-linter-miner-pattern-defaults-skip-goal-generate; wizard-security-scanner-mobile-viewport-copy-prompt; work-queues-high-volume-ten-repositories-observed-ledgers; workflow-runs-tab-drilldown-lazy-table; workflow-runtime-runs-tab-window-rows-vs-header; workflows-cards-view-matches-inventory-table; workflows-inventory-extended-2w-window-run-counts-vs-source; workflows-table-keyboard-sort-open-back",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "52314769716",
+  "runs": []
+}

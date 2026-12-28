@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-detail-high-volume-workflow-tab-to-runtime-health-vs-runs-source",
+  "area": "repositories",
+  "task": "At high volume open the busiest repository from the Repositories table, read its Overview counts, Insights run health trend, Workflows tab and then the workflow runtime page, comparing every count with the direct runs source",
+  "persona": "Platform engineer drilling from the fleet repository table into one noisy repository to check run health",
+  "expected": "Runs, failures, workflow count and daily conclusion counts agree with the direct runs and workflows sources, and the runtime health swimlane shows all runs without a partial-results notice",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "busiest-repository-and-its-orchestrator-and-standalone-workflows",
+    "path": "repositories-table-to-repository-detail-tabs-to-workflow-runtime",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "repository-workflow-tab-to-runtime-and-back-matches-runs",
+  "status": "active",
+  "created_run_id": "52314769716",
+  "runs": [
+    {
+      "run_id": "52314769716",
+      "source_sha": "2f937ff7fbe657676667bc020a0a155b70e562e3",
+      "evaluated_at": "2026-12-28-14-58-00",
+      "outcome": "blocked",
+      "note": "Counts match source (100 runs, 12 failed, 4 workflows, daily conclusions 48/12/21/19). Runtime health swimlane intermittently shows partial 25/50 runs (stale offset continuation token, HTTP 400) while live backfill bumps the revision; recovers on requery most times; cause not fixed in boundary."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "retired-archive-25",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): audit-event-actions-error-annotation-window-3d-insights-vs-runs; audit-event-high-threat-detection-failed-insights-vs-runs; audit-event-mobile-viewport-insights-vs-runs-tab; campaigns-unknown-campaign-deep-link-insights; configuration-marketplace-registries-json-schema-validation; configuration-reset-local-data-reload-repopulates; cost-mobile-viewport-repository-totals-match-runs; cost-spend-by-repository-default; cost-workflow-runtime-drilldown-default; evals-answer-distribution-window-narrow-matches-source; evals-mobile-viewport-answer-distribution-window-switch; experiments-definitions-table-row-detail; firewall-blocked-domain-ranking-window; firewall-domains-table-column-summary-matches-chart-and-source; ingestion-collection-workload-backfill-admitted-panel; ingestion-mobile-viewport-daily-runs-total-vs-runs; issues-table-text-filter-no-match; maintenance-workflows-state-filter; mcps-table-filter-sort-no-match; memory-desktop-keyboard-no-files-prompt; model-routing-scope-time-bounds-vs-header-horizon; navigation-skip-link-keeps-routed-page; overview-kpi-card-drilldown-links; overview-mobile-viewport-window-switch; repositories-ingestion-coverage-column; repositories-table-text-filter-status-facet; repository-insights-window-narrow-matches-runs-tab; run-events-failed-run-timing-vs-events; runs-daily-chart-time-window-switch; runs-table-engine-version-facet; runs-table-load-more-keyboard-focus; runs-table-sort-then-load-more; security-findings-ledger-threat-verdicts; skills-invocations-table-sort-toggle; steering-column-summaries-match-source-audit-events; steering-mobile-viewport-workflow-drilldown; steering-warnings-triage-default; wizard-custom-automation-optional-goal-prompt; wizard-keyboard-only-pattern-select-generate-focus; wizard-mobile-viewport-optional-goal-generate-default; work-queue-explorer-mobile-viewport-repository-switch; workflow-runs-investigate-failed-run-prompt; workflow-runtime-route-custom-range-window; workflows-cards-view-latest-run-matches-table; workflows-high-volume-latest-run-status-and-avg-aic-vs-runs-source; workflows-mobile-viewport-inventory-text-filter",
+  "persona": "archive",
+  "expected": "none",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "retired",
+  "created_run_id": "52314769716",
+  "runs": []
+}
