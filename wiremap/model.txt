@@ -1,5 +1,6 @@
 service authority on javascript
 service cao-dashboard on go {
+  call api.github.com
   call collectnative
   call githubwebhook
   call ingest
