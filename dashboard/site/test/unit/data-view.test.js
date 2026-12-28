@@ -2381,6 +2381,112 @@ describe('data view renderer', () => {
     error.mockRestore();
   });
 
+  it('restarts swimlane paging from the first page when a continuation goes stale', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    /** @param {string} run @param {string} conclusion */
+    const row = (run, conclusion) => ({ run, 'started-at': `2026-08-31T12:4${run}:37Z`, 'run-conclusion': conclusion });
+    const load = vi.fn()
+      .mockResolvedValueOnce({ rows: [row('2', 'failure')], continuationToken: 'old-3' })
+      .mockRejectedValueOnce(new Error('invalid or stale continuation token for "runs"'))
+      .mockResolvedValueOnce({ rows: [row('5', 'skipped')] });
+    const restart = vi.fn().mockResolvedValue({
+      rows: [row('4', 'success'), row('3', 'failure')],
+      continuationToken: 'new-3'
+    });
+    const rendered = renderDataView('chart', {
+      pageId: 'runs',
+      title: 'Workflow runs',
+      view: {
+        mark: 'chart',
+        chart: 'swimlane',
+        encoding: {
+          x: { field: 'started-at', type: 'temporal' },
+          y: { field: 'run-conclusion', type: 'ordinal' }
+        }
+      },
+      sourceName: 'runs-table',
+      rows: [row('1', 'success')],
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: () => [],
+      buildChartPoints: (_pageId, _title, chartRows) => chartRows.map((chartRow) => ({
+        key: String(chartRow.run),
+        x: String(chartRow['started-at']),
+        y: Number.NaN,
+        category: String(chartRow['run-conclusion']),
+        color: String(chartRow['run-conclusion']),
+        link: null,
+        source: chartRow
+      })),
+      prepareChartPoints: (points) => points,
+      toText: String,
+      continuation: { token: 'old-2', totalRows: 4, load, restart }
+    });
+    document.body.append(/** @type {HTMLElement} */ (rendered));
+
+    await vi.waitFor(() => {
+      expect(rendered?.querySelector('.swimlane-chart-widget')?.getAttribute('aria-busy')).toBe('false');
+      expect(rendered?.querySelectorAll('.swimlane-mark')).toHaveLength(3);
+    });
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenLastCalledWith('new-3');
+    expect(rendered?.textContent).not.toContain('Showing partial results');
+    expect(rendered?.querySelector('.swimlane-chart-widget')?.getAttribute('data-continuation-state')).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('shows the partial-results notice once stale swimlane restarts are exhausted', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const rendered = renderDataView('chart', {
+      pageId: 'runs',
+      title: 'Workflow runs',
+      view: {
+        mark: 'chart',
+        chart: 'swimlane',
+        encoding: {
+          x: { field: 'started-at', type: 'temporal' },
+          y: { field: 'run-conclusion', type: 'ordinal' }
+        }
+      },
+      sourceName: 'runs-table',
+      rows: [{ run: '1', 'started-at': '2026-08-31T12:48:37Z', 'run-conclusion': 'success' }],
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: () => [],
+      buildChartPoints: (_pageId, _title, chartRows) => chartRows.map((row) => ({
+        key: String(row.run),
+        x: String(row['started-at']),
+        y: Number.NaN,
+        category: String(row['run-conclusion']),
+        color: String(row['run-conclusion']),
+        link: null,
+        source: row
+      })),
+      prepareChartPoints: (points) => points,
+      toText: String,
+      continuation: {
+        token: 'page-2',
+        totalRows: 2,
+        load: vi.fn().mockRejectedValue(new Error('invalid or stale continuation token for "runs"')),
+        restart: vi.fn().mockResolvedValue({
+          rows: [{ run: '1', 'started-at': '2026-08-31T12:48:37Z', 'run-conclusion': 'success' }],
+          continuationToken: 'page-2'
+        })
+      }
+    });
+    document.body.append(/** @type {HTMLElement} */ (rendered));
+
+    await vi.waitFor(() => {
+      expect(rendered?.querySelector('.swimlane-chart-widget')?.getAttribute('data-continuation-state')).toBe('error');
+    });
+    expect(rendered?.textContent).toContain('Showing partial results because additional runs could not be loaded.');
+    expect(rendered?.querySelectorAll('.swimlane-mark')).toHaveLength(1);
+    error.mockRestore();
+  });
+
   it('renders the scatter legend after the graph', () => {
     const scatter = renderDataView('chart', {
       pageId: 'github-api',

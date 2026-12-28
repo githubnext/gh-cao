@@ -36,7 +36,7 @@ export function bindSourceContinuations(
     if (!sourceNames.includes(name) || source.continuationToken === undefined) {
       return [name, source];
     }
-    const pageContract = validatePage(name, source);
+    let pageContract = validatePage(name, source);
     /** @type {string | undefined} */
     let currentToken = source.continuationToken;
     /** @type {Promise<import('../presenter.js').LogicalSourceInput> | undefined} */
@@ -69,6 +69,26 @@ export function bindSourceContinuations(
           inFlight = undefined;
         });
         return inFlight;
+      },
+      /**
+       * Restarts paging from the first page at the current database revision
+       * after a stale continuation fails closed. The replacement page defines
+       * the new page contract, so callers must discard rows they accumulated
+       * from the earlier revision instead of appending to them.
+       */
+      restartContinuation: async () => {
+        const nextSources = await loadPage([name], { [name]: { limit } });
+        const next = nextSources[name];
+        if (!next) throw new TypeError(`Continuation response is missing source "${name}".`);
+        pageContract = validatePage(name, next);
+        currentToken = next.continuationToken;
+        debugContinuation({
+          event: 'restarted',
+          source: name,
+          rowCount: next.rows.length,
+          hasMore: next.continuationToken !== undefined
+        });
+        return next;
       }
     }];
   }));
@@ -109,8 +129,19 @@ export function sourceContinuation(source) {
   return {
     token: source.continuationToken,
     totalRows,
-    load: source.loadContinuation
+    load: source.loadContinuation,
+    ...(typeof source.restartContinuation === 'function' ? { restart: source.restartContinuation } : {})
   };
+}
+
+/**
+ * Identifies the fail-closed rejection of a continuation whose underlying
+ * data changed after the page it continues, so a consumer may restart paging
+ * instead of presenting a partial result.
+ * @param {unknown} error
+ */
+export function isStaleContinuationError(error) {
+  return error instanceof Error && /stale/i.test(error.message) && /continuation/i.test(error.message);
 }
 
 /**
