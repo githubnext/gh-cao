@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-28-14-58-00",
       "outcome": "blocked",
       "note": "Counts match source (100 runs, 12 failed, 4 workflows, daily conclusions 48/12/21/19). Runtime health swimlane intermittently shows partial 25/50 runs (stale offset continuation token, HTTP 400) while live backfill bumps the revision; recovers on requery most times; cause not fixed in boundary."
+    },
+    {
+      "run_id": "52319666605",
+      "source_sha": "2f937ff7fbe657676667bc020a0a155b70e562e3",
+      "evaluated_at": "2026-12-28-15-20-00",
+      "outcome": "fixed",
+      "note": "Replay reproduced partial swimlane (stale offset continuation 400 during backfill, ~1 in 5 loads); swimlane now restarts paging on stale continuation; 25 reloads all 100 runs, no partial notice."
     }
   ]
 }

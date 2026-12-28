@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "cost-high-volume-window-24h-repository-totals-vs-runs-source",
+  "area": "cost",
+  "task": "Open Cost at high volume, switch the window from 1w to 24h via the data-status popover and compare per-repository AIC cost and cost per workflow run with the direct runs source",
+  "persona": "FinOps lead narrowing spend to the last day",
+  "expected": "Per-repository totals equal the direct runs AIC sums for the window; cost per run reflects AIC-bearing runs at readable precision",
+  "dimensions": {
+    "time_window": "1w-then-24h",
+    "entity": "cost-per-repository-and-per-workflow-run",
+    "path": "navigation-cost-data-status-popover-window-select",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "cost-high-volume-repository-pie-vs-runs-source",
+  "status": "active",
+  "created_run_id": "52319666605",
+  "runs": [
+    {
+      "run_id": "52319666605",
+      "source_sha": "2f937ff7fbe657676667bc020a0a155b70e562e3",
+      "evaluated_at": "2026-12-28-15-20-00",
+      "outcome": "blocked",
+      "note": "Totals match direct runs at 1w and 24h ($4.62 = 462.38 AIC); Cost per workflow run rounds to 2-cent steps (aic-per-run unit significant 2 in dashboard.json, outside allowed files); no product error spans."
+    }
+  ]
+}
