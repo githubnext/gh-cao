@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-custom-range-one-day-text-search-vs-source",
+  "area": "runs",
+  "task": "On the Runs page pin a one-day custom range, search by a workflow name, then sort by AI Credits and compare the row count and totals with the source",
+  "persona": "On-call engineer reconstructing yesterday's runs of one workflow",
+  "expected": "Result count and rows for the pinned day and workflow match the direct $runs query; the empty and no-match states are honest and clearing the search restores the day",
+  "dimensions": {
+    "time_window": "custom-range-one-day",
+    "entity": "runs-table-workflow-text-search",
+    "path": "runs-custom-range-text-search-sort-clear",
+    "data_condition": "default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-conclusion-failure-filter-sort-desc-vs-chart",
+  "status": "active",
+  "created_run_id": "52309138689",
+  "runs": [
+    {
+      "run_id": "52309138689",
+      "source_sha": "33921d1246e23ecfe04499eb1d86699eed0ebe79",
+      "evaluated_at": "2026-12-28-14-30-00",
+      "outcome": "pass",
+      "note": "Custom one-day range 12 of 12 runs match direct $runs and daily counts; text filter and no-match state and Started At sort correct; no error spans (only extension/update 404 noise)."
+    }
+  ]
+}

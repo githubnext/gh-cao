@@ -16,7 +16,7 @@
     "runs_per_day": 16
   },
   "parent_id": "firewall-high-volume-most-blocked-domains-chart-vs-source",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51549698607",
   "runs": [
     {
