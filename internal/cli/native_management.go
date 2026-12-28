@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -549,7 +550,7 @@ func nativeUpdate(cmd *cobra.Command, args []string, gh ghExecutor) error {
 		arguments := []string{"aw", "update", "https://github.com/" + record.name}
 		if revision != "" {
 			arguments = []string{"aw", "add", record.name + "@" + revision, "--force"}
-			if record.name == catalogRepository && !nativeContains(options.options, "--no-security-scanner") {
+			if record.name == catalogRepository && !slices.Contains(options.options, "--no-security-scanner") {
 				arguments = append(arguments, "--no-security-scanner")
 			}
 		}
@@ -614,15 +615,6 @@ func nativePackageSlug(name string) string {
 	return name[strings.LastIndex(name, "/")+1:]
 }
 
-func nativeContains(values []string, wanted string) bool {
-	for _, value := range values {
-		if value == wanted {
-			return true
-		}
-	}
-	return false
-}
-
 type nativePreparedFile struct {
 	path              string
 	original, written []byte
@@ -675,7 +667,7 @@ func nativePrepareRelease(ctx context.Context, gh ghExecutor, record nativePacka
 		major, _ := strconv.ParseFloat(strings.TrimPrefix(strings.SplitN(tag, ".", 2)[0], "v"), 64)
 		for _, candidate := range strings.Fields(stdout) {
 			candidateMajor, _ := strconv.ParseFloat(strings.TrimPrefix(strings.SplitN(candidate, ".", 2)[0], "v"), 64)
-			if nativeExactVersion.MatchString(candidate) && (nativeContains(options.options, "--major") || candidateMajor == major) && nativeCompareVersions(candidate, tag) >= 0 {
+			if nativeExactVersion.MatchString(candidate) && (slices.Contains(options.options, "--major") || candidateMajor == major) && nativeCompareVersions(candidate, tag) >= 0 {
 				tag = candidate
 			}
 		}
