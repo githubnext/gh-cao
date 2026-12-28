@@ -1,30 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T19:16:40Z",
-   "worker_run_id": "50668000160",
-   "correlation_id": "50667461239-6568",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50653978924,50653880787,50585741140,50511319587,50509232840,50448686222,50432732645,50421928910,50421504932,50413216476,50243125396,50231973263,50225603276,50225370334 = 14 success of latest 2..."
-  },
-  {
    "evaluated_at": "2026-12-20T19:34:13Z",
    "worker_run_id": "50669826675",
    "correlation_id": "50669294114-6569",
@@ -809,10 +785,38 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T20:53:48Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; newest 52062492146 unchanged, no docs.yml runs since 18:54Z; source 6548229 unchanged); stored run_timings rows reused (immutable completed runs); n=18 medians: setup-node 3 s, install 11 s, setup-go 9 s, Playwright 40 s; dependency sum median 65 s p90 658 s; exec median 657 s p90 1074 s; 15 pct gate 98.6 s unmet (dependency share 9.9 pct); 60 s gate unmet (realistic removable ceiling about 51 s = install + Playwright, before cache restore cost); Playwright tails 2832 s (51454574264) and 636 s (52062492146) on successful runs, cause unobservable (build job logs HTTP 403 DIFC, not retried), median unaffected, watch only; live root cache node-cache-Linux-x64-npm-b43f8e33 listed (lastAccessed 2026-12-27T20:43Z); open self-care:docs-build-time-investigator issues none; no create_issue; noop; next_category -> Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-28T01:51:39Z",
+   "worker_run_id": "52204717831",
+   "correlation_id": "52204238021-7084",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452",
+    "51325889569",
+    "51290893784",
+    "51276224725",
+    "51276158344",
+    "51255951711",
+    "51254055931",
+    "51244685747",
+    "51244521287"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-28T01:51:39Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no docs.yml run since 52062492146 05:24Z; source 6548229 = checkout HEAD); stored build_docs rows reused (immutable completed runs; live Jobs API spot-check of 52062492146 Build documentation 05:25:34-05:25:48Z = 14 s matched); n=18 Build documentation median 20 s p90 25 s (schedule median 20, push median 20); 3.0 pct of exec median 657 s; 15 pct gate 98.5 s and 60 s gate both unmet even with full removal of the step (max removable 20 s); Astro output cannot be reused across commits (PUBLIC_PAGES_BUILD_COMMIT embedded) and docs:build validators gate deploy; no create_issue; noop; next_category -> reusable dashboard generation"
   }
  ],
  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1320,11 +1324,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-27T05:33:53Z",
-  "worker_run_id": "52062929865",
-  "correlation_id": "52062492137-7024",
+  "evaluated_at": "2026-12-28T01:51:39Z",
+  "worker_run_id": "52204717831",
+  "correlation_id": "52204238021-7084",
   "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
-  "result": "complete, not actionable; Build documentation median 20 p90 25 n=18 = 3.1 pct of exec median 635; gate unmet even at full removal; ceiling trigger (13 s) tripped but gate still unmet; no create_issue"
+  "result": "complete, not actionable; Build documentation median 20 p90 25 n=18 = 3.0 pct of exec median 657; 15 pct gate 98.5 s unmet even at full removal; 60 s gate unmet; spot-check 52062492146 Jobs API 14 s; no create_issue"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",
