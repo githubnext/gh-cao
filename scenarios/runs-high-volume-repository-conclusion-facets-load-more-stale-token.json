@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-29-05-30-00",
       "outcome": "fixed",
       "note": "Load more hit stale-continuation 400 and Retry stayed stuck; table-region now restarts paging from the first page (bounded); 30 clicks 0 stuck retries; unit tests added."
+    },
+    {
+      "run_id": "52568425035",
+      "source_sha": "e19a77b04c6f7e961065594065085a05e27f87f9",
+      "evaluated_at": "2026-12-29-17-25-00",
+      "outcome": "fixed",
+      "note": "Replay: stale restart dropped loaded depth to two pages on every Load more; table-region now replays pages to prior depth (unit test added; 75->100 across stale 400). Live revision re-query still resets paging to page 1 during backfill (not fixed)."
     }
   ]
 }

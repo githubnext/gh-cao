@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-collection-coverage-unavailable-ten-repos-insights-vs-runs",
+  "area": "audit-events",
+  "task": "Open the Native collection evidence unavailable (audit-summary-unavailable) audit event, compare Insights observations-by-status with the Related runs tab count at the default 1w window with ten repositories",
+  "persona": "Platform engineer checking how widely native audit collection is unavailable across the fleet",
+  "expected": "Insights observed count equals Related runs count and the direct audits source, spread across all repositories, allowing live backfill drift",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "audit-event-collection-coverage-unavailable",
+    "path": "direct-hash-route-insights-to-runs-link",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "audit-event-window-1h-narrow-counts-match-runs-tab",
+  "status": "active",
+  "created_run_id": "52568425035",
+  "runs": [
+    {
+      "run_id": "52568425035",
+      "source_sha": "e19a77b04c6f7e961065594065085a05e27f87f9",
+      "evaluated_at": "2026-12-29-17-25-00",
+      "outcome": "pass",
+      "note": "788 observed vs 797-800 direct/related runs, drift from live backfill only; no product error spans."
+    }
+  ]
+}

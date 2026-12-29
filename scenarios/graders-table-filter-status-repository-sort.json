@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "experiments-evals-graders-triage-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48123709405",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "6edc0074654322f20efe1f7c17f0ed39ef27d73d",
       "evaluated_at": "2026-12-08-18-10-00",
       "outcome": "pass",
-      "note": "Filters and both sort directions ordered rows correctly; no error spans."
+      "note": "Filters and both sort directions ordered rows correctly; no error spans. Retired: library cap."
     }
   ]
 }
