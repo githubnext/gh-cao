@@ -54,6 +54,16 @@ describe('shared stylesheets', () => {
     expect(primerStylesheet()).not.toContain('.dashboard-notifications{');
   });
 
+  it('keeps the notification region box fixed so stacking notifications does not shift layout', () => {
+    const css = notificationStylesheet();
+    const rule = css.match(/\.dashboard-notifications\{([^}]*)\}/)?.[1] ?? '';
+
+    expect(rule).toContain('top:16px');
+    expect(rule).toContain('bottom:16px');
+    expect(rule).toContain('flex-direction:column-reverse');
+    expect(rule).toContain('pointer-events:none');
+  });
+
   it('preserves quoted content and fonts when minifying composed styles', () => {
     const css = primerStylesheet();
 
