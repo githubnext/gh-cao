@@ -1,0 +1,14 @@
+{
+  "id": "startup-failure-mode",
+  "kind": "realism",
+  "run_id": "52569444680",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Model agent startup failures as a distinct failure class",
+  "notes": "history_startup_failure.go: Bernoulli(0.18) on failed attempts via PCG seed^0x57a27fa1; wall from pooled quantile table; session has only execution.result + agent job_result; step log setup-failed line. Overall failed wall and elapsed marginals unchanged within 3%. Tests that need requests skip start-up runs.",
+  "history": [
+    {
+      "run_id": "52569444680",
+      "outcome": "proposed"
+    }
+  ]
+}
