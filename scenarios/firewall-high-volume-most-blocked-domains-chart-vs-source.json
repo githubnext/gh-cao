@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-27-06-50-00",
       "outcome": "fixed",
       "note": "Pie slices were alphabetical (prepareChartPoints re-sorted by x); pie now ranks by value desc after explicit order-by; slices match legend and denied totals ranking; no product error spans."
+    },
+    {
+      "run_id": "52452601605",
+      "source_sha": "ecc3a00d582f7800709553b37455523bed6eaf81",
+      "evaluated_at": "2026-12-29-05-30-00",
+      "outcome": "pass",
+      "note": "Replay at 10x16: pie/legend ranked 17/6/6/5/4/3/2/1 = direct denied totals (44); fix held; no product error spans."
     }
   ]
 }

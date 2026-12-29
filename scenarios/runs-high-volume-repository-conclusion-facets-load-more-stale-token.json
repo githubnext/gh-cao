@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-high-volume-repository-conclusion-facets-load-more-stale-token",
+  "area": "runs",
+  "task": "On Runs table view filter by repository and failure conclusion, then press Load more rows until every failed run is listed and compare with the direct runs source",
+  "persona": "DevOps engineer finding every failed run for one repository during live ingestion",
+  "expected": "Load more appends pages and failed-run count converges to the direct runs source; a stale continuation recovers instead of leaving Retry stuck",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-repository-and-conclusion-facets",
+    "path": "runs-table-view-facets-then-load-more",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress-revision-churn"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "runs-high-volume-failure-facet-load-more-vs-runs-source",
+  "status": "active",
+  "created_run_id": "52452601605",
+  "runs": [
+    {
+      "run_id": "52452601605",
+      "source_sha": "ecc3a00d582f7800709553b37455523bed6eaf81",
+      "evaluated_at": "2026-12-29-05-30-00",
+      "outcome": "fixed",
+      "note": "Load more hit stale-continuation 400 and Retry stayed stuck; table-region now restarts paging from the first page (bounded); 30 clicks 0 stuck retries; unit tests added."
+    }
+  ]
+}
