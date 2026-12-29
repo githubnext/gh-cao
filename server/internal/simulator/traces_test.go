@@ -137,6 +137,15 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 				} else if len(annotations) != 0 {
 					t.Fatalf("unexpected job annotations: %v", annotations)
 				}
+				// A failed attempt that never started its agent has no tool,
+				// firewall or token evidence.
+				_, neverStarted := historyStartupFailure(scenario.HistoricalRun(ordinal/3, ordinal%3), scenario.Seed)
+				if neverStarted {
+					if len(projection.Collections["runs"]) != 1 || len(projection.Collections["tools"]) != 0 || len(projection.Collections["skills"]) != 0 {
+						t.Fatalf("%s: start-up failure carries tool or skill observations: %v", key, projection.Collections)
+					}
+					continue
+				}
 				for _, collection := range []string{"runs", "skills"} {
 					if len(projection.Collections[collection]) != 1 {
 						t.Fatalf("%s: expected one canonical %s row, got %v", key, collection, projection.Collections[collection])

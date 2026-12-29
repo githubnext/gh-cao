@@ -35,8 +35,13 @@ func historyAgentStepLog(run HistoricalRun, seed int64) ([]byte, error) {
 	// One step-file fixture for the modeled agent job, not a replay of
 	// runner stdout or a fitted count of steps or error annotations.
 	const layout = "2006-01-02T15:04:05.000Z"
-	return fmt.Appendf(nil, "%s Agent execution started.\n%s Agent loop started.\n%s %s\n",
-		times.start.Format(layout), loop.Format(layout), times.end.Format(layout), result), nil
+	loopLine := "Agent loop started."
+	if _, startup := historyStartupFailure(run, run.sessionSeed(seed)); startup {
+		// The agent never started: the second checkpoint records the failed setup.
+		loopLine = "Agent setup failed."
+	}
+	return fmt.Appendf(nil, "%s Agent execution started.\n%s %s\n%s %s\n",
+		times.start.Format(layout), loop.Format(layout), loopLine, times.end.Format(layout), result), nil
 }
 
 func historyAttemptLogArchive(run HistoricalRun, seed int64) ([]byte, error) {
