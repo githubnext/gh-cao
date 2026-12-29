@@ -549,7 +549,9 @@ function enableTableFilter(region, options, rows) {
    * between pages, which fails the continuation closed; the rows read so far
    * then describe an older revision, so restart from the first page at the
    * current revision and replace them rather than leave Retry stuck on a
-   * token that can never succeed.
+   * token that can never succeed. Pages are replayed until the table is as
+   * deep as the user had loaded it, so continuous ingestion cannot reset
+   * paging to the first pages on every Load more.
    * @param {TableContinuation} continuation
    * @param {string} token
    * @returns {Promise<TableContinuationPage>}
@@ -557,14 +559,25 @@ function enableTableFilter(region, options, rows) {
   const loadNextPage = async (continuation, token) => {
     let restarts = 0;
     let requested = token;
+    // Rows the user had loaded before the first stale rejection; zero until a
+    // restart replaces them.
+    let depth = 0;
     for (;;) {
       try {
-        return await continuation.load(requested);
+        const page = await continuation.load(requested);
+        if (depth === 0 || !page.continuationToken || rows.length + page.rows.length > depth) return page;
+        // Still shallower than before the restart: keep the replayed page and
+        // continue, so the page finally appended extends what the user had.
+        rows.push(...page.rows);
+        if (!options.lazyList) body.append(...page.rows);
+        continuationToken = page.continuationToken;
+        requested = page.continuationToken;
       } catch (error) {
         if (continuationScope.signal.aborted || !continuation.restart || !isStaleContinuationError(error)
             || restarts >= MAX_CONTINUATION_RESTARTS) throw error;
         restarts += 1;
         debugTableRegion({ event: 'continuation-load', filterId: options.filterId, outcome: 'restarting', restarts });
+        depth = Math.max(depth, rows.length);
         const first = await continuation.restart();
         if (continuationScope.signal.aborted) throw error;
         for (const row of rows.splice(0, rows.length, ...first.rows)) row.remove();

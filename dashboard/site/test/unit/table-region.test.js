@@ -688,6 +688,45 @@ describe('renderTableRegion', () => {
     rendered.remove();
   });
 
+  it('replays pages after a stale restart until the table is as deep as before', async () => {
+    const makeRows = (/** @type {number} */ start, /** @type {number} */ count) => /** @type {HTMLTableRowElement[]} */ (
+      Array.from({ length: count }, (_, index) => h('tr', null, h('td', null, String(start + index))))
+    );
+    const load = vi.fn(async (/** @type {string} */ token) => {
+      if (token === 'old-token') throw new Error('invalid or stale continuation token for "view:runs"');
+      if (token === 'new-token-1') return { rows: makeRows(105, 5), continuationToken: 'new-token-2' };
+      if (token === 'new-token-2') return { rows: makeRows(110, 5), continuationToken: 'new-token-3' };
+      return { rows: makeRows(115, 5), continuationToken: undefined };
+    });
+    const restart = vi.fn(async () => ({ rows: makeRows(100, 5), continuationToken: 'new-token-1' }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Run'],
+      // Two pages were already loaded when the revision changed.
+      bodyRows: makeRows(1, 10),
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 50,
+      continuation: { token: 'old-token', totalRows: 40, load, restart }
+    });
+    document.body.append(rendered);
+
+    const more = /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]'));
+    more.click();
+    await vi.waitFor(() => expect(more.disabled).toBe(false));
+
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(load.mock.calls.map(([token]) => token)).toEqual(['old-token', 'new-token-1', 'new-token-2']);
+    expect(more.dataset.loadError).toBeUndefined();
+    const texts = [...rendered.querySelectorAll('tbody tr')].map((row) => row.textContent);
+    // Depth is restored to the 10 rows the user had, plus the new page.
+    expect(texts).toEqual(Array.from({ length: 15 }, (_, index) => String(100 + index)));
+
+    rendered.remove();
+  });
+
   it('keeps the retry state when a stale continuation cannot be restarted', async () => {
     const load = vi.fn(async () => {
       throw new Error('invalid or stale continuation token for "view:runs"');
