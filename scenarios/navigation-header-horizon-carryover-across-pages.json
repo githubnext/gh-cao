@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-23-08-10-00",
       "outcome": "blocked",
       "note": "Replay: 24h header persists across ten pages and data narrows; Runs heading still static 'last week' and Models 'Seven-day sample' (fragments, outside allowed-files); no product error spans."
+    },
+    {
+      "run_id": "52606513003",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-20-45-00",
+      "outcome": "blocked",
+      "note": "Replay: 24h header persists across ten pages; Repositories 4+4+4 = Runs 12; Runs heading still static last week (dashboard-fragments/inventory.json, outside allowed-files); Issues empty at 24h is correct (newest issue >24h old); no error spans."
     }
   ]
 }

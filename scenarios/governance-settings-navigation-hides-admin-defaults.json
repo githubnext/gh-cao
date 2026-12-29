@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "governance-settings-navigation-hides-admin-defaults",
+  "area": "governance",
+  "task": "From the Settings page look for gh-aw compiler defaults (Governance) through the visible navigation, then try the bookmarked hash route",
+  "persona": "Platform administrator checking whether inherited compiler defaults are reachable without a direct link",
+  "expected": "No Governance entry in sidebar or Settings without admin capability; the hash route degrades to an available page without errors or failed API calls",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "governance-defaults",
+    "path": "sidebar-settings-search-then-hash-route",
+    "data_condition": "no-admin-capability-local-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "governance-direct-route-without-admin-capability",
+  "status": "active",
+  "created_run_id": "52606513003",
+  "runs": [
+    {
+      "run_id": "52606513003",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-20-45-00",
+      "outcome": "expected-empty",
+      "note": "No Governance entry in sidebar or Settings; #page-governance renders Overview; no error spans or failed API calls."
+    }
+  ]
+}
