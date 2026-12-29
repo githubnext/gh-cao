@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   bindSourceContinuations,
   continuationRequests,
+  isStaleContinuationError,
   sourceContinuation
 } from '../../src/data/continuation.js';
 
@@ -79,6 +80,35 @@ describe('client continuation protocol', () => {
       .rejects.toThrow('Continuation token for "runs" is not current.');
     await expect(stale.loadContinuation?.('current'))
       .rejects.toThrow('Continuation data for "runs" is stale.');
+  });
+
+  it('restarts paging from the first page and rebinds the page contract', async () => {
+    const loadPage = vi.fn()
+      .mockResolvedValueOnce({
+        runs: { source: 'runs', rows: [{ run: '9' }, { run: '8' }], continuationToken: 'new-2', metadata: metadata(5) }
+      })
+      .mockResolvedValueOnce({
+        runs: { source: 'runs', rows: [{ run: '7' }], metadata: metadata(5) }
+      });
+    const source = bindSourceContinuations({
+      runs: { source: 'runs', rows: [{ run: '3' }], continuationToken: 'old-2', metadata: metadata(3) }
+    }, ['runs'], loadPage, 2).runs;
+
+    const continuation = sourceContinuation(source);
+    expect(continuation?.restart).toBeTypeOf('function');
+    const first = await continuation?.restart?.();
+    expect(loadPage).toHaveBeenNthCalledWith(1, ['runs'], { runs: { limit: 2 } });
+    expect(first?.rows).toEqual([{ run: '9' }, { run: '8' }]);
+    await expect(source.loadContinuation?.('old-2'))
+      .rejects.toThrow('Continuation token for "runs" is not current.');
+    await expect(source.loadContinuation?.('new-2')).resolves.toMatchObject({ rows: [{ run: '7' }] });
+  });
+
+  it('recognizes stale continuation failures', () => {
+    expect(isStaleContinuationError(new Error('invalid or stale continuation token for "runs"'))).toBe(true);
+    expect(isStaleContinuationError(new TypeError('Continuation data for "runs" is stale.'))).toBe(true);
+    expect(isStaleContinuationError(new Error('worker unavailable'))).toBe(false);
+    expect(isStaleContinuationError('stale continuation')).toBe(false);
   });
 
   it('rejects malformed continuation responses', async () => {

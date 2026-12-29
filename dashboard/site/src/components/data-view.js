@@ -15,7 +15,7 @@ import { createEntityAwareCellRenderer } from './linked-text.js';
 import { renderTableRegion } from './table-region.js';
 import { enableCardListPagination } from './card-list-pagination.js';
 import { createCardListSelection } from './card-list-selection.js';
-import { CONTINUATION_PAGE_SIZE } from '../data/continuation.js';
+import { CONTINUATION_PAGE_SIZE, isStaleContinuationError } from '../data/continuation.js';
 import { renderPageSection, renderViewSectionChrome } from './view-chrome.js';
 import { renderCloseButton, isPlainObject, isSafeHttpsUrl, createCopyControl, createModalDialog, observeLoadMoreBoundary, renderIconSpan, renderDlRow } from './ui-primitives.js';
 import { clearTimeWindowFilter, isTimeWindowFilterActive } from './filter-bar.js';
@@ -40,6 +40,9 @@ const ENTITY_LINK_FIELDS = {
 const RUN_FIELD = 'run';
 const RUN_LINK_FIELD = 'run-link';
 const MAX_INCREMENTAL_SWIMLANE_RENDERS = 10;
+// Bounds how often a swimlane restarts paging when live ingestion keeps
+// invalidating its continuation, so it settles on a partial notice instead of looping.
+const MAX_SWIMLANE_RESTARTS = 3;
 const REPOSITORY_LINK_DISPLAY = 'repository-link';
 const WORKFLOW_LINK_DISPLAY = 'workflow-link';
 const debugDataView = createDebug('data-view');
@@ -108,7 +111,7 @@ function resolveGithubEntityLink(row, field, fallbackLabel) {
  *   prepareChartPoints: (points: ChartPoint[], x: Record<string, any> | null, y: Record<string, any> | null, color: Record<string, any> | null, data: unknown, section?: Record<string, any> | null, rankByValue?: boolean) => ChartPoint[],
  *   toText: (value: unknown) => string,
  *   cardTemplates?: Record<string, { icon: string, 'icon-field'?: string, status?: { field: string, 'fallback-field'?: string, title?: string }, title: TableField, subtitle?: TableField, labels: TableField[], details: TableField[], 'detail-labels'?: string, metrics?: TableField[], timing?: Array<TableField & { icon: string }>, actions?: Array<{ action: string, context: string[], when?: { field: string, equals: unknown } }>, drill?: Record<string, unknown> }>,
- *   continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: Array<Record<string, unknown>>, continuationToken?: string, metadata?: import('../presenter.js').SourceMetadata }> }
+ *   continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: Array<Record<string, unknown>>, continuationToken?: string, metadata?: import('../presenter.js').SourceMetadata }>, restart?: () => Promise<{ rows: Array<Record<string, unknown>>, continuationToken?: string, metadata?: import('../presenter.js').SourceMetadata }> }
  * }} DataViewContext
  */
 
@@ -1635,7 +1638,8 @@ function renderChartView(context, facetPanel = false) {
     const continuationState = state({
       rows: initialRows,
       token: /** @type {string | undefined} */ (initialRows.length < maximumRows ? continuation.token : undefined),
-      error: /** @type {string | null} */ (null)
+      error: /** @type {string | null} */ (null),
+      generation: 0
     });
     const continuationTotalRows = Number(continuation.totalRows);
     const totalRows = Math.min(
@@ -1648,6 +1652,7 @@ function renderChartView(context, facetPanel = false) {
     );
     let chartWidget = /** @type {HTMLElement | null} */ (section.querySelector('[data-chart-widget="swimlane"]'));
     let renderedRowCount = initialRows.length;
+    let renderedGeneration = 0;
     const failureMessage = h(
       'p',
       { className: 'view-context', role: 'status' },
@@ -1655,7 +1660,8 @@ function renderChartView(context, facetPanel = false) {
     );
     const renderEffect = effect(() => {
       const current = continuationState.get();
-      if (current.rows.length > renderedRowCount) {
+      if (current.rows.length > renderedRowCount || current.generation !== renderedGeneration) {
+        renderedGeneration = current.generation;
         const rendered = renderVisualization(pointsForRows(current.rows));
         const nextWidget = rendered.chartContent.find((element) =>
           element.matches?.('[data-chart-widget="swimlane"]')
@@ -1690,9 +1696,38 @@ function renderChartView(context, facetPanel = false) {
         let current = continuationState.get();
         const accumulatedRows = [...current.rows];
         let pendingRows = 0;
+        let restarts = 0;
         try {
           while (active && current.token) {
-            const next = await continuation.load(current.token);
+            /** @type {{ rows: Array<Record<string, unknown>>, continuationToken?: string }} */
+            let next;
+            try {
+              next = await continuation.load(current.token);
+            } catch (error) {
+              // The database changed between pages, so the continuation failed
+              // closed. Restart from the first page at the current revision and
+              // drop rows read from the earlier one rather than keep a partial
+              // chart until the next data change requeries the view.
+              if (!active || swimlaneScope.signal.aborted) return;
+              if (!continuation.restart || !isStaleContinuationError(error)
+                  || restarts >= MAX_SWIMLANE_RESTARTS) throw error;
+              restarts += 1;
+              debugDataView({ event: 'swimlane-continuation', status: 'restarting', restarts });
+              const first = await continuation.restart();
+              if (!active || swimlaneScope.signal.aborted) return;
+              accumulatedRows.length = 0;
+              accumulatedRows.push(...(Number.isFinite(maximumRows) ? first.rows.slice(0, maximumRows) : first.rows));
+              pendingRows = 0;
+              current = {
+                rows: [...accumulatedRows],
+                token: accumulatedRows.length < maximumRows ? first.continuationToken : undefined,
+                error: null,
+                generation: current.generation + 1
+              };
+              continuationState.set(current);
+              await new Promise((resolve) => setTimeout(resolve, 0));
+              continue;
+            }
             if (!active || swimlaneScope.signal.aborted) return;
             const remainingRows = Math.max(0, maximumRows - accumulatedRows.length);
             const acceptedRows = Number.isFinite(maximumRows)
@@ -1705,7 +1740,8 @@ function renderChartView(context, facetPanel = false) {
             current = {
               rows: shouldRender ? [...accumulatedRows] : current.rows,
               token: nextToken,
-              error: null
+              error: null,
+              generation: current.generation
             };
             continuationState.set(current);
             if (shouldRender) pendingRows = 0;

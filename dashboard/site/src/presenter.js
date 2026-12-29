@@ -80,7 +80,7 @@ import {
  */
 
 /**
- * @typedef {{ source: string, rows: Array<Record<string, unknown>>, metadata: SourceMetadata, continuationToken?: string, loadContinuation?: (token: string) => Promise<LogicalSourceInput> }} LogicalSourceInput
+ * @typedef {{ source: string, rows: Array<Record<string, unknown>>, metadata: SourceMetadata, continuationToken?: string, loadContinuation?: (token: string) => Promise<LogicalSourceInput>, restartContinuation?: () => Promise<LogicalSourceInput> }} LogicalSourceInput
  */
 
 /**
@@ -2689,7 +2689,17 @@ function renderCustomViewContent(pageId, view, index, sources, units, cardTempla
           continuationToken: next?.continuationToken,
           metadata: next?.metadata
         };
-      }
+      },
+      ...(sourcePage.restart ? {
+        restart: async () => {
+          const first = await sourcePage.restart?.();
+          return {
+            rows: first?.rows ?? [],
+            continuationToken: first?.continuationToken,
+            metadata: first?.metadata
+          };
+        }
+      } : {})
     } : undefined
   });
   if (rendered) return rendered;
