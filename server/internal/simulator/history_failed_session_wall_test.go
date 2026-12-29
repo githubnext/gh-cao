@@ -52,6 +52,9 @@ func TestHistoryFailedWallTargetIsMonotone(t *testing.T) {
 func TestHistoryFailedSessionWallSerialization(t *testing.T) {
 	for id := int64(1); id <= 200; id++ {
 		run := failedRunForElapsed(id)
+		if _, startup := historyStartupFailure(run, 42); startup {
+			continue // Never started: no session result (see history_startup_failure_test.go).
+		}
 		content, times, err := buildHistorySession("owner/repo", run, 42, true)
 		if err != nil {
 			t.Fatal(err)

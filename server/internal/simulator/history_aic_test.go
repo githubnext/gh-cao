@@ -19,6 +19,9 @@ func TestHistoryProxyAICDistribution(t *testing.T) {
 			if run.Conclusion == nil {
 				continue
 			}
+			if _, startup := historyStartupFailure(run, scenario.Seed); startup {
+				continue // No request, so no session cost.
+			}
 			name := repositoryName(repo)
 			content, err := historySession(name, run, scenario.Seed)
 			if err != nil {

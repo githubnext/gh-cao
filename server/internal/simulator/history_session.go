@@ -289,6 +289,26 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 		}
 		return out, historyPlanSessionTiming(run, seed, 0), nil
 	}
+	if wall, startup := historyStartupFailure(run, seed); startup {
+		// The agent never started: no prompt, request, token or tool event,
+		// only the failed execution and the agent job result.
+		timing := historyPlanSessionTiming(run, seed, wall)
+		if !serialize {
+			return nil, timing, nil
+		}
+		usage = historyGitHubUsageTimeline(run, seed, timing).cursor()
+		base = timing.start
+		elapsed = int(wall.Milliseconds())
+		eventIn("agent", "execution.result", "workflow", `{"outcome":"failure","exitCode":1,"durationMs":%d}`, elapsed)
+		eventIn("conclusion", "workflow.job_result", "workflow", `{"jobId":"agent","result":"failure","durationMs":%d}`, elapsed)
+		if err == nil {
+			out, err = usage.appendThrough(out, time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
+		}
+		if err != nil {
+			return nil, historySessionTiming{}, err
+		}
+		return out, timing, nil
+	}
 	requests := historyRequestCount(run, seed, slots)
 	idle := historySessionIdle(run, seed, requests)
 	var workload historyWorkload
