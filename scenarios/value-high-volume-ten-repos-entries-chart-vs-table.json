@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "value-high-volume-ten-repos-entries-chart-vs-table",
+  "area": "value",
+  "task": "Open Value at ten repositories and compare the Value entries by type and status charts with the cards and table rows",
+  "persona": "Platform engineering lead checking operational value coverage across a fleet",
+  "expected": "Chart bars (3 campaign, 10 standalone workflow) match the 13 table rows; unmeasured entries show explicit no-result states rather than zero value",
+  "dimensions": {
+    "time_window": "default-all",
+    "entity": "value-entries-by-type-and-status",
+    "path": "navigation-value-chart-card-table-view-cycle",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-no-value-measurements"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "value-type-drilldown-campaign-and-standalone-status",
+  "status": "active",
+  "created_run_id": "52611539199",
+  "runs": [
+    {
+      "run_id": "52611539199",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-21-30-00",
+      "outcome": "expected-empty",
+      "note": "Bars 3+10 match 13 table rows; all statuses Insufficient / No result to compare because workflow-value-measurements is empty (no value pipeline); no error spans."
+    }
+  ]
+}
