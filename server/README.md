@@ -1624,6 +1624,27 @@ historical workflow runs to the same GitHub API simulator:
 }
 ```
 
+Historical runs can also be streamed as a compact, offline scheduler workload:
+
+```bash
+cd server
+go run ./cmd/cao-dashboard simulate-workload \
+  --scenario testdata/ingestion-scenarios/offline-workload.json
+```
+
+The command requires `history` in the scenario and writes one JSON record per
+attempt to stdout (or `--output FILE`). It makes no GitHub or network calls.
+Each record identifies `schema_version`, the pinned `generator_version`,
+`scenario_seed`, synthetic repository/run/attempt identities and timestamps.
+The `jobs` array contains job dependencies and clocks in milliseconds;
+`queue_ms` is the delay before the first runner job and `pickup_ms` is the
+runner pickup delay for a job. `request_count` counts modeled agent requests,
+`inference_time_ms` is summed proxy inference time, and `ai_credits` uses
+0.0001-credit units per credit (for example, `12.3456` means 12.3456 credits).
+Job and usage quantities use fitted GitHub history observations; topology and
+text outside those fits are illustrative. `usage.present=false` means that
+attempt has no modeled usage artifact, while `missing_reason` explains it.
+
 Start a healthy `simulate-api` origin, then start a second `simulate-api`
 with `--proxy-upstream http://127.0.0.1:PORT` and a scenario containing
 `faults`. The proxy can inject bounded 5xx, authorization, malformed-response,
