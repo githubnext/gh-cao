@@ -335,14 +335,63 @@ func TestNativeSetupTerminalPresentation(t *testing.T) {
 	t.Setenv("GH_FORCE_TTY", "1")
 	t.Setenv("CLICOLOR_FORCE", "1")
 	cmd := nativeSetupTestCommand()
-	if nativeSetupStyled(cmd) {
-		t.Fatal("redirected output must stay plain even when color is forced")
-	}
 	if err := nativeSetupNote(cmd, "Control: %s\nMonitoring only.\n", "org/control"); err != nil {
 		t.Fatal(err)
 	}
 	if cmd.ErrOrStderr().(*bytes.Buffer).String() != "Control: org/control\nMonitoring only.\n" {
 		t.Fatal("plain notes contain unexpected formatting")
+	}
+}
+
+func TestNativeSetupNoteRedirectedErrorStream(t *testing.T) {
+	for _, disabledBy := range []string{"", "NO_COLOR", "ACCESSIBLE", "CI"} {
+		t.Run("disabledBy="+disabledBy, func(t *testing.T) {
+			t.Setenv("GH_FORCE_TTY", "1")
+			t.Setenv("CLICOLOR_FORCE", "1")
+			for _, name := range []string{"NO_COLOR", "ACCESSIBLE", "CI"} {
+				t.Setenv(name, "")
+			}
+			if disabledBy != "" {
+				t.Setenv(disabledBy, "1")
+			}
+			reader, writer, err := os.Pipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = reader.Close() })
+			t.Cleanup(func() { _ = writer.Close() })
+			cmd := nativeSetupTestCommand()
+			cmd.SetErr(writer)
+			if err := nativeSetupNote(cmd, "Control: %s\nMonitoring only.\n", "org/control"); err != nil {
+				t.Fatal(err)
+			}
+			if err := writer.Close(); err != nil {
+				t.Fatal(err)
+			}
+			output, err := io.ReadAll(reader)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(output) != "Control: org/control\nMonitoring only.\n" {
+				t.Fatalf("redirected notes = %q", output)
+			}
+			if cmd.OutOrStdout().(*bytes.Buffer).Len() != 0 {
+				t.Fatal("setup notes must not write to stdout")
+			}
+		})
+	}
+	cmd := nativeSetupTestCommand()
+	reader, writer := io.Pipe()
+	if err := reader.Close(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = writer.Close() }()
+	cmd.SetErr(writer)
+	if err := nativeSetupNote(cmd, "Monitoring only.\n"); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("closed error stream = %v, want %v", err, io.ErrClosedPipe)
+	}
+	if cmd.OutOrStdout().(*bytes.Buffer).Len() != 0 {
+		t.Fatal("failed setup notes must not fall back to stdout")
 	}
 }
 

@@ -235,16 +235,8 @@ func nativeSetupGetPrompt(cmd *cobra.Command) nativeSetupPrompt {
 	}
 	return &nativeSetupTerminalPrompt{
 		reader: bufio.NewReader(cmd.InOrStdin()), output: cmd.ErrOrStderr(),
-		styled: nativeSetupStyled(cmd),
+		styled: TerminalColorEnabled(cmd.ErrOrStderr()),
 	}
-}
-
-func nativeSetupStyled(cmd *cobra.Command) bool {
-	return nativeSetupColorEnabled(cmd.ErrOrStderr())
-}
-
-func nativeSetupColorEnabled(writer io.Writer) bool {
-	return TerminalColorEnabled(writer)
 }
 
 func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
@@ -270,7 +262,7 @@ func nativeSetup(cmd *cobra.Command, gh ghExecutor) error {
 	}
 	publication := nativeObject(result["publication"])
 	if publication["status"] == "published" {
-		_, err = io.WriteString(cmd.OutOrStdout(), setupPublishOutput(publication, nativeSetupColorEnabled(cmd.OutOrStdout())))
+		_, err = io.WriteString(cmd.OutOrStdout(), setupPublishOutput(publication, TerminalColorEnabled(cmd.OutOrStdout())))
 		return err
 	}
 	_, err = fmt.Fprint(cmd.OutOrStdout(), "Monitoring configured locally. No commit or push was performed.\nNext: gh cao doctor, then review, commit and push the installed files.\nView collected evidence with gh cao dashboard or the cloud dashboard.\nOptional automation: https://githubnext.github.io/gh-cao/operation-patterns/\n")
@@ -699,7 +691,7 @@ func nativeSetupExpand(cmd *cobra.Command, gh ghExecutor, control nativeSetupRep
 }
 
 func nativeSetupNote(cmd *cobra.Command, format string, args ...any) error {
-	if nativeSetupStyled(cmd) {
+	if TerminalColorEnabled(cmd.ErrOrStderr()) {
 		message := strings.TrimSuffix(fmt.Sprintf(format, args...), "\n")
 		for _, line := range strings.Split(message, "\n") {
 			if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "\x1b[36m>\x1b[0m \x1b[2m%s\x1b[0m\n", line); err != nil {

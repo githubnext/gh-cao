@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -223,6 +224,28 @@ func TestNativeSetupPublicationOutput(t *testing.T) {
 			} else if !strings.Contains(output, "Actions pending") || !strings.Contains(output, "https://github.com/org/control/actions") ||
 				strings.Contains(output, "No commit or push was performed") {
 				t.Fatalf("misleading text result: %s", output)
+			}
+		})
+	}
+}
+
+func TestNativeSetupPublicationOutputFailure(t *testing.T) {
+	for _, structured := range []bool{false, true} {
+		t.Run(map[bool]string{false: "text", true: "JSON"}[structured], func(t *testing.T) {
+			cmd, gh, _, _ := setupPublishFixture(t, false)
+			cmd.Flags().Bool("json", structured, "")
+			cmd.SetContext(context.WithValue(cmd.Context(), nativeSetupPromptKey{}, nativeSetupPrompt(&setupPublishPrompt{approve: true})))
+			reader, writer := io.Pipe()
+			if err := reader.Close(); err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = writer.Close() }()
+			cmd.SetOut(writer)
+			if err := nativeSetup(cmd, gh); !errors.Is(err, io.ErrClosedPipe) {
+				t.Fatalf("closed output stream = %v, want %v", err, io.ErrClosedPipe)
+			}
+			if strings.Contains(cmd.ErrOrStderr().(*bytes.Buffer).String(), "Monitoring configuration pushed.") {
+				t.Fatal("failed publication output must not fall back to stderr")
 			}
 		})
 	}
