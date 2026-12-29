@@ -978,6 +978,30 @@ function renderTableView(context) {
         })
       ]
     : [];
+  /** @param {{ rows: Array<Record<string, unknown>>, continuationToken?: string }} next */
+  const renderContinuationPage = (next) => {
+    const remainingRows = effectiveRowLimit - renderedRowCount;
+    const nextTableRows = prepareTableRows(next.rows, columns, view.data).slice(0, remainingRows);
+    const nextDisplayedRows = tree
+      ? arrangeTreeRows(nextTableRows, tree['id-field'], tree['parent-field'])
+      : nextTableRows.map((row) => ({ row, depth: 0 }));
+    const rows = renderBodyRows(nextDisplayedRows, renderedRowCount)
+      .filter((row) => row instanceof HTMLTableRowElement);
+    renderedRowCount += rows.length;
+    // Column summaries describe every loaded row, so continuation rows
+    // join the summary inputs the table region recomputes from.
+    for (const summaryColumn of summaryColumns) {
+      if (typeof summaryColumn.field !== 'string') continue;
+      const field = summaryColumn.field;
+      for (const row of nextTableRows) summaryColumn.values.push(row[field]);
+    }
+    return {
+      rows,
+      continuationToken: renderedRowCount < effectiveRowLimit
+        ? next.continuationToken
+        : undefined
+    };
+  };
   const tableRegion = cardTemplate ? null : renderTableRegion({
     tableClassName: 'custom-table',
     tableRole: tree ? 'treegrid' : undefined,
@@ -1007,31 +1031,20 @@ function renderTableView(context) {
     lazyList: view['lazy-list'] === true,
     continuation: continuation && renderedRowCount < effectiveRowLimit
       ? {
-          ...continuation,
-          load: async (token) => {
-            const next = await continuation.load(token);
-            const remainingRows = effectiveRowLimit - renderedRowCount;
-            const nextTableRows = prepareTableRows(next.rows, columns, view.data).slice(0, remainingRows);
-            const nextDisplayedRows = tree
-              ? arrangeTreeRows(nextTableRows, tree['id-field'], tree['parent-field'])
-              : nextTableRows.map((row) => ({ row, depth: 0 }));
-            const rows = renderBodyRows(nextDisplayedRows, renderedRowCount)
-              .filter((row) => row instanceof HTMLTableRowElement);
-            renderedRowCount += rows.length;
-            // Column summaries describe every loaded row, so continuation rows
-            // join the summary inputs the table region recomputes from.
-            for (const summaryColumn of summaryColumns) {
-              if (typeof summaryColumn.field !== 'string') continue;
-              const field = summaryColumn.field;
-              for (const row of nextTableRows) summaryColumn.values.push(row[field]);
+          token: continuation.token,
+          totalRows: continuation.totalRows,
+          load: async (token) => renderContinuationPage(await continuation.load(token)),
+          // A stale continuation restarts from the first page at the current
+          // revision; rows and column summaries read from the earlier revision
+          // are discarded rather than appended to.
+          ...(continuation.restart ? {
+            restart: async () => {
+              const first = await continuation.restart?.();
+              renderedRowCount = 0;
+              for (const summaryColumn of summaryColumns) summaryColumn.values.length = 0;
+              return renderContinuationPage(first ?? { rows: [] });
             }
-            return {
-              rows,
-              continuationToken: renderedRowCount < effectiveRowLimit
-                ? next.continuationToken
-                : undefined
-            };
-          }
+          } : {})
         }
       : undefined,
     sortable: interactive
