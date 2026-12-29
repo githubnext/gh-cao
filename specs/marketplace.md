@@ -145,8 +145,12 @@ optional README/documentation failures, which retain their logged empty-content
 behavior. JSON responses must contain a single complete document; trailing
 whitespace counts toward the byte
 limit, and trailing documents or garbage are rejected. Request cancellation
-is preserved. Repository-signal responses retain their separate 64 KiB bound.
-Repository lookup failures do not hide usable packages. Private repository
+is preserved: cancellation or deadline expiry during a repository-signal or
+README read fails the affected registry with that context error, reports it
+`unavailable`, and publishes no packages from it, rather than degrading to
+empty content or absent counts. Repository-signal responses retain their
+separate 64 KiB bound. Other repository lookup failures do not hide usable
+packages. Private repository
 counts and token-derived details are never published, even to authenticated
 dashboard clients. The marketplace displays the package table as a declarative
 card list without search, filters, or derived rankings. The directory loads
