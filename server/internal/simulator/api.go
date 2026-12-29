@@ -37,6 +37,7 @@ type API struct {
 	rateLimited atomic.Uint64
 	limiter     *primaryLimiter
 	resources   *resourceQuota
+	revoked     *revokedTokens
 	started     time.Time
 }
 
@@ -153,7 +154,7 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 		windows = append(windows, compiledWindow{start: start, end: end, spec: window})
 	}
 	started := time.Now()
-	api := &API{started: started, resources: newResourceQuota(scenario.Seed, timeScale, started)}
+	api := &API{started: started, resources: newResourceQuota(scenario.Seed, timeScale, started), revoked: &revokedTokens{}}
 	if scenario.RateLimit != nil {
 		window, _ := time.ParseDuration(scenario.RateLimit.Window)
 		api.limiter = &primaryLimiter{
@@ -162,6 +163,22 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 	}
 	mux := http.NewServeMux()
 	success := func(writer http.ResponseWriter, request *http.Request, rate rateHeaders) {
+		if strings.HasPrefix(request.URL.Path, "/applications/") {
+			setRateHeaders(writer, rate)
+			if client, ok := oauthApplicationTokenClient(request.URL.Path); ok {
+				api.revoked.serveOAuthTokenRevocation(writer, request, client)
+			} else {
+				// Only the token revocation route of the OAuth application API is simulated.
+				writer.Header().Set("Content-Type", "application/json")
+				writeNotFound(writer)
+			}
+			return
+		}
+		if token := authorizationToken(request); token != "" && api.revoked.contains(token) {
+			setRateHeaders(writer, rate)
+			writeBadCredentials(writer)
+			return
+		}
 		if request.URL.Path == "/search/issues" {
 			setRateHeaders(writer, rate)
 			scenario.serveHistorySearchIssues(writer, request)
@@ -491,6 +508,9 @@ func metered(request *http.Request) bool {
 	case request.URL.Path == "/rate_limit", request.URL.Path == "/app":
 		return false
 	case strings.HasPrefix(request.URL.Path, "/app/"):
+		return false
+	case strings.HasPrefix(request.URL.Path, "/applications/"):
+		// OAuth-app calls authenticate as the application, not an installation.
 		return false
 	default:
 		return true
