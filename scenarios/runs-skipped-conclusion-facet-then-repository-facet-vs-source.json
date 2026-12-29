@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-skipped-conclusion-facet-then-repository-facet-vs-source",
+  "area": "runs",
+  "task": "Open Runs, switch to the table, filter Run Conclusion to skipped and load every page, add the repository facet, then clear the conclusion and compare counts with the direct runs source",
+  "persona": "Release manager auditing skipped scheduled workflow runs",
+  "expected": "Skipped rows equal the direct runs source (21; 8/7/6 per repository), repository facet narrows to 7, clearing the conclusion shows all 28 repo-00002 runs",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-skipped-conclusion-facet",
+    "path": "runs-table-conclusion-facet-then-repository-facet-then-clear",
+    "data_condition": "default-simulator-21-skipped-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-high-volume-failure-facet-load-more-vs-runs-source",
+  "status": "active",
+  "created_run_id": "52616810884",
+  "runs": [
+    {
+      "run_id": "52616810884",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-21-45-00",
+      "outcome": "pass",
+      "note": "skipped 21 of 21 after load more (14/18/21 pages) = source; repo-00002 7 of 7; cleared 25 of 28; daily chart totals 84 match; no error spans."
+    }
+  ]
+}
