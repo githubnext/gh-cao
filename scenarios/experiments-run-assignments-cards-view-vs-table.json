@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-06-20-00",
       "outcome": "fixed",
       "note": "Cards dropped Experiment, Assigned variant, Observed at and Evidence (inferred run template covered 3 of 7 columns); generic all-columns card now used; also fixes Runs and Repositories cards; no error spans."
+    },
+    {
+      "run_id": "52631384099",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-23-12-00",
+      "outcome": "pass",
+      "note": "Replay: cards show all 7 fields, table 25 of 68 matches source 68; fix held; no error spans."
     }
   ]
 }
