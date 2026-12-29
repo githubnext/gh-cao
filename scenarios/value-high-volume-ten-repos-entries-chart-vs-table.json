@@ -16,7 +16,7 @@
     "runs_per_day": 16
   },
   "parent_id": "value-type-drilldown-campaign-and-standalone-status",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "52611539199",
   "runs": [
     {

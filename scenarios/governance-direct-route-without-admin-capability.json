@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "commands-page-direct-route-without-cli-queue",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50755059757",
   "runs": [
     {

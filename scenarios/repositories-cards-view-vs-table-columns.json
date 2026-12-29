@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-23-06-20-00",
       "outcome": "fixed",
       "note": "Incidentally verified: repository cards now show ingestion, failure rate, AIC, AWs, work queue and status after card inference fix; no error spans."
+    },
+    {
+      "run_id": "52636180506",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-23-45-00",
+      "outcome": "pass",
+      "note": "Replay: cards match table rows (28 runs, 100% ingestion, failure rates, AIC, AWs, work queue, status); no error spans; fix held."
     }
   ]
 }
