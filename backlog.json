@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52310054897",
+  "run_id": "52452858639",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 52310054897: realism failed-request-count-cohort proposed (mining 60 runs, 21 failures; 5 zero-usage startup failures across 4 workflows). Next: api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup), then realism startup-failure-mode (5 of 21 fresh failures had no session, 2.1-6.6 min run duration), revision-group-tail-cohorts. Run 52062870018: api-surface oauth-user-membership proposed (mining logs unused). Next: realism (revision-group-tail-cohorts, routing-classifier-core-pooling, startup-failure-mode), then api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup). Run 52033374623: realism failed-session-wall proposed.",
+  "last_kind": "api-surface",
+  "notes": "Run 52452858639: api-surface oauth-token-cleanup proposed (mining logs unused). Next: realism (startup-failure-mode, revision-group-tail-cohorts, routing-classifier-core-pooling), then api-surface (enterprise-organization-selector, installation-token-revocation, app-hook-redelivery). Run 52310054897: realism failed-request-count-cohort proposed (mining 60 runs, 21 failures; 5 zero-usage startup failures across 4 workflows). Next: api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup), then realism startup-failure-mode (5 of 21 fresh failures had no session, 2.1-6.6 min run duration), revision-group-tail-cohorts. Run 52062870018: api-surface oauth-user-membership proposed (mining logs unused). Next: realism (revision-group-tail-cohorts, routing-classifier-core-pooling, startup-failure-mode), then api-surface (enterprise-organization-selector, org-secret-metadata, oauth-token-cleanup). Run 52033374623: realism failed-session-wall proposed.",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -847,11 +847,12 @@
       "id": "oauth-token-cleanup",
       "kind": "api-surface",
       "title": "Simulate OAuth token cleanup in the synthetic provider",
-      "status": "todo",
+      "status": "done",
       "priority": 49,
-      "evidence": "Hosted OAuth consumes DELETE /applications/{client_id}/token. Do not invoke the live endpoint.",
-      "pr": null,
-      "run_id": "48187034424"
+      "evidence": "Hosted OAuth consumes DELETE /applications/{client_id}/token. Do not invoke the live endpoint. Served: stateful DELETE /applications/{client_id}/token (204, repeat 404, explicit 400/401/404/405/422), revoked credentials answer 401 elsewhere.",
+      "pr": "[simulator-realism] Simulate OAuth app token revocation",
+      "run_id": "52452858639",
+      "outcome": "proposed"
     },
     {
       "id": "proxy-session-latency-cohorts",

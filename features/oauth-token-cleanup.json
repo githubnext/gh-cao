@@ -1,0 +1,19 @@
+{
+  "id": "oauth-token-cleanup",
+  "kind": "api-surface",
+  "run_id": "52452858639",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate OAuth app token revocation",
+  "notes": "oauth_token_revocation.go; structural fixture, no distribution (logs have no OAuth traffic). SHA-256 digest set capped at 65536.",
+  "validation": {
+    "gofmt": "clean",
+    "go vet": "pass",
+    "go test": "pass"
+  },
+  "history": [
+    {
+      "run_id": "52452858639",
+      "outcome": "proposed"
+    }
+  ]
+}

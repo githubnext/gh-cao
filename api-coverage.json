@@ -875,12 +875,16 @@
     },
     {
       "endpoint": "DELETE /applications/{client_id}/token",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/server/oauth.go"
       ],
-      "coverage": "Hosted OAuth cleanup expects a bodyless success and tolerates a missing token; no simulator route. Fake-provider-only coverage, no live mutation.",
-      "backlog_id": "oauth-token-cleanup"
+      "coverage": "Stateful structural fixture: Basic auth naming the path client ID, access_token body; 204 first revocation, 404 repeat; 400 malformed JSON, 401 missing/empty credentials, 404 other client, 422 missing token or full revocation set; 405 with Allow for other methods; other /applications/ paths 404. Client secret not verified, tokens not issued by the simulator (every non-empty token live until revoked). Revoked Bearer/token credentials get 401 Bad credentials on all other routes. Not charged to installation quota; fault windows apply. Per-API-instance state.",
+      "backlog_id": "oauth-token-cleanup",
+      "simulator_sources": [
+        "server/internal/simulator/api.go",
+        "server/internal/simulator/oauth_token_revocation.go"
+      ]
     },
     {
       "endpoint": "GET /repos/{owner}/{repo}/git/commits/{sha}",
@@ -961,8 +965,8 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "52062870018",
+  "last_run_id": "52452858639",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
-  "last_checked_run_id": "51997152196",
-  "last_run_note": "Run 51997152196 realism-only; inventory not rescanned."
+  "last_checked_run_id": "52452858639",
+  "last_run_note": "Run 52452858639: oauth-token-cleanup now simulated."
 }
