@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-list-cards-view-fields-match-table",
+  "area": "campaigns",
+  "task": "Open Campaigns, switch the campaign table to Cards view, compare each card with its table row and open a campaign card to Insights",
+  "persona": "Platform lead reviewing campaign health on a card layout",
+  "expected": "Each card carries the same campaign facts as its table row and the drill-through resolves",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "campaign-list-cards",
+    "path": "campaigns-header-cards-view-toggle-to-campaign-insights",
+    "data_condition": "default-simulator-campaigns-without-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-cards-view-columns-match-table-after-view-toggle",
+  "status": "active",
+  "created_run_id": "52626789914",
+  "runs": [
+    {
+      "run_id": "52626789914",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-22-40-00",
+      "outcome": "expected-empty",
+      "note": "Card values match table (all counters 0, 1 workflow each); insights honest empty; cards omit AIC (declared template in fragments, outside boundary); no error spans."
+    }
+  ]
+}

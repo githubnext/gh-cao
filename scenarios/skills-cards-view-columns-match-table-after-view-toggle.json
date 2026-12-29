@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-23-06-20-00",
       "outcome": "fixed",
       "note": "Replay: cards regressed again to three identical simulated.md titles; inference now requires covering at least half the table columns, else generic card; re-verified skill/workflow/repository/invocations; no error spans."
+    },
+    {
+      "run_id": "52626789914",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-22-40-00",
+      "outcome": "pass",
+      "note": "Replay: cards match table rows (23/23/22 = source 68); fix held; no error spans."
     }
   ]
 }
