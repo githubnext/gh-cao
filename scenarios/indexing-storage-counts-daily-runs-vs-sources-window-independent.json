@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "indexing-storage-counts-daily-runs-vs-sources-window-independent",
+  "area": "ingestion-health",
+  "task": "Open Indexing (server storage), wait for backfill, compare Database table counts, Observed daily runs and Runs per ingestion with direct sources, then switch the header window",
+  "persona": "Platform operator verifying the PostgreSQL store was populated after first collection",
+  "expected": "Table counts equal direct source row counts, daily runs sum to the runs count, and shard-based Runs per ingestion is empty with a clear message in native collection mode",
+  "dimensions": {
+    "time_window": "default-1w-no-window-control",
+    "entity": "indexing-database-table-counts-daily-runs-ingestion-runs",
+    "path": "sidebar-indexing-then-header-window-attempt",
+    "data_condition": "default-simulator-native-collection-no-shard-receipts"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "status": "active",
+  "created_run_id": "52621735304",
+  "runs": [
+    {
+      "run_id": "52621735304",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-29-22-10-00",
+      "outcome": "expected-empty",
+      "note": "Counts audits 6278, runs 84, tools 2640 match direct sources; daily runs 12 x 7 = 84; Runs per ingestion empty because native collector writes no shard receipts (transactions source empty); page has no window control; only probe-induced 400 spans."
+    }
+  ]
+}

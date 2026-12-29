@@ -16,7 +16,7 @@
     "runs_per_day": 16
   },
   "parent_id": "work-queues-fleet-totals-no-declared-queues",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "52600894801",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
       "evaluated_at": "2026-12-29-20-30-00",
       "outcome": "pass",
-      "note": "Totals row and per-repository rows match $repositories sums and averages (wait 22m44s total, 2m16s avg); no page API errors."
+      "note": "Totals row and per-repository rows match $repositories sums and averages (wait 22m44s total, 2m16s avg); no page API errors. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "overview-kpi-card-drilldown-links",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48367087799",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "36ca8da79bd24792d5d1dbf9e660f87f2799c54f",
       "evaluated_at": "2026-12-09-18-15-00",
       "outcome": "pass",
-      "note": "Rhythm per-day counts (12/12/9 this week, 3 + 12s last week) equal Runs chart and $runs; future days flagged; no error spans."
+      "note": "Rhythm per-day counts (12/12/9 this week, 3 + 12s last week) equal Runs chart and $runs; future days flagged; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

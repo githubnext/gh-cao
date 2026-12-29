@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "experiments-run-assignment-evidence-links",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48443385192",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "01a12c9a5cd5810e6f34a49d6ba4ad99f8729fc3",
       "evaluated_at": "2026-12-10-01-30-00",
       "outcome": "pass",
-      "note": "1h 3/3, 24h 11/11, 1w 70 (table lazy 25 of 70); variant facet and definitions detail work; no error spans."
+      "note": "1h 3/3, 24h 11/11, 1w 70 (table lazy 25 of 70); variant facet and definitions detail work; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }
