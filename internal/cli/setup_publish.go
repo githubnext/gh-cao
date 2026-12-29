@@ -252,7 +252,7 @@ func publishCAOChanges(cmd *cobra.Command, gh ghExecutor, prompt nativeSetupProm
 	if err := os.WriteFile(review, []byte(diff), 0o600); err != nil {
 		return nil, err
 	}
-	if err := nativeSetupNote(cmd, "CAO changes for %s on %s:\n%s\nFull diff (available until this prompt finishes): %s\n%s\n", repository, target.Branch, setupPublishSummary(stat, nativeSetupStyled(cmd)), review, notice); err != nil {
+	if err := nativeSetupNote(cmd, "CAO changes for %s on %s:\n%s\nFull diff (available until this prompt finishes): %s\n%s\n", repository, target.Branch, setupPublishSummary(stat, TerminalColorEnabled(cmd.ErrOrStderr())), review, notice); err != nil {
 		return nil, err
 	}
 	approved, err := prompt.Confirm(question, false)
