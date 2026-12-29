@@ -7,9 +7,24 @@ import { createDebug } from '../debug.js';
 import { processRows, processTableSummaries } from '../data-processor.js';
 import { effect, state } from '../reactive.js';
 import { createFactoryScope } from './factory-elements.js';
+import { isStaleContinuationError } from '../data/continuation.js';
 import { formatCount } from './count-formatters.js';
 import { renderReactiveTableSummaryRow, renderTableSummaryRow } from './table-summary.js';
 import { renderEmptyTableRow, renderFilterSelect, renderFilterSelectControl, renderLabeledControl, observeLoadMoreBoundary } from './ui-primitives.js';
+
+// Bounds how often one Load more restarts paging when live ingestion keeps
+// invalidating its continuation, so it settles on the retry state instead of looping.
+const MAX_CONTINUATION_RESTARTS = 3;
+
+/**
+ * @typedef {{ rows: HTMLTableRowElement[], continuationToken?: string }} TableContinuationPage
+ * @typedef {{
+ *   token: string,
+ *   totalRows?: number,
+ *   load: (token: string) => Promise<TableContinuationPage>,
+ *   restart?: () => Promise<TableContinuationPage>
+ * }} TableContinuation
+ */
 
 /**
  * @typedef {{ key: string, label: string, allLabel?: string, columnIndex: number, always?: boolean }} TableFilterField
@@ -40,7 +55,7 @@ const FACET_LOOKUP_HORIZON = 1_000;
  *   filterPlaceholder?: string,
  *   filterFields?: TableFilterField[],
  *   lazyList?: boolean,
- *   continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: HTMLTableRowElement[], continuationToken?: string }> },
+ *   continuation?: TableContinuation,
  *   pageSize?: number,
  *   resultNoun?: string,
  *   resultNounPlural?: string,
@@ -321,7 +336,7 @@ function cellSortKey(row, columnIndex) {
  */
 /**
  * @param {HTMLElement} region
- * @param {{ filterId?: string, colSpan: number, lazyList: boolean, pageSize: number, resultNoun?: string, resultNounPlural?: string, facetLookupHorizon: number, continuation?: { token: string, totalRows?: number, load: (token: string) => Promise<{ rows: HTMLTableRowElement[], continuationToken?: string }> } }} options
+ * @param {{ filterId?: string, colSpan: number, lazyList: boolean, pageSize: number, resultNoun?: string, resultNounPlural?: string, facetLookupHorizon: number, continuation?: TableContinuation }} options
  * @param {HTMLTableRowElement[]} rows
  */
 function enableTableFilter(region, options, rows) {
@@ -529,6 +544,37 @@ function enableTableFilter(region, options, rows) {
      apply(true);
    });
   }
+  /**
+   * Loads the page after `token`. Live ingestion can change the database
+   * between pages, which fails the continuation closed; the rows read so far
+   * then describe an older revision, so restart from the first page at the
+   * current revision and replace them rather than leave Retry stuck on a
+   * token that can never succeed.
+   * @param {TableContinuation} continuation
+   * @param {string} token
+   * @returns {Promise<TableContinuationPage>}
+   */
+  const loadNextPage = async (continuation, token) => {
+    let restarts = 0;
+    let requested = token;
+    for (;;) {
+      try {
+        return await continuation.load(requested);
+      } catch (error) {
+        if (continuationScope.signal.aborted || !continuation.restart || !isStaleContinuationError(error)
+            || restarts >= MAX_CONTINUATION_RESTARTS) throw error;
+        restarts += 1;
+        debugTableRegion({ event: 'continuation-load', filterId: options.filterId, outcome: 'restarting', restarts });
+        const first = await continuation.restart();
+        if (continuationScope.signal.aborted) throw error;
+        for (const row of rows.splice(0, rows.length, ...first.rows)) row.remove();
+        if (!options.lazyList) body.append(...first.rows);
+        continuationToken = first.continuationToken;
+        if (!first.continuationToken) return { rows: [], continuationToken: undefined };
+        requested = first.continuationToken;
+      }
+    }
+  };
   const loadMore = async () => {
    if (continuationBusy.get()) return;
    if (continuationToken && options.continuation) {
@@ -541,7 +587,7 @@ function enableTableFilter(region, options, rows) {
      continuationBusy.set(true);
      debugTableRegion({ event: 'continuation-load', filterId: options.filterId, outcome: 'requested' });
      try {
-       const next = await options.continuation.load(continuationToken);
+       const next = await loadNextPage(options.continuation, continuationToken);
        if (continuationScope.signal.aborted) return;
        rows.push(...next.rows);
        const pendingOrdering = /** @type {Promise<void>[]} */ ([]);

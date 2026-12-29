@@ -649,6 +649,75 @@ describe('renderTableRegion', () => {
     rendered.remove();
   });
 
+  it('restarts paging from the first page when a continuation fails closed as stale', async () => {
+    const staleError = new Error('invalid or stale continuation token for "view:runs"');
+    const load = vi.fn(async (/** @type {string} */ token) => {
+      if (token === 'old-token') throw staleError;
+      return {
+        rows: /** @type {HTMLTableRowElement[]} */ ([h('tr', null, h('td', null, '8')), h('tr', null, h('td', null, '9'))]),
+        continuationToken: undefined
+      };
+    });
+    const restart = vi.fn(async () => ({
+      rows: /** @type {HTMLTableRowElement[]} */ (Array.from({ length: 5 }, (_, index) => h('tr', null, h('td', null, String(index + 100))))),
+      continuationToken: 'new-token'
+    }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Run'],
+      bodyRows: Array.from({ length: 5 }, (_, index) => h('tr', null, h('td', null, String(index + 1)))),
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 50,
+      continuation: { token: 'old-token', totalRows: 7, load, restart }
+    });
+    document.body.append(rendered);
+
+    const more = /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]'));
+    more.click();
+    await vi.waitFor(() => expect(more.disabled).toBe(false));
+
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(load.mock.calls.map(([token]) => token)).toEqual(['old-token', 'new-token']);
+    expect(more.dataset.loadError).toBeUndefined();
+    const texts = [...rendered.querySelectorAll('tbody tr')].map((row) => row.textContent);
+    expect(texts).toEqual(['100', '101', '102', '103', '104', '8', '9']);
+
+    rendered.remove();
+  });
+
+  it('keeps the retry state when a stale continuation cannot be restarted', async () => {
+    const load = vi.fn(async () => {
+      throw new Error('invalid or stale continuation token for "view:runs"');
+    });
+    const restart = vi.fn(async () => ({
+      rows: /** @type {HTMLTableRowElement[]} */ ([h('tr', null, h('td', null, '100'))]),
+      continuationToken: 'new-token'
+    }));
+    const rendered = renderTableRegion({
+      tableClassName: 'custom-table',
+      emptyMessage: 'No runs available.',
+      colSpan: 1,
+      headCells: ['Run'],
+      bodyRows: [h('tr', null, h('td', null, '1'))],
+      filterLabel: 'Filter runs',
+      lazyList: true,
+      pageSize: 5,
+      continuation: { token: 'old-token', totalRows: 10, load, restart }
+    });
+    document.body.append(rendered);
+
+    const more = /** @type {HTMLButtonElement} */ (rendered.querySelector('[data-table-more]'));
+    more.click();
+    await vi.waitFor(() => expect(more.dataset.loadError).toBe(''));
+    expect(restart).toHaveBeenCalledTimes(3);
+    expect(more.textContent).toBe('Retry loading rows');
+
+    rendered.remove();
+  });
+
   it('ignores a continuation load that resolves after the table region is removed', async () => {
     /** @type {(value: { rows: HTMLTableRowElement[], continuationToken?: string }) => void} */
     let resolveLoad = () => {};

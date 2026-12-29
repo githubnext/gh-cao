@@ -1227,6 +1227,42 @@ describe('data view renderer', () => {
     expect(rendered?.querySelector('[data-table-more]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('restarts a table continuation after a stale token and discards rows from the earlier revision', async () => {
+    const load = vi.fn(async (/** @type {string} */ token) => {
+      if (token === 'old-page-2') throw new Error('invalid or stale continuation token for "events"');
+      return { rows: [{ event: 'fresh-26' }], continuationToken: undefined };
+    });
+    const restart = vi.fn(async () => ({
+      rows: Array.from({ length: 25 }, (_, index) => ({ event: `fresh-${index}` })),
+      continuationToken: 'new-page-2'
+    }));
+    const rendered = renderDataView('table', {
+      pageId: 'events',
+      title: 'Events',
+      view: {
+        mark: 'table',
+        'lazy-list': true,
+        encoding: { columns: [{ field: 'event', type: 'nominal' }] }
+      },
+      sourceName: 'events',
+      rows: Array.from({ length: 25 }, (_, index) => ({ event: `stale-${index}` })),
+      metadata,
+      contextDetails: [],
+      headingTag: 'h3',
+      prepareTableRows: (rows) => rows,
+      buildChartPoints: () => [],
+      prepareChartPoints: () => [],
+      toText: String,
+      continuation: { token: 'old-page-2', totalRows: 26, load, restart }
+    });
+
+    /** @type {HTMLButtonElement} */ (rendered?.querySelector('[data-table-more]'))?.click();
+    await vi.waitFor(() => expect(rendered?.querySelector('tbody')?.textContent).toContain('fresh-26'));
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(rendered?.querySelector('tbody')?.textContent).not.toContain('stale-');
+    expect(rendered?.querySelector('[data-table-more]')?.hasAttribute('hidden')).toBe(true);
+  });
+
   it('replays continuation pages when table and mobile card modes load the same rows', async () => {
     const intersect = stubIntersectionObserver();
     const load = vi.fn(async () => ({

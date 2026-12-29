@@ -79,10 +79,10 @@ describe('table-region debug logging', () => {
       '[cao:table-region]',
       { event: 'continuation-load', filterId: 'runs', outcome: 'requested' }
     );
-    expect(output.debug).toHaveBeenCalledWith(
+    await vi.waitFor(() => expect(output.debug).toHaveBeenCalledWith(
       '[cao:table-region]',
       { event: 'continuation-load', filterId: 'runs', outcome: 'succeeded', loadedCount: 1, hasMore: false }
-    );
+    ));
   });
 
   it('logs continuation-load failed with a sanitized error name when the load rejects', async () => {
