@@ -17,6 +17,9 @@ The fail-closed policy/authority kernel for the control-plane subset of
   default, exact-target and worker-ceiling narrowing, and narrowing-only dispatch
   requests (widening throws `PolicyException`; expected denials return stable reasons).
 
+- `OrchestratorRecord` / `InventoryPartition`: authorized orchestrator effective record (§6.3) over caller-supplied
+  inventory and workflow evidence, with deterministic cell/batch partitioning (§5.3), effective repository caps,
+  per-candidate modes and worker eligibility/skip reasons. Nothing is fetched from GitHub.
 - `operational` package: PostgreSQL adapter for the operational `AuditLog`
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation
