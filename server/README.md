@@ -1624,6 +1624,22 @@ historical workflow runs to the same GitHub API simulator:
 }
 ```
 
+Historical runs can also be streamed as a compact, offline scheduler workload:
+
+```bash
+cd server
+go run ./cmd/cao-dashboard simulate-workload \
+  --scenario testdata/ingestion-scenarios/offline-workload.json
+```
+
+The command requires `history` in the scenario and writes one JSON record per
+attempt to stdout (or `--output FILE`). It makes no GitHub or network calls.
+The scheduler-facing JSONL shape, field meanings, units, missing-usage rules,
+and schema/generator version policy are defined by the
+[Offline Simulator Workload Export Specification](../specs/simulator-workload-export.md).
+The export is deterministic and projects the history simulator's existing
+draws; modeled quantities are not live production observations.
+
 Start a healthy `simulate-api` origin, then start a second `simulate-api`
 with `--proxy-upstream http://127.0.0.1:PORT` and a scenario containing
 `faults`. The proxy can inject bounded 5xx, authorization, malformed-response,

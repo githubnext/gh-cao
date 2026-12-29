@@ -251,3 +251,35 @@ func newSimulateAPICommand() *cobra.Command {
 	}
 	return cmd
 }
+
+func newSimulateWorkloadCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "simulate-workload",
+		Aliases: []string{"simulate-export", "export-workload", "export-history"},
+		Short:   "stream a deterministic offline workload export",
+	}
+	scenarioPath := cmd.Flags().String("scenario", "", "JSON simulator scenario file")
+	outputPath := cmd.Flags().String("output", "-", "output JSONL file, or - for stdout")
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		if *scenarioPath == "" {
+			return errors.New("--scenario is required")
+		}
+		scenario, err := loadSimulatorScenario(*scenarioPath)
+		if err != nil {
+			return err
+		}
+		if scenario.History == nil {
+			return errors.New("scenario history is required")
+		}
+		if *outputPath == "-" {
+			return scenario.WriteWorkloadJSONL(cmd.OutOrStdout())
+		}
+		file, err := os.Create(*outputPath) // #nosec G304 -- the operator explicitly supplies the local output path.
+		if err != nil {
+			return fmt.Errorf("create workload export: %w", err)
+		}
+		defer func() { _ = file.Close() }()
+		return scenario.WriteWorkloadJSONL(file)
+	}
+	return cmd
+}

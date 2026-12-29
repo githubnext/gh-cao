@@ -353,6 +353,7 @@ func newRootCommand() *cobra.Command {
 		newCompileQueriesCommand(),
 		newBenchmarkQueriesCommand(),
 		newSimulateAPICommand(),
+		newSimulateWorkloadCommand(),
 		newSimulateWebhooksCommand(),
 	)
 	return root
