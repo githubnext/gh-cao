@@ -12,7 +12,7 @@ const (
 	WorkloadSchemaName    = "gh-cao-offline-workload"
 	WorkloadSchemaVersion = 1
 	WorkloadGeneratorName = "github-history-simulator"
-	WorkloadGeneratorVer  = "1"
+	WorkloadGeneratorVer  = "2"
 )
 
 // WorkloadJob is one synthetic runner job in an attempt. Durations and clocks
@@ -310,13 +310,12 @@ func workloadDependencies(jobs []WorkloadJob) []WorkloadJob {
 			jobs[i].Dependencies = []string{"evals"}
 			jobs[i].DependencyIDs = []int64{workloadFindJobID(jobs, "evals")}
 		case "conclusion":
-			dependency := "safe_outputs"
-			id := workloadFindJobID(jobs, dependency)
+			jobs[i].Dependencies = []string{"safe_outputs"}
+			jobs[i].DependencyIDs = []int64{workloadFindJobID(jobs, "safe_outputs")}
 			if push := workloadFindJobID(jobs, "push_evals_state"); push != 0 {
-				dependency, id = "push_evals_state", push
+				jobs[i].Dependencies = append(jobs[i].Dependencies, "push_evals_state")
+				jobs[i].DependencyIDs = append(jobs[i].DependencyIDs, push)
 			}
-			jobs[i].Dependencies = []string{dependency}
-			jobs[i].DependencyIDs = []int64{id}
 		case "agent":
 			if i > 0 {
 				jobs[i].Dependencies = []string{jobs[i-1].Name}

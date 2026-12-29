@@ -111,6 +111,11 @@ Each item in `jobs` MUST contain:
 `queue_ms` and `pickup_ms` are distinct clocks and MUST NOT be combined or
 interpreted as job execution duration.
 
+For modeled chains, `conclusion` depends on `safe_outputs` and, when present,
+`push_evals_state`, in that order. The `safe_outputs` and `evals` branches
+depend on `detection` independently. Generator version `2` adds the missing
+`safe_outputs` edge for chains with evals; the schema version is unchanged.
+
 ### 2.2 Usage object and missing data
 
 `usage` MUST contain `present` (boolean) and `github_api_calls` (integer or
