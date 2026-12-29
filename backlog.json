@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52569444680",
+  "run_id": "52601876730",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 52569444680: realism startup-failure-mode proposed (mined 60 runs, 20 failures, 4 not_started). Next: api-surface (enterprise-organization-selector, installation-token-revocation, app-hook-redelivery), then realism (conclusion-job-failure, revisi",
+  "last_kind": "api-surface",
+  "notes": "Run 52601876730: api-surface installation-token-revocation proposed (no log evidence needed; structural fixture). startup-failure-mode merged (#23030). Next: realism (conclusion-job-failure, revision-group-tail-cohorts, job-chain-failed-runs), then api-surface (enterprise-organization-selector, app-hook-redelivery, app-installation-token-scope).",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -1048,11 +1048,12 @@
       "id": "installation-token-revocation",
       "kind": "api-surface",
       "title": "Simulate DELETE /installation/token",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
       "evidence": "GitHub App adapter revokes scoped installation tokens and accepts already-invalid 401 as cleanup success. No simulator lifecycle or revocation response is modeled.",
-      "pr": null,
-      "run_id": "48430874814"
+      "pr": "[simulator-realism] Simulate installation token minting and DELETE /installation/token",
+      "run_id": "52601876730",
+      "outcome": "proposed"
     },
     {
       "id": "uas-shell-tool-mix",
@@ -1557,7 +1558,7 @@
       "id": "startup-failure-mode",
       "kind": "realism",
       "title": "Model agent startup failures (agent never started, exit 78) as a distinct failure class",
-      "status": "in-progress",
+      "status": "done",
       "priority": 58,
       "evidence": "Run 52569444680: non-incident confirmation, 4 of 20 failed attempts (2026-12-29) never started the agent (execution state not_started, agent job 42-168 s, no session turns or tokens); pooled share 9/50 with 2026-12-26/27 window; implemented with share 0.18 and n=44 duration table.",
       "pr": "[simulator-realism] Model agent startup failures as a distinct failure class",

@@ -1,0 +1,14 @@
+{
+  "id": "installation-token-revocation",
+  "kind": "api-surface",
+  "run_id": "52601876730",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Simulate installation token minting and DELETE /installation/token",
+  "notes": "installation_token.go: installationTokens registry (SHA-256 digests, bounded 16384 live), token text via PCG(seed^0x1a57a11e, mint ordinal); revoke reuses shared revokedTokens. Gateway/fleet fixtures unchanged. Old constant simulator-installation-token removed from main API.",
+  "history": [
+    {
+      "run_id": "52601876730",
+      "outcome": "proposed"
+    }
+  ]
+}

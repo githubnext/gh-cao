@@ -66,7 +66,7 @@
         "server/internal/githubapp/scoped_token.go",
         "internal/cli/native_setup_apps.go"
       ],
-      "coverage": "History returns subset permissions; scoped gateway/fleet fixtures do not model general repository selection or authorization.",
+      "coverage": "Main API: numeric installation ID only; App bearer required (401), 400 malformed JSON, 422 invalid permission or full live-token set, 405 Allow POST; 201 with reproducible per-mint ghs_ token (PCG seed^0x1a57a11e, ordinal), 1h expires_at, echoed permissions, repository_selection all/selected. No per-repo grants or authorization. Gateway/fleet fixtures keep fixed tokens.",
       "backlog_id": "app-installation-token-scope"
     },
     {
@@ -938,11 +938,11 @@
     },
     {
       "endpoint": "DELETE /installation/token",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/scoped_token.go"
       ],
-      "coverage": "GitHub App adapter revokes scoped installation tokens and accepts already-invalid 401 as cleanup success. No simulator lifecycle or revocation response is modeled.",
+      "coverage": "Stateful structural fixture on the main API: only tokens minted by the instance are revocable; 204 first revocation; 401 Requires authentication without credentials, 401 Bad credentials for missing/never-minted/expired/repeat; 405 with Allow for other methods. Revoked token refused with 401 on every route via shared revocation set. Charged to core limit. Expiry enforced on revocation only.",
       "backlog_id": "installation-token-revocation"
     },
     {
@@ -965,8 +965,8 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "52569444680",
+  "last_run_id": "52601876730",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
   "last_checked_run_id": "52452858639",
-  "last_run_note": "Run 52452858639: oauth-token-cleanup now simulated."
+  "last_run_note": "Run 52601876730: installation token mint/revoke simulated in main API."
 }
