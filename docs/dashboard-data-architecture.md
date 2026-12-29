@@ -460,16 +460,18 @@ revision and that ingestion or data egress does not invalidate them. Hits
 therefore retain the original evidence revision and evaluation time; they are
 not newly evaluated evidence.
 
-**Implementation qualification:** `queryResultCacheIdentity` in
-`server/internal/server/query_cache.go` (lines 101-138) appends the committed
-store revision to the key when a query reads operational Value sources
-(`$operationalValueEvidence` or `$operationalValues`, directly, through a union,
-or through a join). Those entries therefore change with each revision, so
-Value publication and collector withdrawal are visible without waiting for the
-five-minute lifetime. This conflicts with the normative revision-free key and
-is not reconciled here: treat the revision-keyed behavior as the implementation
-and the specification as the open conflict until the owners resolve it.
-Canonical entity APIs and readiness probes do not use this result cache.
+**Value-query qualification:** the general cache rule is revision-free, but
+dashboard-data §31.2 requires queries that transitively read the native Value
+evidence collection to include the committed canonical revision in their
+bounded result-cache identity, with the five-minute lifetime unchanged.
+`queryResultCacheIdentity` in `server/internal/server/query_cache.go`
+(lines 101-138) implements that exception for queries that read
+`$operationalValueEvidence` or `$operationalValues`, directly, through a union,
+or through a join. Those entries therefore change with each revision, so Value
+publication and collector withdrawal are visible without waiting for expiry.
+Treat §31.2 as the governing contract for Value-collection queries; other
+queries keep the revision-free key. Canonical entity APIs and readiness probes
+do not use this result cache.
 
 Capacity guards bound output bytes, entries, and adapter-specific accounting.
 Redis has an additional whole-node memory-pressure contract; providers without
