@@ -3,7 +3,9 @@ package simulator
 // Failed-attempt agent session wall time. The agent job of a failed attempt
 // spans its session, and real failures end much sooner than the success-fitted
 // request workload implies: the simulated failed wall had p50/p95 132/429 s
-// (n=200,000 at seed 42) against agent-job p50/p95 121/198 s observed.
+// (n=200,000 at seed 42) against agent-job p50/p95 121/198 s observed. The
+// natural quantiles were re-measured (n=200,000, seed 42) after failed request
+// counts were fitted separately (see history_failed_requests.go).
 //
 // Evidence: 77 failed attempts of one public upstream: 30 fresh attempts from
 // 2026-12-26 20:29 to 2026-12-27 00:41 UTC (agent-job duration from the job
@@ -24,7 +26,7 @@ package simulator
 // that ties AIC to summed request latency.
 var (
 	// Quantile ranks 0, 5, 25, 50, 75, 90, 95, 99 and 100%.
-	historyFailedWallNatural = [...]int{2_302, 33_060, 80_149, 131_769, 205_877, 308_547, 428_784, 707_596, 1_322_265}
+	historyFailedWallNatural = [...]int{18_037, 60_103, 97_314, 131_478, 174_685, 230_255, 292_858, 565_727, 1_271_045}
 	historyFailedWallFitted  = [...]int{38_000, 62_000, 94_000, 121_000, 152_000, 182_000, 198_000, 260_000, 391_000}
 )
 
