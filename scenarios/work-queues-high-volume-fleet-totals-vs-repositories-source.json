@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "work-queues-high-volume-fleet-totals-vs-repositories-source",
+  "area": "work-queues",
+  "task": "Open Work queues, read the fleet totals row and expand Work Queues By Repository, then compare queues, items, claims, finished, timed and average durations with the direct repositories source",
+  "persona": "Platform engineer checking whether queue throughput across a ten-repository fleet adds up",
+  "expected": "Totals equal the sum of observed repositories (3 queues, 11 items, 15 claims, 10 finished, 10 timed); declared-but-unobserved and undeclared repositories contribute nothing",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "fleet-work-queue-totals-and-repository-rows",
+    "path": "sidebar-work-queues-show-details",
+    "data_condition": "ten-repos-three-observed-two-declared-unavailable-five-undeclared"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "work-queues-fleet-totals-no-declared-queues",
+  "status": "active",
+  "created_run_id": "52600894801",
+  "runs": [
+    {
+      "run_id": "52600894801",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-20-30-00",
+      "outcome": "pass",
+      "note": "Totals row and per-repository rows match $repositories sums and averages (wait 22m44s total, 2m16s avg); no page API errors."
+    }
+  ]
+}

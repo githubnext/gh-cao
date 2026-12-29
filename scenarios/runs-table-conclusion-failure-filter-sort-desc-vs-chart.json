@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "runs-table-sort-started-at-loaded-rows-vs-source",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51021814472",
   "runs": [
     {
@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-22-09-45-00",
       "outcome": "pass",
       "note": "Showing 10 of 10; newest run 30 (Dec 22 02:49Z) to run 26 (Dec 16); identical to $runs failures and chart (10); filter clear returns 84; no error spans."
+    },
+    {
+      "run_id": "52600894801",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-20-30-00",
+      "outcome": "pass",
+      "note": "Retired: library cap; dimensions covered by runs-high-volume-failure-facet-load-more-vs-runs-source."
     }
   ]
 }

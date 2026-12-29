@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-29-17-25-00",
       "outcome": "fixed",
       "note": "Replay: stale restart dropped loaded depth to two pages on every Load more; table-region now replays pages to prior depth (unit test added; 75->100 across stale 400). Live revision re-query still resets paging to page 1 during backfill (not fixed)."
+    },
+    {
+      "run_id": "52600894801",
+      "source_sha": "223e7168ba27fb0d2db7ecd896f56ff1849666d0",
+      "evaluated_at": "2026-12-29-20-30-00",
+      "outcome": "blocked",
+      "note": "Replay: during backfill the 5s live re-query resets the table to page 1 so Load more never passes ~50 rows (12 clicks: 25/50 only); stale 400s recovered, no stuck Retry; tried deeper single-request restart but it did not change the journey, reverted; no product error spans (postgres crash-recovery 503s were environment)."
     }
   ]
 }
