@@ -364,6 +364,7 @@ Open an issue with proposed fixes for human review.`}
       --cao-story-heading: #1f2328;
       --cao-story-text: #4d5560;
       --cao-story-eyebrow: #3d444d;
+      --cao-content-link: #2b3ec4;
       --cao-product-label: #59636e;
       --cao-loop-text: #1f2328;
       --cao-loop-muted: #59636e;
@@ -394,6 +395,7 @@ Open an issue with proposed fixes for human review.`}
       --cao-story-heading: #f0f6fc;
       --cao-story-text: #b1bac4;
       --cao-story-eyebrow: #b1bac4;
+      --cao-content-link: var(--sl-color-text-accent);
       --cao-product-label: #a4aea6;
       --cao-loop-text: #f0f6fc;
       --cao-loop-muted: #b1bac4;
@@ -1030,5 +1032,13 @@ Open an issue with proposed fixes for human review.`}
       }
 
     }
+  }
+</style>
+
+<style is:global>
+  /* Inline links in the landing copy measured 4.22:1 against the light mint background; WCAG 1.4.3 needs 4.5:1.
+     Starlight's content layer otherwise wins, so this stays unlayered and scoped to the landing panel. */
+  .content-panel:has(.hierarchy-hero) .sl-markdown-content p a {
+    color: var(--cao-content-link);
   }
 </style>
