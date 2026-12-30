@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "campaigns-insights-audit-events-table-no-campaign-attribution",
+  "area": "campaigns",
+  "task": "Campaigns (switch to Table) to Synthetic Build Health Insights, expand Audit events and judge whether the empty state is correct while audit findings exist in the fleet",
+  "persona": "Security-minded DevOps engineer looking for audit events of a campaign",
+  "expected": "Rows linking to audit event routes, or an honest empty state when no campaign workflow produced audit events",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "campaign-audit-events-disclosure",
+    "path": "campaigns-table-view-toggle-to-insights-disclosure",
+    "data_condition": "audit-findings-only-on-non-campaign-workflow-campaigns-disabled"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "campaigns-insights-drilldown-default",
+  "status": "active",
+  "created_run_id": "52698334320",
+  "runs": [
+    {
+      "run_id": "52698334320",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-07-30-00",
+      "outcome": "expected-empty",
+      "note": "Audit events empty is correct: 43 findings and 10 recommendations all on non-campaign simulated.md; campaign workflows are campaign-disabled with no runs; only probe-induced 400 span."
+    }
+  ]
+}

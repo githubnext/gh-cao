@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-23-13-20-00",
       "outcome": "fixed",
       "note": "Experiments table was display:none once scrolled (Evals and Graders fine); fixed the hide selector and re-verified all three pages."
+    },
+    {
+      "run_id": "52698334320",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-07-30-00",
+      "outcome": "pass",
+      "note": "Replay: table mode pinned table stays visible and scrollable on Experiments (beside trailing disclosure), Evals and Graders; fix held; no error spans."
     }
   ]
 }
