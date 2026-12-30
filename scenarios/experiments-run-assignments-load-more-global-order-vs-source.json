@@ -39,6 +39,13 @@
       "evaluated_at": "2026-12-23-13-20-00",
       "outcome": "fixed",
       "note": "Replay: order matched but the pinned Run assignments table was hidden after scroll because the trailing supplemental disclosure matched the :has(~ full-view) hide rule; rule now excludes .view-disclosure; re-verified table visible and 70 of 70 rows. 400s only from Load more during backfill (stale token)."
+    },
+    {
+      "run_id": "52662955325",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-02-45-00",
+      "outcome": "pass",
+      "note": "Replay: table mode shows 68 of 68 rows in source order (newest first), table visible after scroll; no error spans."
     }
   ]
 }
