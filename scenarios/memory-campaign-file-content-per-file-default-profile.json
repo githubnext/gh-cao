@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "memory-campaign-file-content-per-file-default-profile",
+  "area": "memory",
+  "task": "On Memory expand each campaign in the file tree, open every dispatch history, dispatch state and notes file and compare the viewer content with the size label and the campaign it belongs to",
+  "persona": "DevOps engineer auditing what advisory state each campaign orchestrator persisted",
+  "expected": "Each file opens its own content matching its campaign and size label; a campaign without memory files is disabled with an explanation",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "campaign-memory-file-content",
+    "path": "sidebar-memory-expand-campaign-open-each-file",
+    "data_condition": "default-simulator-two-of-three-campaigns-publish-memory"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "memory-campaign-files-browse-default",
+  "status": "active",
+  "created_run_id": "52658145500",
+  "runs": [
+    {
+      "run_id": "52658145500",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-02-10-00",
+      "outcome": "pass",
+      "note": "6 files across 2 campaigns opened with correct content and campaign-specific notes; third campaign disabled with explanation; no failed API requests or error spans."
+    }
+  ]
+}

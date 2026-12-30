@@ -20,13 +20,6 @@
   "created_run_id": "47766384361",
   "runs": [
     {
-      "run_id": "48586301283",
-      "source_sha": "a6d4e40e207534793f7d14447462a7732829edab",
-      "evaluated_at": "2026-12-10-16-45-00",
-      "outcome": "blocked",
-      "note": "Replay: $friction unavailable (documented legacy-friction-unavailable); no journey error spans; outside boundary."
-    },
-    {
       "run_id": "48713809581",
       "source_sha": "a238aa3123a8e25f5328b82c428f48cf238a4c5a",
       "evaluated_at": "2026-12-11-04-55-00",
@@ -88,6 +81,13 @@
       "evaluated_at": "2026-12-23-09-10-00",
       "outcome": "blocked",
       "note": "Replay: $friction 0 rows, availability unavailable (documented legacy-friction-unavailable, specs/server-ingestion.md); no error spans; no fix in boundary."
+    },
+    {
+      "run_id": "52658145500",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-02-10-00",
+      "outcome": "blocked",
+      "note": "Replay: friction-by-workflow view unavailable ($friction 0 rows, availability unavailable, documented legacy-friction-unavailable); direct friction-by-workflow query 400 not registered by TypeSpec by design; only error span was that probe; outside boundary."
     }
   ]
 }
