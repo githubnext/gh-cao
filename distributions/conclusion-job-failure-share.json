@@ -1,0 +1,14 @@
+{
+  "family": "Bernoulli",
+  "parameters": {
+    "conclusion_only_share_of_failures": 0.55,
+    "startup_share": 0.18
+  },
+  "quantiles": {},
+  "sample_size": 45,
+  "evidence_window": "2026-12-22..2026-12-30",
+  "source_repositories": "one public gh-aw upstream",
+  "fitted_at": "2026-12-30",
+  "run_id": "52679542989",
+  "goodness_of_fit": "simulated 0.5493 vs 0.55 (n=80000); Wilson 95% 0.41-0.70"
+}

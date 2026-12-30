@@ -1,0 +1,15 @@
+{
+  "id": "conclusion-job-failure",
+  "run_id": "52679542989",
+  "window": "2026-12-30T02:20Z/04:23Z plus earlier counts",
+  "sample": {
+    "fresh_failures": 22,
+    "conclusion_only": 18,
+    "pooled_adjusted": "25/45"
+  },
+  "fit": "Bernoulli share 0.55 (Wilson 0.41-0.70); start-up failures disjoint (0.18 overall)",
+  "goodness_of_fit": "simulated share 0.5493 at n=80000",
+  "structure": "agent success, detection/safe_outputs success, conclusion fails at failure-handling step; chain scaled into failed run windows (lone conclusion job fallback ~5%)",
+  "caveat": "fresh window dominated by one workflow (10 of 18); elapsed of these runs (p50 ~565 s) is above failed-elapsed table (484 s) - not refit",
+  "outcome": "proposed"
+}

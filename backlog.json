@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52601876730",
+  "run_id": "52679542989",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 52601876730: api-surface installation-token-revocation proposed (no log evidence needed; structural fixture). startup-failure-mode merged (#23030). Next: realism (conclusion-job-failure, revision-group-tail-cohorts, job-chain-failed-runs), then api-surface (enterprise-organization-selector, app-hook-redelivery, app-installation-token-scope).",
+  "last_kind": "realism",
+  "notes": "Run 52679542989: realism conclusion-job-failure proposed. Next: api-surface (enterprise-organization-selector, app-hook-redelivery, app-installation-token-scope), then realism (revision-group-tail-cohorts, job-chain-failed-runs, issue-producer-elapsed-cohort).",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -1441,7 +1441,7 @@
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
       "priority": 60,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup fai",
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup fai Partly addressed by conclusion-job-failure (run 52679542989): conclusion-only failures now carry the chain; agent-failure attempts still list only the agent job.",
       "pr": null
     },
     {
@@ -1658,10 +1658,12 @@
       "id": "conclusion-job-failure",
       "kind": "realism",
       "title": "Model failed runs whose agent job succeeded and only the conclusion job failed",
-      "status": "todo",
+      "status": "done",
       "priority": 55,
-      "evidence": "9 of 20 failures on 2026-12-29 (PR-event cohort) had agent success and conclusion job failure; elapsed 8-14 min; token usage present. Simulator failures always fail the agent job.",
-      "pr": null
+      "evidence": "Fresh 18 of 22 failures; pooled 25 of 45 (cluster-adjusted) = 0.55; share fitted, jobs/chain/session/export updated",
+      "pr": "[simulator-realism] Model failed runs whose agent job succeeded and only the conclusion job failed",
+      "run_id": "52679542989",
+      "outcome": "proposed"
     }
   ]
 }
