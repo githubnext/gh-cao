@@ -1,29 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T21:54:15Z",
-   "worker_run_id": "50684426347",
-   "correlation_id": "50683995207-6576",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50683066025",
-    "50677762307",
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): 13 success of latest 20 completed docs.yml runs at 2026-12-20T21:54:15Z (window 50683066025..50243125396; cancelled 5 and failed 50683045848 (media gate, deploy skipped) and 50403047555 excluded, disclo"
-  },
-  {
    "evaluated_at": "2026-12-21T00:30:44Z",
    "worker_run_id": "50696767608",
    "correlation_id": "50696334978-6582",
@@ -831,10 +808,38 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "not actionable (dependency installation and caching, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T09:53Z (cancelled 51994068430 excluded; failed 52679278392 excluded, media gate, deps passed); dep_sum median 60.5 p90 74 = 9.4 pct of exec median 644; 60 s and 96.6 s (15 pct) gates unmet; no create_issue"
+  },
+  {
+   "evaluated_at": "2026-12-30T10:17:30Z",
+   "worker_run_id": "52728641776",
+   "correlation_id": "52727788549-7250",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "52686545803",
+    "52679336854",
+    "52599083517",
+    "52599021508",
+    "52564097330",
+    "52563961024",
+    "52457263742",
+    "52452034604",
+    "52452011381",
+    "52308857534",
+    "52231686704",
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
   }
  ],
  "source_sha": "e93f205",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1345,11 +1350,11 @@
   "spot_check": "46583838322 Build documentation 05:34:20-05:34:35Z"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-28T01:51:39Z",
-  "worker_run_id": "52204717831",
-  "correlation_id": "52204238021-7084",
-  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
-  "result": "complete, not actionable; Build documentation median 20 p90 25 n=18 = 3.0 pct of exec median 657; 15 pct gate 98.5 s unmet even at full removal; 60 s gate unmet; spot-check 52062492146 Jobs API 14 s; no create_issue"
+  "evaluated_at": "2026-12-30T10:17:30Z",
+  "worker_run_id": "52728641776",
+  "correlation_id": "52727788549-7250",
+  "source_sha": "e93f205",
+  "result": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
  },
  "reliability_blocker_latest": {
   "observed_at": "2026-12-02T12:34:15Z",

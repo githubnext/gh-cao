@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
  "source_sha": "e93f205",
- "next_category": "Astro documentation generation",
+ "next_category": "reusable dashboard generation",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,10 +10,10 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-30T09:53:31Z",
-  "worker_run_id": "52724345332",
-  "correlation_id": "52723747279-7249",
-  "category": "dependency installation and caching",
+  "evaluated_at": "2026-12-30T10:17:30Z",
+  "worker_run_id": "52728641776",
+  "correlation_id": "52727788549-7250",
+  "category": "Astro documentation generation",
   "evidence_run_ids": [
    "52686545803",
    "52679336854",
@@ -35,38 +35,9 @@
    "51517436156"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "not actionable (dependency installation and caching, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T09:53Z (cancelled 51994068430 excluded; failed 52679278392 excluded, media gate, deps passed); dep_sum median 60.5 p90 74 = 9.4 pct of exec median 644; 60 s and 96.6 s (15 pct) gates unmet; no create_issue"
+  "outcome": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-25T14:52:20Z",
-   "worker_run_id": "51802113670",
-   "correlation_id": "51801577129-6910",
-   "category": "artifact transfer and Pages packaging",
-   "evidence_run_ids": [
-    "51731696103",
-    "51543020505",
-    "51517436156",
-    "51454631513",
-    "51454574264",
-    "51417496452",
-    "51325889569",
-    "51290893784",
-    "51276224725",
-    "51276158344",
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287",
-    "51162166907",
-    "51137642117",
-    "51133857431",
-    "51131122552",
-    "51124468746"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy Pages 7 s excluded) + 18 stored immutable rows (51097800892 rolled out); handoff median 9 s p90 10; removable median 12 s p90 14; evidence upload median 10 s p90 12; combined median 22 s p90 25 = 3.2 pct of exec median 677 s (exec p90 932; 15 pct gate 101.6 s; 60 s gate unmet even at full elimination); source d5707cd and docs.yml blob b6ae38c unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
-  },
   {
    "evaluated_at": "2026-12-26T07:54:24Z",
    "worker_run_id": "51917638019",
@@ -281,6 +252,34 @@
    "worker_run_id": "52724345332",
    "category": "dependency installation and caching",
    "outcome": "not actionable (dependency installation and caching, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T09:53Z (cancelled 51994068430 excluded; "
+  },
+  {
+   "evaluated_at": "2026-12-30T10:17:30Z",
+   "worker_run_id": "52728641776",
+   "correlation_id": "52727788549-7250",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "52686545803",
+    "52679336854",
+    "52599083517",
+    "52599021508",
+    "52564097330",
+    "52563961024",
+    "52457263742",
+    "52452034604",
+    "52452011381",
+    "52308857534",
+    "52231686704",
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
   }
  ],
  "watch": [
@@ -384,11 +383,11 @@
   "verdict": "not actionable (unchanged); no create_issue"
  },
  "astro_category_last_checked": {
-  "evaluated_at": "2026-12-27T05:33:53Z",
-  "worker_run_id": "52062929865",
-  "correlation_id": "52062492137-7024",
-  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
-  "result": "complete, not actionable; Build documentation median 20 p90 25 n=18 = 3.1 pct of exec median 635; gate unmet even at full removal; ceiling trigger (13 s) tripped but gate still unmet; no create_issue"
+  "evaluated_at": "2026-12-30T10:17:30Z",
+  "worker_run_id": "52728641776",
+  "correlation_id": "52727788549-7250",
+  "source_sha": "e93f205",
+  "result": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
  },
  "window_current": "52686545803..51517436156 (18 success; latest 20 completed docs.yml runs at 2026-12-30T09:53Z; cancelled 51994068430 excluded; failed 52679278392 excluded; 11 push, 7 schedule)",
  "transfer_window": {
@@ -958,7 +957,7 @@
   "closer": "automatic gh-aw expiry comment; no human comment",
   "note": "28 Dec label search (state all): still newest labeled issue; no docs-capture issue after 2026-12-23; open labeled issues: none"
  },
- "last_checked_note": "2026-12-30T09:53:31Z: dependency installation and caching evaluated (worker 52724345332, correlation 52723747279-7249) on 18-success window 52686545803..51517436156; not actionable (dep_sum median 60.5 s, 9.4 pct of exec median 644 s; gates 60 s and 96.6 s unmet); next -> Astro documentation generation",
+ "last_checked_note": "2026-12-30T10:17:30Z: Astro documentation generation evaluated (worker 52728641776, correlation 52727788549-7250) on unchanged 18-success window 52686545803..51517436156; not actionable (Build documentation median 21 s = 3.3 pct of exec median 644 s; 60 s and 96.6 s gates unmet even at full removal); next -> reusable dashboard generation",
  "commit_paths_window_2026_12_27": {
   "verified_at": "2026-12-27T18:54:28Z",
   "worker_run_id": "52154873113",
