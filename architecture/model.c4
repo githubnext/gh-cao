@@ -204,9 +204,17 @@ model {
     }
     demoWorker = container "Synthetic demo data worker" {
       #demo
-      description "Pages only: generates synthetic raw samples on demand and runs production normalization, ingestion, and queries in a Web Worker."
+      description "Pages only: obtains synthetic raw samples on demand from the simulator and runs production normalization, ingestion, and queries in a Web Worker."
       technology "Web Worker"
       link https://github.com/githubnext/gh-cao/tree/main/dashboard/site/src/data
+
+      demoSimulator = component "Enterprise simulator (WebAssembly)" {
+        #demo
+        description "The single synthetic-sample generator: the Go enterprise simulator compiled to WebAssembly and deployed under simulator/. JavaScript does not reimplement simulation."
+        technology "Go, WebAssembly"
+        link https://github.com/githubnext/gh-cao/tree/main/server/internal/simulator/enterprise
+        link https://github.com/githubnext/gh-cao/tree/main/server/cmd/cao-simulator-wasm
+      }
     }
     indexeddb = store "IndexedDB projection" {
       description "Canonical browser storage adapter: disposable, per-browser derived state including the daily run-count stores. Serves the synthetic Pages demo (synthetic-demo keys) and cross-adapter conformance; not a live operational serving mode at this revision (dashboard-data spec §25)."
