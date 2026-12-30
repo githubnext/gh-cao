@@ -244,6 +244,19 @@ activation checks pass, a trusted job submits one Work for it, unless its
 earlier Work is still available or claimed, and launches the default pool.
 Such a launch carries only the queue assignment.
 
+Such a workflow MUST NOT read or write the queue from any repository or ref
+other than the control repository's default branch, whether its run is
+scheduled or carries a queue assignment. A run dispatched without an assignment
+MUST NOT write to the queue. Because the queue launches with the job token, the
+workflow admits `github-actions[bot]` as a dispatching actor; it MUST limit
+every run that actor dispatches to the default branch.
+
+Every ledger write MUST be a compare-and-swap on the `work-queue` branch head
+that plans again from the new head after a lost race. A scheduled workflow MUST
+serialize its own scheduled runs with a workflow concurrency group that does
+not cancel a run in progress, so that two of them cannot both find no pending
+Work.
+
 The orchestrator is the rollout decision point. Each worker is an independent enforcement point that revalidates the envelope before execution.
 
 ### 4.5 Standalone Workflow Execution

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"slices"
 	"testing"
@@ -87,7 +88,7 @@ func TestAccountProfileMatchesPrior(t *testing.T) {
 	}
 }
 
-func fetchAccount(t *testing.T, api *API, method, path, etag string) (*http.Response, accountResponse) {
+func fetchAccount(t *testing.T, api *API, method, path, etag string) (*httptest.ResponseRecorder, accountResponse) {
 	t.Helper()
 	res := requestUserOrgs(t, api, method, path, "", etag)
 	var body accountResponse
@@ -96,7 +97,7 @@ func fetchAccount(t *testing.T, api *API, method, path, etag string) (*http.Resp
 			t.Fatal(err)
 		}
 	}
-	return res.Result(), body
+	return res, body
 }
 
 func TestUserAccountRoute(t *testing.T) {
@@ -104,20 +105,20 @@ func TestUserAccountRoute(t *testing.T) {
 	api := newReleaseTestAPI(t, scenario)
 
 	res, owner := fetchAccount(t, api, http.MethodGet, "/api/v3/users/simulator", "")
-	if res.StatusCode != http.StatusOK || owner.Type != "Organization" || owner.ID != 1 || owner.Login != "simulator" ||
+	if res.Code != http.StatusOK || owner.Type != "Organization" || owner.ID != 1 || owner.Login != "simulator" ||
 		owner.PublicRepos != 4 || owner.Following != 0 || owner.URL != "https://api.github.com/users/simulator" ||
-		res.Header.Get("ETag") == "" || res.Header.Get("X-RateLimit-Resource") != "core" {
-		t.Fatalf("owner: %d %+v %v", res.StatusCode, owner, res.Header)
+		res.Header().Get("ETag") == "" || res.Header().Get("X-RateLimit-Resource") != "core" {
+		t.Fatalf("owner: %d %+v %v", res.Code, owner, res.Header())
 	}
-	etag := res.Header.Get("ETag")
-	if res, _ := fetchAccount(t, api, http.MethodGet, "/api/v3/users/SIMULATOR", etag); res.StatusCode != http.StatusNotModified {
-		t.Fatalf("case-insensitive revalidation = %d", res.StatusCode)
+	etag := res.Header().Get("ETag")
+	if res, _ := fetchAccount(t, api, http.MethodGet, "/api/v3/users/SIMULATOR", etag); res.Code != http.StatusNotModified {
+		t.Fatalf("case-insensitive revalidation = %d", res.Code)
 	}
 
 	res, person := fetchAccount(t, api, http.MethodGet, "/api/v3/users/Sim-User-0042", "")
-	if res.StatusCode != http.StatusOK || person.Login != "sim-user-0042" || person.Type != "User" ||
+	if res.Code != http.StatusOK || person.Login != "sim-user-0042" || person.Type != "User" ||
 		person.ID != accountUserIDBase+42 || person.NodeID == "" {
-		t.Fatalf("person: %d %+v", res.StatusCode, person)
+		t.Fatalf("person: %d %+v", res.Code, person)
 	}
 	created, err1 := time.Parse(time.RFC3339, person.CreatedAt)
 	updated, err2 := time.Parse(time.RFC3339, person.UpdatedAt)
@@ -129,9 +130,9 @@ func TestUserAccountRoute(t *testing.T) {
 		t.Fatalf("profile must be stable: %+v vs %+v", again, person)
 	}
 
-	if res, org := fetchAccount(t, api, http.MethodGet, "/api/v3/users/sim-org-0001", ""); res.StatusCode != http.StatusOK ||
+	if res, org := fetchAccount(t, api, http.MethodGet, "/api/v3/users/sim-org-0001", ""); res.Code != http.StatusOK ||
 		org.Type != "Organization" || org.ID != 2 {
-		t.Fatalf("membership organization: %d %+v", res.StatusCode, org)
+		t.Fatalf("membership organization: %d %+v", res.Code, org)
 	}
 
 	for path, want := range map[string]int{
@@ -145,12 +146,12 @@ func TestUserAccountRoute(t *testing.T) {
 		"/api/v3/users/simulator?per_page=1":      http.StatusBadRequest,
 		"/api/v3/users/sim-user-0001?accept=text": http.StatusBadRequest,
 	} {
-		if res, _ := fetchAccount(t, api, http.MethodGet, path, ""); res.StatusCode != want {
-			t.Errorf("%s = %d, want %d", path, res.StatusCode, want)
+		if res, _ := fetchAccount(t, api, http.MethodGet, path, ""); res.Code != want {
+			t.Errorf("%s = %d, want %d", path, res.Code, want)
 		}
 	}
 	res, _ = fetchAccount(t, api, http.MethodPost, "/api/v3/users/simulator", "")
-	if res.StatusCode != http.StatusMethodNotAllowed || res.Header.Get("Allow") != http.MethodGet {
-		t.Fatalf("POST = %d %v", res.StatusCode, res.Header)
+	if res.Code != http.StatusMethodNotAllowed || res.Header().Get("Allow") != http.MethodGet {
+		t.Fatalf("POST = %d %v", res.Code, res.Header())
 	}
 }

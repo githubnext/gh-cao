@@ -174,7 +174,6 @@ func (s Scenario) serveHistoryContentsFile(writer http.ResponseWriter, request *
 		return
 	}
 	writeHistoryContentsFile(writer, request, path, historyAwConfig(index))
-	return
 }
 
 func writeHistoryContentsFile(writer http.ResponseWriter, request *http.Request, path string, content []byte) {
