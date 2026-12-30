@@ -38,6 +38,7 @@ type API struct {
 	limiter     *primaryLimiter
 	resources   *resourceQuota
 	revoked     *revokedTokens
+	tokens      *installationTokens
 	started     time.Time
 }
 
@@ -154,7 +155,7 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 		windows = append(windows, compiledWindow{start: start, end: end, spec: window})
 	}
 	started := time.Now()
-	api := &API{started: started, resources: newResourceQuota(scenario.Seed, timeScale, started), revoked: &revokedTokens{}}
+	api := &API{started: started, resources: newResourceQuota(scenario.Seed, timeScale, started), revoked: &revokedTokens{}, tokens: &installationTokens{seed: scenario.Seed}}
 	if scenario.RateLimit != nil {
 		window, _ := time.ParseDuration(scenario.RateLimit.Window)
 		api.limiter = &primaryLimiter{
@@ -177,6 +178,16 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 		if token := authorizationToken(request); token != "" && api.revoked.contains(token) {
 			setRateHeaders(writer, rate)
 			writeBadCredentials(writer)
+			return
+		}
+		if _, ok := installationMintID(request.URL.Path); ok {
+			setRateHeaders(writer, rate)
+			api.tokens.serveInstallationTokenMint(writer, request)
+			return
+		}
+		if isInstallationTokenPath(request.URL.Path) {
+			setRateHeaders(writer, rate)
+			api.serveInstallationTokenRevocation(writer, request)
 			return
 		}
 		if request.URL.Path == "/search/issues" {
@@ -684,12 +695,6 @@ func writeGitHubSuccess(writer http.ResponseWriter, request *http.Request, rate 
 		_ = json.NewEncoder(writer).Encode(quota.rateLimitBody(rate, time.Now()))
 	case request.URL.Path == "/app":
 		_ = json.NewEncoder(writer).Encode(map[string]any{"id": historyAppID, "name": "CAO Simulator"})
-	case request.Method == http.MethodPost && strings.Contains(request.URL.Path, "/access_tokens"):
-		_ = json.NewEncoder(writer).Encode(map[string]any{
-			"token":       "simulator-installation-token",
-			"expires_at":  time.Now().Add(time.Hour).UTC().Format(time.RFC3339),
-			"permissions": map[string]string{"actions": "read", "metadata": "read"},
-		})
 	case strings.HasSuffix(request.URL.Path, "/actions/runs/"):
 		writer.WriteHeader(http.StatusNoContent)
 	case strings.HasSuffix(request.URL.Path, "/logs"):
