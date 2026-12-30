@@ -81,6 +81,13 @@
       "evaluated_at": "2026-12-30-23-10-00",
       "outcome": "blocked",
       "note": "Replay: Runs table and Cards still link only to external github.com run URL; in-dashboard events only via workflow cards; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "52861444264",
+      "source_sha": "c7a0cbac80e3a4bcc7c35045636226558e6cfdfb",
+      "evaluated_at": "2026-12-31-00-05-00",
+      "outcome": "blocked",
+      "note": "Replay: Runs table and Cards still link only to external github.com run URL; in-dashboard events only via workflow cards; fragment outside allowed-files; no error spans."
     }
   ]
 }

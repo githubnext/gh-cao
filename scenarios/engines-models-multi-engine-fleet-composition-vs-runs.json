@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-multi-engine-fleet-composition-vs-runs",
+  "area": "engines-models",
+  "task": "On Models & Agents read the agent/model sample composition and average AIC per run for a fleet running different agent engines, and compare with the engine and model columns of the Runs table",
+  "persona": "DevOps engineer comparing Copilot, Claude and Codex workflow usage across a fleet",
+  "expected": "Composition and average AIC list every engine/model combination the fleet runs; counts agree with the Runs table engine and model columns",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "engine-model-combinations",
+    "path": "models-agents-page-then-runs-table-columns",
+    "data_condition": "multi-engine-fleet-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-observed-runs-match-runs-page-count",
+  "status": "active",
+  "created_run_id": "52861444264",
+  "runs": [
+    {
+      "run_id": "52861444264",
+      "source_sha": "c7a0cbac80e3a4bcc7c35045636226558e6cfdfb",
+      "evaluated_at": "2026-12-31-00-05-00",
+      "outcome": "fixed",
+      "note": "Simulator gap: every run was copilot/synthetic-model (84 of 84); simulator now spreads Copilot/Claude/Codex per repository; composition shows 24/23/23 and Runs table engine/model columns agree; no error spans."
+    }
+  ]
+}
