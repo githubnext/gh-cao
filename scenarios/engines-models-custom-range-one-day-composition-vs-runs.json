@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-23-10-20-00",
       "outcome": "blocked",
       "note": "Replay: 11 of 12 runs sampled and avg AIC $0.02 match $runs for the pinned day; description still says Seven-day sample (operations.json fragment, outside allowed-files); only a probe-induced 400 span."
+    },
+    {
+      "run_id": "52695578088",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-06-55-00",
+      "outcome": "blocked",
+      "note": "Replay: 10 sampled runs and avg AIC $0.02 follow the pinned day (70 at 1w); description still says Seven-day sample (operations.json fragment, outside allowed-files); only probe-induced 400 spans."
     }
   ]
 }
