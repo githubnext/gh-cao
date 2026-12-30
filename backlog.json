@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52690844972",
+  "run_id": "52862119084",
   "outcome": "proposed",
-  "last_kind": "api-surface",
-  "notes": "Run 52690844972: api-surface app-installation-pagination proposed (mining of github/gh-aw logs unused: structural fixture). Next: realism (revision-group-tail-cohorts, job-chain-failed-runs, issue-producer-elapsed-cohort), then api-surface (enterprise-organization-selector, app-hook-deliveries, app-installation-token-scope).",
+  "last_kind": "realism",
+  "notes": "Run 52862119084: realism routing-classifier-core-pooling proposed as two-level (2h block offset) latency fit. Mined window was a 3 h slice dominated by PR Sous Chef failures (22/30; conclusion-only) and Scooby Doo Producer agent failures (4, one workflow) - still cohort-confounded; conclusion-job-failure change is not present in the checkout (no merged/open PR found) so it may be re-proposed once a broader failure sample exists. Next: api-surface (enterprise-organization-selector, app-hook-deliveries, app-installation-token-scope), then realism (revision-group-tail-cohorts, job-chain-failed-runs, issue-producer-elapsed-cohort).",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -1445,7 +1445,7 @@
       "title": "Extend the job chain to failed and cancelled attempts",
       "status": "todo",
       "priority": 60,
-      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup fai Partly addressed by conclusion-job-failure (run 52679542989): conclusion-only failures now carry the chain; agent-failure attempts still list only the agent job.",
+      "evidence": "Only 1 failure in 43 mined runs; need a larger failure sample (skipped detection/safe_outputs jobs, failure conclusions). Run 50981375644: 3 failures in 51 runs, all one workflow, agent/detection/safe_outputs jobs succeed and conclusion fails at its failure-handling step (agent_logic); single-workflow cohort, not fit. Run 51116510508: 47 failed attempts mined (one day) but 40 are agent startup fai Partly addressed by conclusion-job-failure (run 52679542989): conclusion-only failures now carry the chain; agent-failure attempts still list only the agent job. Run 52862119084: 30 failures in 63 runs, 22 from one workflow (conclusion-only); 4 agent failures (agent failed, detection ok, safe_outputs failed, evals/push skipped, conclusion ok) all one workflow; cluster-confounded.",
       "pr": null
     },
     {
@@ -1624,10 +1624,12 @@
       "id": "routing-classifier-core-pooling",
       "kind": "realism",
       "title": "Pool single-attempt classifier latency across windows",
-      "status": "todo",
+      "status": "done",
       "priority": 40,
-      "evidence": "Fresh 21 single attempts p50/p95 468/623 ms vs fitted 544/726 (-14%); pooled n=60 mu 6.25 sigma 0.22.",
-      "pr": null
+      "evidence": "Fresh 47 single attempts p50/p95 398/584 vs simulated 551/761 (+38%/+30%); pooled with 39 from 2026-12-23: mu 6.149, within sigma 0.23, between-2h-block sd 0.15.",
+      "pr": "[simulator-realism] Fit router classifier latency drift across windows",
+      "run_id": "52862119084",
+      "outcome": "proposed"
     },
     {
       "id": "failed-request-count-cohort",

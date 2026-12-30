@@ -4,10 +4,14 @@
   "run_id": "51326569068",
   "outcome": "proposed",
   "pr": "[simulator-realism] Fit model-routing classifier latency",
-  "notes": "history_session.go historyClassifierLatency; PCG stream seed^0xc1a551f1. Before uniform 300-1200 ms p50/p95 750/1155; after 551/759 (target 544/726). Also emits classifierAttempts 1 or 2.",
+  "notes": "history_session.go historyClassifierLatency; PCG stream seed^0xc1a551f1. Before uniform 300-1200 ms p50/p95 750/1155; after 551/759 (target 544/726). Also emits classifierAttempts 1 or 2. Run 52862119084: two-level model (PCG seed^0x1a7e9c1d, 2h block offset sd 0.15; within sigma 0.23; mu 6.149) fitted to pooled 86 attempts.",
   "history": [
     {
       "run_id": "51326569068",
+      "outcome": "proposed"
+    },
+    {
+      "run_id": "52862119084",
       "outcome": "proposed"
     }
   ]

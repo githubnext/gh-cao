@@ -1,0 +1,7 @@
+{
+  "id": "routing-classifier-core-pooling",
+  "run_id": "52862119084",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Fit router classifier latency drift across windows",
+  "notes": "Merged into features/routing-classifier-latency.json."
+}

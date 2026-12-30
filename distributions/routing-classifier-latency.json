@@ -1,36 +1,63 @@
 {
-  "sample_size": 40,
+  "sample_size": 86,
   "evidence_window": {
     "start": "2026-12-23T07:10:24Z",
-    "end": "2026-12-23T11:18:34Z",
-    "basis": "Actions creation time of mined runs"
+    "end": "2026-12-30T23:22:06Z",
+    "basis": "classifier token_usage timestamps of single-attempt selections; two disjoint windows (n=39, n=47)"
   },
   "quantiles": {
-    "p5": 415,
-    "p25": 476,
-    "p50": 544,
-    "p75": 648,
-    "p95": 726
+    "p5": 293,
+    "p25": 364,
+    "p50": 494,
+    "p75": 565,
+    "p95": 695
   },
-  "family": "log-normal core (single-attempt) plus retry Bernoulli",
+  "family": "two-level log-normal core: 2h-block offset N(0,tau) + within-block log-normal; plus retry Bernoulli",
   "parameters": {
-    "mu": 6.312,
-    "sigma": 0.194,
-    "core_n": 39,
+    "mu": 6.149,
+    "sigma": 0.23,
+    "core_n": 86,
     "retry_share": 0.025,
     "retry_delay_mu": 8.68,
     "retry_delay_sigma": 0.2,
-    "unit": "ms"
+    "unit": "ms",
+    "block_sd": 0.15,
+    "windows": {
+      "2026-12-23": {
+        "n": 39,
+        "mu": 6.312,
+        "sigma": 0.194
+      },
+      "2026-12-30": {
+        "n": 47,
+        "mu": 6.014,
+        "sigma": 0.263
+      }
+    }
   },
   "goodness_of_fit": {
-    "method": "in-sample KS",
-    "value": 0.0925
+    "method": "window KS 0.13 (n=47); pooled quantile error of simulation <=7% at p5-p95",
+    "value": 0.13
   },
-  "run_id": "51326569068",
+  "run_id": "52862119084",
   "outcome": "proposed",
-  "fitted_at": "2026-12-23T12:00:00+00:00",
+  "fitted_at": "2026-12-31",
   "source_repositories": [
-    "github/gh-aw"
+    "one canonical public gh-aw upstream (coordinate omitted)"
   ],
-  "notes": "Model-routing selection classifier latency. One of 40 retried (2 attempts, 6.5 s); retry delay is a single-observation prior. All 40 routed attempts were medium complexity, top effort tier from two workflows; label mixes not fitted."
+  "notes": "Model-routing selection classifier latency. One of 40 retried (2 attempts, 6.5 s); retry delay is a single-observation prior. All 40 routed attempts were medium complexity, top effort tier from two workflows; label mixes not fitted.",
+  "simulated_after": {
+    "p5": 297,
+    "p25": 388,
+    "p50": 466,
+    "p75": 562,
+    "p95": 732
+  },
+  "simulated_before": {
+    "p5": 400,
+    "p25": 483,
+    "p50": 551,
+    "p75": 627,
+    "p95": 761
+  }
 }
