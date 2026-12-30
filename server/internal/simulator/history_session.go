@@ -484,8 +484,16 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 		for host := blockedEgress.next(tools); host != ""; host = blockedEgress.next(tools) {
 			event("firewall.http_access", "firewall", `{"host":"%s","method":"CONNECT","status":403,"decision":"TCP_DENIED:HIER_NONE","bytes":0,"durationMs":%d}`, host, plan.blockedDuration)
 		}
-		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"success","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, duration, plan.inputSize, size)
-		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":true}`, id)
+		// A failed session ends on the tool error that stopped the agent,
+		// as the enterprise simulator models: GitHub returned an MCP error
+		// result over a successful HTTP exchange. No random draw is consumed,
+		// so every other sampled stream stays unchanged.
+		callStatus := "success"
+		if *run.Conclusion == "failure" && tools == workload.toolCalls {
+			callStatus = "error"
+		}
+		event("mcp.tool_call", "mcp", `{"serverName":"github","toolName":"%s","toolCallId":"%s","status":"%s","durationMs":%d,"inputSize":%d,"outputSize":%d}`, plan.tool, id, callStatus, duration, plan.inputSize, size)
+		event("tool.execution_complete", "agent", `{"toolCallId":"%s","success":%t}`, id, callStatus == "success")
 	}
 	elapsed += idle.wrapup
 	if route.routed {

@@ -53,7 +53,8 @@ func TestHistoryShellFailureDistribution(t *testing.T) {
 					delete(started, d.ToolCallID)
 					if succeeded && label == historyShellTool {
 						shellCalls++
-					} else if !*d.Success {
+					} else if succeeded && !*d.Success {
+						// A failed run may end on one failed MCP call; see history_mcp_failure_test.go.
 						t.Fatal("failure fit applied outside root shell calls in successful runs")
 					}
 					if !*d.Success {
