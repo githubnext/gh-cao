@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-sort-started-at-oldest-first-load-all-window",
+  "area": "runs",
+  "task": "On Runs cycle to the table view, sort Started At ascending, load all rows, scroll to the top and compare the oldest run with the direct runs source",
+  "persona": "SRE looking for the oldest retained run in the last week",
+  "expected": "Oldest run in the table equals the oldest run in the runs source; counts match; the sorted-within-loaded-rows caveat is honest",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-started-at-sort",
+    "path": "runs-chart-cards-table-cycle-sort-load-all-scroll-top",
+    "data_condition": "default-simulator-84-runs"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-skipped-conclusion-facet-then-repository-facet-vs-source",
+  "status": "active",
+  "created_run_id": "52654188593",
+  "runs": [
+    {
+      "run_id": "52654188593",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-01-45-00",
+      "outcome": "pass",
+      "note": "Caveat shown at 25 of 84, 84 of 84 after load more; windowed DOM scrolls to run 28 (2026-12-23T06:48Z) = oldest source run; no Duration column by design; no error spans."
+    }
+  ]
+}

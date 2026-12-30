@@ -60,6 +60,13 @@
       "evaluated_at": "2026-12-26-22-10-00",
       "outcome": "blocked",
       "note": "Replay: Live-only (opened via data-status button) still leaves routing at 84 runs; fragment model-routing.json outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "52654188593",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-01-45-00",
+      "outcome": "blocked",
+      "note": "Replay: Live-only still leaves routing at 84 runs; evidence sources (audits/tools/skills) carry null rollout-mode which the optional global predicate passes while runs coalesce to unknown; shared Go/JS optional-predicate contract plus fragment coalesce outside safe boundary; no journey error spans."
     }
   ]
 }
