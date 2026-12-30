@@ -52,11 +52,11 @@
     },
     {
       "endpoint": "GET /orgs/{owner}/installation",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "internal/cli/native_setup_apps.go"
       ],
-      "coverage": "No org installation lookup in the reusable ingestion API.",
+      "coverage": "Served for the synthetic org: shared installation body, 200/304 ETag, 401 without bearer, 404 other orgs, 405 non-GET; shares fault/quota middleware (run 52683097135).",
       "backlog_id": "organization-installation"
     },
     {
@@ -965,7 +965,7 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "52679542989",
+  "last_run_id": "52683097135",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
   "last_checked_run_id": "52452858639",
   "last_run_note": "Run 52601876730: installation token mint/revoke simulated in main API."

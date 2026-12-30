@@ -434,10 +434,12 @@
       "id": "organization-installation",
       "kind": "api-surface",
       "title": "Simulate GET /orgs/{owner}/installation",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "No org installation lookup in the reusable ingestion API.",
-      "pr": null
+      "evidence": "No org installation lookup in the reusable ingestion API. Run 52683097135: served with shared installation body, 401/404/405, ETag.",
+      "pr": "[simulator-realism] Simulate GET /orgs/{owner}/installation",
+      "run_id": "52683097135",
+      "outcome": "proposed"
     },
     {
       "id": "pull-files",

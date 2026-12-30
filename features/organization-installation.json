@@ -1,0 +1,9 @@
+{
+  "id": "organization-installation",
+  "run_id": "52683097135",
+  "kind": "api-surface",
+  "structure": "GET /orgs/{org}/installation: simulator org 200 (shared body with repo lookup and /app/installations), other orgs 404, no bearer 401, non-GET 405, ETag/304",
+  "goodness_of_fit": "n/a structural fixture",
+  "note": "conclusion-job-failure (run 52679542989) is marked proposed but its change is absent from main and no open PR was found; revisit if still absent",
+  "outcome": "proposed"
+}
