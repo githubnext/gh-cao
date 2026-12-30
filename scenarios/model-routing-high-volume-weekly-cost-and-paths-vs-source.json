@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "model-routing-high-volume-weekly-cost-and-paths-vs-source",
+  "area": "model-routing",
+  "task": "On Model routing at the default 1w horizon with ten repositories, read the weekly cost and cumulative savings chart and the how-models-were-chosen pie, then open the table view for level value, workflows by impact and problems, and compare with a direct routing-aggregates aggregation",
+  "persona": "FinOps engineer checking router savings and selection paths across ten repositories",
+  "expected": "Path counts, weekly cost per success and cumulative savings agree with the direct routing-aggregates source for the same revision, up to live backfill drift",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "routing-weekly-cost-and-selection-paths",
+    "path": "model-routing-chart-then-table-view-cycle",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "model-routing-cost-trend-default",
+  "status": "active",
+  "created_run_id": "52706676609",
+  "runs": [
+    {
+      "run_id": "52706676609",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-08-30-00",
+      "outcome": "pass",
+      "note": "Pie 505 = 274+121+110 and cumulative savings $3.41+$2.59 match source; weekly cost bar shows $0.04 vs $0.049 because aic unit rounds to 2-AIC steps (dashboard.json, outside boundary); no error spans."
+    }
+  ]
+}

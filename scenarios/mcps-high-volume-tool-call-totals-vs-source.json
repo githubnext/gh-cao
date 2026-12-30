@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-28-14-58-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: chart/table totals match mcp-calls up to live backfill drift (2 tools, all success); Tool Runs tab still repeats run ids (643 rows vs ~240 runs; entities.json outside boundary); MCP calls always success (uncalibrated); no product error spans."
+    },
+    {
+      "run_id": "52706676609",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-08-30-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: totals match mcp-calls; MCP errors were never simulated (fixed in draft PR: failed sessions end on one MCP error, Calls by status shows error); Tool Runs tab still repeats run ids (entities.json outside boundary)."
     }
   ]
 }

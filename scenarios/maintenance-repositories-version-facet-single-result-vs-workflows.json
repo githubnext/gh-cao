@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "maintenance-repositories-update-filter-upgrade-recommended",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "52666383800",
   "runs": [
     {
@@ -38,7 +38,7 @@
       "source_sha": "fbe1c3127ff427b517d9b6a95c5f71b39cbb37b0",
       "evaluated_at": "2026-12-30-05-10-00",
       "outcome": "pass",
-      "note": "Replay at 3x4: Version filter v0.67.1 shows '1 item' and only repo-00002, matching runs gh-aw-version evidence; Clear filters restores '3 items'; fix held; no error spans."
+      "note": "Replay at 3x4: Version filter v0.67.1 shows '1 item' and only repo-00002, matching runs gh-aw-version evidence; Clear filters restores '3 items'; fix held; no error spans. Retired: library cap; long pass streak, dimensions covered by another active scenario."
     }
   ]
 }
