@@ -10,6 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -18,6 +19,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
@@ -27,7 +30,10 @@ import java.util.concurrent.TimeUnit;
  * provisions storage through {@link OperationalBootstrap}. Appends serialize on the namespace row
  * and use database time, matching {@code server/internal/operational/postgres}.
  */
-public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
+public final class PostgresOperationalStore
+    implements AuditLog, LeaseStore, StateStore, AutoCloseable {
+    private static final String LOCK = "lock";
+    private static final String STATE = "state";
     /** Bounds audit persistence, mirroring operational.AuditWriteTimeout. */
     static final int WRITE_TIMEOUT_SECONDS = 5;
     private static final int MAX_CONNECTIONS = 4;
@@ -190,6 +196,81 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
     }
 
     @Override
+    public boolean tryLock(String name, String owner, Duration ttl) {
+        String lock = ProtectedRecords.name(name);
+        byte[] holder = ProtectedRecords.name(owner).getBytes(StandardCharsets.UTF_8);
+        requireTtl(ttl);
+        return transactRecords((records, now) -> {
+            if (records.get(LOCK, lock).isPresent()) {
+                return false;
+            }
+            records.put(LOCK, lock, holder, now.plus(ttl));
+            return true;
+        });
+    }
+
+    @Override
+    public boolean renewLock(String name, String owner, Duration ttl) {
+        String lock = ProtectedRecords.name(name);
+        byte[] holder = ProtectedRecords.name(owner).getBytes(StandardCharsets.UTF_8);
+        requireTtl(ttl);
+        return transactRecords((records, now) -> {
+            Optional<byte[]> current = records.get(LOCK, lock);
+            if (current.isEmpty() || !Arrays.equals(current.get(), holder)) {
+                return false;
+            }
+            records.put(LOCK, lock, holder, now.plus(ttl));
+            return true;
+        });
+    }
+
+    @Override
+    public void unlock(String name, String owner) {
+        String lock = ProtectedRecords.name(name);
+        byte[] holder = ProtectedRecords.name(owner).getBytes(StandardCharsets.UTF_8);
+        transactRecords((records, now) -> {
+            Optional<byte[]> current = records.get(LOCK, lock);
+            if (current.isPresent() && Arrays.equals(current.get(), holder)) {
+                records.remove(LOCK, lock);
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public boolean lockHeld(String name) {
+        String lock = ProtectedRecords.name(name);
+        return transactRecords((records, now) -> records.get(LOCK, lock).isPresent());
+    }
+
+    @Override
+    public void setOperationalState(String name, byte[] value) {
+        String key = ProtectedRecords.name(name);
+        byte[] copy = Objects.requireNonNull(value, "value").clone();
+        transactRecords((records, now) -> {
+            records.put(STATE, key, copy, null);
+            return null;
+        });
+    }
+
+    @Override
+    public Optional<byte[]> operationalState(String name) {
+        String key = ProtectedRecords.name(name);
+        return transactRecords((records, now) -> records.get(STATE, key));
+    }
+
+    /** One bounded pass removing at most 512 expired protected records; returns how many. */
+    public int maintain() {
+        return transactRecords((records, now) -> records.removeExpired());
+    }
+
+    private static void requireTtl(Duration ttl) {
+        if (ttl == null || ttl.compareTo(Duration.ofMillis(1)) < 0) {
+            throw new OperationalInputException("TTL must be at least one millisecond");
+        }
+    }
+
+    @Override
     public void close() {
         closed = true;
     }
@@ -246,6 +327,19 @@ public final class PostgresOperationalStore implements AuditLog, AutoCloseable {
             T result = work.run(c);
             c.commit();
             return result;
+        });
+    }
+
+    @FunctionalInterface
+    private interface RecordWork<T> {
+        T run(ProtectedRecords records, Instant now) throws SQLException;
+    }
+
+    /** Runs under the namespace lock with database time, so state transitions are atomic. */
+    private <T> T transactRecords(RecordWork<T> work) {
+        return transact(c -> {
+            Instant now = databaseTime(c);
+            return work.run(new ProtectedRecords(c, namespace, now), now);
         });
     }
 

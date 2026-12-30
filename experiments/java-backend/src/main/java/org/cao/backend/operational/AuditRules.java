@@ -40,7 +40,7 @@ public final class AuditRules {
     }
 
     /** Bounded UTF-8 text without NUL; lone surrogates cannot be stored faithfully and are rejected. */
-    private static boolean text(String value, int maxBytes) {
+    static boolean text(String value, int maxBytes) {
         if (value.indexOf('\0') >= 0) {
             return false;
         }

@@ -21,7 +21,7 @@ The fail-closed policy/authority kernel for the control-plane subset of
   (`specs/server-operational-storage.md`): tamper-evident SHA-256 hash chain compatible with the Go
   canonical record bytes, anchors, namespace isolation, runtime-versus-owner separation
   (`OperationalBootstrap` creates tables; the runtime opens pre-provisioned state only), and
-  verified-TLS-or-loopback URL validation. Only audit is implemented; no other operational service exists.
+  verified-TLS-or-loopback URL validation. Also implements the `LeaseStore` (owner-checked, database-time expiring locks) and `StateStore` (named durable state) services over `cao_operational_records` with namespace-row serialization and protected-capacity accounting. No other operational service (cache, sessions, queue, quota, ...) exists.
 - `ApiServer`: `GET /api/health` and `GET /api/readiness` per `server/spec/generated/openapi.json`.
   With `CAO_POSTGRES_URL` set, operational connectivity is probed live; canonical data does not
   exist yet, so both endpoints still report 503/unavailable. Without it both report everything unavailable.
@@ -37,7 +37,7 @@ CAO_POSTGRES_URL=postgres://runtime@127.0.0.1:5432/cao CAO_PORT=8080 java -cp "$
 ```
 
 Runtime needs only SELECT on `cao_operational_namespaces`, `UPDATE(protected_bytes, protected_entries)` and
-SELECT/INSERT on `cao_operational_audit_events` for audit (see `server/postgres/operational-grants.sql`).
+SELECT/INSERT on `cao_operational_audit_events` for audit and SELECT/INSERT/UPDATE/DELETE on `cao_operational_records` for leases and state (see `server/postgres/operational-grants.sql`).
 `CAO_POSTGRES_URL` secrets belong in an Actions/secret store, never an image; a non-loopback host needs
 `sslmode=verify-full`. `CAO_OPERATIONAL_NAMESPACE` defaults to `CAO_DATABASE_NAMESPACE`, then `hosted-dashboard`.
 Startup fails (non-zero) for an invalid, insecure or unprovisioned store.
