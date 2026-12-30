@@ -1,30 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-20T20:34:30Z",
-   "worker_run_id": "50676237838",
-   "correlation_id": "50675746822-6572",
-   "category": "scheduling, concurrency, and avoidable rebuilds",
-   "evidence_run_ids": [
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910",
-    "50421504932",
-    "50413216476",
-    "50243125396",
-    "50231973263",
-    "50225603276",
-    "50225370334"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, unchanged verdict): window 50653978924..50225370334 = 14 success of latest 20 completed docs.yml runs (cancelled 50653910068, 50421650795, 50421620688, 50421597717, 50421546744 and failed 50403047555 exclu"
-  },
-  {
    "evaluated_at": "2026-12-20T20:54:31Z",
    "worker_run_id": "50678242543",
    "correlation_id": "50677711938-6573",
@@ -307,7 +283,7 @@
     "50980905322"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching): window 51454574264..50980905322 = 19 success of latest 20 completed docs.yml runs (2026-12-22T05:26Z..2026-12-23T22:35Z; cancelled 51244568821 excluded; in-progress 51454631513 excluded; 0 failed; 14-day limit not binding); dependency phase (setup-node+install+post-node+setup-go+Playwright) median 65 s = 9.5 pct of exec median 684 s;  [truncated]"
+   "outcome": "complete, not actionable (dependency installation and caching): window 51454574264..50980905322 = 19 success of latest 20 completed docs.yml runs (2026-12-22T05:26Z..2026-12-23T22:35Z; cancelled 51244568821 excluded; in-progress 51454631513 excluded; 0 failed; 14-day limit not binding); dependency phase (setup-node+install+post-node+setup-go+Playwright) median 65 s = 9.5 pct of exec median 684 ..."
   },
   {
    "evaluated_at": "2026-12-24T02:37:33Z",
@@ -336,7 +312,7 @@
     "50981007057"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T02:37:33Z (2026-12-22T05:26Z..2026-12-23T22:35Z created; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding; 50980905322 rolled out, 51454631513 added after completion); docs.yml unchanged since 0af9724 (2026-12-04); Build docume [truncated]"
+   "outcome": "complete, not actionable (Astro documentation generation): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T02:37:33Z (2026-12-22T05:26Z..2026-12-23T22:35Z created; cancelled 51244568821 excluded; 0 failed; 14-day limit not binding; 50980905322 rolled out, 51454631513 added after completion); docs.yml unchanged since 0af9724 (2026-12-04); Build doc..."
   },
   {
    "evaluated_at": "2026-12-24T04:51:00Z",
@@ -365,7 +341,7 @@
     "50981007057"
    ],
    "suggestion_fingerprint": "docs-capture-gate-separate-job-v1",
-   "outcome": "actionable, re-proposed as a new issue (subject: Move the dashboard capture gate out of the Documentation Pages build job): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs (cancelled 51244568821 excluded; 0 failed; 51454574264 Playwright 2832 s outlier kept, disclosed); capture median 310 s p90 361 = 45.3 pct of exec median 684 s (was 272 s on the 16-run window);  [truncated]"
+   "outcome": "actionable, re-proposed as a new issue (subject: Move the dashboard capture gate out of the Documentation Pages build job): window 51454631513..50981007057 = 19 success of latest 20 completed docs.yml runs (cancelled 51244568821 excluded; 0 failed; 51454574264 Playwright 2832 s outlier kept, disclosed); capture median 310 s p90 361 = 45.3 pct of exec median 684 s (was 272 s on the 16-run window..."
   },
   {
    "evaluated_at": "2026-12-24T12:21:50Z",
@@ -394,7 +370,7 @@
     "51097800892"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T12:21:50Z (cancelled 51244568821 excluded; 0 failed; no in-progress run); 9 Jobs API reads for runs not stored with transfer steps + 10 stored immutable rows; handoff median 9 s p90 10; configure median 0 s; upload medi [truncated]"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T12:21:50Z (cancelled 51244568821 excluded; 0 failed; no in-progress run); 9 Jobs API reads for runs not stored with transfer steps + 10 stored immutable rows; handoff median 9 s p90 10; configure median 0 s; upload m..."
   },
   {
    "evaluated_at": "2026-12-24T19:19:15Z",
@@ -423,7 +399,7 @@
     "51097800892"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, one stored queue value corrected): window 51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746,51097800892 = 19 success of latest 20 completed  [truncated]"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds; verdict unchanged, one stored queue value corrected): window 51543020505,51517436156,51454631513,51454574264,51417496452,51325889569,51290893784,51276224725,51276158344,51255951711,51254055931,51244685747,51244521287,51162166907,51137642117,51133857431,51131122552,51124468746,51097800892 = 19 success of latest 20 complet..."
   },
   {
    "evaluated_at": "2026-12-24T21:18:00Z",
@@ -452,7 +428,7 @@
     "51097800892"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T21:18Z (2026-12-22T15:36Z..2026-12-24T08:12Z; cancelled 51244568821 excluded; 0 failed; no newer, queued or in-progress run; checkout HEAD 49f7441 = source_sha and docs.yml blob b6ae38 unchanged); stored run_timings rows  [truncated]"
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-24T21:18Z (2026-12-22T15:36Z..2026-12-24T08:12Z; cancelled 51244568821 excluded; 0 failed; no newer, queued or in-progress run; checkout HEAD 49f7441 = source_sha and docs.yml blob b6ae38 unchanged); stored run_timings ro..."
   },
   {
    "evaluated_at": "2026-12-25T00:52:36Z",
@@ -481,7 +457,7 @@
     "51097800892"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T00:52:36Z (cancelled 51244568821 excluded; 0 failed; live list matches stored window); Build documentation median 20 s, p90 24 (nearest rank), 2.9 pct of exec median 679 s; full removal saves at most 20 s, below 60 s and 101.8 [truncated]"
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 51543020505..51097800892 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T00:52:36Z (cancelled 51244568821 excluded; 0 failed; live list matches stored window); Build documentation median 20 s, p90 24 (nearest rank), 2.9 pct of exec median 679 s; full removal saves at most 20 s, below 60 s and 10..."
   },
   {
    "evaluated_at": "2026-12-25T06:45:00Z",
@@ -510,7 +486,7 @@
     "51124468746"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation, not repeated): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T06:45Z (cancelled 51244568821 excluded; 0 failed); new run 51731696103 read via Jobs API (exec 673 s, build 655 s, capture 316 s; queue 8 s); oldest 51097800892 dropped, stored rows reused; capture median 297 s p90 362 = 43.9 pct of [truncated]"
+   "outcome": "complete, not actionable (reusable dashboard generation, not repeated): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T06:45Z (cancelled 51244568821 excluded; 0 failed); new run 51731696103 read via Jobs API (exec 673 s, build 655 s, capture 316 s; queue 8 s); oldest 51097800892 dropped, stored rows reused; capture median 297 s p90 362 = 43.9 pct..."
   },
   {
    "evaluated_at": "2026-12-25T14:52:20Z",
@@ -539,7 +515,7 @@
     "51124468746"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy Pa [truncated]"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 51731696103..51124468746 = 19 success of latest 20 completed docs.yml runs at 2026-12-25T14:52:20Z (cancelled 51244568821 excluded; 0 failed; no queued or in-progress run); 1 Jobs API read (51731696103: handoff 9 s, configure 1 s, upload 2 s, deploy setup 1 s, evidence upload 11 s, removable 13 s; Deploy..."
   },
   {
    "evaluated_at": "2026-12-26T07:54:24Z",
@@ -568,7 +544,7 @@
     "51131122552"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 51902639106..51131122552 = 19 success of latest 20 completed docs.yml runs at 2026-12-26T07:51Z (cancelled 51244568821 excluded; 0 failed; 51124468746 dropped, 51902639106 added); queue median 8 s, p90 635 s; 3 of 19 waits over 60 s (51454631513 3381 s, 51276224725 582 s, 51244685747 635 s) each e [truncated]"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 51902639106..51131122552 = 19 success of latest 20 completed docs.yml runs at 2026-12-26T07:51Z (cancelled 51244568821 excluded; 0 failed; 51124468746 dropped, 51902639106 added); queue median 8 s, p90 635 s; 3 of 19 waits over 60 s (51454631513 3381 s, 51276224725 582 s, 51244685747 635 s) eac..."
   },
   {
    "evaluated_at": "2026-12-26T20:16:44Z",
@@ -596,7 +572,7 @@
     "51162166907"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs at 2026-12-26T20:15Z (cancelled 51994068430 superseded pending and 51244568821 excluded; 0 failed); new 51994047386 and 51994091875 added, 51137642117, 51133857431, 51131122552 dropped; setup-node median 3 s, install median 11 s (p90 14), setup-go median [truncated]"
+   "outcome": "complete, not actionable (dependency installation and caching): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs at 2026-12-26T20:15Z (cancelled 51994068430 superseded pending and 51244568821 excluded; 0 failed); new 51994047386 and 51994091875 added, 51137642117, 51133857431, 51131122552 dropped; setup-node median 3 s, install median 11 s (p90 14), setup-go med..."
   },
   {
    "evaluated_at": "2026-12-27T05:33:53Z",
@@ -624,7 +600,7 @@
     "51162166907"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed; in_progress 52062492146 excluded). Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + node --test) median 20 s, p90 25 s, min 16, max 25 = 3.1 pct of ex [truncated]"
+   "outcome": "complete, not actionable (Astro documentation generation): window 51994091875..51162166907 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed; in_progress 52062492146 excluded). Build documentation step (docs:build = architecture:validate + astro build + validate-agent-docs + node --test) median 20 s, p90 25 s, min 16, max 25 = 3.1 pct of..."
   },
   {
    "evaluated_at": "2026-12-27T12:53:32Z",
@@ -652,7 +628,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T12:53Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; 14-day limit not binding); capture median 291.5 s p90 362 = 44.4 pct of exec median 657 s; demo median 2 s; modeled capture-split saving median 193 s (29.4 pct)  [truncated]"
+   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T12:53Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; 14-day limit not binding); capture median 291.5 s p90 362 = 44.4 pct of exec median 657 s; demo median 2 s; modeled capture-split saving median 193 s (29.4 pc..."
   },
   {
    "evaluated_at": "2026-12-27T15:51:55Z",
@@ -680,7 +656,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T15:52Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no in-progress run; 14-day limit not binding); 4 Jobs API reads (52062492146, 51994091875, 51994047386, 51902639106) + 14 stored immutable transfer rows; [truncated]"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T15:52Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no in-progress run; 14-day limit not binding); 4 Jobs API reads (52062492146, 51994091875, 51994047386, 51902639106) + 14 stored immutable transfer ro..."
   },
   {
    "evaluated_at": "2026-12-27T18:54:28Z",
@@ -708,7 +684,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in progress; newest 52062492146 unchanged); stored run_timings rows reused (set 2026-12-27T12:53Z); 13 immutable commit fi [truncated]"
+   "outcome": "complete, not actionable (scheduling, concurrency, and avoidable rebuilds, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T18:54:28Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; nothing queued or in progress; newest 52062492146 unchanged); stored run_timings rows reused (set 2026-12-27T12:53Z); 13 immutable commit..."
   },
   {
    "evaluated_at": "2026-12-27T20:53:48Z",
@@ -736,7 +712,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T20:53:48Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; newest 52062492146 unchanged, no docs.yml runs since 18:54Z; source 6548229 unchanged); stored run_timings rows reused (immutable completed runs); n=18  [truncated]"
+   "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T20:53:48Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; newest 52062492146 unchanged, no docs.yml runs since 18:54Z; source 6548229 unchanged); stored run_timings rows reused (immutable completed runs); n=..."
   },
   {
    "evaluated_at": "2026-12-28T01:51:39Z",
@@ -764,7 +740,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-28T01:51:39Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no docs.yml run since 52062492146 05:24Z; source 6548229 = checkout HEAD); stored build_docs rows reused (immutable completed runs; live Jobs API spot-check  [truncated]"
+   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-28T01:51:39Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; no docs.yml run since 52062492146 05:24Z; source 6548229 = checkout HEAD); stored build_docs rows reused (immutable completed runs; live Jobs API spot-che..."
   },
   {
    "evaluated_at": "2026-12-28T03:20:13Z",
@@ -792,7 +768,7 @@
     "51244521287"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed, no material change): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed); no docs.yml run since 52062492146; source 6548229 unchanged; Jobs API spot check of 52062492146 matched stored row; capture median 291.5 s p90 362 = 44.4 pct of  [truncated]"
+   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed, no material change): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs (cancelled 51994068430 and 51244568821 excluded; 0 failed); no docs.yml run since 52062492146; source 6548229 unchanged; Jobs API spot check of 52062492146 matched stored row; capture median 291.5 s p90 362 = 44.4 pct ..."
   },
   {
    "evaluated_at": "2026-12-29T23:18:55Z",
@@ -821,11 +797,40 @@
     "51417496452"
    ],
    "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52599083517..51417496452 = 19 success of latest 20 completed docs.yml runs at 2026-12-29T23:18:55Z (cancelled 51994068430 excluded; 0 failed; queued 37642403569 is stale, created 2026-10-07, outside window); 9 new Jobs API reads + 10 stored rows; handoff median 8 p90 10; configure 0 p90 1; upload 2 p90 4; deploy setup 1 p90 2; removable median 13 p90 14; evidence upload median 10 p90 12; combined 23 p90 25 = 3.5 pct of exec median 650 s (exec p90 1074; 15 pct gate 97.5 s; 60 s gate unmet); Deploy Pages (GitHub-managed) median 7 p90 15, 131 s on 52599083517 (watch, not removable); 52062492146 build job corrected 697 to 1057 s (exec unchanged); docs.yml blob b6ae38c unchanged; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+   "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52599083517..51417496452 = 19 success of latest 20 completed docs.yml runs at 2026-12-29T23:18:55Z (cancelled 51994068430 excluded; 0 failed; queued 37642403569 is stale, created 2026-10-07, outside window); 9 new Jobs API reads + 10 stored rows; handoff median 8 p90 10; configure 0 p90 1; upload 2 p90 4..."
+  },
+  {
+   "evaluated_at": "2026-12-30T03:20:31Z",
+   "worker_run_id": "52669341517",
+   "correlation_id": "52668729827-7229",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "52599083517",
+    "52599021508",
+    "52564097330",
+    "52563961024",
+    "52457263742",
+    "52452034604",
+    "52452011381",
+    "52308857534",
+    "52231686704",
+    "52062492146",
+    "51994091875",
+    "51994047386",
+    "51902639106",
+    "51731696103",
+    "51543020505",
+    "51517436156",
+    "51454631513",
+    "51454574264",
+    "51417496452"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (scheduling, concurrency, avoidable rebuilds): window 52599083517..51417496452 = 19 success of latest 20 completed docs.yml runs (13 push, 6 schedule; cancelled 51994068430 excluded; 0 failed); queue median 8 s p90 644 s; exec median 650 p90 1074; 0 of 13 push heads avoidable; median saving 0 s; next -> dependency installation and caching"
   }
  ],
- "source_sha": "4a2f286",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "source_sha": "76f5e96",
+ "next_category": "dependency installation and caching",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
@@ -1180,11 +1185,11 @@
   }
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-23T07:00:10Z",
-  "worker_run_id": "51270117988",
-  "correlation_id": "51269152621-6744",
-  "source_sha": "fa58f80c78e5268437e48f803dece46efc312500",
-  "verdict": "not actionable; 19-success window 51255951711..50735353934; queue median 8 s p90 504 s (3 of 19 waits end at predecessor completion); exec median 679 s; 3 avoidable push triggers (shared/** only), counterfactual median saving 47 s < 60 s gate; next -> dependency installation and caching"
+  "evaluated_at": "2026-12-30T03:20:31Z",
+  "worker_run_id": "52669341517",
+  "correlation_id": "52668729827-7229",
+  "source_sha": "76f5e96",
+  "verdict": "not actionable; 19-success window 52599083517..51417496452 (13 push, 6 schedule); queue median 8 s p90 644 s, 5 of 19 waits >60 s end at predecessor completion (one 3381 s behind Playwright stall on 51454574264); 0 of 13 push heads avoidable (7 new heads build-consumed); no push/schedule same-head overlap; cancel-in-progress median saving 0 s; schedule exec median 743 vs push 597 s (n=6/13, cause unverified, no cron change); next -> dependency installation and caching"
  },
  "checkout_issue_status": {
   "observed_at": "2026-11-30T22:20:48Z",
@@ -1385,11 +1390,11 @@
   "note": "re-proposed as a new issue by worker 51512076619 under the memory re-open rule"
  },
  "scheduling_cycle_latest": {
-  "evaluated_at": "2026-12-27T18:54:28Z",
-  "worker_run_id": "52154873113",
-  "correlation_id": "52154380029-7064",
-  "source_sha": "6548229eedccd85ef1084ff6468ae4f2c99ca1cb",
-  "verdict": "not actionable; 18-success window 52062492146..51244521287; queue median 8 s p90 635 s; 4 of 18 waits over 60 s end at predecessor build completion; avoidable push 45db26b (693 s) and same-day redundant schedule 51255951711 (599 s) give 71.8 s pooled per run but 0 s median saving; next -> dependency installation and caching"
+  "evaluated_at": "2026-12-30T03:20:31Z",
+  "worker_run_id": "52669341517",
+  "correlation_id": "52668729827-7229",
+  "source_sha": "76f5e96",
+  "verdict": "not actionable; 19-success window 52599083517..51417496452 (13 push, 6 schedule); queue median 8 s p90 644 s, 5 of 19 waits >60 s end at predecessor completion (one 3381 s behind Playwright stall on 51454574264); 0 of 13 push heads avoidable (7 new heads build-consumed); no push/schedule same-head overlap; cancel-in-progress median saving 0 s; schedule exec median 743 vs push 597 s (n=6/13, cause unverified, no cron change); next -> dependency installation and caching"
  },
  "dependency_cycle_latest": {
   "evaluated_at": "2026-12-19T22:33:38Z",
@@ -1752,5 +1757,25 @@
   "stored_build_job_s": 697,
   "corrected_build_job_s": 1057,
   "note": "Jobs API build 05:24:45Z-05:42:22Z; exec 1074 unchanged; prior spot check compared exec only"
+ },
+ "commit_paths_window_2026_12_30": {
+  "verified_at": "2026-12-30T03:20:31Z",
+  "worker_run_id": "52669341517",
+  "correlation_id": "52668729827-7229",
+  "method": "gh api commits/<sha>?per_page=100 file lists; 7 unclassified push heads read once (immutable); 6 earlier heads reused from commit_paths_window_2026_12_27",
+  "verdicts": {
+   "57c49aa": "build-consumed dashboard/site/src/components/table-region.js (52599083517)",
+   "924d2b6": "build-consumed dashboard/site/src/styles-notifications.js (52599021508)",
+   "922382c": "build-consumed dashboard/site/src/components/data-view.js, table-region.js (52564097330)",
+   "18bb066": "build-consumed docs/dashboard-data-architecture.md (52563961024)",
+   "ba07093": "build-consumed dashboard/site/src/components/data-view.js, src/data/continuation.js, src/presenter.js (52452034604)",
+   "e9a967c": "build-consumed docs/components/HierarchyHero.astro (52452011381)",
+   "945cddf": "build-consumed dashboard/site/src/components/data-view.js, view-data.js (52308857534)"
+  }
+ },
+ "schedule_vs_push_watch": {
+  "observed_at": "2026-12-30T03:20:31Z",
+  "worker_run_id": "52669341517",
+  "note": "window schedule n=6 exec median 743 vs push n=13 597 s; capture +39 s, checkout +10 s medians; cause unverified (runner variance or time-of-day is a hypothesis); no cron change proposed"
  }
 }
