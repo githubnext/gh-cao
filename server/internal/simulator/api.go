@@ -227,6 +227,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			}
 			return
 		}
+		if request.URL.Path == "/app/installations" || request.URL.Path == "/app/installations/" {
+			setRateHeaders(writer, rate)
+			scenario.serveAppInstallations(writer, request)
+			return
+		}
 		if org, ok := strings.CutPrefix(request.URL.Path, "/orgs/"); ok {
 			if name, tail, _ := strings.Cut(org, "/"); name != "" && (tail == "repos" || tail == "repos/") {
 				setRateHeaders(writer, rate)
