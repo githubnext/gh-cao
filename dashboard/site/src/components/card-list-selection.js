@@ -4,6 +4,7 @@ import { octicon } from '../octicons.js';
 import { effect, state } from '../reactive.js';
 import { createFactoryScope } from './factory-elements.js';
 import { declaredCliActionPresentation, renderDeclaredCliAction } from './cli-actions.js';
+import { formatCountNoun } from './count-formatters.js';
 
 const debugSelection = createDebug('card-list-selection');
 
@@ -190,7 +191,7 @@ export function createCardListSelection(options) {
         }
         count.textContent = loading ? 'Selecting all query results...'
           : selected.size ? `${selected.size} selected`
-            : `${options.total ?? loaded.length} items`;
+            : formatCountNoun(options.total ?? loaded.length, 'item', 'items');
         selectQuery.textContent = options.total === undefined ? 'Select all results' : `Select all ${options.total}`;
         selectQuery.hidden = !allLoaded.checked || !options.canSelectAll
           || options.total !== undefined && selected.size === options.total;

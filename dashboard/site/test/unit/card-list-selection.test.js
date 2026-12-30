@@ -295,4 +295,13 @@ describe('lazy card checkbox selection', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toBe('1 selected');
     expect(item(26).checked).toBe(false);
   });
+
+  it('uses a singular count label for a single result', () => {
+    const root = renderList({ rows: rows.slice(0, 1) });
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('1 item');
+    item(0).click();
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('1 selected');
+    button('.entity-card-selection-clear').click();
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('1 item');
+  });
 });
