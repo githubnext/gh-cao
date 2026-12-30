@@ -46,9 +46,7 @@ tools:
     toolsets: [default]
   bash: true
   playwright:
-    version: "0.1.13"
-skills:
-  - github/gh-aw-workshop/.github/skills/github-brand@56127b6381f0f1d976231bb924dadcbae18858de
+    version: "0.1.18"
 safe-outputs:
   create-pull-request:
     title-prefix: "[docs-diagrams] "
@@ -62,6 +60,10 @@ safe-outputs:
     expires: 1d
   noop:
     report-as-issue: false
+pre-agent-steps:
+  # The agent sandbox cannot reach the npm registry.
+  - name: Install locked documentation dependencies
+    run: npm ci --ignore-scripts --no-audit --no-fund
 steps:
   - name: Gather documentation diagram state
     shell: bash
@@ -134,7 +136,7 @@ steps:
 
 Create at most one coherent explanatory diagram change for the Central Agentic Ops documentation.
 
-Before selecting, generating, or reviewing a visual, invoke `/github-brand` and apply its complex-visual guidance. Treat the repository architecture and security claims as authoritative; do not invent product behavior.
+Before selecting, generating, or reviewing a visual, read two existing light/dark pairs under `public/assets/` and match their style within the rules below. Treat the repository architecture and security claims as authoritative; do not invent product behavior.
 
 ## Select One Candidate
 
@@ -176,7 +178,7 @@ Use this palette:
 | Structural accent | `#08872b` | `#5fed83` |
 | Flow accent | `#0969da` | `#58a6ff` |
 
-When a node represents a GitHub entity, use the corresponding unmodified, MIT-licensed Primer Octicon path and preserve the license attribution in an SVG comment. Do not approximate icons or use Unicode symbols as icons. Apply Primer semantic state colors and `data-state` when a shape represents a state.
+When a node represents a GitHub entity, use the corresponding unmodified, MIT-licensed Primer Octicon path from `dashboard/site/src/octicon-sprite.js` and preserve the license attribution in an SVG comment. Do not approximate icons or use Unicode symbols as icons. Apply Primer semantic state colors and `data-state` when a shape represents a state.
 
 ## Update Markdown Minimally
 
@@ -196,8 +198,8 @@ Keep alt text only on the fallback `<img>`. Do not reformat surrounding prose or
 
 1. Run `SVG_FILES="<light path> <dark path>" node scripts/check-svg-visual-language.mjs` and fix every violation.
 2. Run `npm run docs:build` and verify both SVG files exist under `dist/assets/`.
-3. Start `python3 -m http.server 4321 --bind 0.0.0.0 --directory dist`.
-4. In one Playwright session, open the changed page with `colorScheme: "light"`, then `colorScheme: "dark"`.
+3. Start `npm run docs:preview -- --host 127.0.0.1 --port 4321` as its own background command. It serves the site under `/gh-cao/`, which the image paths need. Dependencies are already installed; do not reinstall them.
+4. In one Playwright session, open the changed page under `http://127.0.0.1:4321/gh-cao/` with `colorScheme: "light"`, then `colorScheme: "dark"`. Do not probe the server with `curl`, which is denied.
 5. In each theme, verify the `<picture>` element's `currentSrc` ends with the expected theme suffix, the image has nonzero rendered dimensions, and the SVG is nonblank.
 6. Inspect screenshots and DOM bounds. Fix all contrast failures, clipped or overflowing text, label overlap, connector overlap, and unintended horizontal page overflow.
 7. Repeat the checks after every correction.
