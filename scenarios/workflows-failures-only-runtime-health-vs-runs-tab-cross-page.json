@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-24-09-45-00",
       "outcome": "fixed",
       "note": "Replay: counts agree (11/5/7+5 null of 28) but the relabel from run 51135869817 was never merged; legend still said stale; relabelled to Skipped / neutral / cancelled / no conclusion in workflow-runtime.js with unit test; re-verified; no error spans."
+    },
+    {
+      "run_id": "52666383800",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-03-12-00",
+      "outcome": "pass",
+      "note": "Replay: header 28/5 failed/7 skipped, Run health 11/5/12 (7 skipped + 5 null) and Runs tab agree with direct runs source; earlier relabel held; no error spans."
     }
   ]
 }

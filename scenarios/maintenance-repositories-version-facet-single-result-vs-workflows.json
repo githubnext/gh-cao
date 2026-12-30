@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-repositories-version-facet-single-result-vs-workflows",
+  "area": "maintenance",
+  "task": "On Updates > Repositories, open the Version filter, select the older compiler version v0.67.1, apply, read the result count and repository, then clear the filter",
+  "persona": "Platform engineer preparing a compiler upgrade for one version cohort",
+  "expected": "Filter narrows to the single repository on that version with a grammatical count, matches run gh-aw-version evidence, and Clear filters restores all repositories",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "repository-version-facet",
+    "path": "updates-repositories-version-facet-apply-clear",
+    "data_condition": "single-result-mixed-compiler-versions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-repositories-update-filter-upgrade-recommended",
+  "status": "active",
+  "created_run_id": "52666383800",
+  "runs": [
+    {
+      "run_id": "52666383800",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-03-12-00",
+      "outcome": "fixed",
+      "note": "Selection toolbar read '1 items'; singular label fixed in card-list-selection.js with unit test and verified; no product error spans."
+    }
+  ]
+}
