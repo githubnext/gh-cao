@@ -55,6 +55,7 @@ import { navigationIndicatorSourceNames } from './navigation-indicator.js';
 import { dashboardDataBackend, pageCapabilityAvailable, pageRequiredSource, pageSourceAvailable, viewBackendAvailable, viewBackendHidden, viewBackendUnavailableMessage } from './view-availability.js';
 import { dashboardViewSourceNames as getViewSources, normalizeViewFilters, viewDataSourceNames, viewFilterControls, viewFilterSourceNames } from './view-filter-contract.js';
 import { captureCardFilterState, renderCardFilterBar, restoreCardFilterState } from './components/card-filter-bar.js';
+import { applyDashboardDefaults, isPlainObject, resolveDashboardDefaults } from './view-defaults.js';
 
 export { enableDashboardKeyboardNavigation, updateWithViewTransition };
 
@@ -148,7 +149,6 @@ function normalizeScrollTop(value) {
 function getBuiltInPagePayload(page, reusableViews = []) {
   return /** @type {PresentableCustomPage} */ (dashboardPagePayload(page, reusableViews));
 }
-
 /**
  * @param {PresentationDocument} document
  * @param {string} pageId
@@ -2933,74 +2933,4 @@ function renderCustomViewState(pageId, title, sourceName, availability, contextD
       )
     )
   ], headingTag);
-}
-
-/**
- * @param {unknown} view
- * @param {Record<string, unknown>} dashboardDefaults
- * @returns {unknown}
- */
-function applyDashboardDefaults(view, dashboardDefaults) {
-  if (!isPlainObject(view) || !isPlainObject(view.data)) return view;
-  const data = view.data;
-  const time = data.time ?? dashboardDefaults.time;
-  return {
-    ...view,
-    data: {
-      ...dashboardDefaults,
-      ...data,
-      scope: data.scope ?? dashboardDefaults.scope,
-      time: resolveViewTime(time, dashboardDefaults.time),
-      filters: data.filters ?? dashboardDefaults.filters
-    }
-  };
-}
-
-/**
- * @param {unknown} time
- * @param {unknown} dashboardTime
- * @returns {unknown}
- */
-function resolveViewTime(time, dashboardTime) {
-  if (!isPlainObject(time) || typeof time.range !== 'string') return time;
-  if (!isPlainObject(dashboardTime) || typeof dashboardTime.end !== 'string') return time;
-  const evaluatedAt = Date.parse(dashboardTime.end);
-  if (!Number.isFinite(evaluatedAt)) return time;
-  let hours;
-  try {
-    hours = dashboardHorizonHours(time.range);
-  } catch {
-    return time;
-  }
-  return {
-    start: new Date(evaluatedAt - hours * 3_600_000).toISOString(),
-    end: dashboardTime.end
-  };
-}
-
-/**
- * @param {unknown} defaults
- * @param {string} horizonRange
- * @param {string} evaluatedAt
- * @returns {Record<string, unknown>}
- */
-function resolveDashboardDefaults(defaults, horizonRange, evaluatedAt) {
-  const configured = isPlainObject(defaults) ? defaults : {};
-  if (!isPlainObject(configured.time)) {
-    return { ...configured, time: { end: evaluatedAt } };
-  }
-  const evaluatedAtMs = Date.parse(evaluatedAt);
-  const start = new Date(evaluatedAtMs - dashboardHorizonHours(horizonRange) * 3_600_000).toISOString();
-  return {
-    ...configured,
-    time: { start, end: evaluatedAt }
-  };
-}
-
-/**
- * @param {unknown} value
- * @returns {value is Record<string, any>}
- */
-function isPlainObject(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
