@@ -125,7 +125,7 @@ pre-agent-steps:
     shell: bash
     run: |
       mkdir -p dist/_snapshots
-      grep -rhoE 'https://github\.com/user-attachments/assets/[0-9a-f-]+' dist --include='*.html' | sort -u > "$RUNNER_TEMP/snapshot-urls"
+      { grep -rhoE 'https://github\.com/user-attachments/assets/[0-9a-f-]+' dist --include='*.html' || true; } | sort -u > "$RUNNER_TEMP/snapshot-urls"
       while read -r URL; do
         curl -fsSL --retry 3 --max-time 60 -o "dist/_snapshots/${URL##*/}.png" "$URL"
       done < "$RUNNER_TEMP/snapshot-urls"

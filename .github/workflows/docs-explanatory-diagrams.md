@@ -178,7 +178,7 @@ Use this palette:
 | Structural accent | `#08872b` | `#5fed83` |
 | Flow accent | `#0969da` | `#58a6ff` |
 
-When a node represents a GitHub entity, use the corresponding unmodified, MIT-licensed Primer Octicon path and preserve the license attribution in an SVG comment. Do not approximate icons or use Unicode symbols as icons. Apply Primer semantic state colors and `data-state` when a shape represents a state.
+When a node represents a GitHub entity, use the corresponding unmodified, MIT-licensed Primer Octicon path from `dashboard/site/src/octicon-sprite.js` and preserve the license attribution in an SVG comment. Do not approximate icons or use Unicode symbols as icons. Apply Primer semantic state colors and `data-state` when a shape represents a state.
 
 ## Update Markdown Minimally
 
