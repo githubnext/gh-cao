@@ -162,20 +162,40 @@ func historyRoute(run HistoricalRun, seed int64) historyRoutingChoice {
 	return choice
 }
 
-// Classifier latency of the routing selection, in ms. 40 routed Copilot and Pi
-// attempts of one public upstream, 2026-12-23 07:10-11:18 UTC: 39 single-attempt
-// selections fit a log-normal (mu 6.312, sigma 0.194, KS 0.09, p50 544 ms, p95
-// 726 ms). The uniform 300-1200 ms draw it replaces had p50 750 ms and p95
-// 1155 ms. Retried selections (a second classifier attempt) are fitted in
+// Classifier latency of the routing selection, in ms. The single-attempt
+// core is log-normal with a router latency level that drifts between windows,
+// so it is drawn as a two-level model: a log-location offset per two-hour UTC
+// block (the block of the retry episodes) and a within-block log-normal. Two
+// disjoint windows of one public upstream pool 86 single-attempt selections:
+// 39 on 2026-12-23 07:10-11:18 UTC (mu 6.312, sigma 0.194, p50/p95 544/726 ms)
+// and 47 on 2026-12-30 19:38-23:22 UTC (mu 6.014, sigma 0.263, p50/p95
+// 398/584 ms, in-sample KS 0.13; the level fell from 491 to 398 ms across its
+// three thirds). The pooled log mean is 6.149 and the pooled log standard
+// deviation 0.277 (p5/p25/p50/p75/p95 of 293/364/494/565/695 ms), which splits
+// into a within-block sigma of 0.23 and a between-block sd of 0.15 by moments.
+// One 2.7 s observation is a router retry artefact and is covered by the
+// retry model. The earlier single-window fit (mu 6.312, sigma 0.194) overstated
+// the latest level by 37% at p50. Retried selections are fitted in
 // history_routing_retry.go: they cluster in router degradation episodes.
 const (
-	historyClassifierMu    = 6.312
-	historyClassifierSigma = 0.194
+	historyClassifierMu       = 6.149
+	historyClassifierSigma    = 0.23
+	historyClassifierBlockSD  = 0.15
+	historyClassifierBlockLen = 2 * time.Hour
 )
+
+// historyClassifierLevel returns the standard-normal log-location offset of
+// the router latency in the two-hour block of the run's creation time. Its own
+// PRNG stream keeps every other routing draw unchanged.
+func historyClassifierLevel(run HistoricalRun, seed int64) float64 {
+	block := uint64(run.CreatedAt.UnixNano() / int64(historyClassifierBlockLen)) // #nosec G115 -- bounded timestamp.
+	rng := rand.New(rand.NewPCG(uint64(seed)^0x1a7e9c1d, block))                 // #nosec G115,G404 -- reproducible simulation, not security.
+	return rng.NormFloat64()
+}
 
 func historyClassifierLatency(run HistoricalRun, seed int64) (latencyMs, attempts int) {
 	rng := rand.New(rand.NewPCG(uint64(seed)^0xc1a551f1, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
-	core := math.Exp(historyClassifierMu + historyClassifierSigma*rng.NormFloat64())
+	core := math.Exp(historyClassifierMu + historyClassifierBlockSD*historyClassifierLevel(run, seed) + historyClassifierSigma*rng.NormFloat64())
 	retry := rng.Float64() < historyClassifierRetryShare(run, seed)
 	delay := math.Exp(historyClassifierRetryMu + historyClassifierRetrySigma*rng.NormFloat64())
 	if !retry {

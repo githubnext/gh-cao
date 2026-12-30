@@ -14,9 +14,10 @@ func routingLatencyRun(id int64) HistoricalRun {
 	return run
 }
 
-// Fitted to 40 routed attempts (2026-12-23 07:10-11:18 UTC): 39 single-attempt
-// classifier latencies with p5/p25/p50/p75/p95 of 415/476/544/648/726 ms and one
-// retried selection. The old uniform 300-1200 ms draw had p50 750 and p95 1155.
+// Fitted to 86 single-attempt classifier latencies of two disjoint windows
+// (39 on 2026-12-23, 47 on 2026-12-30): pooled p5/p25/p50/p75/p95 of
+// 293/364/494/565/695 ms. The previous single-window fit had 400/483/551/627/761
+// ms and overstated the latest window (398 ms p50) by about 40%.
 func TestHistoryClassifierLatencyDistribution(t *testing.T) {
 	const samples = 60_000
 	var single []int
@@ -39,13 +40,67 @@ func TestHistoryClassifierLatencyDistribution(t *testing.T) {
 	quantile := func(p float64) float64 { return float64(single[int(p*float64(len(single)-1))]) }
 	for _, want := range []struct {
 		p, value float64
-	}{{0.05, 415}, {0.25, 476}, {0.5, 544}, {0.75, 648}, {0.95, 726}} {
+	}{{0.05, 293}, {0.25, 364}, {0.5, 494}, {0.75, 565}, {0.95, 695}} {
 		if got := quantile(want.p); got < want.value*0.85 || got > want.value*1.15 {
 			t.Errorf("p%.0f = %.0f ms, want %.0f ms within 15%%", want.p*100, got, want.value)
 		}
 	}
 	if share := float64(retried) / samples; share < 0.27 || share > 0.39 {
 		t.Errorf("retry share = %.4f, want about 0.33", share)
+	}
+}
+
+// The router latency level drifts between windows (p50 544 ms on 2026-12-23,
+// 398 ms on 2026-12-30): each two-hour block shifts the log-location by a
+// shared offset with sd about 0.15 (moments of the pooled windows), and the
+// level is the same for every run of a block.
+func TestHistoryClassifierLatencyDriftsBetweenBlocks(t *testing.T) {
+	const blocks, perBlock = 400, 120
+	base := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	var means []float64
+	for b := range blocks {
+		var sum float64
+		var n int
+		for i := range perBlock {
+			run := HistoricalRun{ID: int64(b*perBlock + i + 1), Attempt: 1, CreatedAt: base.Add(time.Duration(b)*historyClassifierBlockLen + time.Duration(i)*30*time.Second)}
+			if latency, attempts := historyClassifierLatency(run, 11); attempts == 1 {
+				sum += math.Log(float64(latency))
+				n++
+			}
+		}
+		if n >= 60 { // healthy router blocks keep enough single attempts
+			means = append(means, sum/float64(n))
+		}
+	}
+	if len(means) < blocks/2 {
+		t.Fatalf("only %d healthy blocks", len(means))
+	}
+	var grand, spread float64
+	for _, m := range means {
+		grand += m
+	}
+	grand /= float64(len(means))
+	for _, m := range means {
+		spread += (m - grand) * (m - grand)
+	}
+	sd := math.Sqrt(spread / float64(len(means)-1))
+	// Block means add the within-block sigma/sqrt(n) of about 0.02.
+	if sd < 0.12 || sd > 0.19 {
+		t.Errorf("between-block sd of the log latency = %.3f, want about 0.15", sd)
+	}
+	if math.Abs(grand-historyClassifierMu) > 0.03 {
+		t.Errorf("grand log mean = %.3f, want %.3f", grand, historyClassifierMu)
+	}
+	same := func(a, b time.Time) bool {
+		x, _ := historyClassifierLatency(HistoricalRun{ID: 5, Attempt: 1, CreatedAt: a}, 11)
+		y, _ := historyClassifierLatency(HistoricalRun{ID: 5, Attempt: 1, CreatedAt: b}, 11)
+		return x == y
+	}
+	if !same(base.Add(10*time.Minute), base.Add(100*time.Minute)) {
+		t.Error("runs of one two-hour block must share the latency level")
+	}
+	if historyClassifierLevel(HistoricalRun{CreatedAt: base}, 11) == historyClassifierLevel(HistoricalRun{CreatedAt: base.Add(2 * historyClassifierBlockLen)}, 11) {
+		t.Error("distinct blocks should draw distinct latency levels")
 	}
 }
 
