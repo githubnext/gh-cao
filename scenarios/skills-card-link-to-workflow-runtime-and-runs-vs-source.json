@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-card-link-to-workflow-runtime-and-runs-vs-source",
+  "area": "mcps-skills",
+  "task": "On Skills switch to cards, follow the synthetic-review row for one repository to its workflow runtime page, open the Runs tab and compare invocation and run counts with the skills and runs sources",
+  "persona": "Platform engineer following a skill's usage to the workflow that invokes it",
+  "expected": "Skill invocations per workflow sum to the skills source; the linked workflow page identifies its repository and its run counts equal the runs source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "skill-card-to-workflow-runtime",
+    "path": "skills-cards-view-to-workflow-runtime-to-runs-tab",
+    "data_condition": "default-simulator-one-skill-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "mcps-tool-insights-runs-tab-vs-distinct-runs",
+  "status": "active",
+  "created_run_id": "52690174904",
+  "runs": [
+    {
+      "run_id": "52690174904",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-06-20-00",
+      "outcome": "pass",
+      "note": "68 skill rows = 23+23+22 match page; workflow page 28 runs 11/7/5/5 matches runs source; no journey error spans."
+    }
+  ]
+}

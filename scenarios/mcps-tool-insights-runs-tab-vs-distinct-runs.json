@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-29-21-45-00",
       "outcome": "blocked",
       "note": "Replay: 188 calls match source; Runs tab still 25 rows with repeated run ids and no caveat (entities.json fragment outside allowed-files); MCP calls always success; no error spans."
+    },
+    {
+      "run_id": "52690174904",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-06-20-00",
+      "outcome": "blocked",
+      "note": "Replay: 106 list_issues calls over 51 distinct runs; Runs tab still one row per call with repeated run ids (entities.json outside allowed-files); no journey error spans."
     }
   ]
 }
