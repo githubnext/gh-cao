@@ -12,8 +12,8 @@ const compiled = parse(workflow("java-backend-reimplementation.lock.yml"));
 test("Java reimplementation is a daily repository-local experiment, not fleet authority", () => {
   assert.equal(config.private, true);
   assert.equal(config.on.schedule, "daily");
-  assert.equal(config.on.workflow_dispatch, null);
-  assert.equal(config.imports, undefined);
+  assert.deepEqual(config.on.workflow_dispatch, { inputs: { work_queue_dispatch: { type: "string" } } });
+  assert.deepEqual(config.imports, ["shared/work-queue.md", "shared/work-queue-schedule.md"]);
   assert.equal(config.on["skip-if-match"], "is:pr is:open label:java-backend-experiment");
   assert.equal(config["tracker-id"], "java-backend-reimplementation");
   assert.equal(config.engine, "copilot");

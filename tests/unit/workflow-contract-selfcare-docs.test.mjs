@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parse } from "yaml";
 import { workflow } from "./workflow-contract.helpers.mjs";
 
 // SelfCare workers that audit documentation, diagrams, and SVG assets.
@@ -44,7 +45,8 @@ test("multi-device docs tester runs daily and covers browser and appearance comp
   const compiled = workflow("multi-device-docs-tester.lock.yml");
 
   assert.match(source, /schedule: daily/);
-  assert.doesNotMatch(source, /pull_request:|workflow_dispatch:|inputs\.devices/);
+  assert.doesNotMatch(source, /pull_request:|inputs\.devices/);
+  assert.deepEqual(parse(/^---\n([\s\S]*?)\n---/.exec(source)[1]).on.workflow_dispatch, { inputs: { work_queue_dispatch: { type: "string" } } });
   assert.match(compiled, /cron: "\d+ \d+ \* \* \*"  # Friendly format: daily \(scattered\)/);
   assert.doesNotMatch(compiled, /^  pull_request:/m);
   assert.match(source, /MAX_ATTEMPTS=3/);

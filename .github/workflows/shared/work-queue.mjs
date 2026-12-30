@@ -61,6 +61,11 @@ const WORKERS = {
     "self-care-specs-maintainer",
   ].map((worker) => [worker, { campaign: SELF_CARE }])),
   "likec4-architecture-maintainer": {},
+  "wiremap-architecture-maintainer": {},
+  "dashboard-authoring-corpus": {},
+  "java-backend-reimplementation": {},
+  "docs-explanatory-diagrams": {},
+  "multi-device-docs-tester": {},
 };
 /** Queue profile of every worker of the default pool. */
 const PROFILES = Object.fromEntries(Object.keys(WORKERS).map((worker) => [worker, { workflow: `.github/workflows/${worker}.lock.yml` }]));

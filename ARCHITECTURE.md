@@ -163,7 +163,9 @@ repository-local scheduled workflow joins it by importing
 `shared/work-queue.md` and `shared/work-queue-schedule.md`: its scheduled run
 submits one Work for itself instead of running the agent, and the queue
 launches it as a bot-dispatched run carrying only the queue assignment. The
-LikeC4 architecture maintainer runs this way.
+LikeC4 and Wiremap architecture maintainers, Dashboard Authoring Corpus, CAO
+Java Backend Reimplementation, Docs Diagrams and Multi-Device Docs Tester run
+this way.
 
 A standalone agentic workflow may instead import shared control with
 `role: standalone` and its exact `workflow` slug. It declares no campaign or

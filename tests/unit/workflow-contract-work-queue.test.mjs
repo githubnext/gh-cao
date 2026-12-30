@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +15,7 @@ import {
   queueClient,
   schedule,
 } from "../../.github/workflows/shared/work-queue.mjs";
+import { condition, interpolate } from "../helpers/actions-runtime/expressions.mjs";
 import { root, workflow } from "./workflow-contract.helpers.mjs";
 
 // Workflows run through the control repository's work queue, driven by gh-aw's
@@ -24,8 +26,19 @@ const DRIVER = "./.cao-work-queue/.github/actions/work-queue";
 const REPOSITORY = "githubnext/gh-cao";
 const workers = Object.values(JSON.parse(readFileSync(join(root, "self-care/cao.json"), "utf8")).workers).sort();
 const LIKEC4 = "likec4-architecture-maintainer";
-// Every worker of the default pool: the SelfCare workers and the scheduled LikeC4 maintainer.
-const poolWorkers = [...workers, LIKEC4];
+// The repository-local workflows that queue themselves from their own schedule, with the
+// search that skips a run while their earlier pull request is open, if they have one.
+const searchGates = {
+  [LIKEC4]: 'is:pr is:open "gh-aw-workflow-id: likec4-architecture-maintainer" in:body',
+  "wiremap-architecture-maintainer": 'is:pr is:open "gh-aw-workflow-id: wiremap-architecture-maintainer" in:body',
+  "dashboard-authoring-corpus": "is:pr is:open label:dashboard-authoring-corpus",
+  "java-backend-reimplementation": "is:pr is:open label:java-backend-experiment",
+  "docs-explanatory-diagrams": "is:pr is:open label:diagram-generator",
+  "multi-device-docs-tester": undefined,
+};
+const scheduledWorkers = Object.keys(searchGates);
+// Every worker of the default pool: the SelfCare workers and the scheduled workflows.
+const poolWorkers = [...workers, ...scheduledWorkers];
 // The standard dispatch envelope of orchestrator run 77 (run number 5).
 const envelope = {
   target_repo: REPOSITORY, safe_output_repo: REPOSITORY, safe_output_mode: "live",
@@ -147,9 +160,133 @@ for (const id of poolWorkers) {
 
     const agentPermissions = compiled.jobs.agent.permissions ?? {};
     assert.notEqual(agentPermissions.contents, "write");
+    assert.notEqual(agentPermissions.actions, "write");
     assert.doesNotMatch(JSON.stringify(compiled.jobs.agent), /work-queue\.mjs|GH_AW_WORK_QUEUE_TOKEN/);
+
+    if (!scheduledWorkers.includes(id)) return;
+    assert.deepEqual(config.imports, ["shared/work-queue.md", "shared/work-queue-schedule.md"]);
+    // The queue launches with the job token, so its runs are dispatched by the Actions bot.
+    assert.deepEqual(config.on.bots, ["github-actions[bot]"]);
+    // A worker run must not cancel the scheduled run that launched it.
+    assert.equal(compiled.concurrency["cancel-in-progress"], false);
+    // A scheduled run skips the bind job, so activation and the agent do not run;
+    // it enqueues Work instead, which a bot-dispatched run binds and performs.
+    assert.match(bindJob.if, /github\.event_name != 'schedule'/);
+    const enqueueJob = compiled.jobs.work_queue_enqueue;
+    assert.match(enqueueJob.if, /needs\.pre_activation\.outputs\.activated == 'true'/);
+    assert.doesNotMatch(enqueueJob.if, /github\.event_name/);
+    assert.deepEqual([enqueueJob.needs].flat(), ["pre_activation"]);
+    assert.deepEqual(enqueueJob.permissions, { actions: "write", contents: "write" });
+    const enqueueSteps = enqueueJob.steps.filter((step) => step.uses);
+    assert.deepEqual(enqueueSteps.map((step) => step.if), ["github.event_name == 'schedule'", "github.event_name == 'schedule'"]);
+    assert.equal(enqueueSteps[1].uses, DRIVER);
+    assert.equal(enqueueSteps[1].with.command, "schedule");
+    assert.deepEqual([compiled.jobs.activation.needs].flat().sort(), ["pre_activation", "work_queue_bind", "work_queue_enqueue"]);
+
+    const preActivation = compiled.jobs.pre_activation;
+    const search = preActivation.steps.find((step) => step.id === "check_skip_if_match");
+    assert.equal(config.on["skip-if-match"], searchGates[id]);
+    assert.equal(search?.env.GH_AW_SKIP_QUERY, searchGates[id]);
+    assert.equal(/steps\.check_skip_if_match\.outputs\.skip_check_ok == 'true'/.test(preActivation.outputs.activated), search !== undefined);
   });
 }
+
+// Runs the emitted conditions of a scheduled worker's jobs for one event and
+// returns each job's result and the queue commands its steps would run.
+function simulate({ jobs, on }, { event, assignment = "", ref = "refs/heads/main", repository = REPOSITORY, eventRepository = { default_branch: "main" }, searchOk = true, binds = true }) {
+  const inputs = event === "schedule" ? {} : { work_queue_dispatch: assignment };
+  // The queue launches with the assignment alone; only a direct run may set a focus.
+  if (event !== "schedule" && assignment === "" && on.workflow_dispatch.inputs.focus) inputs.focus = "architecture";
+  const github = { event_name: event, repository, ref, event: { repository: eventRepository }, token: "token-1" };
+  const needs = {};
+  const commands = [];
+  const run = (name, execute = () => ({ result: "success" })) => {
+    const satisfied = [jobs[name].needs ?? []].flat().every((need) => needs[need].result === "success");
+    const context = { github, inputs, needs, status: satisfied ? "success" : "skipped" };
+    if (!condition(jobs[name].if, context)) {
+      needs[name] = { result: "skipped", outputs: {} };
+      return;
+    }
+    const env = { WORK_QUEUE_DISPATCH_ID: interpolate(jobs[name].env?.WORK_QUEUE_DISPATCH_ID, context) };
+    const stepContext = { ...context, env, status: "success" };
+    for (const step of jobs[name].steps) {
+      if (step.uses === DRIVER && condition(step.if, stepContext)) commands.push(step.with.command);
+    }
+    needs[name] = { outputs: {}, ...execute(stepContext) };
+  };
+
+  run("pre_activation", (context) => {
+    const steps = {
+      check_membership: { outputs: { is_team_member: "true" } },
+      check_skip_if_match: { outputs: { skip_check_ok: String(searchOk) } },
+    };
+    const outputs = { activated: String(interpolate(jobs.pre_activation.outputs.activated, { ...context, steps })) };
+    const scope = jobs.pre_activation.steps.find((step) => step.name === "Check queued documentation test scope");
+    if (!scope || !condition(scope.if, context)) return { result: "success", outputs };
+    const { status } = spawnSync("bash", ["-c", scope.run], {
+      env: { PATH: process.env.PATH, GITHUB_REPOSITORY: repository, GITHUB_REF: ref, DEFAULT_BRANCH: interpolate(scope.env.DEFAULT_BRANCH, context) },
+    });
+    return { result: status === 0 ? "success" : "failure", outputs };
+  });
+  run("work_queue_bind", () => ({ result: assignment !== "" && !binds ? "failure" : "success", outputs: { dispatch_id: assignment !== "" && binds ? "d_1" : "" } }));
+  for (const name of ["work_queue_enqueue", "activation", "agent", "detection", "safe_outputs", "work_queue_finish"]) run(name);
+  return { commands, results: Object.fromEntries(Object.entries(needs).map(([name, { result }]) => [name, result])) };
+}
+
+const assigned = { event: "workflow_dispatch", assignment: '{"version":6,"dispatch_id":"d_1"}' };
+
+for (const id of scheduledWorkers) {
+  const compiled = parse(workflow(`${id}.lock.yml`));
+
+  test(`${id} queues on its schedule, runs when assigned, and touches the ledger only from the default branch`, () => {
+    const scheduled = simulate(compiled, { event: "schedule" });
+    assert.deepEqual(scheduled.commands, ["schedule"]);
+    assert.equal(scheduled.results.work_queue_bind, "skipped");
+    assert.equal(scheduled.results.activation, "skipped");
+    assert.equal(scheduled.results.agent, "skipped");
+
+    // An open pull request suppresses the submission; a workflow without that search still submits.
+    assert.deepEqual(simulate(compiled, { event: "schedule", searchOk: false }).commands, searchGates[id] ? [] : ["schedule"]);
+
+    const launched = simulate(compiled, assigned);
+    assert.deepEqual(launched.commands, ["bind", "finish"]);
+    assert.deepEqual([...new Set(Object.values(launched.results))], ["success"]);
+
+    const unbound = simulate(compiled, { ...assigned, binds: false });
+    assert.deepEqual(unbound.commands, ["bind"]);
+    assert.equal(unbound.results.activation, "skipped");
+    assert.equal(unbound.results.agent, "skipped");
+
+    for (const scope of [{ ref: "refs/heads/feature" }, { repository: "octo/fork" }, { eventRepository: {} }]) {
+      for (const trigger of [{ event: "schedule" }, assigned]) {
+        const refused = simulate(compiled, { ...trigger, ...scope });
+        const label = JSON.stringify({ ...trigger, ...scope });
+        assert.notEqual(refused.results.pre_activation, "success", label);
+        assert.deepEqual(refused.commands, [], label);
+        assert.equal(refused.results.agent, "skipped", label);
+      }
+    }
+  });
+
+  test(`${id} keeps its direct manual run off the queue`, () => {
+    const direct = simulate(compiled, { event: "workflow_dispatch" });
+    assert.deepEqual(direct.commands, []);
+    assert.equal(direct.results.agent, "success");
+
+    const defaultBranchOnly = [LIKEC4, "wiremap-architecture-maintainer"].includes(id);
+    const feature = simulate(compiled, { event: "workflow_dispatch", ref: "refs/heads/feature" });
+    assert.deepEqual(feature.commands, []);
+    assert.equal(feature.results.agent, defaultBranchOnly ? "skipped" : "success");
+  });
+}
+
+test("scheduled workers with a manual focus keep it an optional string", () => {
+  for (const id of ["dashboard-authoring-corpus", "docs-explanatory-diagrams"]) {
+    const { focus } = parse(workflow(`${id}.lock.yml`)).on.workflow_dispatch.inputs;
+    assert.equal(focus.type, "string", id);
+    assert.equal(focus.required, false, id);
+  }
+});
 
 test("queue jobs get the gh-aw runtime only through the work-queue action", () => {
   for (const name of ["self-care.md", "shared/work-queue.md", "shared/work-queue-schedule.md"]) {
@@ -478,13 +615,14 @@ test("enqueue refuses unknown, duplicate, ineligible, and review-only workers", 
   const { cli } = fakeCli({ read: { state: { works: {}, claims: {}, dispatches: {} } } });
   const summary = await enqueue(cli, {
     precompute: precompute({ worker_workflows: workflows }),
-    items: [request("self-care-specs-maintainer"), request("self-care-specs-maintainer"), request("evil"), request("self-care-glossary"), request("self-care-pages-health")],
+    items: [request("self-care-specs-maintainer"), request("self-care-specs-maintainer"), request("evil"), request("docs-explanatory-diagrams"), request("self-care-glossary"), request("self-care-pages-health")],
     ...runContext,
   });
   assert.deepEqual(summary.submitted, ["self-care-specs-maintainer"]);
   assert.deepEqual(summary.refused, [
     { worker: "self-care-specs-maintainer", reason: "duplicate request" },
     { worker: "evil", reason: "unknown worker" },
+    { worker: "docs-explanatory-diagrams", reason: "unknown worker" },
     { worker: "self-care-glossary", reason: "worker workflow disabled" },
     { worker: "self-care-pages-health", reason: "worker max_mode is review" },
   ]);
@@ -541,35 +679,39 @@ test("a Dispatch missing from state, or whose Claim or Work is missing, is recor
   ]);
 });
 
-test("a scheduled worker's schedule submits its Work, then launches it with the assignment alone", async () => {
-  const state = {
-    works: { w: { pool: "default", state: "claimed", worker_profile: LIKEC4, payload: { worker: LIKEC4, inputs: {} } } },
-    claims: { c: { work_id: "w" } },
-    dispatches: { d: { state: "reserved", worker_profile: LIKEC4, workflow: `.github/workflows/${LIKEC4}.lock.yml`, claims: ["c"] } },
-  };
-  let reads = 0;
-  const { cli, calls } = fakeCli({
-    read: () => ({ state: reads++ === 0 ? { works: {}, claims: {}, dispatches: {} } : state }),
-    "dispatch-next": { dispatches: ["d"] },
-    launch: { launched: true, run_id: "901" },
+for (const worker of scheduledWorkers) {
+  test(`${worker}'s schedule submits its Work, then launches it with the assignment alone`, async () => {
+    const state = {
+      works: { w: { pool: "default", state: "claimed", worker_profile: worker, payload: { worker, inputs: {} } } },
+      claims: { c: { work_id: "w" } },
+      dispatches: { d: { state: "reserved", worker_profile: worker, workflow: `.github/workflows/${worker}.lock.yml`, claims: ["c"] } },
+    };
+    let reads = 0;
+    const { cli, calls } = fakeCli({
+      read: () => ({ state: reads++ === 0 ? { works: {}, claims: {}, dispatches: {} } : state }),
+      "dispatch-next": { dispatches: ["d"] },
+      launch: { launched: true, run_id: "901" },
+    });
+    const summary = await schedule(cli, { worker, repository: REPOSITORY, runId: "77", log: () => {} });
+    assert.deepEqual(calls.map(({ command }) => command), ["read", "submit", "dispatch-next", "read", "launch"]);
+    assert.deepEqual(calls[1].request, {
+      work: { payload: { worker, inputs: {} }, graph_id: "schedule-77", node_key: worker, pool: "default", worker_profile: worker, priority: 3 },
+    });
+    assert.deepEqual(calls.at(-1).request, { dispatch_id: "d", assignment_input: "work_queue_dispatch", inputs: {} });
+    assert.deepEqual(summary, {
+      submitted: [worker], deferred: [], launches: [{ dispatch_id: "d", worker, launched: true, reason: "", run_id: "901" }],
+    });
   });
-  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
-  assert.deepEqual(calls.map(({ command }) => command), ["read", "submit", "dispatch-next", "read", "launch"]);
-  assert.deepEqual(calls[1].request, {
-    work: { payload: { worker: LIKEC4, inputs: {} }, graph_id: "schedule-77", node_key: LIKEC4, pool: "default", worker_profile: LIKEC4, priority: 3 },
-  });
-  assert.deepEqual(calls.at(-1).request, { dispatch_id: "d", assignment_input: "work_queue_dispatch", inputs: {} });
-  assert.deepEqual(summary, {
-    submitted: [LIKEC4], deferred: [], launches: [{ dispatch_id: "d", worker: LIKEC4, launched: true, reason: "", run_id: "901" }],
-  });
-});
+}
 
 test("a schedule defers while the worker's Work is pending and accepts only scheduled workers", async () => {
-  const pending = { works: { w: { pool: "default", state: "available", worker_profile: LIKEC4 } }, claims: {}, dispatches: {} };
-  const { cli, calls } = fakeCli({ read: { state: pending } });
-  const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
-  assert.deepEqual(summary.deferred, [{ worker: LIKEC4, reason: "pending Work" }]);
-  assert.equal(calls.some(({ command }) => command === "submit"), false);
+  for (const state of ["available", "claimed"]) {
+    const pending = { works: { w: { pool: "default", state, worker_profile: LIKEC4 } }, claims: {}, dispatches: {} };
+    const { cli, calls } = fakeCli({ read: { state: pending } });
+    const summary = await schedule(cli, { worker: LIKEC4, repository: REPOSITORY, runId: "77", log: () => {} });
+    assert.deepEqual(summary.deferred, [{ worker: LIKEC4, reason: "pending Work" }], state);
+    assert.equal(calls.some(({ command }) => command === "submit"), false, state);
+  }
 
   for (const worker of ["self-care-glossary", "evil", ""]) {
     const refused = fakeCli();

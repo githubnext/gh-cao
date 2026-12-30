@@ -4,10 +4,31 @@ emoji: "📝"
 name: Multi-Device Docs Tester
 description: Tests documentation responsiveness and rendering across device sizes, browser engines, and color schemes
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: daily
+  workflow_dispatch:
+    inputs:
+      work_queue_dispatch:
+        type: string
+  # Only the default branch may touch the queue; a direct manual run may use any
+  # branch. As a step, it also makes gh-aw emit the pre_activation job that the
+  # queue jobs need.
+  steps:
+    - name: Check queued documentation test scope
+      if: github.event_name == 'schedule' || inputs.work_queue_dispatch != ''
+      env:
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        test "$GITHUB_REPOSITORY" = githubnext/gh-cao &&
+          test -n "$DEFAULT_BRANCH" &&
+          test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 concurrency:
   group: "${{ github.workflow }}"
-  cancel-in-progress: true
+  cancel-in-progress: false
   job-discriminator: "${{ github.run_id }}"
 permissions:
   contents: read

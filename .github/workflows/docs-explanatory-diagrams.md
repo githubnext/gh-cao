@@ -2,6 +2,8 @@
 name: Docs Diagrams
 description: Finds one documentation concept or ASCII diagram, creates a polished light/dark SVG pair, and opens a draft PR with theme-aware markup.
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: weekly
   workflow_dispatch:
     inputs:
@@ -9,7 +11,16 @@ on:
         description: "Optional documentation path or concept hint"
         required: false
         type: string
+      work_queue_dispatch:
+        type: string
   skip-if-match: "is:pr is:open label:diagram-generator"
+# Only the default branch may touch the queue; a direct manual run may use any branch.
+if: >-
+  (github.event_name == 'workflow_dispatch' && inputs.work_queue_dispatch == '') ||
+  (github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 permissions:
   contents: read
   issues: read
@@ -21,7 +32,7 @@ max-daily-ai-credits: -1
 timeout-minutes: 30
 concurrency:
   group: "${{ github.workflow }}-${{ github.ref }}"
-  cancel-in-progress: true
+  cancel-in-progress: false
   job-discriminator: "${{ github.run_id }}"
 network:
   allowed:

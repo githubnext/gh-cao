@@ -5,6 +5,8 @@ name: Dashboard Authoring Corpus
 description: Synthesizes one agentic-workflow task, infers its operational value and dashboard, validates the pair, and grows a training corpus.
 intent: Improve model reliability when authoring workflow-specific operational dashboards by accumulating novel, validated task, value, and dashboard examples.
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: weekly
   workflow_dispatch:
     inputs:
@@ -12,7 +14,16 @@ on:
         description: "Optional workflow persona, domain, or task family"
         required: false
         type: string
+      work_queue_dispatch:
+        type: string
   skip-if-match: "is:pr is:open label:dashboard-authoring-corpus"
+# Only the default branch may touch the queue; a direct manual run may use any branch.
+if: >-
+  (github.event_name == 'workflow_dispatch' && inputs.work_queue_dispatch == '') ||
+  (github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 permissions:
   contents: read
   copilot-requests: write

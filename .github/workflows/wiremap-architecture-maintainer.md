@@ -4,10 +4,18 @@ description: Reconciles CAO's version-controlled architecture evidence against t
 intent: Keep CAO's architectural evidence current with small validated model updates that preserve human-owned architectural rules.
 private: true
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: daily
   workflow_dispatch:
+    inputs:
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open "gh-aw-workflow-id: wiremap-architecture-maintainer" in:body'
 if: github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 permissions:
   contents: read
   pull-requests: read

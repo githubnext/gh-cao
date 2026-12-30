@@ -4,9 +4,21 @@ name: CAO Java Backend Reimplementation
 description: Attempts one tested, specification-driven increment of an isolated Java backend and cloud packaging experiment each day.
 intent: Determine how faithfully a Java-based cloud backend can implement the CAO specifications without replacing production code or acquiring operational authority.
 on:
+  # The work queue launches with the job token, so the dispatching actor is the Actions bot.
+  bots: ["github-actions[bot]"]
   schedule: daily
   workflow_dispatch:
+    inputs:
+      work_queue_dispatch:
+        type: string
   skip-if-match: 'is:pr is:open label:java-backend-experiment'
+# Only the default branch may touch the queue; a direct manual run may use any branch.
+if: >-
+  (github.event_name == 'workflow_dispatch' && inputs.work_queue_dispatch == '') ||
+  (github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+imports:
+  - shared/work-queue.md
+  - shared/work-queue-schedule.md
 permissions:
   contents: read
   pull-requests: read
