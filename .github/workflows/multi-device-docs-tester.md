@@ -269,7 +269,7 @@ Call `noop` to log completion:
 
 ### Scheduled Runs With Issues Found
 
-Create one issue titled "Multi-Device Docs Testing Report - [Date]" with:
+Create one issue, with the title given under Summary, containing:
 
 ```markdown
 ### Test Summary
@@ -317,7 +317,7 @@ No manual server cleanup is required. The server process will be cleaned up auto
 
 Always finish with exactly one result safe output: `create_issue`, `noop`, or `report_incomplete`. An `upload_artifact` request containing additional captured screenshots must precede that final result output. Missing screenshot evidence or an incomplete browser matrix cannot produce a passing result.
 
-Before creating an issue, search all open `[multi-device-docs]` issues. Use the canonical unprefixed subject `Documentation device compatibility requires attention`; keep devices, dates, counts, severity, and run-specific measurements in the body. If an open issue already represents the findings, call `noop` instead of creating another issue.
+Use the canonical unprefixed subject `Documentation device compatibility requires attention` for every issue; keep devices, dates, counts, severity, and run-specific measurements in the body. Do not search for existing issues first: the integrity policy hides this workflow's own reports from you, and `create_issue` already removes duplicates by title and closes older reports.
 
 ### Output Format
 
