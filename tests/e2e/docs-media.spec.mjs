@@ -8,15 +8,15 @@ const viewports = [
 
 async function dismissPopups(page) {
   const popups = page.locator('dialog[open]:visible, [role="dialog"]:visible, :popover-open, [role="menu"]:visible');
+  // A popup can open between any two steps, so only a retry that dismisses it again may check for one.
   await expect(async () => {
     if (await popups.count()) await page.keyboard.press("Escape");
     await expect(popups).toHaveCount(0, { timeout: 250 });
+    for (const summary of await page.locator("header details[open] > summary").all()) {
+      await summary.click({ timeout: 1_000 });
+    }
+    await expect(page.locator("header details[open]")).toHaveCount(0, { timeout: 250 });
   }).toPass({ timeout: 5_000 });
-  for (const summary of await page.locator("header details[open] > summary").all()) {
-    await summary.click();
-  }
-  await expect(popups).toHaveCount(0);
-  await expect(page.locator("header details[open]")).toHaveCount(0);
 }
 
 async function prepareScreenshot(page) {
