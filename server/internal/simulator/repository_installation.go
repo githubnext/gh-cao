@@ -34,11 +34,7 @@ func (s Scenario) serveRepositoryInstallation(writer http.ResponseWriter, reques
 		_ = json.NewEncoder(writer).Encode(map[string]string{"message": "Method Not Allowed"})
 		return
 	}
-	body, err := json.Marshal(map[string]any{
-		"id": historyInstallationID, "app_id": historyAppID, "repository_selection": "selected",
-		"account":     map[string]any{"id": 1, "login": "simulator", "type": "Organization"},
-		"target_type": "Organization",
-	})
+	body, err := json.Marshal(s.installationBody())
 	if err != nil {
 		writer.WriteHeader(http.StatusInternalServerError)
 		return

@@ -234,6 +234,11 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 				return
 			}
 			if name, tail, _ := strings.Cut(org, "/"); name != "" {
+				if tail == "installation" || tail == "installation/" {
+					setRateHeaders(writer, rate)
+					scenario.serveOrganizationInstallation(writer, request, name)
+					return
+				}
 				if teamPath, ok := strings.CutPrefix(tail, "teams/"); ok {
 					if team, member, ok := strings.Cut(teamPath, "/memberships/"); ok && team != "" && member != "" &&
 						!strings.Contains(team, "/") && !strings.Contains(strings.TrimSuffix(member, "/"), "/") {
