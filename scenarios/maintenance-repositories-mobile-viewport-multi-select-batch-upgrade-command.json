@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "maintenance-repositories-mobile-viewport-multi-select-batch-upgrade-command",
+  "area": "maintenance",
+  "task": "On a 390px-wide phone, select two repositories on Updates > Repositories and open the bulk Update command",
+  "persona": "On-call platform engineer working from a phone",
+  "expected": "No horizontal overflow, toolbar reads 2 selected, approval dialog lists one gh aw upgrade command per selected repository",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "repository-bulk-selection-command",
+    "path": "updates-repositories-mobile-select-two-bulk-update",
+    "data_condition": "mixed-compiler-versions-multi-selection"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "maintenance-repositories-version-facet-single-result-vs-workflows",
+  "status": "active",
+  "created_run_id": "52671015150",
+  "runs": [
+    {
+      "run_id": "52671015150",
+      "source_sha": "76f5e96f0b889cccb9c2c7735c6473b5f477942b",
+      "evaluated_at": "2026-12-30-03-45-00",
+      "outcome": "pass",
+      "note": "No overflow; 2 selected; dialog lists commands for both repos; no error spans."
+    }
+  ]
+}

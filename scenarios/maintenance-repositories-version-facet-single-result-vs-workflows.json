@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-30-03-12-00",
       "outcome": "fixed",
       "note": "Selection toolbar read '1 items'; singular label fixed in card-list-selection.js with unit test and verified; no product error spans."
+    },
+    {
+      "run_id": "52671015150",
+      "source_sha": "76f5e96f0b889cccb9c2c7735c6473b5f477942b",
+      "evaluated_at": "2026-12-30-03-45-00",
+      "outcome": "fixed",
+      "note": "Replay: prior singular-label fix never reached main ('1 items' reproduced); re-applied via formatCountNoun with unit test; verified '1 item'/'3 items'; filter result matches workflows evidence; no error spans."
     }
   ]
 }
