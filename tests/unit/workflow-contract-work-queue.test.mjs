@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -16,7 +16,7 @@ import {
   schedule,
 } from "../../.github/workflows/shared/work-queue.mjs";
 import { condition, interpolate } from "../helpers/actions-runtime/expressions.mjs";
-import { root, workflow } from "./workflow-contract.helpers.mjs";
+import { root, workflow, workflowsDirectory } from "./workflow-contract.helpers.mjs";
 
 // Workflows run through the control repository's work queue, driven by gh-aw's
 // JavaScript work-queue runtime from trusted jobs only.
@@ -193,11 +193,11 @@ for (const id of poolWorkers) {
 
 // Runs the emitted conditions of a scheduled worker's jobs for one event and
 // returns each job's result and the queue commands its steps would run.
-function simulate({ jobs, on }, { event, assignment = "", ref = "refs/heads/main", repository = REPOSITORY, eventRepository = { default_branch: "main" }, searchOk = true, binds = true }) {
+function simulate({ jobs, on }, { event, assignment = "", ref = "refs/heads/main", repository = REPOSITORY, eventRepository = { default_branch: "main" }, actor = "octocat", searchOk = true, binds = true }) {
   const inputs = event === "schedule" ? {} : { work_queue_dispatch: assignment };
   // The queue launches with the assignment alone; only a direct run may set a focus.
   if (event !== "schedule" && assignment === "" && on.workflow_dispatch.inputs.focus) inputs.focus = "architecture";
-  const github = { event_name: event, repository, ref, event: { repository: eventRepository }, token: "token-1" };
+  const github = { event_name: event, repository, ref, actor, event: { repository: eventRepository }, token: "token-1" };
   const needs = {};
   const commands = [];
   const run = (name, execute = () => ({ result: "success" })) => {
@@ -233,7 +233,8 @@ function simulate({ jobs, on }, { event, assignment = "", ref = "refs/heads/main
   return { commands, results: Object.fromEntries(Object.entries(needs).map(([name, { result }]) => [name, result])) };
 }
 
-const assigned = { event: "workflow_dispatch", assignment: '{"version":6,"dispatch_id":"d_1"}' };
+const BOT = "github-actions[bot]";
+const assigned = { event: "workflow_dispatch", actor: BOT, assignment: '{"version":6,"dispatch_id":"d_1"}' };
 
 for (const id of scheduledWorkers) {
   const compiled = parse(workflow(`${id}.lock.yml`));
@@ -277,8 +278,20 @@ for (const id of scheduledWorkers) {
     const feature = simulate(compiled, { event: "workflow_dispatch", ref: "refs/heads/feature" });
     assert.deepEqual(feature.commands, []);
     assert.equal(feature.results.agent, defaultBranchOnly ? "skipped" : "success");
+
+    // The Actions bot is admitted for queue launches, so without an assignment it gets no other branch.
+    const bot = simulate(compiled, { event: "workflow_dispatch", actor: BOT, ref: "refs/heads/feature" });
+    assert.deepEqual(bot.commands, []);
+    assert.equal(bot.results.agent, "skipped");
   });
 }
+
+test("every workflow that imports the schedule side of the queue is a tested scheduled worker", () => {
+  const importers = readdirSync(workflowsDirectory)
+    .filter((name) => name.endsWith(".md") && frontmatter(name)?.imports?.includes?.("shared/work-queue-schedule.md"))
+    .map((name) => name.slice(0, -".md".length));
+  assert.deepEqual(importers.sort(), [...scheduledWorkers].sort());
+});
 
 test("scheduled workers with a manual focus keep it an optional string", () => {
   for (const id of ["dashboard-authoring-corpus", "docs-explanatory-diagrams"]) {

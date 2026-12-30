@@ -11,12 +11,12 @@ on:
     inputs:
       work_queue_dispatch:
         type: string
-  # Only the default branch may touch the queue; a direct manual run may use any
-  # branch. As a step, it also makes gh-aw emit the pre_activation job that the
-  # queue jobs need.
+  # Only the default branch may touch the queue or run for the Actions bot; a
+  # person's direct manual run may use any branch. As a step, it also makes gh-aw
+  # emit the pre_activation job that the queue jobs need.
   steps:
     - name: Check queued documentation test scope
-      if: github.event_name == 'schedule' || inputs.work_queue_dispatch != ''
+      if: github.event_name == 'schedule' || inputs.work_queue_dispatch != '' || github.actor == 'github-actions[bot]'
       env:
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |

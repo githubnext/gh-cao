@@ -12,9 +12,9 @@ on:
       work_queue_dispatch:
         type: string
   skip-if-match: 'is:pr is:open label:java-backend-experiment'
-# Only the default branch may touch the queue; a direct manual run may use any branch.
+# Only the default branch may touch the queue or run for the Actions bot; a person's direct manual run may use any branch.
 if: >-
-  (github.event_name == 'workflow_dispatch' && inputs.work_queue_dispatch == '') ||
+  (github.event_name == 'workflow_dispatch' && inputs.work_queue_dispatch == '' && github.actor != 'github-actions[bot]') ||
   (github.repository == 'githubnext/gh-cao' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
 imports:
   - shared/work-queue.md
