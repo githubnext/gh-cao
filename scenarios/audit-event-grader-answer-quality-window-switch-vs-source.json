@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "audit-event-grader-answer-quality-window-switch-vs-source",
+  "area": "audit-events",
+  "task": "Open the Answer quality grader audit event, compare Insights observations by status with the Runs tab result count while switching the horizon through 1w, 24h, 3d, 6h, 30d and 1h",
+  "persona": "Platform engineer tracing failed grader observations back to runs",
+  "expected": "Insights failed/passed counts and the Runs tab result count equal the direct audits source counts at every horizon",
+  "dimensions": {
+    "time_window": "1w-switch-24h-3d-6h-30d-1h",
+    "entity": "grader-result-audit-event",
+    "path": "direct-hash-route-insights-to-runs-tab-then-horizon-select",
+    "data_condition": "default-simulator-grader-passed-and-failed"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "audit-event-window-1h-narrow-counts-match-runs-tab",
+  "status": "active",
+  "created_run_id": "52702756699",
+  "runs": [
+    {
+      "run_id": "52702756699",
+      "source_sha": "e93f205305782b80b2f5be131a8a4c823f712eab",
+      "evaluated_at": "2026-12-30-07-55-00",
+      "outcome": "pass",
+      "note": "Insights 21 failed/26 passed = 47 = Runs tab = Overview grader KPI; 24h 7, 3d 17, 6h 1, 30d 47, 1h 1 match direct source; page title link targets an arbitrary run URL (entities.json fragment outside boundary); no product error spans."
+    }
+  ]
+}
