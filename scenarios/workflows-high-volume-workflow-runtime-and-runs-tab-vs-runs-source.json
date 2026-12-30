@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflows-high-volume-workflow-runtime-and-runs-tab-vs-runs-source",
+  "area": "workflows",
+  "task": "From the Workflows inventory open a failing standalone workflow, read the runtime health header and run-health breakdown, then open its Runs tab and compare daily counts and AI Credits with the direct runs source",
+  "persona": "Platform engineer triaging one simulated workflow across ten repositories during ingestion",
+  "expected": "Header run count, success/failure/skipped split, Run health daily chart and AIC total match the direct runs source for the routed repository and workflow; no failed API requests",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "standalone-workflow-simulated-md-repo-00003",
+    "path": "workflows-inventory-to-workflow-runtime-insights-to-runs-tab",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "workflow-runs-table-static-no-inert-filters",
+  "status": "active",
+  "created_run_id": "52649980704",
+  "runs": [
+    {
+      "run_id": "52649980704",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-01-20-00",
+      "outcome": "expected-empty",
+      "note": "Counts agree (100 runs, 52/6/20 skipped/22 blank conclusion, 288.6 AIC over 76 runs, daily chart 1:1 with runs source); repos 5-10 show No observed run only because backfill had not reached them; blank conclusions are deliberate simulator weights; no error spans."
+    }
+  ]
+}

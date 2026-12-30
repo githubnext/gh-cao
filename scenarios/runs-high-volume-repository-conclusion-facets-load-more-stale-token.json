@@ -46,6 +46,13 @@
       "evaluated_at": "2026-12-29-21-30-00",
       "outcome": "blocked",
       "note": "Replay: filtered Load more still oscillates 2-9 rows because 5s live re-query rebuilds table from page 1; tried restoring loaded depth on live replacement (like card lists) but under backfill churn it flapped 0-9 rows with 429/400s; reverted; no product error spans beyond stale-continuation 400s."
+    },
+    {
+      "run_id": "52649980704",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-01-20-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: filtered Load more still oscillates 5-16 rows (live revision replaces the table-region and drops loaded depth; unlike card lists no depth restore); 11 stale-continuation 400 spans (cao_dashboard.query.execute error.type 400) all recovered, no stuck Retry; prior restore attempts flapped under backfill churn, no new fix attempted."
     }
   ]
 }
