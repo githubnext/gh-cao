@@ -119,6 +119,17 @@ pre-agent-steps:
       path: test-results/docs-media/
       if-no-files-found: warn
       retention-days: 30
+  # The agent sandbox cannot reach GitHub attachments. The committed suite above
+  # has already loaded the original URLs.
+  - name: Serve embedded dashboard snapshots locally
+    shell: bash
+    run: |
+      mkdir -p dist/_snapshots
+      grep -rhoE 'https://github\.com/user-attachments/assets/[0-9a-f-]+' dist --include='*.html' | sort -u > "$RUNNER_TEMP/snapshot-urls"
+      while read -r URL; do
+        curl -fsSL --retry 3 --max-time 60 -o "dist/_snapshots/${URL##*/}.png" "$URL"
+      done < "$RUNNER_TEMP/snapshot-urls"
+      find dist -name '*.html' -exec sed -i -E 's#https://github\.com/user-attachments/assets/([0-9a-f-]+)#/gh-cao/_snapshots/\1.png#g' {} +
   - name: Configure Playwright CLI launch options
     env:
       EXPR_GITHUB_WORKSPACE: ${{ github.workspace }}
@@ -190,7 +201,7 @@ Inspect committed package manifests, lockfiles, task definitions, and documentat
 - the documented build and preview commands; and
 - the local site base path.
 
-The workflow has already installed dependencies reproducibly from the lockfile and built the documentation outside the agent firewall. Verify the expected dependency and build outputs exist, but do not reinstall dependencies or rebuild the site. Use the repository's discovered preview command to start the prepared site on an available local port. Capture the server log and wait up to 120 seconds for the derived site URL to respond. Do not assume a framework, directory name, script name, port, or URL base path.
+The workflow has already installed dependencies reproducibly from the lockfile and built the documentation outside the agent firewall. Verify the expected dependency and build outputs exist, but do not reinstall dependencies or rebuild the site. Use the repository's discovered preview command to start the prepared site on an available local port. Start it as its own background command, capture the server log, and allow up to 120 seconds for the derived site URL to open with `playwright-cli`. Do not probe it with `curl` or `wget`: the permission layer denies them, and that denial is not a blocker. Do not assume a framework, directory name, script name, port, or URL base path.
 
 If the repository does not define enough information to build and preview its documentation, call `report_incomplete` with the missing prerequisite and stop.
 
@@ -224,7 +235,7 @@ For each browser, color scheme, and viewport:
 - navigate with `waitUntil: 'domcontentloaded'` and a 30-second timeout;
 - before every screenshot, scroll lazy content into view, await decoding of every visible image and `document.fonts.ready`, wait for reveal transitions and layout to settle, dismiss dialogs, popovers, search and navigation menus, and assert that no popup remains visible; do not substitute a fixed sleep or swallowed load timeout for readiness;
 - when capturing the synthetic dashboard demo, additionally wait for synthetic population and active-view queries to complete with no visible loading skeletons; a loaded documentation shell is not a loaded dashboard;
-- inspect the content of embedded dashboard snapshots, not just the surrounding DOM: decoded images can still contain baked-in storage warnings, dialogs, `pages-fixture` labels, empty rhythm charts, or placeholder zero metrics; flag these as documentation defects even when the image fits and no DOM popup is open;
+- inspect the content of embedded dashboard snapshots, not just the surrounding DOM; the built pages load them from local copies in `dist/_snapshots/`, which you can also open directly as image files: decoded images can still contain baked-in storage warnings, dialogs, `pages-fixture` labels, empty rhythm charts, or placeholder zero metrics; flag these as documentation defects even when the image fits and no DOM popup is open;
 - use `npm run test:e2e:docs-dashboard-capture` when refreshing dashboard snapshots, with dashboard runtime dependencies installed; it serves the production synthetic demo through Go in disk-backed browser storage and requires completed ingestion, populated chart/metrics, and dismissed storage notices before attaching captures; preserve the Synthetic enterprise demo disclosure, and never paint over a popup or inject replacement metrics;
 - verify the page has a title, one visible main-content region, and no horizontal document overflow;
 - check for text or controls clipped outside the viewport;
