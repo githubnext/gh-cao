@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "experiments-window-switch-assignment-counts-vs-source",
+  "area": "experiments-evals-graders",
+  "task": "Open Experiments, switch the evidence window from 1 week to 24h, 3d, 6h and 1h, and compare the observed assignments chart and Run assignments table counts with the direct experiment-assignments source",
+  "persona": "Data scientist checking whether retained assignment evidence is enough for a bounded prompt comparison",
+  "expected": "Assignment counts per repository follow the selected window and match the source rows by assignment-at; table item count equals chart total",
+  "dimensions": {
+    "time_window": "switch-1w-24h-3d-6h-1h",
+    "entity": "experiment-assignment-counts-per-workflow",
+    "path": "experiments-page-time-window-select-then-run-assignments-disclosure",
+    "data_condition": "default-simulator-two-variants-narrow-windows"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "experiments-run-assignments-text-filter-variant-vs-source",
+  "status": "active",
+  "created_run_id": "52856820353",
+  "runs": [
+    {
+      "run_id": "52856820353",
+      "source_sha": "58cf58da91e380092088452a45724b0a540b95dc",
+      "evaluated_at": "2026-12-30-23-10-00",
+      "outcome": "pass",
+      "note": "Counts 1w 68, 3d 27, 24h 9, 6h/1h 3 match direct source by assignment-at; no error spans except probe-induced 400."
+    }
+  ]
+}

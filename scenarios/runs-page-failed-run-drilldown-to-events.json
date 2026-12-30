@@ -74,6 +74,13 @@
       "evaluated_at": "2026-12-24-08-45-00",
       "outcome": "blocked",
       "note": "Replay: Run column still links only to external GitHub run URL; fragment outside allowed-files; no error spans."
+    },
+    {
+      "run_id": "52856820353",
+      "source_sha": "58cf58da91e380092088452a45724b0a540b95dc",
+      "evaluated_at": "2026-12-30-23-10-00",
+      "outcome": "blocked",
+      "note": "Replay: Runs table and Cards still link only to external github.com run URL; in-dashboard events only via workflow cards; fragment outside allowed-files; no error spans."
     }
   ]
 }
