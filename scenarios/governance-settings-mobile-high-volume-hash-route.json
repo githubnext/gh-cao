@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "governance-settings-mobile-high-volume-hash-route",
+  "area": "governance",
+  "task": "On a 390px viewport look in Settings for gh-aw compiler defaults (Governance), then try the bookmarked #page-governance route",
+  "persona": "Platform administrator checking governance defaults from a phone while the fleet is busy",
+  "expected": "No Governance entry without admin capability, no horizontal overflow, hash route degrades to Overview with no failed API calls beyond extension/update noise",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "governance-defaults",
+    "path": "settings-scroll-then-hash-route-mobile",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-mobile-viewport-390"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "governance-settings-navigation-hides-admin-defaults",
+  "status": "active",
+  "created_run_id": "52686506338",
+  "runs": [
+    {
+      "run_id": "52686506338",
+      "source_sha": "fbe1c3127ff427b517d9b6a95c5f71b39cbb37b0",
+      "evaluated_at": "2026-12-30-05-40-00",
+      "outcome": "expected-empty",
+      "note": "No Governance entry; scrollWidth 390/390; #page-governance renders Overview; only extension/update 404 noise."
+    }
+  ]
+}

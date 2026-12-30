@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-28-15-20-00",
       "outcome": "fixed",
       "note": "Replay reproduced partial swimlane (stale offset continuation 400 during backfill, ~1 in 5 loads); swimlane now restarts paging on stale continuation; 25 reloads all 100 runs, no partial notice."
+    },
+    {
+      "run_id": "52686506338",
+      "source_sha": "fbe1c3127ff427b517d9b6a95c5f71b39cbb37b0",
+      "evaluated_at": "2026-12-30-05-40-00",
+      "outcome": "expected-empty",
+      "note": "Replay: counts match source (100 runs, 48/12/21/19, 4 workflows); 8 reloads all 100 runs with no partial notice; stale-continuation 400 spans recovered; fix held."
     }
   ]
 }

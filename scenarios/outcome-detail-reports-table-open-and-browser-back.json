@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "outcome-detail-reports-route-drilldown",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "51004668770",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "0b68d5b67fef0666424acca7068c5f8a8b329e92",
       "evaluated_at": "2026-12-22-08-20-00",
       "outcome": "expected-empty",
-      "note": "5 outputs match Issues page; detail shows Delivered/Pending adoption (lifecycle unknown on cold start); Back restores Table view; no error spans."
+      "note": "5 outputs match Issues page; detail shows Delivered/Pending adoption (lifecycle unknown on cold start); Back restores Table view; no error spans. Retired: library cap; long all-pass streak."
     }
   ]
 }
