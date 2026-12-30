@@ -27,7 +27,7 @@ import (
 // shared revocation set. Expiry is enforced on revocation only. Live tokens
 // and revocations live in the API instance, so a restart forgets them.
 const (
-	installationTokenDocs  = "https://docs.github.com/rest/apps/installations#revoke-an-installation-access-token"
+	installationTokenDocs  = "https://docs.github.com/rest/apps/installations#revoke-an-installation-access-token" //nolint:gosec // documentation URL, not a credential
 	installationMintDocs   = "https://docs.github.com/rest/apps/apps#create-an-installation-access-token-for-an-app"
 	installationTokenLimit = 1 << 14 // most live tokens one API instance remembers
 	installationTokenBody  = 1 << 14 // mint request body bytes accepted

@@ -97,9 +97,9 @@ type historyGitDataSource struct {
 	api *API
 }
 
-func (g historyGitDataSource) get(repository, endpoint, accept string, into any) (int, []byte) {
+func (g historyGitDataSource) get(ctx context.Context, repository, endpoint, accept string, into any) (int, []byte) {
 	g.t.Helper()
-	request := httptest.NewRequestWithContext(g.t.Context(), http.MethodGet, "/repos/"+repository+"/git/"+endpoint, nil)
+	request := httptest.NewRequestWithContext(ctx, http.MethodGet, "/repos/"+repository+"/git/"+endpoint, nil)
 	if accept != "" {
 		request.Header.Set("Accept", accept)
 	}
@@ -113,18 +113,18 @@ func (g historyGitDataSource) get(repository, endpoint, accept string, into any)
 	return response.Code, response.Body.Bytes()
 }
 
-func (g historyGitDataSource) ResolveRef(_ context.Context, _ int64, repository, ref, _ string) (string, githubapp.APIResponse, error) {
+func (g historyGitDataSource) ResolveRef(ctx context.Context, _ int64, repository, ref, _ string) (string, githubapp.APIResponse, error) {
 	var reference struct{ Object struct{ SHA string } }
-	status, _ := g.get(repository, "ref/"+ref, "", &reference)
+	status, _ := g.get(ctx, repository, "ref/"+ref, "", &reference)
 	if status == http.StatusNotFound {
 		return "", githubapp.APIResponse{StatusCode: status}, githubapp.ErrNotFound
 	}
 	return reference.Object.SHA, githubapp.APIResponse{StatusCode: status}, nil
 }
 
-func (g historyGitDataSource) Tree(_ context.Context, _ int64, repository, oid string) ([]githubapp.GitTreeEntry, githubapp.APIResponse, error) {
+func (g historyGitDataSource) Tree(ctx context.Context, _ int64, repository, oid string) ([]githubapp.GitTreeEntry, githubapp.APIResponse, error) {
 	var tree testGitTree
-	status, _ := g.get(repository, "trees/"+oid+"?recursive=1", "", &tree)
+	status, _ := g.get(ctx, repository, "trees/"+oid+"?recursive=1", "", &tree)
 	if status != http.StatusOK {
 		return nil, githubapp.APIResponse{StatusCode: status}, githubapp.ErrNotFound
 	}
@@ -139,8 +139,8 @@ func (g historyGitDataSource) Tree(_ context.Context, _ int64, repository, oid s
 	return entries, githubapp.APIResponse{StatusCode: status}, nil
 }
 
-func (g historyGitDataSource) Blob(_ context.Context, _ int64, repository, oid string) ([]byte, githubapp.APIResponse, error) {
-	status, body := g.get(repository, "blobs/"+oid, "application/vnd.github.raw", nil)
+func (g historyGitDataSource) Blob(ctx context.Context, _ int64, repository, oid string) ([]byte, githubapp.APIResponse, error) {
+	status, body := g.get(ctx, repository, "blobs/"+oid, "application/vnd.github.raw", nil)
 	if status != http.StatusOK {
 		return nil, githubapp.APIResponse{StatusCode: status}, githubapp.ErrNotFound
 	}

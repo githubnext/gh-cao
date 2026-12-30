@@ -46,7 +46,7 @@ func (s Scenario) historyMemoryBranch(index int, campaign string) ([]historyMemo
 	}
 	seed := uint64(s.Seed) // #nosec G115 -- reproducible simulation, not security.
 	for _, r := range campaign {
-		seed = seed*131 + uint64(r)
+		seed = seed*131 + uint64(r) // #nosec G115 -- a rune ranged from a string is never negative.
 	}
 	rng := rand.New(rand.NewPCG(seed^0x3e30c5, uint64(index))) // #nosec G404 -- reproducible simulation, not security.
 	targets := min(max(s.Repositories-1, 0), 4)

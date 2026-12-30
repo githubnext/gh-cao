@@ -103,7 +103,7 @@ func TestInstallationTokenErrors(t *testing.T) {
 func TestInstallationTokensAreReproducibleAndBounded(t *testing.T) {
 	draw := func(seed int64) []string {
 		api := newReleaseTestAPI(t, Scenario{Name: "app-token-seed", Seed: seed, Repositories: 1})
-		var tokens []string
+		tokens := make([]string, 0, 3)
 		for range 3 {
 			token, _ := mintInstallationToken(t, api, ``)
 			tokens = append(tokens, token)
