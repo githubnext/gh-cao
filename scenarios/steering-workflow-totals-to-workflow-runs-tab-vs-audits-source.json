@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "steering-workflow-totals-to-workflow-runs-tab-vs-audits-source",
+  "area": "steering",
+  "task": "On Steering read the workflows-with-steering table, compare event and run totals with the direct audits source, then follow the workflow dashboard link to its runtime page and Runs tab and confirm the steering runs are listed",
+  "persona": "Platform engineer checking which workflow runs triggered token and timeout steering warnings",
+  "expected": "Table totals (3 events/2 runs and 2 events/2 runs) match firewall.steering audits, the runtime page shows 28 runs and the Runs tab lists 28 rows including steering runs 20 and 26",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "steering-workflow-totals-link-to-workflow-runs",
+    "path": "steering-table-view-to-workflow-dashboard-link-to-runs-tab",
+    "data_condition": "two-of-three-repositories-with-steering-events"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "steering-top-workflow-ranking-matches-runtime-runs",
+  "status": "active",
+  "created_run_id": "52647846496",
+  "runs": [
+    {
+      "run_id": "52647846496",
+      "source_sha": "4a2f286e8fe306aa959054086a99cd3d52702c9a",
+      "evaluated_at": "2026-12-30-00-58-00",
+      "outcome": "pass",
+      "note": "Table 3/2 and 2/2 events/runs match 5 firewall.steering audits; runtime page 28 runs and Runs tab 28 rows incl. runs 20 and 26 match runs source; no error spans."
+    }
+  ]
+}
