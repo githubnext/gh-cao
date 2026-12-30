@@ -1,0 +1,71 @@
+{
+  "sample_size": 49,
+  "evidence_window": {
+    "start": "2026-12-30T19:21:16Z",
+    "end": "2026-12-30T22:58:25Z",
+    "basis": "Actions creation time of mined runs"
+  },
+  "family": "empirical quantile tables (input tokens, router overhead); constant output tokens",
+  "parameters": {
+    "input_tokens_p0_p5_p25_p50_p75_p95_p100": [
+      1927,
+      2382,
+      2777,
+      3518,
+      3518,
+      5921,
+      5935
+    ],
+    "router_overhead_ms_p0_p5_p25_p50_p75_p95_p100": [
+      34,
+      41,
+      74,
+      91,
+      114,
+      140,
+      227
+    ],
+    "output_tokens": 4,
+    "aic": 0,
+    "usage_lead_before_selection_ms_p50": 26,
+    "start_lead_before_return_ms_p50": 47,
+    "lognormal_overhead_alternative": {
+      "mu": 4.505,
+      "sigma": 0.365,
+      "ks": 0.123
+    }
+  },
+  "quantiles": {
+    "input_tokens": {
+      "p5": 2382,
+      "p25": 2777,
+      "p50": 3518,
+      "p75": 3518,
+      "p95": 5921
+    },
+    "call_ms": {
+      "p5": 292,
+      "p25": 324,
+      "p50": 398,
+      "p75": 494,
+      "p95": 584
+    },
+    "selection_latency_ms": {
+      "p5": 377,
+      "p25": 418,
+      "p50": 483,
+      "p75": 574,
+      "p95": 681
+    }
+  },
+  "goodness_of_fit": {
+    "method": "simulated-vs-real quantile error",
+    "value": "input within 1% and overhead exact at p5/p50/p95 over 28k simulated attempts"
+  },
+  "source_repositories": [
+    "github/gh-aw"
+  ],
+  "fitted_at": "2026-12-31T00:00:00Z",
+  "run_id": "52857701892",
+  "notes": "One routing_classification usage row per routed attempt (49 of 49). Input tokens cluster by workflow prompt (21 of 49 equal 3,518). Selection latency p50 483 ms fresh vs 544 fitted (-11%, under the 20% threshold)."
+}

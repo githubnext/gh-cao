@@ -1586,17 +1586,17 @@
       "title": "routing request deviation",
       "status": "todo",
       "priority": 52,
-      "evidence": "31 of 635 routed request records (4.9%) deviated from the selected model/effort (sub-agent requests); simulator always emits as_selected with no deviations.",
+      "evidence": "31 of 635 routed request records (4.9%) deviated from the selected model/effort (sub-agent requests); simulator always emits as_selected with no deviations. Run 52857701892: 4 of 523 request records deviated (0.8%, one session, model+effort+endpoint).",
       "pr": null
     },
     {
       "id": "routing-classification-usage-request",
       "kind": "realism",
       "title": "routing classification usage request",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
-      "evidence": "Every one of 40 routed attempts has one routing_classification proxy token_usage record (input p50 3.1k tokens, 4 output, 490 ms); the simulator emits none.",
-      "pr": null
+      "evidence": "Run 52857701892: 49 of 49 routed attempts (2026-12-30) have one routing_classification token_usage row (input p50 3,518, output 4, call p50 398 ms) plus one classification event; simulator now emits both.",
+      "pr": "[simulator-realism] Emit the routing classifier proxy request in routed sessions"
     },
     {
       "id": "routing-label-mix",
@@ -1668,6 +1668,42 @@
       "pr": "[simulator-realism] Model failed runs whose agent job succeeded and only the conclusion job failed",
       "run_id": "52679542989",
       "outcome": "proposed"
+    },
+    {
+      "id": "routing-request-client-closed",
+      "kind": "realism",
+      "title": "routing request client_closed outcome",
+      "status": "todo",
+      "priority": 54,
+      "evidence": "Run 52857701892: 29 of 523 routed request records report outcome client_closed (status 200), all in 3 sessions of apparently one workflow (10/23, 9/28, 10/22 requests); simulator always emits completed. Single-cohort; require cross-cohort support before fitting.",
+      "pr": null
+    },
+    {
+      "id": "routing-request-purpose-tag",
+      "kind": "realism",
+      "title": "routing request purpose=agent / caller_source tag",
+      "status": "todo",
+      "priority": 53,
+      "evidence": "Run 52857701892: request and token_usage rows carry purpose agent / caller_source caller_header in 24 of 49 routed sessions (22 of 24 failures vs 2 of 25 successes); simulator emits no purpose on agent rows. Confounded with workflow cohort; need conditioning evidence.",
+      "pr": null
+    },
+    {
+      "id": "routing-selection-to-first-request-gap",
+      "kind": "realism",
+      "title": "gap between routing selection and first agent request",
+      "status": "todo",
+      "priority": 56,
+      "evidence": "Run 52857701892: selection to first agent request p5/p50/p95 11.8/15.9/19.7 s (n=49); simulator places the selection at the session start so the gap is the first request latency only. Needs a session-startup refit.",
+      "pr": null
+    },
+    {
+      "id": "routing-classifier-retry-usage",
+      "kind": "realism",
+      "title": "classifier usage rows for retried selections",
+      "status": "todo",
+      "priority": 40,
+      "evidence": "Run 52857701892: all 49 selections were single-attempt; simulator assumes a retried selection leaves only the final attempt's usage row. Needs a real retry sample.",
+      "pr": null
     }
   ]
 }

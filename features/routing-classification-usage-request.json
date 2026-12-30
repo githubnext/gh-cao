@@ -1,0 +1,13 @@
+{
+  "id": "routing-classification-usage-request",
+  "outcome": "proposed",
+  "run_id": "52857701892",
+  "title": "[simulator-realism] Emit the routing classifier proxy request in routed sessions",
+  "notes": "Routed sessions now emit the classification event(s), one billed classifier token_usage row (purpose routing_classification, AIC 0) and the selection before session.start, time-ordered; session.collection counts the proxy rows including the classifier. Tests that count agent requests use a classifier-stripping helper (history_routing_classifier_helpers_test.go).",
+  "history": [
+    {
+      "run_id": "52857701892",
+      "outcome": "proposed"
+    }
+  ]
+}
