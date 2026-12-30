@@ -1,7 +1,17 @@
-# CVE-2026-85091 currently has no fixed Alpine package release.
+# These CVEs currently have no fixed Alpine package release.
 ignore:
   - vulnerability: CVE-2026-85091
     package:
       name: zlib
       type: apk
     reason: No upstream Alpine fix is available; remove this exclusion when one is released.
+  - vulnerability: CVE-2026-157324
+    package:
+      name: busybox
+      type: apk
+    reason: BusyBox httpd only, which the image never runs. No upstream Alpine fix is available; remove this exclusion when one is released.
+  - vulnerability: CVE-2026-157324
+    package:
+      name: busybox-binsh
+      type: apk
+    reason: Same BusyBox source package as above; remove both exclusions together.
