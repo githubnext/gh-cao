@@ -46,7 +46,7 @@ tools:
     toolsets: [default]
   bash: true
   playwright:
-    version: "0.1.13"
+    version: "0.1.18"
 safe-outputs:
   create-pull-request:
     title-prefix: "[docs-diagrams] "
