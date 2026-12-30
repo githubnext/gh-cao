@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-30-03-45-00",
       "outcome": "fixed",
       "note": "Replay: prior singular-label fix never reached main ('1 items' reproduced); re-applied via formatCountNoun with unit test; verified '1 item'/'3 items'; filter result matches workflows evidence; no error spans."
+    },
+    {
+      "run_id": "52682337274",
+      "source_sha": "fbe1c3127ff427b517d9b6a95c5f71b39cbb37b0",
+      "evaluated_at": "2026-12-30-05-10-00",
+      "outcome": "pass",
+      "note": "Replay at 3x4: Version filter v0.67.1 shows '1 item' and only repo-00002, matching runs gh-aw-version evidence; Clear filters restores '3 items'; fix held; no error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "wizard-issue-hierarchy-manager-recommended-trigger-generate",
+  "area": "wizard",
+  "task": "Open Workflow wizard, choose the Issue Hierarchy Manager pattern, describe an epic/sub-issue sync goal, accept the preselected scope and safe outputs, and read the generated proposal prompt",
+  "persona": "DevOps engineer automating epic and sub-issue hierarchy upkeep",
+  "expected": "Pattern defaults (recommended schedule trigger, link-sub-issue safe output) are preselected and the proposal prompt reflects the selections and safety boundaries",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "wizard-pattern-issue-hierarchy-manager",
+    "path": "wizard-select-pattern-goal-scope-generate",
+    "data_condition": "pure-client-wizard-pattern-recommends-schedule-trigger"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "wizard-agent-cost-tracker-recommended-trigger-prompt-preview",
+  "status": "active",
+  "created_run_id": "52682337274",
+  "runs": [
+    {
+      "run_id": "52682337274",
+      "source_sha": "fbe1c3127ff427b517d9b6a95c5f71b39cbb37b0",
+      "evaluated_at": "2026-12-30-05-10-00",
+      "outcome": "blocked",
+      "note": "link-sub-issue preselected and prompt faithful, but trigger preselects only workflow_dispatch although the pattern recommends schedule (wizard.json fragment outside allowed-files); no error spans."
+    }
+  ]
+}
