@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "4e4ec684e2da2e63ae56a2f76b8728c4fef6a69b",
-  "run_id": "52062870018",
+  "run_id": "52690844972",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -35,11 +35,11 @@
     },
     {
       "endpoint": "GET /app/installations",
-      "status": "partial",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/client.go"
       ],
-      "coverage": "Fixed single installation; page and per_page do not affect listing.",
+      "coverage": "Single fixture installation; page/per_page (default 30, max 100), empty page past end with prev/first Link, since (422 if malformed), outdated, ETag/304, 405. No JWT check (consumers send none in tests).",
       "backlog_id": "app-installation-pagination"
     },
     {

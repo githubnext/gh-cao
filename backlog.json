@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "run_id": "52679542989",
+  "run_id": "52690844972",
   "outcome": "proposed",
-  "last_kind": "realism",
-  "notes": "Run 52679542989: realism conclusion-job-failure proposed. Next: api-surface (enterprise-organization-selector, app-hook-redelivery, app-installation-token-scope), then realism (revision-group-tail-cohorts, job-chain-failed-runs, issue-producer-elapsed-cohort).",
+  "last_kind": "api-surface",
+  "notes": "Run 52690844972: api-surface app-installation-pagination proposed (mining of github/gh-aw logs unused: structural fixture). Next: realism (revision-group-tail-cohorts, job-chain-failed-runs, issue-producer-elapsed-cohort), then api-surface (enterprise-organization-selector, app-hook-deliveries, app-installation-token-scope).",
   "features": [
     {
       "id": "routing-classifier-latency",
@@ -168,10 +168,12 @@
       "id": "app-installation-pagination",
       "kind": "api-surface",
       "title": "Simulate GET /app/installations",
-      "status": "todo",
+      "status": "done",
       "priority": 50,
       "evidence": "Fixed single installation; page and per_page do not affect listing.",
-      "pr": null
+      "pr": "[simulator-realism] Paginate GET /app/installations",
+      "run_id": "52690844972",
+      "outcome": "proposed"
     },
     {
       "id": "app-installation-token-scope",

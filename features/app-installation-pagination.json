@@ -1,0 +1,8 @@
+{
+  "id": "app-installation-pagination",
+  "run_id": "52690844972",
+  "kind": "api-surface",
+  "structure": "GET /app/installations: page/per_page (default 30, max 100) window a one-row list, empty page past the end with prev/first Link, since filter (422 on malformed), outdated filter, ETag/304, non-GET 405, bad pagination 400",
+  "goodness_of_fit": "n/a structural fixture",
+  "outcome": "proposed"
+}
