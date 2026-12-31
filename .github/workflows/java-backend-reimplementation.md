@@ -62,7 +62,7 @@ safe-outputs:
     max-uploads: 1
     retention-days: 14
     allowed-paths:
-      - "/tmp/gh-aw/agent/java-backend-reimplementation/**"
+      - "java-backend-reimplementation-evidence/**"
   noop:
     report-as-issue: false
 pre-agent-steps:
@@ -75,7 +75,7 @@ pre-agent-steps:
     run: |
       java -version
       mvn --version
-      mkdir -p /tmp/gh-aw/agent/java-backend-reimplementation
+      mkdir -p java-backend-reimplementation-evidence
 ---
 
 # Daily Java backend reimplementation experiment
@@ -206,8 +206,10 @@ backend parity, deployment or SOC 2 readiness from compilation or mock tests.
 Include reproducible build/run instructions in the experimental README.
 
 Before any final safe output, write `summary.md`, `validation.txt` and
-`changes.patch` under `/tmp/gh-aw/agent/java-backend-reimplementation/` and upload
-that directory with `upload_artifact`. Include the source SHA, selected contract,
+`changes.patch` under `${{ github.workspace }}/java-backend-reimplementation-evidence/`
+and upload that directory with `upload_artifact`, passing it as `path`. Do not use
+a `/tmp` path, because the tool rejects it. The directory is git-ignored; never
+commit it. Include the source SHA, selected contract,
 baseline versus result, coverage limitations and workflow run URL
 `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`.
 Failure evidence belongs in that artifact too; exclude credentials, raw
