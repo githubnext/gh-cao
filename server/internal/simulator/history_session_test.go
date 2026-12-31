@@ -745,3 +745,47 @@ func TestHistorySessionAgentJobResult(t *testing.T) {
 		}
 	}
 }
+
+func TestHistoryEngineSpreadsFleetAcrossEngines(t *testing.T) {
+	seen := map[string]string{}
+	for _, repository := range []string{"simulator/repo-00001", "simulator/repo-00002", "simulator/repo-00003"} {
+		engine := historyEngine(repository)
+		if other, dup := seen[engine.id]; dup {
+			t.Fatalf("%s and %s run the same engine %s", repository, other, engine.id)
+		}
+		seen[engine.id] = repository
+	}
+	if historyEngine("simulator/repo-00004") != historyEngine("simulator/repo-00001") ||
+		historyEngine("simulator/repo-00002-renamed") != historyEngine("simulator/repo-00002") {
+		t.Fatal("engine assignment must be stable per repository and across renames")
+	}
+	if got := historyEngine("simulator/repo-00001"); got.id != "copilot" {
+		t.Fatalf("first repository engine = %q, want copilot", got.id)
+	}
+	for _, repository := range []string{"simulator/repo-00001", "simulator/repo-00002", "simulator/repo-00003"} {
+		want := historyEngine(repository)
+		run := HistoricalRun{ID: 7, Attempt: 1, CreatedAt: time.Unix(1_800_000_000, 0).UTC(), Conclusion: new("success")}
+		session, err := historySession(repository, run, 17)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files, err := historyUsageFiles(repository, run, 17)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var info struct {
+			EngineID   string `json:"engine_id"`
+			EngineName string `json:"engine_name"`
+			Model      string `json:"model"`
+		}
+		if err := json.Unmarshal(files["aw_info.json"], &info); err != nil {
+			t.Fatal(err)
+		}
+		if info.EngineID != want.id || info.EngineName != want.name || info.Model != want.model {
+			t.Fatalf("%s aw_info engine = %+v, want %+v", repository, info, want)
+		}
+		if !bytes.Contains(session, []byte(`"engineId":"`+want.id+`"`)) || !bytes.Contains(session, []byte(`"model":"`+want.model+`"`)) {
+			t.Fatalf("%s session does not identify engine %s and model %s", repository, want.id, want.model)
+		}
+	}
+}

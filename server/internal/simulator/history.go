@@ -253,6 +253,30 @@ func historyComponentVersions(repository string) historyComponentVersionSet {
 	return historyComponentVersionSet{historyAgentVersion, historyFirewallVersion, historyGatewayVersion}
 }
 
+// historyEngineProfile is the agent engine and model a repository's compiled
+// workflows run with, as the aw_info.json artifact and the session workflow.info
+// event report them.
+type historyEngineProfile struct{ id, name, provider, model string }
+
+// historyEngineProfiles are the engines a gh-aw fleet commonly mixes.
+var historyEngineProfiles = [...]historyEngineProfile{
+	{"copilot", "GitHub Copilot CLI", "copilot", "synthetic-model"},
+	{"claude", "Claude Code", "anthropic", "claude-sonnet-5.5"},
+	{"codex", "OpenAI Codex", "openai", "gpt-5.3-codex"},
+}
+
+// historyEngine spreads the fleet across the engines by repository, so a fleet
+// of three or more repositories runs several engines and models while a given
+// repository, and a single-repository fleet, stays deterministic on Copilot.
+func historyEngine(repository string) historyEngineProfile {
+	name, _ := strings.CutPrefix(repository, "simulator/repo-")
+	index, err := strconv.Atoi(strings.TrimSuffix(name, "-renamed"))
+	if err != nil || index < 1 {
+		return historyEngineProfiles[0]
+	}
+	return historyEngineProfiles[(index-1)%len(historyEngineProfiles)]
+}
+
 // historyCompilerVersion is the gh-aw compiler that produced a repository's
 // lock file. Every third repository lags one release behind, as in a real fleet.
 func historyCompilerVersion(index int) string {

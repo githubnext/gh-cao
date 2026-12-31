@@ -277,10 +277,11 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 		out = append(out, '}', '\n')
 	}
 	versions := historyComponentVersions(repository)
+	engine := historyEngine(repository)
 	event := func(kind, component, data string, args ...any) { eventIn("agent", kind, component, data, args...) }
 	event("session.format", "collector", `{"version":1}`)
-	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":"copilot","agentVersion":%q,"awfVersion":%q,"mcpgVersion":%q,"model":"synthetic-model"}`,
-		repository, run.ID, run.Attempt, versions.agent, versions.firewall, versions.gateway)
+	event("workflow.info", "workflow", `{"repository":%q,"runId":"%d","runAttempt":"%d","engineId":%q,"agentVersion":%q,"awfVersion":%q,"mcpgVersion":%q,"model":%q}`,
+		repository, run.ID, run.Attempt, engine.id, versions.agent, versions.firewall, versions.gateway, engine.model)
 	if run.Conclusion == nil {
 		// The ledger had neither outcome nor usage. Emit only identification,
 		// not a zero-cost session or a fabricated execution result.
@@ -344,7 +345,7 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	if run.Attempt == 2 {
 		sessionID += "-attempt2"
 	}
-	event("session.start", "agent", `{"sessionId":%q,"sourceEngine":"copilot","model":"synthetic-model"}`, sessionID)
+	event("session.start", "agent", `{"sessionId":%q,"sourceEngine":%q,"model":%q}`, sessionID, engine.id, engine.model)
 	elapsed += idle.startup
 	// Keep prose generation independent of timing and tool choices.
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
@@ -355,8 +356,8 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	event("experiment.assignment", "experiment", `{"assignments":{"prompt-style":%q}}`, evaluation.variant)
 	if route.routed {
 		event("firewall.model_routing", "firewall",
-			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":"copilot","objective":{"goal":"cost","mode":%q},"labels":{"task_type":%q,"scope":%q,"task_complexity":%q},"mode":%q,"classifierAttempts":%d,"degradedClassification":false,"selectedModel":"synthetic-model","selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
-			route.objectiveMode, route.taskType, route.scope, route.complexity, route.mode, route.attempts, route.effort, route.latencyMs)
+			`{"schema":"model-routing/v0.28.70","stage":"selection","provider":%q,"objective":{"goal":"cost","mode":%q},"labels":{"task_type":%q,"scope":%q,"task_complexity":%q},"mode":%q,"classifierAttempts":%d,"degradedClassification":false,"selectedModel":%q,"selectedEffort":%q,"router":{"name":"gh-aw-router","version":"0.1.3"},"latencyMs":%d,"eligibleChoices":3,"catalogueOverlap":3}`,
+			engine.provider, route.objectiveMode, route.taskType, route.scope, route.complexity, route.mode, route.attempts, engine.model, route.effort, route.latencyMs)
 	}
 	totalAIC := historySessionAIC(run, seed, workload.proxyMillis)
 	var localCalls, toolSlots int
@@ -421,8 +422,8 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 			allocatedAIC = nextAIC
 			if route.routed {
 				event("firewall.model_routing", "firewall",
-					`{"schema":"model-routing/v0.28.70","stage":"request","provider":"copilot","selectedModel":"synthetic-model","selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":"synthetic-model","requestedEffort":%q,"outcome":"completed","status":200}`,
-					route.effort, sessionID, requestNumber, route.effort)
+					`{"schema":"model-routing/v0.28.70","stage":"request","provider":%q,"selectedModel":%q,"selectedEffort":%q,"requestId":"%s-%d","routed":"as_selected","deviations":[],"requestedModel":%q,"requestedEffort":%q,"outcome":"completed","status":200}`,
+					engine.provider, engine.model, route.effort, sessionID, requestNumber, engine.model, route.effort)
 			}
 			cacheRead, cacheWrite, reasoning := historyCacheUsage(run, requestNumber, request.input, request.output)
 			input := request.input
@@ -436,8 +437,8 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 				}
 			}
 			event("firewall.token_usage", "firewall",
-				`{"requestId":"%s-%d","provider":"copilot","model":"synthetic-model","status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
-				sessionID, requestNumber, request.latency, aic, input, request.output, cacheRead, cacheWrite, reasoning)
+				`{"requestId":"%s-%d","provider":%q,"model":%q,"status":200,"durationMs":%d,"aic":%.4f,"usage":{"inputTokens":%d,"outputTokens":%d,"cacheReadInputTokens":%d,"cacheCreationInputTokens":%d,"reasoningOutputTokens":%d}}`,
+				sessionID, requestNumber, engine.provider, engine.model, request.latency, aic, input, request.output, cacheRead, cacheWrite, reasoning)
 		}
 		if code, message, warned := historySteering(run, seed, turn, slots); warned {
 			event("firewall.steering", "firewall", `{"code":"%s","status":"%s","message":%q}`, code, code, message)
