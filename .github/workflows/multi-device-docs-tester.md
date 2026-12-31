@@ -55,7 +55,7 @@ safe-outputs:
     retention-days: 30
     skip-archive: true
     allowed-paths:
-      - "/tmp/gh-aw/agent/multi-device-docs/screenshots/**"
+      - "multi-device-docs-evidence/**"
     defaults:
       if-no-files: ignore
   create-issue:
@@ -182,7 +182,7 @@ You are a documentation testing specialist. Your task is to comprehensively test
 - Color schemes to test: light and dark
 - Working directory: ${{ github.workspace }}
 
-Call `noop` only if all required checks pass, and `create_issue` if documentation problems are found. For blocked or incomplete testing, call `report_incomplete`, never a passing `noop`. If additional screenshots were captured, call `upload_artifact` before the final result output.
+Call `noop` only if all required checks pass, and `create_issue` if documentation problems are found. For blocked or incomplete testing, call `report_incomplete`, never a passing `noop`. If additional screenshots were captured, call `upload_artifact` before the final result output, once per file for the three most useful, passing each file as `path`.
 
 The lockfile-owned Playwright runner has already tested Chromium and WebKit through `npm run test:e2e:docs-media`. Its screenshots and JSON results are retained in the `documentation-media` artifact, including on failure. Browser installation and regression failures fail the workflow; do not reinterpret a failed or missing matrix as a pass. Inspect `test-results/docs-media/results.json` before exploratory testing.
 
@@ -245,7 +245,7 @@ For each browser, color scheme, and viewport:
 - inspect semantic headings, landmark regions, accessible names, focus visibility, and color-contrast problems that can be established from browser evidence;
 - exercise visible same-origin navigation and interactive controls, including a menu or search control when present;
 - verify internal navigation reaches the expected same-origin destination;
-- capture a full-page screenshot under `/tmp/gh-aw/agent/multi-device-docs/screenshots/` using a filesystem-safe `{browser}-{scheme}-{device}.png` name, and record console errors, failed requests, and broken images.
+- capture a full-page screenshot under `${{ github.workspace }}/multi-device-docs-evidence/` using a filesystem-safe `{browser}-{scheme}-{device}.png` name, and record console errors, failed requests, and broken images.
 
 Discover controls by role, accessible name, and visibility. Do not assume framework-specific classes, routes, or DOM structure. A feature that is absent is not a failure unless the repository's documentation or visible interface claims it exists.
 

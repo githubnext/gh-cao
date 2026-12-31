@@ -771,3 +771,17 @@ cat "$GH_RESPONSE"
   assert.notEqual(runQueue(idle, "", true).result.status, 0);
   assert.notEqual(runQueue(Array.from({ length: 10000 }, () => idle[0])).result.status, 0);
 });
+
+test("artifact uploads read from git-ignored workspace directories", () => {
+  // upload_artifact rejects every path outside the workspace, so a /tmp path silently loses the evidence.
+  let checked = 0;
+  for (const name of readdirSync(workflowsDirectory).filter((entry) => entry.endsWith(".md"))) {
+    const frontmatter = /^---\n([\s\S]*?)\n---/.exec(workflow(name));
+    for (const path of parse(frontmatter?.[1] ?? "")?.["safe-outputs"]?.["upload-artifact"]?.["allowed-paths"] ?? []) {
+      assert.doesNotMatch(path, /^(?:\/|\$)/, `${name}: ${path}`);
+      execFileSync("git", ["check-ignore", "--quiet", path.replace("**", "evidence")], { cwd: root });
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 0);
+});

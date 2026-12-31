@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -292,8 +292,21 @@ test("SelfCare dashboard performance submits safe outputs through executable CLI
   assert.match(source, /Do not pass `name`; the tool schema does not accept it/);
 
   const examples = [...delivery.matchAll(/```bash\n([\s\S]*?)\n```/g)].map((match) => match[1]);
-  assert.equal(examples.length, 2);
-  const calls = examples.map((example) => {
+  assert.equal(examples.length, 3);
+  const [shrink, ...submissions] = examples;
+  const workspace = mkdtempSync(join(tmpdir(), "cao-performance-evidence-"));
+  try {
+    const run = join(workspace, "self-care-dashboard-performance-evidence", "before");
+    mkdirSync(run, { recursive: true });
+    for (const name of ["trace.json", "playwright-trace.zip", "lighthouse.report.html", "lighthouse.report.json", "summary.json"]) {
+      writeFileSync(join(run, name), "{}");
+    }
+    execFileSync("bash", ["-c", shrink.replaceAll("${{ github.workspace }}", workspace)]);
+    assert.deepEqual(readdirSync(run).sort(), ["lighthouse.report.json.gz", "summary.json"]);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+  const calls = submissions.map((example) => {
     const output = execFileSync("bash", ["-c", `
 safeoutputs() { printf '%s\\n' "$1" "$2"; }
 ${example}
