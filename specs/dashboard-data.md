@@ -1,7 +1,7 @@
 ---
 title: Central Agentic Ops Dashboard Data Architecture Specification
 description: Canonical data model, ingestion, IndexedDB persistence, consistency, recovery, and scale requirements for the gh-cao dashboard.
-version: 1.8.7
+version: 1.8.8
 status: Working Draft
 editors:
   - GitHub Next
@@ -9,7 +9,7 @@ editors:
 
 # Central Agentic Ops Dashboard Data Architecture Specification
 
-**Version:** 1.8.7
+**Version:** 1.8.8
 **Status:** Working Draft
 **Repository:** `githubnext/gh-cao`
 **Target implementation:** Dashboard data subsystem
@@ -3787,6 +3787,19 @@ Value, and evidence publication remain independent enrichment revisions and
 SHALL NOT invalidate subject paging. An identity-stale continuation fails
 closed and restarts at page one.
 
+A dashboard consumer that pages a source by continuation (a table, or a chart
+that drains its pages incrementally) SHALL treat the fail-closed rejection of a
+stale continuation as a restart, not as a partial result or a permanent failure.
+The source binding SHALL expose a restart that reloads the first page at the
+current database revision and redefines the page contract. On a restart the
+consumer MUST discard rows and column summaries read from the earlier revision
+instead of appending to them. A table MUST replay pages until it is at least as
+deep as it was before the restart, so continuous ingestion cannot reset it to
+the first pages on every load. A consumer MUST bound its consecutive restarts
+(three in the dashboard) and, once the bound is exhausted, MUST surface the
+failure through its retry or error state. A rejection that is not a stale
+continuation, and an aborted view scope, MUST NOT restart paging.
+
 Derived query results SHALL be computed from canonical records on demand.
 No derived-result generation, metadata pointer, or persistent projection
 store is required. Canonical ingestion transactions remain the authority
@@ -5825,6 +5838,12 @@ set or enumerate unrelated worker partitions.
 ---
 
 # 74. Change Log
+
+## Version 1.8.8 — Stale continuation restart
+
+* Specified in §31.1 that dashboard consumers restart a stale paged source from
+  its first page at the current revision, discard rows from the earlier
+  revision, replay tables to their prior depth, and bound consecutive restarts.
 
 ## Version 1.8.7 — Client-cancelled request reporting
 
