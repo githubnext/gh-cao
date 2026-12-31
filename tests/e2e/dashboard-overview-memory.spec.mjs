@@ -1,7 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { startDashboardPagesPreview, waitForSyntheticPopulation } from "../helpers/dashboard-pages-preview.mjs";
+import { deployedStorageContext } from "./dashboard-deployed-refresh-helpers.mjs";
 import { WorkerHeapProbe, remoteDebuggingPort } from "./dashboard-worker-memory.mjs";
+
+// The demo population exceeds Chromium's memory-sized incognito storage pool.
+const test = base.extend({
+  context: async ({ playwright, browserName, headless, channel, launchOptions }, use) => {
+    await deployedStorageContext({ playwright, browserName, headless, channel, launchOptions }, use);
+  },
+});
 
 const sampleIntervalMs = numberSetting("DASHBOARD_OVERVIEW_MEMORY_SAMPLE_INTERVAL_MS", 50);
 // Browser-worker budgets apply to the synthetic enterprise demo, not operational
@@ -116,8 +124,9 @@ test("the synthetic enterprise Overview renders within a bounded data-worker hea
   await page.goto(overviewUrl(preview), { waitUntil: "domcontentloaded" });
   expect(await ingestionProbe.attach()).toBe(true);
   await sampleWhile(ingestionProbe, "ingestion", async () => {
+    await page.waitForFunction(() => ["completed", "failed"].includes(window.__dashboardRefreshStatus), null, { timeout: 600_000 });
+    expect(await page.evaluate(() => window.__dashboardRefreshStatus)).toBe("completed");
     await waitForSyntheticPopulation(page, { timeout: 600_000 });
-    await page.waitForFunction(() => window.__dashboardRefreshStatus === "completed", null, { timeout: 600_000 });
   });
   const ingested = await canonicalDatabaseState(page);
   ingestionProbe.close();

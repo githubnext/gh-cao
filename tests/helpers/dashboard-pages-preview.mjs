@@ -4,13 +4,15 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { expect } from "@playwright/test";
 import { prepareDashboardPages } from "../../scripts/simulate-dashboard-pages.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const execute = promisify(execFile);
 
 export async function waitForSyntheticPopulation(page, { timeout = 480_000 } = {}) {
-  await page.waitForFunction(async () => {
+  // Not waitForFunction: it treats an async predicate's promise as truthy and returns at once.
+  await expect(async () => expect(await page.evaluate(async () => {
     const descriptor = (await indexedDB.databases()).find(({ name }) => name?.startsWith("gh-aw-cao-dashboard-data:synthetic-demo"));
     if (!descriptor?.name) return false;
     const database = await new Promise((resolve, reject) => {
@@ -26,7 +28,7 @@ export async function waitForSyntheticPopulation(page, { timeout = 480_000 } = {
       });
       return receipt?.kind === "synthetic-demo-complete" && receipt.complete === true;
     } finally { database.close(); }
-  }, null, { polling: 1_000, timeout });
+  })).toBe(true)).toPass({ intervals: [1_000], timeout });
 }
 
 export async function startDashboardPagesPreview({ basePath = "/gh-cao/", experimental = false, ...unsupported } = {}) {
