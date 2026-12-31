@@ -181,6 +181,8 @@ PGBIN="$(ls -d /usr/lib/postgresql/*/bin | tail -1)"
 redis-server --bind 127.0.0.1 --port 56379 --save "" --daemonize yes
 ```
 
+Use only these two servers. A test that skips because it needs a differently configured server, such as the 20,000,000-byte Redis headroom test, is not a required check: pull-request CI skips it too. Do not start another server for it, and do not treat that skip as a blocker.
+
 Install only the other dependencies required by these checks using the repository's existing setup. Use isolated local test resources, never deployed data, production credentials or network-mutating service commands. Failed, skipped or unavailable required checks block a PR; a missing backend is incomplete validation, not a passing conformance result. Review `git diff --check`, the final diff and changed files for secrets.
 
 Immediately before publishing, recheck open PR overlap and this worker's `gh-aw-workflow-id: self-care-calesi-design-principles` marker. If overlapping work appeared, call `noop`; never modify its branch. Call `create_pull_request` exactly once only for a complete, validated remediation with its regression tests. Provide only the unprefixed subject; the configured `title-prefix` is added automatically. Do not repeat it or add a semantically equivalent category prefix. Never create more than one PR, merge it or modify a contributor PR.
