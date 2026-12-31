@@ -80,7 +80,7 @@ test("multi-device docs tester runs daily and covers browser and appearance comp
 test("documentation media checks gate pull requests and Pages publication with retained evidence", () => {
   for (const name of ["workflow-contracts.yml", "docs.yml"]) {
     const source = workflow(name);
-    assert.match(source, /npx --no-install playwright install --with-deps chromium webkit/);
+    assert.match(source, /install-playwright-browsers\.sh chromium webkit/);
     assert.match(source, /run: npm run test:e2e:docs-media$/m);
     assert.match(source, /run: npm run test:e2e:docs-dashboard-capture$/m);
     assert.match(source, /name: Preserve documentation media evidence\n\s+if: always\(\)/);

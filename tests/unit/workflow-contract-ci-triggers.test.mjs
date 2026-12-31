@@ -52,7 +52,7 @@ test("dashboard WebKit uses an OS-specific browser cache on its supported Ubuntu
   assert.ok(cache.with.key.includes("-24.04-"));
   assert.equal(cache.with["restore-keys"], undefined);
   const install = job.steps.find((step) => step.name === "Install Chromium and WebKit");
-  assert.match(install.run, /playwright install --with-deps chromium webkit/);
+  assert.match(install.run, /install-playwright-browsers\.sh chromium webkit/);
 });
 
 test("Windows installer prepares the native Go build before bounded installer tests", () => {
