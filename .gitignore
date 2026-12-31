@@ -31,6 +31,8 @@ public/cao/
 
 # SelfCare dashboard performance worker evidence (workspace-relative for upload_artifact)
 /self-care-dashboard-performance-evidence/
+# SelfCare server SOC2 worker reports (workspace-relative for upload_artifact)
+/self-care-server-soc2-evidence/
 
 # CAO control modules checked out during pre-activation
 /.cao/

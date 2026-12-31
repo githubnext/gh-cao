@@ -235,7 +235,8 @@ API budget); uncertainty blocks remediation, not the assessment report.
 
 ## Records, evidence and terminal outputs
 
-Create `self-care-server-soc2-evidence/report.json` and `report.md` on every
+Create `${{ github.workspace }}/self-care-server-soc2-evidence/report.json` and
+`report.md` on every
 authorized assessment, including clean, blocked, partial and open-PR runs.
 Each file must be at most 64 KiB; use at most 40 finding entries and 20
 sanitized evidence requests. Explicitly report overflow/unreviewed scope.
@@ -264,7 +265,10 @@ If records cannot be safely consolidated, preserve explicit proposed deltas
 in the artifact, mark durable consolidation pending and report incomplete.
 
 Upload both reports with `upload_artifact` exactly once, even when an earlier
-PR remains open. Require confirmation; an unconfirmed upload is incomplete.
+PR remains open. Pass path `${{ github.workspace }}/self-care-server-soc2-evidence`;
+do not copy the reports under `/tmp`, because the tool rejects every `/tmp` path,
+including the staging directory its description names.
+Require confirmation; an unconfirmed upload is incomplete.
 Never claim persistence from a local file alone. Include the safe bounded
 Markdown report in the run summary, with source/SHA, ranked/selected/deferred
 IDs, actual checks/skips, evidence requests, record consolidation status and
