@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "retired-archive-run-53012003174-2",
+  "area": "archive",
+  "task": "Archive of retired scenario ids removed to stay within the 200-file repo-memory cap (never replayed): wizard-campaign-prompt-required-targets; wizard-custom-automation-optional-goal-prompt; wizard-dependency-monitor-engine-claude-prompt; wizard-issue-triage-prompt-default; wizard-keyboard-only-pattern-select-generate-focus; wizard-linter-miner-pattern-defaults-skip-goal-generate; wizard-mobile-ci-failure-triage-back-forward-generate; wizard-mobile-viewport-optional-goal-generate-default; wizard-security-scanner-mobile-viewport-copy-prompt; work-queue-explorer-control-repository-default; work-queue-explorer-mobile-viewport-repository-switch; work-queue-ledger-table-filter-vs-fleet-totals; work-queues-high-volume-fleet-totals-vs-repositories-source; work-queues-high-volume-ten-repositories-observed-ledgers; workflow-insights-aic-and-runs-tab-agree; workflow-runs-investigate-failed-run-prompt; workflow-runs-tab-drilldown-lazy-table; workflow-runs-table-static-no-inert-filters; workflow-runtime-recent-aic-3d-vs-runs-tab; workflow-runtime-route-custom-range-window; workflow-runtime-runs-tab-window-rows-vs-header; workflows-aic-window-30d-ranking; workflows-cards-view-latest-run-matches-table; workflows-cards-view-matches-inventory-table; workflows-failed-run-counts-and-aic-agree-across-workflow-tabs; workflows-failures-only-runtime-health-vs-runs-tab-cross-page; workflows-high-volume-latest-run-status-and-avg-aic-vs-runs-source; workflows-inventory-extended-2w-window-run-counts-vs-source; workflows-inventory-table-sort-and-search-vs-workflows-source; workflows-mobile-viewport-inventory-text-filter; workflows-table-keyboard-sort-open-back",
+  "persona": "archive",
+  "expected": "not applicable",
+  "dimensions": {
+    "time_window": "not-applicable",
+    "entity": "archive",
+    "path": "archive",
+    "data_condition": "archive"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": null,
+  "status": "retired",
+  "created_run_id": "53012003174",
+  "runs": []
+}

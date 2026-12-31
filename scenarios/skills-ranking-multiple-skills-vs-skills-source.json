@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "skills-ranking-multiple-skills-vs-skills-source",
+  "area": "mcps-skills",
+  "task": "Open Skills, read Most invoked skills and Skill invocations per workflow, and compare the totals with the direct skills source",
+  "persona": "Platform engineer deciding which agent skills to maintain",
+  "expected": "Several skills are ranked by invocation count, per-workflow totals equal the ranking total and match the direct skills source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "skills-ranking-and-workflow-breakdown",
+    "path": "navigation-skills-page",
+    "data_condition": "default-simulator-skill-mix"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "skills-table-text-filter-sort-window-vs-source",
+  "status": "active",
+  "created_run_id": "53012003174",
+  "runs": [
+    {
+      "run_id": "53012003174",
+      "source_sha": "f9e746317a830c334f409d40a2f31cc164cc69ea",
+      "evaluated_at": "2026-12-31-18-15-00",
+      "outcome": "fixed",
+      "note": "Simulator gap: every run activated one skill (synthetic-review, 68 of 100%); now a deterministic mix of four skills with rare failures; totals 120 match ranking, per-workflow and direct source; no error spans."
+    }
+  ]
+}

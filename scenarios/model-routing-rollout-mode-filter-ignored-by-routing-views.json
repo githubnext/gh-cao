@@ -67,6 +67,13 @@
       "evaluated_at": "2026-12-30-01-45-00",
       "outcome": "blocked",
       "note": "Replay: Live-only still leaves routing at 84 runs; evidence sources (audits/tools/skills) carry null rollout-mode which the optional global predicate passes while runs coalesce to unknown; shared Go/JS optional-predicate contract plus fragment coalesce outside safe boundary; no journey error spans."
+    },
+    {
+      "run_id": "53012003174",
+      "source_sha": "f9e746317a830c334f409d40a2f31cc164cc69ea",
+      "evaluated_at": "2026-12-31-18-15-00",
+      "outcome": "blocked",
+      "note": "Replay: Live-only still leaves routing at 84 runs; native runs carry unknown mode and audits null mode (real GitHub data has no per-run mode), optional predicate passes null; view fragment outside allowed-files; no error spans."
     }
   ]
 }
