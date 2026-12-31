@@ -167,7 +167,9 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 					slices.Contains(evidence.Gaps, "invalid-github-api-usage") {
 					t.Fatalf("workflow GitHub API accounting was not acquired: calls=%v gaps=%v", run["githubApiCalls"], evidence.Gaps)
 				}
-				if run["engine"] != "GitHub Copilot CLI" || run["engineId"] != "copilot" || run["event"] != "schedule" {
+				wantEngine := historyEngine(evidence.Identity.Repository)
+				if run["engine"] != wantEngine.name || run["engineId"] != wantEngine.id || run["modelId"] != wantEngine.model ||
+					run["requestedModel"] != wantEngine.model || run["event"] != "schedule" {
 					t.Fatalf("synthetic metadata did not populate canonical run: %v", run)
 				}
 				for _, key := range []string{"inputTokens", "outputTokens", "aicTotal"} {
