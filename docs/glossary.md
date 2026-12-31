@@ -242,6 +242,10 @@ The dashboard page for gh-aw compiler defaults at organization, enterprise, or r
 
 The read-only dashboard catalog of campaign packages resolved from an operator-ordered list of registries declared in `control-plane.marketplace.registries`. It shows normalized package metadata, provenance, and an immutable source coordinate, and only ever offers a copy-only `gh cao add` command; it never installs a package or contacts a registry from the browser. Package rows carry declaratively sorted and filtered verification, maintenance, popularity, installation, and adoption signals, each reported as a known value with its provenance source or `unknown`; these signals describe discovery only and never grant or infer control-plane authority. See [Browse Campaign Packages](marketplace.md).
 
+## Offline workload export
+
+The deterministic, network-free JSONL stream that `gh-cao-dashboard simulate-workload` writes from a simulator scenario with `history`, with one record per synthetic workflow attempt. It projects the history simulator's existing draws rather than using a second sampler, so the same scenario and seed produce byte-identical output. Its modeled quantities are projections fitted to history observations, not live production data. See the [offline simulator workload export specification](https://github.com/githubnext/gh-cao/blob/main/specs/simulator-workload-export.md).
+
 ## Operator
 
 A person who configures, supervises, pauses, reviews, or evaluates campaigns. Do not use **operator** as a synonym for coordinator, orchestrator, worker, or agent.
