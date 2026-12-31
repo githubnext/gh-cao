@@ -81,7 +81,7 @@ test("SOC2 proposals have a compiled draft and path/resource boundary", () => {
   assert.equal(pr.draft, true);
   assert.equal(pr.max, 1);
   assert.equal(pr["max-patch-files"], 12);
-  assert.equal(pr["max-patch-size"], 50);
+  assert.equal(pr["max-patch-size"], 512);
   assert.equal(pr["protected-files"], "blocked");
   assert.equal(pr["fallback-as-issue"], false);
   assert.deepEqual(pr["allowed-files"], [
@@ -107,7 +107,7 @@ test("SOC2 proposals have a compiled draft and path/resource boundary", () => {
   assert.equal(enforced.draft, true);
   assert.equal(enforced.max, 1);
   assert.equal(enforced.max_patch_files, 12);
-  assert.equal(enforced.max_patch_size, 50);
+  assert.equal(enforced.max_patch_size, 512);
   assert.equal(enforced.protected_files_policy, "blocked");
   assert.equal(enforced.fallback_as_issue, false);
   assert.deepEqual(enforced.allowed_files, pr["allowed-files"]);

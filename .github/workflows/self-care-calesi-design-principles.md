@@ -113,7 +113,8 @@ safe-outputs:
     protected-files: blocked
     fallback-as-issue: false
     max-patch-files: 10
-    max-patch-size: 50
+    # Signed commits upload every changed file whole, so this bounds file sizes, not the diff.
+    max-patch-size: 512
     allowed-files:
       - "server/internal/**/*.go"
 pre-agent-steps:
