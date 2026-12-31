@@ -9,6 +9,8 @@ export default defineConfig({
   testMatch: "**/dashboard-pages.spec.mjs",
   outputDir: "../../../test-results/dashboard-pages",
   timeout: 180_000,
+  // Views fill one query at a time; Campaigns needs about 15 s on a two-core machine.
+  expect: { timeout: 60_000 },
   workers: 1,
   use: {
     browserName: "chromium",
