@@ -173,10 +173,11 @@ test("SelfCare server Go logging worker adds real tests without mocks", () => {
   assert.match(source, /working-directory: server/);
   assert.match(source, /test ! -s \/tmp\/golangci-lint-fmt\.diff/);
   assert.match(source, /golangci-lint run \.\/\.\.\./);
-  assert.match(source, /go -C server vet \.\/\.\.\./);
+  // The agent's security policy blocks suites with tunnels or credential fixtures, so only the setup step runs everything.
   assert.match(source, /run: go -C server test \.\/\.\.\./);
-  // The agent's security policy forbids tunneling, which these two packages' tests exercise.
-  assert.match(source, /go -C server test \$\(go -C server list \.\/\.\.\. \| grep -vE '\/\(cmd\/cao-cli-relay\|internal\/cliegress\)\$'\)/);
+  assert.doesNotMatch(source.slice(source.indexOf("## Validation and output")), /go -C server (?:test|vet) \.\/\.\.\./);
+  assert.match(source, /go -C server build \.\/\.\.\./);
+  assert.match(source, /make approving and passing CI the acceptance check/);
   assert.match(source, /excluding [^\n]*`server\/cmd\/cao-cli-relay\/` and `server\/internal\/cliegress\/`/);
   assert.match(source, /draft: true/);
   assert.match(compiled, /self-care-server-go-logging/);
