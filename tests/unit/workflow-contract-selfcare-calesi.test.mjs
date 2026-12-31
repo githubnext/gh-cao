@@ -116,7 +116,7 @@ test("compiled Calesi outputs serialize bounded draft proposals and preserve rev
   assert.equal(pr.max, 1);
   assert.equal(pr.expires, "7d");
   assert.equal(pr["max-patch-files"], 10);
-  assert.equal(pr["max-patch-size"], 50);
+  assert.equal(pr["max-patch-size"], 512);
   assert.equal(pr["protected-files"], "blocked");
   assert.equal(pr["fallback-as-issue"], false);
   assert.deepEqual(pr["allowed-files"], ["server/internal/**/*.go"]);
@@ -133,7 +133,7 @@ test("compiled Calesi outputs serialize bounded draft proposals and preserve rev
   assert.equal(enforced.draft, true);
   assert.equal(enforced.max, 1);
   assert.equal(enforced.max_patch_files, 10);
-  assert.equal(enforced.max_patch_size, 50);
+  assert.equal(enforced.max_patch_size, 512);
   assert.equal(enforced.protected_files_policy, "blocked");
   assert.equal(enforced.fallback_as_issue, false);
   assert.deepEqual(enforced.allowed_files, pr["allowed-files"]);
