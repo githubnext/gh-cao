@@ -57,7 +57,7 @@ jobs:
           PUBLIC_PAGES_BUILD_COMMIT: ${{ github.sha }}
         run: npm run docs:build
       - name: Install locked Playwright browsers
-        run: npx --no-install playwright install --with-deps chromium webkit
+        run: bash scripts/install-playwright-browsers.sh chromium webkit
       - name: Check documentation media before publishing
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/docs-media/results.json

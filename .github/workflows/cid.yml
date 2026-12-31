@@ -165,13 +165,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-24.04-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium-webkit
       - name: Install Chromium and WebKit
-        # Playwright's system dependencies come from the Ubuntu archives. The runner
-        # image also configures Google's Chrome repository, whose index intermittently
-        # fails checksum verification and breaks `apt-get update`; CI never installs
-        # from it, so drop it before resolving dependencies.
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
-          npx playwright install --with-deps chromium webkit
+        run: bash ../../scripts/install-playwright-browsers.sh chromium webkit
       - name: Install PostgreSQL client
         run: sudo apt-get install -y postgresql-client
       - name: End-to-end tests
