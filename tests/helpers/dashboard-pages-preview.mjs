@@ -55,8 +55,9 @@ export async function startDashboardPagesPreview({ basePath = "/gh-cao/", experi
   };
   try {
     await prepareDashboardPages({ experimental, output: site });
+    // Without a restored Go cache this also downloads and compiles every dependency.
     await execute("go", ["-C", "server", "build", "-o", executable, "./cmd/cao-dashboard"], {
-      cwd: root, timeout: 180_000, maxBuffer: 1024 * 1024,
+      cwd: root, timeout: 480_000, maxBuffer: 1024 * 1024,
     });
     child = spawn(executable, ["serve-pages", "--site", resolve(site), "--listen", "127.0.0.1:0", "--base-path", basePath], {
       cwd: root, stdio: ["ignore", "pipe", "pipe"],
