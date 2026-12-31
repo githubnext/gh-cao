@@ -248,11 +248,6 @@ func conformance(t *testing.T, store operational.Store) {
 		if renewed, err := lock.RenewLock(ctx, "owned", "wrong", time.Hour); err != nil || renewed {
 			t.Fatalf("stale renew: %t, %v", renewed, err)
 		}
-		for _, ttl := range []time.Duration{0, -time.Second, time.Microsecond} {
-			if renewed, err := lock.RenewLock(ctx, "owned", "one", ttl); err == nil || renewed {
-				t.Fatalf("renew with TTL %s: %t, %v", ttl, renewed, err)
-			}
-		}
 		if err := lock.Unlock(ctx, "owned", "wrong"); err != nil {
 			t.Fatal(err)
 		}
@@ -624,6 +619,76 @@ func conformance(t *testing.T, store operational.Store) {
 		}
 		if value, err := collection.ReadAttribute(ctx, "invalid-attrs", "kept"); err != nil || value != "value" {
 			t.Fatalf("rejected input changed attribute: %q, %v", value, err)
+		}
+	})
+	t.Run("coordination-rejects-invalid-names-and-ttls", func(t *testing.T) {
+		leases, state, deliveries := services.Leases, services.State, services.Deliveries
+		lock := func(ok bool, err error) error { return err }
+		for label, name := range map[string]string{
+			"empty": "", "blank": " ", "NUL": "a\x00b", "oversized": strings.Repeat("n", 1025),
+		} {
+			rejected := map[string]error{
+				"TryLock":                    lock(leases.TryLock(ctx, name, "owner", time.Hour)),
+				"RenewLock":                  lock(leases.RenewLock(ctx, name, "owner", time.Hour)),
+				"Unlock":                     leases.Unlock(ctx, name, "owner"),
+				"LockHeld":                   lock(leases.LockHeld(ctx, name)),
+				"SetOperationalState":        state.SetOperationalState(ctx, name, []byte("value")),
+				"OperationalState":           second(state.OperationalState(ctx, name)),
+				"RememberDelivery":           second(deliveries.RememberDelivery(ctx, name, time.Hour)),
+				"ForgetDelivery":             deliveries.ForgetDelivery(ctx, name),
+				"ReserveDelivery":            second(deliveries.ReserveDelivery(ctx, name, time.Hour)),
+				"ReleaseDeliveryReservation": deliveries.ReleaseDeliveryReservation(ctx, name),
+			}
+			for method, err := range rejected {
+				if err == nil {
+					t.Errorf("%s accepted %s name", method, label)
+				}
+			}
+		}
+		if err := lock(leases.TryLock(ctx, "invalid-owner", "", time.Hour)); err == nil {
+			t.Error("TryLock accepted an empty owner")
+		}
+		if err := leases.Unlock(ctx, "invalid-owner", ""); err == nil {
+			t.Error("Unlock accepted an empty owner")
+		}
+		if acquired, err := leases.TryLock(ctx, "ttl-lock", "owner", time.Hour); err != nil || !acquired {
+			t.Fatalf("lock: %t, %v", acquired, err)
+		}
+		for label, ttl := range map[string]time.Duration{
+			"zero": 0, "negative": -time.Second, "sub-millisecond": time.Microsecond,
+		} {
+			rejected := map[string]error{
+				"TryLock":          lock(leases.TryLock(ctx, "ttl-new", "owner", ttl)),
+				"RenewLock":        lock(leases.RenewLock(ctx, "ttl-lock", "owner", ttl)),
+				"RememberDelivery": second(deliveries.RememberDelivery(ctx, "ttl-delivery", ttl)),
+				"ReserveDelivery":  second(deliveries.ReserveDelivery(ctx, "ttl-reservation", ttl)),
+			}
+			for method, err := range rejected {
+				if err == nil {
+					t.Errorf("%s accepted %s TTL", method, label)
+				}
+			}
+		}
+		if held, err := leases.LockHeld(ctx, "ttl-lock"); err != nil || !held {
+			t.Fatalf("rejected renewals released the lock: %t, %v", held, err)
+		}
+		if err := leases.Unlock(ctx, "ttl-lock", "owner"); err != nil {
+			t.Fatal(err)
+		}
+		if held, err := leases.LockHeld(ctx, "ttl-new"); err != nil || held {
+			t.Fatalf("rejected acquisition retained a lock: %t, %v", held, err)
+		}
+		if reserved, err := deliveries.ReserveDelivery(ctx, "ttl-reservation", time.Hour); err != nil || reserved != operational.DeliveryReserved {
+			t.Fatalf("rejected reservations retained state: %d, %v", reserved, err)
+		}
+		if err := deliveries.ReleaseDeliveryReservation(ctx, "ttl-reservation"); err != nil {
+			t.Fatal(err)
+		}
+		if fresh, err := deliveries.RememberDelivery(ctx, "ttl-delivery", time.Hour); err != nil || !fresh {
+			t.Fatalf("rejected commits retained state: %t, %v", fresh, err)
+		}
+		if err := deliveries.ForgetDelivery(ctx, "ttl-delivery"); err != nil {
+			t.Fatal(err)
 		}
 	})
 	t.Run("focused-delivery-reservations", func(t *testing.T) {
