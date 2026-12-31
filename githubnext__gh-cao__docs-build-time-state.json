@@ -1,7 +1,7 @@
 {
  "note": "Small state record for the docs-build-time investigator. Read this file first for next_category; it supersedes next_category in the history file. The history file githubnext__gh-cao__docs-build-time-suggestions.json is indent=1 JSON and is updated in place (30-entry cap). Read run_timings_window for the current window rows.",
- "source_sha": "e93f205",
- "next_category": "scheduling, concurrency, and avoidable rebuilds",
+ "source_sha": "34aaf3f",
+ "next_category": "dependency installation and caching",
  "categories_order": [
   "dependency installation and caching",
   "Astro documentation generation",
@@ -10,11 +10,15 @@
   "scheduling, concurrency, and avoidable rebuilds"
  ],
  "latest_evaluation": {
-  "evaluated_at": "2026-12-30T19:52:23Z",
-  "worker_run_id": "52826885595",
-  "correlation_id": "52826213795-7279",
-  "category": "artifact transfer and Pages packaging",
+  "evaluated_at": "2026-12-31T04:20:40Z",
+  "worker_run_id": "52899739586",
+  "correlation_id": "52899208884-7304",
+  "category": "scheduling, concurrency, and avoidable rebuilds",
   "evidence_run_ids": [
+   "52890084527",
+   "52880929539",
+   "52854143667",
+   "52845229593",
    "52686545803",
    "52679336854",
    "52599083517",
@@ -28,44 +32,12 @@
    "52231686704",
    "52062492146",
    "51994091875",
-   "51994047386",
-   "51902639106",
-   "51731696103",
-   "51543020505",
-   "51517436156"
+   "51994047386"
   ],
   "suggestion_fingerprint": null,
-  "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52686545803..51517436156 = 18 success of latest 20 completed docs.yml runs at 2026-12-30T19:52:23Z (cancelled 51994068430 and failed 52679278392 excluded and disclosed; source e93f205; docs.yml blob b6ae38c unchanged); removable handoff+configure+upload+deploy-setup median 13 p90 14 = 2.0 pct of exec median 644; with evidence upload median 10 p90 12 combined 23 = 3.6 pct (15 pct gate 96.6 s and 60 s gate unmet); Deploy Pages (GitHub-managed) median 7 p90 15 max 131 not removable; spot-checked 52686545803 and 52599083517 against Jobs API; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  "outcome": "not actionable (scheduling, concurrency, and avoidable rebuilds): window 52890084527..51994047386 = 18 success of latest 20 completed docs.yml runs at 2026-12-31T04:20:40Z (14 push, 4 schedule; cancelled 51994068430 superseded pending run and failed 52679278392 excluded and disclosed; source 34aaf3f); queue median 8 s p90 567 s, 5 of 18 waits >60 s all behind an in-flight predecessor; build+deploy exec median 635 s; in-flight supersession 5 events but median saving 0 s and build cancel rejected (freshness, deploy safety); 01b0140 test-only push rebuilt Pages (702 s build) = 1 event, below gates; next dependency installation and caching"
  },
  "recent_evaluations": [
-  {
-   "evaluated_at": "2026-12-27T12:53:32Z",
-   "worker_run_id": "52110881124",
-   "correlation_id": "52110367173-7046",
-   "category": "reusable dashboard generation",
-   "evidence_run_ids": [
-    "52062492146",
-    "51994091875",
-    "51994047386",
-    "51902639106",
-    "51731696103",
-    "51543020505",
-    "51517436156",
-    "51454631513",
-    "51454574264",
-    "51417496452",
-    "51325889569",
-    "51290893784",
-    "51276224725",
-    "51276158344",
-    "51255951711",
-    "51254055931",
-    "51244685747",
-    "51244521287"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (reusable dashboard generation; repeat suppressed): window 52062492146..51244521287 = 18 success of latest 20 completed docs.yml runs at 2026-12-27T12:53Z (cancelled 51994068430 and 51244568821 excluded; 0 failed; 14-day limit not binding); capture median 291.5 s p90 362 = 44.4 pct of exec median 657 s; demo median 2 s; modeled capture-split saving median 193 s (29.4 pct) clears the gate, but docs-capture-gate-separate-job-v1 is recorded (2026-12-24) and no open or visible issue exists (label search: newest #22341 CLOSED NOT_PLANNED); no material timing or source change (source 6548229 unchanged; capture median 297 on prior window); no create_issue; noop; next_category -> artifact transfer and Pages packaging"
-  },
   {
    "evaluated_at": "2026-12-27T15:51:55Z",
    "worker_run_id": "52132730588",
@@ -307,10 +279,37 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52686545803..51517436156 = 18 success of latest 20 completed docs.yml runs at 2026-12-30T19:52:23Z (cancelled 51994068430 and failed 52679278392 excluded and disclosed; source e93f205; docs.yml blob b6ae38c unchanged); removable handoff+configure+upload+deploy-setup median 13 p90 14 = 2.0 pct of exec median 644; with evidence upload median 10 p90 12 combined 23 = 3.6 pct (15 pct gate 96.6 s and 60 s gate unmet); Deploy Pages (GitHub-managed) median 7 p90 15 max 131 not removable; spot-checked 52686545803 and 52599083517 against Jobs API; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
+  },
+  {
+   "evaluated_at": "2026-12-31T04:20:40Z",
+   "worker_run_id": "52899739586",
+   "correlation_id": "52899208884-7304",
+   "category": "scheduling, concurrency, and avoidable rebuilds",
+   "evidence_run_ids": [
+    "52890084527",
+    "52880929539",
+    "52854143667",
+    "52845229593",
+    "52686545803",
+    "52679336854",
+    "52599083517",
+    "52599021508",
+    "52564097330",
+    "52563961024",
+    "52457263742",
+    "52452034604",
+    "52452011381",
+    "52308857534",
+    "52231686704",
+    "52062492146",
+    "51994091875",
+    "51994047386"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "not actionable (scheduling, concurrency, and avoidable rebuilds): window 52890084527..51994047386 = 18 success of latest 20 completed docs.yml runs at 2026-12-31T04:20:40Z (14 push, 4 schedule; cancelled 51994068430 superseded pending run and failed 52679278392 excluded and disclosed; source 34aaf3f); queue median 8 s p90 567 s, 5 of 18 waits >60 s all behind an in-flight predecessor; build+deploy"
   }
  ],
  "watch": [
-  "2026-12-20 (worker 50613510613): Linux-X64-playwright-*-chromium Actions caches (about 307 MB) exist but docs.yml does not restore them; docs-media uses WebKit too and install is 35 s median, so a chromium-only restore cannot remove the phase; ceiling below the 60 s and 92.7 s gates; re-open only with per-step evidence and a measured net saving",
   "2026-12-20 (worker 50663585564): scheduling re-evaluated on 14-success window ending 50653978924; 3 of 14 queue waits end at predecessor completion (in-flight supersession median saving 0 s); pending 50653910068 cancelled by platform at arrival of 50653978924; stale queued 37642403569 (2026-10-07, 0 jobs) outside window; not actionable.",
   "2026-12-20 (worker 50655434729): live list showed docs.yml runs newer than 50585741140 (push 50653880787 success at 2e569e3 17:01Z; push 50653910068 cancelled, superseded pending run). Earlier 'no newer run' notes are stale; window rolled to 14 success. Verdict unchanged: dependency phase median 60 s = 9.7 pct of exec median; not actionable.",
   "2026-12-20 (worker 50657198703): Astro re-evaluated on window ending 50653978924; Build documentation median 20 s = 3.2 pct of exec median; whole-step removal cannot meet gates; log access 403 difc re-confirmed; not actionable.",
@@ -339,7 +338,8 @@
   "2026-12-29 (worker 52634463522): 52062492146 build_job_s corrected 697 to 1057 s (Jobs API 05:24:45Z-05:42:22Z); earlier spot check compared exec only.",
   "2026-12-30 (worker 52669341517): scheduling evaluated on 19-success window 52599083517..51417496452; not actionable; 7 new push heads build-consumed; queue waits end at predecessor completion; schedule-vs-push exec gap 743 vs 597 s unverified; Playwright install outliers 51454574264 (2832 s) and 52062492146 (636 s) carried as dependency-category input; next dependency installation and caching",
   "2026-12-30 13:18Z (worker 52757335457): reusable dashboard generation re-evaluated on unchanged 18-success window 52686545803..51517436156; capture median 294 s (45.7 pct exec); modeled saving 201.5 s; repeat suppressed; no open label issue; next artifact transfer and Pages packaging.",
-  "2026-12-30 (worker 52826885595): artifact transfer and Pages packaging re-evaluated on 18-success window 52686545803..51517436156; removable 13 s (2.0 pct), combined 23 s (3.6 pct) of exec median 644; not actionable; 2 new Jobs API spot checks matched stored rows; next scheduling, concurrency, and avoidable rebuilds."
+  "2026-12-30 (worker 52826885595): artifact transfer and Pages packaging re-evaluated on 18-success window 52686545803..51517436156; removable 13 s (2.0 pct), combined 23 s (3.6 pct) of exec median 644; not actionable; 2 new Jobs API spot checks matched stored rows; next scheduling, concurrency, and avoidable rebuilds.",
+  "2026-12-31T04:20:40Z (worker 52899739586): scheduling re-evaluated on 18-success window 52890084527..51994047386; 5 in-flight arrivals (predecessor builds 307-610 s remaining) vs prior 1 in 18; median saving 0 s; build-cancel rejected (newest-failure freshness, superseded gate results); split build/deploy concurrency would cut queue latency only, not execution; test-only push 01b0140 avoidable-candidate (path dashboard/site/test/**) watch; next dependency installation and caching."
  ],
  "artifact_transfer_last_checked": {
   "evaluated_at": "2026-12-30T19:52:23Z",
@@ -349,11 +349,11 @@
   "result": "complete, not actionable (artifact transfer and Pages packaging, verdict unchanged): window 52686545803..51517436156 = 18 success of latest 20 completed docs.yml runs at 2026-12-30T19:52:23Z (cancelled 51994068430 and failed 52679278392 excluded and disclosed; source e93f205; docs.yml blob b6ae38c unchanged); removable handoff+configure+upload+deploy-setup median 13 p90 14 = 2.0 pct of exec median 644; with evidence upload median 10 p90 12 combined 23 = 3.6 pct (15 pct gate 96.6 s and 60 s gate unmet); Deploy Pages (GitHub-managed) median 7 p90 15 max 131 not removable; spot-checked 52686545803 and 52599083517 against Jobs API; no create_issue; noop; next_category -> scheduling, concurrency, and avoidable rebuilds"
  },
  "scheduling_last_checked": {
-  "evaluated_at": "2026-12-30T03:20:31Z",
-  "worker_run_id": "52669341517",
-  "correlation_id": "52668729827-7229",
-  "source_sha": "76f5e96",
-  "verdict": "not actionable; 19-success window 52599083517..51417496452 (13 push, 6 schedule); queue median 8 s p90 644 s, 5 of 19 waits >60 s end at predecessor completion (one 3381 s behind Playwright stall on 51454574264); 0 of 13 push heads avoidable (7 new heads build-consumed); no push/schedule same-head overlap; cancel-in-progress median saving 0 s; schedule exec median 743 vs push 597 s (n=6/13, cause unverified, no cron change); next -> dependency installation and caching"
+  "evaluated_at": "2026-12-31T04:20:40Z",
+  "worker_run_id": "52899739586",
+  "correlation_id": "52899208884-7304",
+  "source_sha": "34aaf3f",
+  "verdict": "not actionable; expected per-run mean ~40 s for test-only exclusion (below 60 s and 15 pct gates, single event); cancel-in-progress build rejected on freshness/deploy safety; next dependency installation and caching"
  },
  "dependency_window": {
   "evaluated_at": "2026-12-23T23:36:00Z",
@@ -416,7 +416,7 @@
   "source_sha": "e93f205",
   "result": "not actionable (Astro documentation generation, verdict unchanged): 18 success of latest 20 completed docs.yml runs 52686545803..51517436156 at 2026-12-30T10:17Z (no newer run; cancelled 51994068430 and failed 52679278392 excluded); Build documentation median 21 p90 25 s = 3.3 pct of exec median 644 s; full removal (21 s) is below the 60 s and 96.6 s (15 pct) gates; spot check 52686545803 Jobs API matches stored row; Astro output reuse remains rejected (commit provenance); no create_issue; next -> reusable dashboard generation"
  },
- "window_current": "52686545803..51517436156 (18 success; latest 20 completed docs.yml runs at 2026-12-30T13:18Z; cancelled 51994068430 excluded; failed 52679278392 excluded; 11 push, 7 schedule)",
+ "window_current": "52890084527..51994047386 (18 success; latest 20 completed docs.yml runs at 2026-12-31T04:20:40Z; cancelled 51994068430 and failed 52679278392 excluded; 14 push, 4 schedule)",
  "transfer_window": {
   "set_at": "2026-12-29T23:18:55Z",
   "worker_run_id": "52634463522",
@@ -984,7 +984,7 @@
   "closer": "automatic gh-aw expiry comment; no human comment",
   "note": "30 Dec label search (state all): still newest labeled issue; no docs-capture issue after 2026-12-23; open labeled issues: none"
  },
- "last_checked_note": "2026-12-30T13:18:19Z: reusable dashboard generation evaluated (worker 52757335457, correlation 52756523313-7259) on unchanged 18-success window 52686545803..51517436156; not actionable (repeat suppressed; modeled saving 201.5 s = 31.3 pct; no material change); next_category -> artifact transfer and Pages packaging.",
+ "last_checked_note": "2026-12-31T04:20:40Z: scheduling, concurrency, and avoidable rebuilds evaluated (worker 52899739586, correlation 52899208884-7304) on 18-success window 52890084527..51994047386; not actionable (median saving 0 s; build-cancel rejected on freshness; test-only path candidate 1 event, expected mean ~40 s); next_category -> dependency installation and caching.",
  "commit_paths_window_2026_12_27": {
   "verified_at": "2026-12-27T18:54:28Z",
   "worker_run_id": "52154873113",
