@@ -456,7 +456,8 @@ jobs:
     name: Lighthouse performance scenarios
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A slow runner needs about 18 minutes before any missed scenario is audited again.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: dashboard/site
