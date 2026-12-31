@@ -181,7 +181,7 @@ PGBIN="$(ls -d /usr/lib/postgresql/*/bin | tail -1)"
 redis-server --bind 127.0.0.1 --port 56379 --save "" --daemonize yes
 ```
 
-Use only these two servers. A test that skips because it needs a differently configured server, such as the 20,000,000-byte Redis headroom test, is not a required check: pull-request CI skips it too. Do not start another server for it, and do not treat that skip as a blocker.
+Use only these two servers. A test that skips because it needs a differently configured server, such as the 20,000,000-byte Redis headroom test, is not a required check: pull-request CI skips it too. Do not start another server or change these servers' configuration for it, and do not treat that skip as a blocker. Test packages share these servers, so pass `-p 1` to every `go test` command that covers more than one package, as CI does; parallel packages deadlock or clear each other's data.
 
 Install only the other dependencies required by these checks using the repository's existing setup. Use isolated local test resources, never deployed data, production credentials or network-mutating service commands. Failed, skipped or unavailable required checks block a PR; a missing backend is incomplete validation, not a passing conformance result. Review `git diff --check`, the final diff and changed files for secrets.
 
