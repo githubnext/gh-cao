@@ -146,9 +146,14 @@ func TestSimulatorUASNativeCollection(t *testing.T) {
 					}
 					continue
 				}
+				wantSkills := len(historySessionSkills(scenario.HistoricalRun(ordinal/3, ordinal%3), scenario.Seed))
 				for _, collection := range []string{"runs", "skills"} {
-					if len(projection.Collections[collection]) != 1 {
-						t.Fatalf("%s: expected one canonical %s row, got %v", key, collection, projection.Collections[collection])
+					want := 1
+					if collection == "skills" {
+						want = wantSkills
+					}
+					if len(projection.Collections[collection]) != want {
+						t.Fatalf("%s: expected %d canonical %s rows, got %v", key, want, collection, projection.Collections[collection])
 					}
 					if len(projection.Collections["tools"]) == 0 || len(projection.Collections["domains"]) == 0 {
 						t.Fatal("UAS tool and firewall observations missing from canonical projection")

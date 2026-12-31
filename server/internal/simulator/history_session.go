@@ -371,7 +371,9 @@ func buildHistorySessionClock(repository string, run HistoricalRun, seed int64, 
 	prose := rand.New(rand.NewPCG(uint64(run.ID), ^uint64(seed))) // #nosec G115,G404 -- deterministic fixture text.
 	event("prompt.user", "prompt", `{"content":%q}`, historyText(prose))
 	event("mcp.configuration", "mcp", `{"servers":[{"serverName":"github","transport":"stdio","tools":["get_file_contents","list_issues"]}]}`)
-	event("skill.invoked", "skill", `{"name":"synthetic-review","source":"repository","success":true}`)
+	for _, skill := range historySessionSkills(run, seed) {
+		event("skill.invoked", "skill", `{"name":%q,"source":%q,"success":%t}`, skill.name, skill.source, skill.success)
+	}
 	evaluation := historyEvaluate(run, seed)
 	event("experiment.assignment", "experiment", `{"assignments":{"prompt-style":%q}}`, evaluation.variant)
 	if route.routed {
