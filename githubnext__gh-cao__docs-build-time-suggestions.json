@@ -1,32 +1,6 @@
 {
  "evaluations": [
   {
-   "evaluated_at": "2026-12-21T22:53:12Z",
-   "worker_run_id": "50918485502",
-   "correlation_id": "50917493810-6649",
-   "category": "Astro documentation generation",
-   "evidence_run_ids": [
-    "50758761863",
-    "50749480215",
-    "50749322817",
-    "50735353934",
-    "50699318538",
-    "50695464613",
-    "50683066025",
-    "50677762307",
-    "50653978924",
-    "50653880787",
-    "50585741140",
-    "50511319587",
-    "50509232840",
-    "50448686222",
-    "50432732645",
-    "50421928910"
-   ],
-   "suggestion_fingerprint": null,
-   "outcome": "complete, not actionable (Astro documentation generation, verdict unchanged): window 50758761863..50421928910 = 16 success of latest 20 completed docs.yml runs at 2026-12-21T22:53Z (no newer docs.yml run; cancelled 50653910068, 50421650795, 50421620688 and failed 50683045848 excl"
-  },
-  {
    "evaluated_at": "2026-12-21T23:52:00Z",
    "worker_run_id": "50928585437",
    "correlation_id": "50927955493-6652",
@@ -849,10 +823,39 @@
    ],
    "suggestion_fingerprint": null,
    "outcome": "complete, not actionable (dependency installation and caching, verdict unchanged): window 52908384355..51994091875 = 19 success of latest 20 completed docs.yml runs at 2026-12-31T14:35:52Z (14 push, 5 schedule; failed 52679278392 excluded; no cancelled run in the 20; 6 Jobs API reads, 13 stored rows); dependency phase (setup-node+install+setup-go+Playwright) median 60 s p90 69 = 9.2 pct of exec median 650 s (push 60 s, schedule 60 s); Playwright median 34 s; removing all of Playwright+install+setup-go (53 s) still misses the 60 s gate; 15 pct gate 97.5 s unmet; exact cache b43f8e33 live (accessed today), root lock hash reproduces; no suggestion; next: Astro documentation generation"
+  },
+  {
+   "evaluated_at": "2026-12-31T22:52:30Z",
+   "worker_run_id": "53050768548",
+   "correlation_id": "53050358966-7360",
+   "category": "Astro documentation generation",
+   "evidence_run_ids": [
+    "53039409571",
+    "53032459566",
+    "53020549209",
+    "53020522945",
+    "53003648018",
+    "53003448386",
+    "52908384355",
+    "52903225388",
+    "52890084527",
+    "52880929539",
+    "52854143667",
+    "52845229593",
+    "52686545803",
+    "52679336854",
+    "52599083517",
+    "52599021508",
+    "52564097330",
+    "52563961024",
+    "52457263742"
+   ],
+   "suggestion_fingerprint": null,
+   "outcome": "complete, not actionable (Astro documentation generation): window 53039409571..52457263742 = 19 success of latest 20 completed docs.yml runs (created 2026-12-29T05:32Z..2026-12-31T21:14Z; failed 52679278392 excluded; no cancelled run); Build documentation median 20 p90 24 s (n 19; push 19.5 n16, schedule 24 n3) = 3.4 pct of exec median 597 s; full removal (<=20 s) misses 60 s and 15 pct (~89.6 s) gates; sub-steps unmeasured (job logs 403 DIFC); Astro output reuse still rejected; no create_issue; next -> reusable dashboard generation"
   }
  ],
- "source_sha": "951f8e0",
- "next_category": "Astro documentation generation",
+ "source_sha": "d743f08",
+ "next_category": "reusable dashboard generation",
  "docs_cache_model": {
   "verified_at": "2026-12-20T05:33:39Z",
   "source_pin": "actions/setup-node 820762786026740c76f36085b0efc47a31fe5020 (cache: npm)",
