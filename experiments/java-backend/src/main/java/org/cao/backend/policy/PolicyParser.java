@@ -34,7 +34,7 @@ public final class PolicyParser {
     private static final String SCHEMA_ID =
             "https://raw.githubusercontent.com/githubnext/gh-cao/main/.github/workflows/shared/cao.schema.json";
     private static final Set<String> UNSUPPORTED_CONTROL_KEYS = Set.of(
-            "activity", "inventory", "web", "workflows", "operations", "publishing",
+            "activity", "web", "operations", "publishing",
             "marketplace", "webhook-gateway", "token-broker");
     private static final Set<String> UNSUPPORTED_CAMPAIGN_KEYS = Set.of(
             "icon", "deploy", "workflow-values");
@@ -86,7 +86,7 @@ public final class PolicyParser {
                 throw new PolicyException("control-plane." + key + " is not supported by the Java backend yet");
             }
         }
-        keys(control, "control-plane", Set.of("scope", "defaults", "campaigns"));
+        keys(control, "control-plane", Set.of("scope", "inventory", "defaults", "campaigns", "workflows"));
         ControlPolicy.Scope scope = new ControlPolicy.Scope(List.of(), List.of());
         if (control.has("scope")) {
             JsonNode node = control.get("scope");
@@ -96,6 +96,8 @@ public final class PolicyParser {
                     stringList(node.get("allowed-owners"), "allowed-owners", OWNER),
                     stringList(node.get("allowed-repositories"), "allowed-repositories", REPOSITORY));
         }
+        ControlPolicy.Inventory inventory = control.has("inventory")
+                ? parseInventory(control.get("inventory")) : ControlPolicy.Inventory.DEFAULTS;
         ControlPolicy.Defaults defaults = new ControlPolicy.Defaults(null, null, null);
         if (control.has("defaults")) {
             JsonNode node = control.get("defaults");
@@ -119,7 +121,79 @@ public final class PolicyParser {
                 campaigns.put(name, parseCampaign(node.get(name), "control-plane.campaigns." + name));
             }
         }
-        return new ControlPolicy(digest, scope, defaults, Map.copyOf(campaigns));
+        Map<String, ControlPolicy.Workflow> workflows = new LinkedHashMap<>();
+        if (control.has("workflows")) {
+            JsonNode node = control.get("workflows");
+            mapping(node, "control-plane.workflows");
+            for (String name : names(node)) {
+                if (!SLUG.matcher(name).matches()) {
+                    throw new PolicyException("malformed workflow identifier");
+                }
+                workflows.put(name, parseWorkflow(node.get(name), "control-plane.workflows." + name));
+            }
+        }
+        return new ControlPolicy(digest, scope, inventory, defaults, Map.copyOf(campaigns), Map.copyOf(workflows));
+    }
+
+    private static ControlPolicy.Inventory parseInventory(JsonNode node) {
+        String path = "control-plane.inventory";
+        mapping(node, path);
+        keys(node, path, Set.of("max-scan-repositories", "cell-count", "cell-index", "batch-size", "batch-index"));
+        ControlPolicy.Inventory d = ControlPolicy.Inventory.DEFAULTS;
+        Integer scan = integer(node, "max-scan-repositories", 1, 100_000, path);
+        Integer cellCount = integer(node, "cell-count", 1, 1000, path);
+        Integer cellIndex = integer(node, "cell-index", 0, Integer.MAX_VALUE, path);
+        Integer batchSize = integer(node, "batch-size", 1, 100_000, path);
+        Integer batchIndex = integer(node, "batch-index", 0, Integer.MAX_VALUE, path);
+        ControlPolicy.Inventory result = new ControlPolicy.Inventory(
+                scan == null ? d.maxScanRepositories() : scan,
+                cellCount == null ? d.cellCount() : cellCount,
+                cellIndex == null ? d.cellIndex() : cellIndex,
+                batchSize == null ? d.batchSize() : batchSize,
+                batchIndex == null ? d.batchIndex() : batchIndex);
+        if (result.cellIndex() >= result.cellCount()) {
+            throw new PolicyException(path + ".cell-index must be smaller than cell-count");
+        }
+        return result;
+    }
+
+    private static ControlPolicy.Workflow parseWorkflow(JsonNode node, String path) {
+        mapping(node, path);
+        keys(node, path, Set.of("enabled", "mode", "max-mode", "max-repositories", "rollout-percent",
+                "monthly-ai-credit-budget", "targets"));
+        budget(node, path);
+        return new ControlPolicy.Workflow(
+                bool(node, "enabled", path),
+                mode(node, path + ".mode"),
+                mode(node, path + ".max-mode", "max-mode"),
+                integer(node, "max-repositories", 1, 1000, path),
+                integer(node, "rollout-percent", 1, 100, path),
+                Map.copyOf(targets(node, path)));
+    }
+
+    private static Map<String, Mode> targets(JsonNode node, String path) {
+        Map<String, Mode> targets = new LinkedHashMap<>();
+        if (!node.has("targets")) {
+            return targets;
+        }
+        JsonNode targetNode = node.get("targets");
+        mapping(targetNode, path + ".targets");
+        for (String repository : names(targetNode)) {
+            if (!REPOSITORY.matcher(repository).matches()) {
+                throw new PolicyException(path + ".targets has a malformed repository");
+            }
+            JsonNode policy = targetNode.get(repository);
+            mapping(policy, path + ".targets." + repository);
+            keys(policy, path + ".targets." + repository, Set.of("mode"));
+            if (!policy.has("mode")) {
+                throw new PolicyException(path + ".targets." + repository + ".mode is required");
+            }
+            if (targets.put(repository.toLowerCase(Locale.ROOT),
+                    mode(policy, path + ".targets." + repository + ".mode")) != null) {
+                throw new PolicyException(path + ".targets has a case-insensitive duplicate");
+            }
+        }
+        return targets;
     }
 
     private static ControlPolicy.Campaign parseCampaign(JsonNode node, String path) {
@@ -132,26 +206,7 @@ public final class PolicyParser {
         keys(node, path, Set.of("enabled", "mode", "max-repositories", "rollout-percent",
                 "monthly-ai-credit-budget", "targets", "workers"));
         budget(node, path);
-        Map<String, Mode> targets = new LinkedHashMap<>();
-        if (node.has("targets")) {
-            JsonNode targetNode = node.get("targets");
-            mapping(targetNode, path + ".targets");
-            for (String repository : names(targetNode)) {
-                if (!REPOSITORY.matcher(repository).matches()) {
-                    throw new PolicyException(path + ".targets has a malformed repository");
-                }
-                JsonNode policy = targetNode.get(repository);
-                mapping(policy, path + ".targets." + repository);
-                keys(policy, path + ".targets." + repository, Set.of("mode"));
-                if (!policy.has("mode")) {
-                    throw new PolicyException(path + ".targets." + repository + ".mode is required");
-                }
-                if (targets.put(repository.toLowerCase(Locale.ROOT),
-                        mode(policy, path + ".targets." + repository + ".mode")) != null) {
-                    throw new PolicyException(path + ".targets has a case-insensitive duplicate");
-                }
-            }
-        }
+        Map<String, Mode> targets = targets(node, path);
         Map<String, ControlPolicy.Worker> workers = new LinkedHashMap<>();
         Set<String> workflows = new HashSet<>();
         if (node.has("workers")) {

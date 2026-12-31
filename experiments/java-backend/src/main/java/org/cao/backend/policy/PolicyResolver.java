@@ -1,7 +1,9 @@
 package org.cao.backend.policy;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -22,6 +24,12 @@ public final class PolicyResolver {
             throw new PolicyException("policy and request are required");
         }
         requireRepository(request.controlRepository(), "control repository");
+        if (request.role() == Role.STANDALONE) {
+            return resolveStandalone(policy, request);
+        }
+        if (request.workflow() != null) {
+            throw new PolicyException("standalone workflow identity is forbidden for campaign roles");
+        }
         if (request.campaign() == null || !SLUG.matcher(request.campaign()).matches()) {
             throw new PolicyException("campaign identity must be a static kebab-case slug");
         }
@@ -79,6 +87,75 @@ public final class PolicyResolver {
         return new Resolution(true, "authorized", request.role(), request.campaign(), request.worker(),
                 request.targetRepository(), mode, maxRepositories, rollout, request.controlRepository(),
                 policy.digest());
+    }
+
+    /**
+     * Standalone workflows (§4.5, §5.3, §5.4): {@code control-plane.workflows.<slug>} defaults, then the
+     * workflow's mode, exact target mode and {@code max-mode} ceiling, then narrowing-only requests.
+     */
+    private static Resolution resolveStandalone(ControlPolicy policy, ResolutionRequest request) {
+        if (request.workflow() == null || !SLUG.matcher(request.workflow()).matches()) {
+            throw new PolicyException("workflow identity must be a static kebab-case slug");
+        }
+        if (request.campaign() != null || request.worker() != null) {
+            throw new PolicyException("standalone workflows must not specify a campaign or worker identity");
+        }
+        if ("debug".equals(request.safeOutputMode())) {
+            throw new PolicyException("debug requires verified manual-dispatch evidence, which is not supported yet");
+        }
+        ControlPolicy.Workflow workflow = policy.workflows().get(request.workflow());
+        if (workflow == null) {
+            return Resolution.denied("workflow-undeclared", request, policy.digest());
+        }
+        if (!workflow.enabled()) {
+            return Resolution.denied("workflow-disabled", request, policy.digest());
+        }
+        if (request.targetRepository() != null) {
+            requireRepository(request.targetRepository(), "target_repo");
+            validateScope(policy.scope(), request.controlRepository(), request.targetRepository());
+        }
+        Mode mode = first(workflow.mode(), policy.defaults().mode(), Mode.REVIEW);
+        if (request.targetRepository() != null) {
+            Mode targetMode = workflow.targets().get(request.targetRepository().toLowerCase(Locale.ROOT));
+            if (targetMode != null) {
+                mode = targetMode;
+            }
+        }
+        Mode requested = request.safeOutputMode() == null || request.safeOutputMode().isEmpty() ? null
+                : Mode.parse(request.safeOutputMode(), "safe_output_mode");
+        mode = capped(mode, workflow.maxMode(), null);
+        if (requested != null) {
+            if (requested.ordinal() > mode.ordinal()) {
+                throw new PolicyException("safe_output_mode exceeds checked-in policy");
+            }
+            mode = requested;
+        }
+        Map<String, Mode> targetModes = new LinkedHashMap<>();
+        workflow.targets().forEach((repository, targetMode) ->
+                targetModes.put(repository, capped(targetMode, workflow.maxMode(), requested)));
+        int maxRepositories = narrow(first(workflow.maxRepositories(), policy.defaults().maxRepositories(), 1),
+                request.maxRepositories(), "max_repositories", 1000);
+        int rollout = narrow(first(workflow.rolloutPercent(), policy.defaults().rolloutPercent(), 100),
+                request.rolloutPercent(), "rollout_percent", 100);
+        return new Resolution(true, "authorized", Role.STANDALONE, "", "", request.targetRepository(), mode,
+                maxRepositories, rollout, request.controlRepository(), policy.digest(), request.workflow(),
+                targetModes);
+    }
+
+    private static Mode capped(Mode mode, Mode ceiling, Mode requested) {
+        Mode result = ceiling == null ? mode : mode.lesser(ceiling);
+        return requested == null ? result : result.lesser(requested);
+    }
+
+    /** Owner-only scope check for output destinations; the repository allow-list does not apply to them. */
+    static void validateOwner(ControlPolicy.Scope scope, String controlRepository, String repository, String name) {
+        String owner = repository.substring(0, repository.indexOf('/'));
+        List<String> owners = scope.owners().isEmpty()
+                ? List.of(controlRepository.substring(0, controlRepository.indexOf('/')))
+                : scope.owners();
+        if (owners.stream().noneMatch(candidate -> candidate.equalsIgnoreCase(owner))) {
+            throw new PolicyException(name + " owner is outside control-plane.scope.allowed-owners");
+        }
     }
 
     /** Owners default to the control repository owner; owner and repository lists are cumulative. */

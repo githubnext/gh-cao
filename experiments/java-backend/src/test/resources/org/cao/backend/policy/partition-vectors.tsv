@@ -1,0 +1,9 @@
+1	0	100000	0		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-0-of-1:batch-0-of-1	23	1	8,16,21,29,37,42,50,58,63,71,79,84,92,100,105,113,121,126,134,142,147,155,163
+3	0	100000	0		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-0-of-3:batch-0-of-1	7	1	21,42,63,84,105,126,147
+3	1	4	0		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-1-of-3:batch-0-of-2	8	2	16,37,58,79
+3	1	4	1		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-1-of-3:batch-1-of-2	8	2	100,121,142,163
+3	1	4	2		error	batch_index must be smaller than the selected cell batch count (2)			
+3	2	2	9		error	batch_index must be smaller than the selected cell batch count (4)			
+7	6	3	0		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-6-of-7:batch-0-of-0	0	0	
+1000	999	5	0		ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-999-of-1000:batch-0-of-0	0	0	
+5	4	1	0	acme/r1	ok	sha256:ff224c64e8f9a5b47da403885b9f64df503adafd2eaa26730828c707daeaedb7:cell-4-of-5:batch-0-of-23	23	23	8

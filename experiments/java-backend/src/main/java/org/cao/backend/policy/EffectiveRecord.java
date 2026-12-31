@@ -24,7 +24,7 @@ public final class EffectiveRecord {
             throw new PolicyException("workflow SHA must be a 40-character lowercase hex commit");
         }
         if (resolution.role() != Role.WORKER) {
-            throw new PolicyException("orchestrator effective records are not implemented");
+            throw new PolicyException("orchestrator records are not implemented; standalone records use StandaloneAdmission");
         }
         if (resolution.authorized() && parent == null) {
             throw new PolicyException("an authorized worker record requires the dispatch envelope");
