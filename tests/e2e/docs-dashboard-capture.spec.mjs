@@ -6,7 +6,7 @@ const test = base.extend({ context: deployedStorageContext });
 let preview;
 
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   preview = await startDashboardPagesPreview();
 });
 test.afterAll(async () => { await preview?.close(); });

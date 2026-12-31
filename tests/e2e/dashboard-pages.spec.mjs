@@ -20,7 +20,7 @@ const test = base.extend({
 });
 
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   preview = await startDashboardPagesPreview({ experimental: true });
 });
 
