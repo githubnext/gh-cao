@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-31-00-05-00",
       "outcome": "fixed",
       "note": "Simulator gap: every run was copilot/synthetic-model (84 of 84); simulator now spreads Copilot/Claude/Codex per repository; composition shows 24/23/23 and Runs table engine/model columns agree; no error spans."
+    },
+    {
+      "run_id": "52865712037",
+      "source_sha": "097edaed9681d08427b687eb32241fce99ef6773",
+      "evaluated_at": "2026-12-31-00-35-00",
+      "outcome": "fixed",
+      "note": "Replay: previous simulator fix never reached main; composition again copilot/synthetic-model 70/70. Simulator now assigns copilot/claude/codex per repository; composition 24/23/23, Runs columns and $runs agree; no error spans."
     }
   ]
 }
