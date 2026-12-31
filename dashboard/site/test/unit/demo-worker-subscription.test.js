@@ -67,6 +67,9 @@ it('requeries committed demo batches during population in bounded five-second wi
     committed?.({});
   };
   let releaseQuery = () => {};
+  const realNow = performance.now.bind(performance);
+  let skewMs = 0;
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => realNow() + skewMs);
   try {
     await commit('first');
     await vi.advanceTimersByTimeAsync(2_000);
@@ -118,18 +121,30 @@ it('requeries committed demo batches during population in bounded five-second wi
     expect(updates().at(-1).data.repositories.rows).toEqual(expect.arrayContaining([
       expect.objectContaining({ repository: 'fourth' }),
     ]));
+    // A refresh that took 3 s holds the next one for four times as long, until population ends.
+    vi.mocked(loadDatabaseQuerySources).mockImplementationOnce(async (...args) => {
+      skewMs += 3_000;
+      return originalQuery(...args);
+    });
+    await commit('slow');
+    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.waitFor(() => expect(updates()).toHaveLength(5));
+    await commit('after-slow');
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(updates()).toHaveLength(5);
     finish();
     await population;
     await vi.advanceTimersByTimeAsync(5_000);
-    await vi.waitFor(() => expect(updates()).toHaveLength(5));
+    await vi.waitFor(() => expect(updates()).toHaveLength(6));
     expect(updates().at(-1).partial).toBeUndefined();
     expect(updates().at(-1).data.repositories.metadata.completeness).not.toBe('partial');
     await commit('cancelled');
     message({ data: { operation: 'unsubscribe-canonical-dashboard', subscriptionId: 'demo-repositories' } });
     message({ data: { operation: 'unsubscribe-canonical-dashboard', subscriptionId: 'demo-second-view' } });
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(updates()).toHaveLength(5);
+    expect(updates()).toHaveLength(6);
   } finally {
+    clock.mockRestore();
     releaseQuery();
     finish();
     await population;

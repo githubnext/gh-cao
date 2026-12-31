@@ -163,8 +163,7 @@ func historyLink(writer http.ResponseWriter, request *http.Request, page int) {
 }
 
 func (s Scenario) historyResponse(writer http.ResponseWriter, request *http.Request) (any, bool, error) {
-	switch request.URL.Path {
-	case "/installation/repositories":
+	if request.URL.Path == "/installation/repositories" {
 		offset := s.firstInstalledRepository() - 1
 		total := s.Repositories - offset
 		start, end, page, valid := historyPage(request, total)
