@@ -127,6 +127,8 @@ Re-audit the target repository and update `specs/data-acquisition-audit.md` only
 - Do not change runtime code, workflow files, generated locks, policy, documentation outside this specification and its refresh ledger, or credentials.
 - Never print or copy secret values while investigating.
 
+Workflow compilation is not one of this worker's checks: it cannot edit workflow sources, the agent sandbox has no gh-aw compiler, and pull-request CI compiles workflows. Do not run `npm run compile` or `gh aw`, and do not treat their absence as a blocker.
+
 Review the final diff and run `git diff --check`. If the audit remains materially accurate, call `noop` with a short reason and do not create a pull request. Otherwise, call `create_pull_request` exactly once with a concise draft PR describing the changed findings and validation. Include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
 
 Provide only the unprefixed subject as the safe-output title. The configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix.
