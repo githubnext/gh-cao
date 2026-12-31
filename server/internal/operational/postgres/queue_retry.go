@@ -92,14 +92,15 @@ func (s *Store) replaceTask(ctx context.Context, r operational.Replacement, rece
 		if err != nil || value == nil {
 			return err
 		}
-		count, err := t.outstanding(r.Destination)
+		capacity := r.Capacity
+		if capacity > 0 && r.Source == r.Destination {
+			capacity++ // The replaced task still occupies its own slot.
+		}
+		full, err := t.queueFull(r.Destination, capacity)
 		if err != nil {
 			return err
 		}
-		if r.Source == r.Destination {
-			count--
-		}
-		if r.Capacity > 0 && count >= r.Capacity {
+		if full {
 			return operational.ErrCapacity
 		}
 		var original task

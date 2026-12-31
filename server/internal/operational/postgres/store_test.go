@@ -234,6 +234,29 @@ func TestProtectedCapacityAndRollback(t *testing.T) {
 	}
 }
 
+func TestQueueCapacityCountsOnlyItsOwnTasks(t *testing.T) {
+	s, _ := testStore(t, Config{})
+	ctx := t.Context()
+	enqueue := func(queue string) error {
+		_, err := s.EnqueueTask(ctx, operational.EnqueueRequest{Queue: queue, Capacity: 2, Fields: operational.TaskFields{Task: "work"}})
+		return err
+	}
+	// Entries outside the queue push the namespace total past the capacity.
+	for range 3 {
+		if _, err := s.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "other", Fields: operational.TaskFields{Task: "work"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 2 {
+		if err := enqueue("bounded"); err != nil {
+			t.Fatalf("queue below capacity refused work: %v", err)
+		}
+	}
+	if err := enqueue("bounded"); !errors.Is(err, operational.ErrCapacity) {
+		t.Fatalf("full queue accepted work: %v", err)
+	}
+}
+
 func TestExpiryCacheMetadataAndDiagnostics(t *testing.T) {
 	s, _ := testStore(t, Config{})
 	ctx := t.Context()

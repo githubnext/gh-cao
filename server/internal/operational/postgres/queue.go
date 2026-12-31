@@ -68,10 +68,18 @@ func (s *Store) EnsureQueue(ctx context.Context, queue, group string) error {
 	})
 }
 
-func (t *transaction) outstanding(queue string) (int64, error) {
-	var count int64
-	err := t.tx.QueryRowContext(t.ctx, `SELECT count(*) FROM cao_operational_records WHERE namespace=$1 AND kind IN ('task','scheduled') AND name=$2`, t.namespace, queue).Scan(&count)
-	return count, err
+// queueFull reports whether queue holds at least capacity tasks; zero means
+// unbounded. Every task is also a protected entry, so the queue is only counted
+// once the namespace total reaches capacity.
+func (t *transaction) queueFull(queue string, capacity int64) (bool, error) {
+	if capacity == 0 {
+		return false, nil
+	}
+	var full bool
+	err := t.tx.QueryRowContext(t.ctx, `SELECT CASE WHEN protected_entries<$3 THEN false ELSE
+		(SELECT count(*) FROM cao_operational_records WHERE namespace=$1 AND kind IN ('task','scheduled') AND name=$2)>=$3 END
+		FROM cao_operational_namespaces WHERE namespace=$1`, t.namespace, queue, capacity).Scan(&full)
+	return full, err
 }
 
 func (t *transaction) addTask(queue string, data task) error {
@@ -88,11 +96,11 @@ func (t *transaction) addTask(queue string, data task) error {
 }
 
 func (t *transaction) enqueue(r operational.EnqueueRequest) error {
-	count, err := t.outstanding(r.Queue)
+	full, err := t.queueFull(r.Queue, r.Capacity)
 	if err != nil {
 		return err
 	}
-	if r.Capacity > 0 && count >= r.Capacity {
+	if full {
 		return operational.ErrCapacity
 	}
 	if err := t.addTask(r.Queue, task{Fields: r.Fields, Created: t.now}); err != nil {
@@ -169,11 +177,11 @@ func (s *Store) EnqueuePendingTask(ctx context.Context, r operational.EnqueueReq
 		if err != nil || value != nil {
 			return err
 		}
-		count, err := t.outstanding(r.Queue)
+		full, err := t.queueFull(r.Queue, r.Capacity)
 		if err != nil {
 			return err
 		}
-		if r.Capacity > 0 && count >= r.Capacity {
+		if full {
 			return operational.ErrCapacity
 		}
 		if err := t.addTask(r.Queue, task{Fields: r.Fields, Created: t.now, PendingIdentity: identity}); err != nil {
