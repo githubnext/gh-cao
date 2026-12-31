@@ -21,6 +21,8 @@ async function dismissPopups(page) {
 
 async function prepareScreenshot(page) {
   await dismissPopups(page);
+  // An unsized image has no box until it loads, so the visibility check below would skip it.
+  await page.waitForLoadState("load");
   for (const image of await page.locator("main img").all()) {
     if (!await image.isVisible()) continue;
     await image.scrollIntoViewIfNeeded();
@@ -124,6 +126,8 @@ test("screenshot preparation waits for images and dismisses popups", async ({ pa
   const imageReady = new Promise(resolve => { releaseImage = resolve; });
   await page.route("https://docs.test/delayed.svg", async route => {
     await imageReady;
+    // Slow enough that preparation finishes first if it does not wait for the image.
+    await new Promise(resolve => setTimeout(resolve, 500));
     await route.fulfill({
       contentType: "image/svg+xml",
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"/>',
