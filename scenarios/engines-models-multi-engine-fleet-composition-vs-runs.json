@@ -32,6 +32,13 @@
       "evaluated_at": "2026-12-31-00-35-00",
       "outcome": "fixed",
       "note": "Replay: previous simulator fix never reached main; composition again copilot/synthetic-model 70/70. Simulator now assigns copilot/claude/codex per repository; composition 24/23/23, Runs columns and $runs agree; no error spans."
+    },
+    {
+      "run_id": "53007829561",
+      "source_sha": "f9e746317a830c334f409d40a2f31cc164cc69ea",
+      "evaluated_at": "2026-12-31-17-58-00",
+      "outcome": "pass",
+      "note": "Replay: fix held; composition 24/23/23 sampled, Runs engine/model columns and $runs agree (28 each); aicc rounding per spec; no error spans/logs; only extension/update 404 noise."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "engines-models-multi-engine-3d-window-sample-and-usage-vs-runs",
+  "area": "engines-models",
+  "task": "On Models & Agents switch the time window to the last 3 days and compare the sampled composition, average AIC per run and observed-run token table with the runs source",
+  "persona": "FinOps engineer checking short-window agent usage across Copilot, Claude and Codex",
+  "expected": "Exact retained-run usage table counts agree with the runs source for the window; sample composition is a labeled statistical sample; average AIC follows the aicc unit rounding",
+  "dimensions": {
+    "time_window": "3d",
+    "entity": "engine-model-sample-and-usage",
+    "path": "models-agents-data-status-popover-window-select",
+    "data_condition": "multi-engine-fleet-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "engines-models-multi-engine-fleet-composition-vs-runs",
+  "status": "active",
+  "created_run_id": "53007829561",
+  "runs": [
+    {
+      "run_id": "53007829561",
+      "source_sha": "f9e746317a830c334f409d40a2f31cc164cc69ea",
+      "evaluated_at": "2026-12-31-17-58-00",
+      "outcome": "pass",
+      "note": "Observed runs 12/12/12 = 36 matches runs source for 3d; sample 29 is the documented seven-day statistical sample; no blockers, no error spans."
+    }
+  ]
+}

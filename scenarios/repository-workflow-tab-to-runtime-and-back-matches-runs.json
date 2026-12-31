@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "repository-workflows-tab-counts-match-workflows-page",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "50954045917",
   "runs": [
     {
