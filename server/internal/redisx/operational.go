@@ -91,6 +91,10 @@ func (s *Store) Close() error {
 }
 
 func (s *Store) RenewLock(ctx context.Context, name, token string, ttl time.Duration) (bool, error) {
+	// PEXPIRE deletes the key for a non-positive TTL and still reports success.
+	if ttl < time.Millisecond {
+		return false, fmt.Errorf("lock TTL must be at least one millisecond: %w", ErrInvalid)
+	}
 	value, err := s.Client.Do(ctx, "EVAL",
 		`if redis.call("GET", KEYS[1]) ~= ARGV[1] then return 0 end; return redis.call("PEXPIRE", KEYS[1], ARGV[2])`,
 		"1", s.Key("lock:"+name), token, strconv.FormatInt(ttl.Milliseconds(), 10))

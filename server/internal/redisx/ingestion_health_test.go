@@ -82,6 +82,13 @@ func TestRecordIngestionHealthEventUsesFixedCodesAndUTC(t *testing.T) {
 	if err := store.RecordIngestionHealthEvent(t.Context(), "success", "collection", when); err == nil {
 		t.Fatal("success event accepted an error code")
 	}
+	client.command = nil
+	if err := store.RecordIngestionHealthEvent(t.Context(), "success", "", time.Time{}); err == nil {
+		t.Fatal("zero event time was accepted")
+	}
+	if client.command != nil {
+		t.Fatalf("zero event time reached Redis: %#v", client.command)
+	}
 }
 
 func TestIngestionHealthRejectsInvalidCounterValues(t *testing.T) {

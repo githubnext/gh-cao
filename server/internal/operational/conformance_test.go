@@ -97,6 +97,36 @@ func conformance(t *testing.T, store operational.Store) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	t.Run("ingestion-health-events-reject-invalid-input", func(t *testing.T) {
+		metrics := services.IngestionMetrics
+		valid := time.Date(2026, 9, 29, 1, 0, 0, 0, time.UTC)
+		if err := metrics.RecordIngestionHealthEvent(ctx, "success", "", valid); err != nil {
+			t.Fatal(err)
+		}
+		rejected := map[string]error{
+			"zero time":            metrics.RecordIngestionHealthEvent(ctx, "success", "", time.Time{}),
+			"zero failure time":    metrics.RecordIngestionHealthEvent(ctx, "failure", "collection", time.Time{}),
+			"unknown event":        metrics.RecordIngestionHealthEvent(ctx, "other", "", valid),
+			"unknown failure code": metrics.RecordIngestionHealthEvent(ctx, "failure", "token=secret", valid),
+			"failure without code": metrics.RecordIngestionHealthEvent(ctx, "failure", "", valid),
+			"success with code":    metrics.RecordIngestionHealthEvent(ctx, "success", "collection", valid),
+			"webhook with code":    metrics.RecordIngestionHealthEvent(ctx, "webhook", "collection", valid),
+			"unknown counter":      metrics.IncrementIngestionCounter(ctx, "unknown"),
+			"empty counter":        metrics.IncrementIngestionCounter(ctx, ""),
+		}
+		for label, err := range rejected {
+			if err == nil {
+				t.Errorf("%s was accepted", label)
+			}
+		}
+		_, events, err := metrics.IngestionHealth(ctx)
+		if err != nil || events["lastSuccessAt"] != "2026-09-29T01:00:00Z" {
+			t.Fatalf("rejected events changed health state: %v, %v", events, err)
+		}
+		if _, ok := events["lastFailureAt"]; ok {
+			t.Fatalf("rejected failure was recorded: %v", events)
+		}
+	})
 	t.Run("session-cas-and-logout", func(t *testing.T) {
 		sessions := services.Sessions
 		if err := sessions.PutSession(ctx, "session", "encrypted-original", time.Hour, ""); err != nil {
@@ -217,6 +247,11 @@ func conformance(t *testing.T, store operational.Store) {
 		}
 		if renewed, err := lock.RenewLock(ctx, "owned", "wrong", time.Hour); err != nil || renewed {
 			t.Fatalf("stale renew: %t, %v", renewed, err)
+		}
+		for _, ttl := range []time.Duration{0, -time.Second, time.Microsecond} {
+			if renewed, err := lock.RenewLock(ctx, "owned", "one", ttl); err == nil || renewed {
+				t.Fatalf("renew with TTL %s: %t, %v", ttl, renewed, err)
+			}
 		}
 		if err := lock.Unlock(ctx, "owned", "wrong"); err != nil {
 			t.Fatal(err)
