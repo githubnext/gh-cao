@@ -558,6 +558,15 @@ describe('ui primitives', () => {
     expect(rendered.querySelector('svg.octicon-mark-github path')).not.toBeNull();
   });
 
+  it('renders the shared icon span with extra attributes without dropping the base ones', () => {
+    const rendered = renderIconSpan('experimental-page-label', 'beaker', { ariaHidden: true, attrs: { title: 'Experimental' } });
+
+    expect(rendered.className).toBe('experimental-page-label');
+    expect(rendered.getAttribute('aria-hidden')).toBe('true');
+    expect(rendered.getAttribute('title')).toBe('Experimental');
+    expect(rendered.querySelector('svg.octicon-beaker path')).not.toBeNull();
+  });
+
   it('renders a visually-hidden action label span with the given text', () => {
     const rendered = renderActionLabel('GitHub account');
 
