@@ -105,6 +105,19 @@ func NewProcessIsolatedStore(client CommandClient, namespace string) (*Store, er
 	return store, nil
 }
 
+// coordinationInput applies the memory and PostgreSQL adapters' lease,
+// delivery and state input rules before any Redis command, so an invalid
+// TTL can never expire a live record and an invalid name never aliases one.
+func coordinationInput(ttl time.Duration, names ...string) error {
+	if err := collectionName(names...); err != nil {
+		return err
+	}
+	if ttl < time.Millisecond {
+		return fmt.Errorf("TTL must be at least one millisecond: %w", ErrInvalid)
+	}
+	return nil
+}
+
 func (s *Store) ProcessIsolated() bool {
 	return s != nil && s.processIsolated
 }
@@ -121,6 +134,9 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 func (s *Store) TryLock(ctx context.Context, name, token string, ttl time.Duration) (bool, error) {
+	if err := coordinationInput(ttl, name, token); err != nil {
+		return false, err
+	}
 	value, err := s.Client.Do(ctx, "SET", s.Key("lock:"+name), token, "NX", "PX", strconv.FormatInt(ttl.Milliseconds(), 10))
 	if err != nil {
 		return false, err
@@ -129,12 +145,18 @@ func (s *Store) TryLock(ctx context.Context, name, token string, ttl time.Durati
 }
 
 func (s *Store) Unlock(ctx context.Context, name, token string) error {
+	if err := collectionName(name, token); err != nil {
+		return err
+	}
 	script := `if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("DEL", KEYS[1]) else return 0 end`
 	_, err := s.Client.Do(ctx, "EVAL", script, "1", s.Key("lock:"+name), token)
 	return err
 }
 
 func (s *Store) LockHeld(ctx context.Context, name string) (bool, error) {
+	if err := collectionName(name); err != nil {
+		return false, err
+	}
 	value, err := s.Client.Do(ctx, "GET", s.Key("lock:"+name))
 	if err != nil {
 		return false, err
@@ -247,6 +269,9 @@ return 0`
 }
 
 func (s *Store) RememberDelivery(ctx context.Context, delivery string, ttl time.Duration) (bool, error) {
+	if err := coordinationInput(ttl, delivery); err != nil {
+		return false, err
+	}
 	value, err := s.Client.Do(ctx, "SET", s.deliveryKey(delivery), "1", "NX", "PX", strconv.FormatInt(ttl.Milliseconds(), 10))
 	if err != nil {
 		return false, err
@@ -255,6 +280,9 @@ func (s *Store) RememberDelivery(ctx context.Context, delivery string, ttl time.
 }
 
 func (s *Store) ForgetDelivery(ctx context.Context, delivery string) error {
+	if err := collectionName(delivery); err != nil {
+		return err
+	}
 	_, err := s.Client.Do(ctx, "DEL", s.deliveryKey(delivery))
 	return err
 }
@@ -270,6 +298,9 @@ const (
 // ReserveDelivery serializes non-queue admission without consuming the
 // durable delivery marker before its state changes succeed.
 func (s *Store) ReserveDelivery(ctx context.Context, delivery string, ttl time.Duration) (DeliveryReservation, error) {
+	if err := coordinationInput(ttl, delivery); err != nil {
+		return DeliveryAlreadyCommitted, err
+	}
 	script := `
 if redis.call("EXISTS", KEYS[1]) == 1 then return 0 end
 if redis.call("SET", KEYS[2], "1", "NX", "PX", ARGV[1]) then return 1 end
@@ -294,6 +325,9 @@ return 2`
 }
 
 func (s *Store) ReleaseDeliveryReservation(ctx context.Context, delivery string) error {
+	if err := collectionName(delivery); err != nil {
+		return err
+	}
 	_, err := s.Client.Do(ctx, "DEL", s.deliveryReservationKey(delivery))
 	return err
 }
@@ -304,11 +338,17 @@ func (s *Store) deliveryReservationKey(delivery string) string {
 }
 
 func (s *Store) SetOperationalState(ctx context.Context, name string, value []byte) error {
+	if err := collectionName(name); err != nil {
+		return err
+	}
 	_, err := s.Client.Do(ctx, "SET", s.Key("state:"+name), string(value))
 	return err
 }
 
 func (s *Store) OperationalState(ctx context.Context, name string) ([]byte, error) {
+	if err := collectionName(name); err != nil {
+		return nil, err
+	}
 	value, err := s.Client.Do(ctx, "GET", s.Key("state:"+name))
 	if err != nil || value == nil {
 		return nil, err
