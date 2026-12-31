@@ -232,6 +232,16 @@ func newAPIHandler(scenario Scenario, timeScale float64, artifactStorageOrigin s
 			scenario.serveAppInstallations(writer, request)
 			return
 		}
+		if rest, ok := strings.CutPrefix(request.URL.Path, "/app/hook/deliveries"); ok && (rest == "" || strings.HasPrefix(rest, "/")) {
+			setRateHeaders(writer, rate)
+			if rest == "" || rest == "/" {
+				scenario.serveAppHookDeliveries(writer, request)
+			} else {
+				// Delivery detail and redelivery are not simulated.
+				serveAppHookDeliveriesNotFound(writer)
+			}
+			return
+		}
 		if org, ok := strings.CutPrefix(request.URL.Path, "/orgs/"); ok {
 			if name, tail, _ := strings.Cut(org, "/"); name != "" && (tail == "repos" || tail == "repos/") {
 				setRateHeaders(writer, rate)
