@@ -254,9 +254,9 @@ func newSimulateAPICommand() *cobra.Command {
 
 func newSimulateWorkloadCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "simulate-workload",
-		Aliases: []string{"simulate-export", "export-workload", "export-history"},
-		Short:   "stream a deterministic offline workload export",
+		Use:   "simulate-workload",
+		Short: "stream a deterministic offline workload export",
+		Args:  cobra.NoArgs,
 	}
 	scenarioPath := cmd.Flags().String("scenario", "", "JSON simulator scenario file")
 	outputPath := cmd.Flags().String("output", "-", "output JSONL file, or - for stdout")
