@@ -157,5 +157,8 @@ The populated scenario uses the production browser synthesizer and verifies its
 completion receipt and exact canonical run/repository counts before auditing.
 The private empty-state fixture uses metadata-only normalized inputs through
 the production ingestion worker; it is not published with the Pages demo.
+A scenario that misses a budget is audited once more after the others, because a
+shared CI machine can slow down for minutes; the suite fails only if it misses
+both times. `summary.json` keeps the first attempt under `firstAttempt`.
 
 The production build bundles and minifies the application with esbuild and publishes external source maps alongside the JavaScript bundles.
