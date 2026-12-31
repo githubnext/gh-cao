@@ -44,6 +44,9 @@ env:
   REVIEW_OUTPUT_REPO: ${{ inputs.safe_output_repo || github.repository }}
   SAFE_OUTPUT_REPO: ${{ (inputs.safe_output_mode || 'review') == 'review' && (inputs.safe_output_repo || github.repository) || inputs.target_repo }}
   TARGET_REPO: ${{ inputs.target_repo || '' }}
+  # Disposable backends the agent starts inside its sandbox.
+  POSTGRES_URL: postgresql://postgres@127.0.0.1:54329/postgres?sslmode=disable
+  REDIS_URL: redis://127.0.0.1:56379/0
 
 jobs:
   pre-activation:
@@ -124,7 +127,15 @@ pre-agent-steps:
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
       go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
-      echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      # The agent sandbox does not see GOPATH/bin.
+      sudo install "$(go env GOPATH)/bin/golangci-lint" /usr/local/bin/
+  - name: Ensure disposable PostgreSQL and Redis tooling
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y --no-install-recommends postgresql redis-server
+      ls /usr/lib/postgresql/*/bin/initdb
+      redis-server --version
 ---
 
 # SelfCare Calesi Design Principles
@@ -161,7 +172,16 @@ Before editing, run focused existing tests and reproduce the selected failure on
 
 Preserve public behavior except the demonstrated contract violation. Do not edit dependencies, generated files, workflow sources/configuration, policy, authority, credentials, deployment, steering or agent instructions. Do not enable a feature or backend, weaken tests, add compatibility fallbacks or undertake broad cross-repository refactoring. If a required invariant cannot be preserved within the patch boundary, defer instead.
 
-Run `gofmt` on changed files, affected-package tests including race detection, `go -C server vet ./...`, `golangci-lint fmt --diff` and `golangci-lint run ./...` from `server/`, and relevant existing backend integration/conformance tests. Install only the dependencies required by these checks using the repository's existing setup. Use isolated local test resources, never deployed data, production credentials or network-mutating service commands. Failed, skipped or unavailable required checks block a PR; a missing backend is incomplete validation, not a passing conformance result. Review `git diff --check`, the final diff and changed files for secrets.
+Run `gofmt` on changed files, affected-package tests including race detection, `go -C server vet ./...`, `golangci-lint fmt --diff` and `golangci-lint run ./...` from `server/`, and relevant existing backend integration/conformance tests. PostgreSQL, Redis and `golangci-lint` are already installed; do not download or build them. `POSTGRES_URL` and `REDIS_URL` already point at the disposable servers below, so start both once before the baseline tests:
+
+```bash
+PGBIN="$(ls -d /usr/lib/postgresql/*/bin | tail -1)"
+"$PGBIN/initdb" -D /tmp/gh-aw/agent/calesi-postgres -U postgres -A trust --no-locale
+"$PGBIN/pg_ctl" -D /tmp/gh-aw/agent/calesi-postgres -o "-h 127.0.0.1 -p 54329 -k /tmp" -l /tmp/gh-aw/agent/calesi-postgres.log -w start
+redis-server --bind 127.0.0.1 --port 56379 --save "" --daemonize yes
+```
+
+Install only the other dependencies required by these checks using the repository's existing setup. Use isolated local test resources, never deployed data, production credentials or network-mutating service commands. Failed, skipped or unavailable required checks block a PR; a missing backend is incomplete validation, not a passing conformance result. Review `git diff --check`, the final diff and changed files for secrets.
 
 Immediately before publishing, recheck open PR overlap and this worker's `gh-aw-workflow-id: self-care-calesi-design-principles` marker. If overlapping work appeared, call `noop`; never modify its branch. Call `create_pull_request` exactly once only for a complete, validated remediation with its regression tests. Provide only the unprefixed subject; the configured `title-prefix` is added automatically. Do not repeat it or add a semantically equivalent category prefix. Never create more than one PR, merge it or modify a contributor PR.
 
