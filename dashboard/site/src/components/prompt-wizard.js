@@ -1,11 +1,10 @@
 import { h } from '../dom.js';
 import { batch, effect, render, state } from '../reactive.js';
 import { normalizeAction } from '../action-model.js';
-import { octicon } from '../octicons.js';
 import { parsePromptWizard, initialWizardValues, updateWizardValues, wizardFieldVisible, wizardFieldError, buildWizardPrompt } from '../prompt-wizard.js';
 import { createFactoryScope } from './factory-elements.js';
 import { renderPromptPreviewAction } from './data-view.js';
-import { renderLiveRegion } from './ui-primitives.js';
+import { renderIconSpan, renderLiveRegion } from './ui-primitives.js';
 import { publishNotification } from '../notification-service.js';
 import { createDebug, diagnosticErrorName } from '../debug.js';
 
@@ -68,7 +67,7 @@ export function renderPromptWizard(context) {
             if (field['advance-on-select']) advance();
           }
         },
-            h('span', { className: 'issue-list-card-icon', 'aria-hidden': 'true' }, octicon(option.icon ?? 'workflow')),
+            renderIconSpan('issue-list-card-icon', option.icon ?? 'workflow', { ariaHidden: true }),
             h('span', { className: 'issue-list-card-content' },
               h('strong', { id: titleId, className: 'issue-list-card-title' }, option.label),
               h('span', { id: summaryId, className: 'issue-list-card-subtitle' }, option.summary ?? option.description ?? ''))));

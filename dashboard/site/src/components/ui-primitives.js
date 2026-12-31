@@ -740,13 +740,13 @@ export function renderLegendList(className, items, swatchClassName, renderConten
  * semantic icon inside a component-specific class name.
  * @param {string} className
  * @param {string} iconName
- * @param {{ ariaHidden?: boolean, tag?: string }} [options]
+ * @param {{ ariaHidden?: boolean, tag?: string, attrs?: Record<string, unknown> }} [options]
  * @returns {HTMLElement}
  */
 export function renderIconSpan(className, iconName, options = {}) {
   return h(
     options.tag ?? 'span',
-    options.ariaHidden ? { className, 'aria-hidden': 'true' } : { className },
+    { className, ...(options.ariaHidden ? { 'aria-hidden': 'true' } : {}), ...options.attrs },
     octicon(iconName)
   );
 }

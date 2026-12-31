@@ -586,11 +586,7 @@ function renderEntityCardItems(rows, options) {
           octicon(status.icon),
           h('span', { className: 'sr-only' }, `${fieldTitle(definition.status ?? { field: 'status' })}: ${titleCase(status.text)}`)
         )
-        : h(
-          'span',
-          { className: 'issue-list-card-icon', 'aria-hidden': 'true' },
-          octicon(resolveEntityCardIcon(definition, row, toText))
-        ),
+        : renderIconSpan('issue-list-card-icon', resolveEntityCardIcon(definition, row, toText), { ariaHidden: true }),
       h(
         'div',
         { className: 'issue-list-card-content' },

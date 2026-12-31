@@ -7,7 +7,7 @@ import { effect, state } from '../reactive.js';
 import { createFactoryScope } from './factory-elements.js';
 import { scopedStorageKey } from '../storage-scope.js';
 import { titleCase } from './count-formatters.js';
-import { enableDetailsMenuDismissal, syncToggleButtonState } from './ui-primitives.js';
+import { enableDetailsMenuDismissal, renderIconSpan, syncToggleButtonState } from './ui-primitives.js';
 
 const debugNavigation = createDebug('dashboard-navigation');
 
@@ -385,7 +385,7 @@ function pageNavigationAccessibleLabel(page, indicatorLabel = '') {
 /** @param {Record<string, unknown>} page */
 function renderExperimentalPageLabel(page) {
   return page.experimental === true
-    ? h('span', { className: 'experimental-page-label', 'aria-hidden': 'true', title: 'Experimental' }, octicon('beaker'))
+    ? renderIconSpan('experimental-page-label', 'beaker', { ariaHidden: true, attrs: { title: 'Experimental' } })
     : null;
 }
 
