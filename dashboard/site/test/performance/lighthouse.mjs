@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
+import { pageFunctions } from 'lighthouse/core/lib/page-functions.js';
 import puppeteer from 'puppeteer-core';
 import {
   scrollRenderedViewsIntoView
@@ -16,7 +17,7 @@ import {
 import {
   canonicalCounts, instrumentPerformancePage, preparePerformanceData
 } from './lighthouse-support.mjs';
-import { assertCanonicalCounts, median, performanceFailures } from './lighthouse-contract.js';
+import { assertCanonicalCounts, median, mobileCpuSlowdown, performanceFailures } from './lighthouse-contract.js';
 
 const sourceRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const outputRoot = resolve(process.env.DASHBOARD_PERFORMANCE_OUTPUT_DIR || join(sourceRoot, 'test-results/lighthouse'));
@@ -139,7 +140,7 @@ async function ready(page, route, state) {
   return 'ready';
 }
 
-async function audit(context, browser, origin, state, profile, network, scenario, directory, port) {
+async function audit(context, browser, origin, state, profile, network, scenario, directory, port, cpuSlowdownMultiplier) {
   const budgets = { ...defaultBudgets, ...scenario.budgets };
   const samples = [];
   for (let repeat = 1; repeat <= repeats; repeat++) {
@@ -160,6 +161,7 @@ async function audit(context, browser, origin, state, profile, network, scenario
         maxWaitForLoad: 180_000,
         ...(profile === 'mobile' ? {
           formFactor: 'mobile',
+          throttling: { cpuSlowdownMultiplier },
           screenEmulation: { mobile: true, width: 390, height: 844, deviceScaleFactor: 3, disabled: false }
         } : {})
       }, profile === 'desktop' ? desktopConfig : undefined, auditPage);
@@ -210,7 +212,7 @@ async function main() {
   const writeSummary = (status, error) => writeFile(join(outputRoot, 'summary.json'), JSON.stringify({
     generatedAt: new Date().toISOString(), status, ...(error ? { error } : {}),
     evidenceKind: dataset.evidenceKind, evidenceLimits: dataset.evidenceLimits,
-    methodology: 'Gzip synthetic enterprise demo; verified empty and fully ingested synthetic IndexedDB datasets; repeated desktop/mobile medians; cold HTTP with service-worker bypass and separate PWA navigation.',
+    methodology: 'Gzip synthetic enterprise demo; verified empty and fully ingested synthetic IndexedDB datasets; repeated desktop/mobile medians; mobile CPU slowdown scaled to runner speed; cold HTTP with service-worker bypass and separate PWA navigation.',
     retentionAsOf: new Date(retentionAsOf).toISOString(),
     dataset, states, results
   }, null, 2));
@@ -228,6 +230,11 @@ async function main() {
         });
         browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${port}` });
         const page = context.pages()[0] || await context.newPage();
+        const benchmarks = [];
+        for (let i = 0; i < 5; i++) benchmarks.push(await page.evaluate(pageFunctions.computeBenchmarkIndex));
+        const benchmarkIndex = median(benchmarks);
+        const cpuSlowdownMultiplier = mobileCpuSlowdown(benchmarkIndex);
+        console.log(`Runner benchmark index ${benchmarkIndex}: mobile CPU slowdown ${cpuSlowdownMultiplier.toFixed(2)}x`);
         await page.addInitScript(instrumentPerformancePage);
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -242,7 +249,9 @@ async function main() {
           repositories: dataset.expected.repositories,
           sampleVersion: dataset.sampleVersion, retentionAsOf
         } : undefined);
-        states[state] = { ingestionMs: performance.now() - started, counts, refresh, journeys: [] };
+        states[state] = {
+          ingestionMs: performance.now() - started, counts, refresh, benchmarkIndex, cpuSlowdownMultiplier, journeys: []
+        };
         assertCanonicalCounts(state, counts, state === 'full' ? 1 : 2, dataset.expected);
         await page.evaluate(() => navigator.serviceWorker.ready);
         for (const profile of ['desktop', 'mobile']) {
@@ -268,7 +277,7 @@ async function main() {
             await ready(page, scenario.routes[0], state);
             await page.screenshot({ path: join(directory, 'dashboard.png'), fullPage: true });
             for (const network of networkModes) {
-              const result = await audit(context, browser, origin, state, profile, network, scenario, join(directory, network), port);
+              const result = await audit(context, browser, origin, state, profile, network, scenario, join(directory, network), port, cpuSlowdownMultiplier);
               results.push(result);
               await writeSummary('running');
               console.log(`Synthetic demo ${result.id}: performance ${Math.round(result.score * 100)}, CLS ${result.metrics['cumulative-layout-shift'].toFixed(3)}`);

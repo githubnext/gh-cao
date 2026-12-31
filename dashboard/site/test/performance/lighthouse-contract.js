@@ -9,6 +9,18 @@ export function median(values) {
 }
 
 /**
+ * Lighthouse's default 4x slowdown emulates a phone only on a machine of one speed, and
+ * hosted runners differ by about 1.7x. Scale it so every runner emulates the same phone.
+ * @param {number} benchmarkIndex
+ */
+export function mobileCpuSlowdown(benchmarkIndex) {
+  if (!Number.isFinite(benchmarkIndex) || benchmarkIndex <= 0) {
+    throw new Error('Mobile CPU calibration requires a positive benchmark index.');
+  }
+  return Math.max(1, 4 * benchmarkIndex / 4_000);
+}
+
+/**
  * @param {number} score
  * @param {Record<string, number>} metrics
  * @param {number} threshold

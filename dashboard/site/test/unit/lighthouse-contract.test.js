@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
-import { assertCanonicalCounts, median, performanceFailures } from '../performance/lighthouse-contract.js';
+import { assertCanonicalCounts, median, mobileCpuSlowdown, performanceFailures } from '../performance/lighthouse-contract.js';
 
 it('uses repeated medians without accepting missing or invalid metrics', () => {
   expect(median([0.8, 1, 0.98])).toBe(0.98);
@@ -15,6 +15,15 @@ it('fails on budget breaches rather than lowering thresholds or substituting zer
     'score 0.84 is below 0.88', 'cls 0.116 exceeds 0.1'
   ]);
   expect(performanceFailures(0.98, { cls: 0.1 }, 0.88, { cls: 0.1 })).toEqual([]);
+});
+
+it('emulates the same phone on slower and faster runners', () => {
+  expect(mobileCpuSlowdown(4_000)).toBe(4);
+  expect(mobileCpuSlowdown(2_500)).toBe(2.5);
+  expect(mobileCpuSlowdown(5_000)).toBe(5);
+  expect(mobileCpuSlowdown(500)).toBe(1);
+  expect(() => mobileCpuSlowdown(NaN)).toThrow(/positive benchmark/);
+  expect(() => mobileCpuSlowdown(0)).toThrow(/positive benchmark/);
 });
 
 it('requires empty entities or populated evidence with every shard committed', () => {

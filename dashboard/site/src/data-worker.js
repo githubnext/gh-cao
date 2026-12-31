@@ -230,6 +230,7 @@ const REPOSITORY_MEMORY_MAX_TOTAL_SIZE = 64 * 1024 * 1024;
 /** @type {ReturnType<typeof setTimeout> | null} */
 let subscriptionFlushTimer = null;
 let subscriptionFlushRunning = false;
+let subscriptionFlushDurationMs = 0;
 let dashboardIngestionCount = 0;
 
 const INGESTION_LOCK_WAIT_MESSAGE = 'Waiting for another dashboard ingestion to finish.';
@@ -683,10 +684,12 @@ function scheduleDashboardSubscriptions(ids = dashboardSubscriptions.keys()) {
   if (subscriptionFlushRunning
       || dirtyDashboardSubscriptions.size === 0
       || (!DEMO_MODE && dashboardIngestionCount > 0 && !hasUnrenderedSubscription)) return;
-  if (DEMO_MODE && subscriptionFlushTimer !== null && !hasUnrenderedSubscription) return;
+  if (DEMO_MODE && dashboardIngestionCount > 0 && subscriptionFlushTimer !== null && !hasUnrenderedSubscription) return;
   if (subscriptionFlushTimer !== null) clearTimeout(subscriptionFlushTimer);
+  // Demo queries compete with population for IndexedDB, so slow ones run less often until it ends.
+  const demoDelay = dashboardIngestionCount > 0 ? Math.max(5_000, 4 * subscriptionFlushDurationMs) : 5_000;
   const delay = hasUnrenderedSubscription && (DEMO_MODE || dashboardIngestionCount === 0)
-    ? 0 : DEMO_MODE ? 5_000 : SUBSCRIPTION_FLUSH_DELAY_MS;
+    ? 0 : DEMO_MODE ? demoDelay : SUBSCRIPTION_FLUSH_DELAY_MS;
   subscriptionFlushTimer = setTimeout(() => {
     subscriptionFlushTimer = null;
     void flushDashboardSubscriptions();
@@ -697,6 +700,7 @@ async function flushDashboardSubscriptions(allowDuringIngestion = false) {
   if (subscriptionFlushRunning
       || (!DEMO_MODE && !allowDuringIngestion && dashboardIngestionCount > 0 && !hasUnrenderedDashboardSubscription())) return;
   subscriptionFlushRunning = true;
+  const startedAt = monotonicNow();
   try {
     while (dirtyDashboardSubscriptions.size > 0) {
       const ids = [...dirtyDashboardSubscriptions];
@@ -817,6 +821,7 @@ async function flushDashboardSubscriptions(allowDuringIngestion = false) {
     }
   } finally {
     subscriptionFlushRunning = false;
+    subscriptionFlushDurationMs = monotonicNow() - startedAt;
     if (liveDashboard) scheduleDashboardSubscriptions(dirtyDashboardSubscriptions);
   }
 }

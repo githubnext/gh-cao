@@ -568,8 +568,10 @@ without re-ingesting them or claiming completion. New days or incompatible
 generators/schemas SHALL reset only demo storage, including activity/count receipts.
 Population/upgrades SHALL NOT open loading dialogs. Commits SHALL refresh active
 worker queries in bounded five-second windows, initially immediate and partial
-until success. PostgreSQL revision pushes SHALL share this window; progress-only
-events SHALL NOT query. View abort SHALL cancel pending/in-flight work.
+until success. During population, a window SHALL last at least four times the
+previous refresh, so queries do not starve ingestion. PostgreSQL revision pushes
+SHALL share the five-second window; progress-only events SHALL NOT query. View
+abort SHALL cancel pending/in-flight work.
 No presenter fixtures, JavaScript-derived rows or separate demo queries.
 The declarative **Synthetic enterprise demo** callout SHALL identify
 the sample; live services SHALL be unavailable.
