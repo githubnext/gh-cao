@@ -22,6 +22,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
           throw new Error("Unavailable server data must not fall back to browser IndexedDB.");
         };
       });
+      let failedRefreshes = 0;
+      page.on("console", (message) => {
+        if (message.text().startsWith("Unable to refresh live dashboard data:")) failedRefreshes += 1;
+      });
       let unavailable = true;
       await page.route("**/api/v1/query", (route) => unavailable
         ? route.fulfill({
@@ -39,6 +43,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       const notifications = page.getByRole("region", { name: "Notifications" });
       await expect(notifications.getByText("A complete dashboard snapshot is not available yet.", { exact: true })).toBeVisible();
       await expect(page.getByRole("dialog", { name: "Preparing your dashboard" })).toHaveCount(0);
+      // Startup refreshes once more by itself after the first failure; if that succeeds, Retry disappears.
+      await expect.poll(() => failedRefreshes).toBe(2);
       unavailable = false;
       await Promise.all([
         page.waitForResponse(response => response.url().endsWith("/api/v1/query") && response.ok()),

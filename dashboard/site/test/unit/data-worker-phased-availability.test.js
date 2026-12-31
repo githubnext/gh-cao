@@ -133,7 +133,8 @@ it('publishes run subscriptions during ingestion and permits an explicit full sy
     }
   });
 
-  for (let attempt = 0; attempt < 200 && !recordsDownloaded; attempt += 1) {
+  for (let attempt = 0; attempt < 200
+    && !(recordsDownloaded && posted.some(({ subscriptionId }) => subscriptionId === 'runs')); attempt += 1) {
     await new Promise((resolve) => { setTimeout(resolve, 5); });
   }
   await new Promise((resolve) => { setTimeout(resolve, 75); });
@@ -162,7 +163,10 @@ it('publishes run subscriptions during ingestion and permits an explicit full sy
       context
     }
   });
-  await new Promise((resolve) => { setTimeout(resolve, 75); });
+  for (let attempt = 0; attempt < 200
+    && !posted.some(({ subscriptionId }) => subscriptionId === 'audits-during-run-phase'); attempt += 1) {
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+  }
   expect(posted.some(({ subscriptionId }) => subscriptionId === 'audits-during-run-phase')).toBe(true);
   releaseEvent();
   for (let attempt = 0; attempt < 200 && !posted.some(({ id }) => id === 1); attempt += 1) {
@@ -200,7 +204,9 @@ it('publishes run subscriptions during ingestion and permits an explicit full sy
       context
     }
   });
-  for (let attempt = 0; attempt < 200 && !posted.some(({ id }) => id === 2); attempt += 1) {
+  for (let attempt = 0; attempt < 200
+    && !(posted.some(({ id }) => id === 2)
+      && posted.some(({ subscriptionId }) => subscriptionId === 'runs')); attempt += 1) {
     await new Promise((resolve) => { setTimeout(resolve, 5); });
   }
   await new Promise((resolve) => { setTimeout(resolve, 75); });
