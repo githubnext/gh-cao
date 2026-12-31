@@ -54,7 +54,10 @@ func TestPostgresBackfillStress(t *testing.T) {
 	if postgresURL == "" {
 		postgresURL = os.Getenv("POSTGRES_URL")
 	}
-	nativeOps, err := operationalpostgres.New(ctx, postgresURL, service+"-native", operationalpostgres.Config{})
+	// Webhooks are only admitted, never drained, so storage must hold them all.
+	nativeOps, err := operationalpostgres.New(ctx, postgresURL, service+"-native", operationalpostgres.Config{
+		MaxProtectedEntries: 5_000_000, MaxProtectedBytes: 4 << 30,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
