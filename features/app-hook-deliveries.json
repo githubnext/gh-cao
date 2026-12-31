@@ -1,0 +1,29 @@
+{
+  "id": "app-hook-deliveries",
+  "kind": "api-surface",
+  "run_id": "53004088286",
+  "outcome": "proposed",
+  "notes": "Route reads from Scenario.webhookDeliveryKind mirroring Generate order; PCG stream seed^0x686f6f6b64656c76 keyed by generation index. Arrival gap exponential mean 18s; duration lognormal median 0.45s sigma 0.55; failed (dropped) +5s floor, 503. All parameters structural, no real delivery-log evidence.",
+  "goodness_of_fit": {
+    "duration_s": {
+      "p5": 0.19,
+      "p50": 0.46,
+      "p95": 1.13,
+      "target_p50": 0.45,
+      "target_p95": 1.11
+    },
+    "gap_s": {
+      "p50": 12.36,
+      "p95": 53.15,
+      "target_p50": 12.47,
+      "target_p95": 53.9
+    },
+    "n": 3000
+  },
+  "history": [
+    {
+      "run_id": "53004088286",
+      "outcome": "proposed"
+    }
+  ]
+}

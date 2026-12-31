@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source_sha": "58cf58d",
-  "run_id": "52862119084",
+  "run_id": "53004088286",
   "outcome": "proposed",
   "scan": "Incremental GitHub compare from the prior inventory source SHA. Confirmed the paginated default-branch commits projection is present on the base revision. Scope changes in the inventory preflight retain repository, installation, workflow and branch routes; recorded the overlooked branch-list gap. This change adds no routes or headers. Run 50476331724: github/gh-aw releases list now paginated (default 30, max 100, next Link, ETag/304, rc/stable mix); releases/tags/{tag} serves any listed tag. Still missing: /repos/{r}/tags, per-repo releases for scenario repositories, release assets for gh-aw.",
   "common_http": {
@@ -80,12 +80,15 @@
     },
     {
       "endpoint": "GET /app/hook/deliveries",
-      "status": "missing",
+      "status": "simulated",
       "consuming_sources": [
         "server/internal/githubapp/client.go"
       ],
-      "coverage": "No cursor-paginated App delivery history.",
-      "backlog_id": "app-hook-deliveries"
+      "coverage": "History/API: Bearer required (401), 405 Allow GET, per_page 1-100 (default 30, 400 otherwise), cursor v1_{id} with Link rel=next (400 malformed), redelivery validated as bool and ignored, strong ETag/304, /api/v3 prefix, unmetered like /app/*; fault windows apply. Rows mirror Generate webhooks newest-first (guid=X-GitHub-Delivery), retention 3000, dropped workflow events log 503. Detail and /attempts routes are explicit 404. Timing is unfitted structural fixture.",
+      "backlog_id": "app-hook-deliveries",
+      "simulator_sources": [
+        "server/internal/simulator/app_hook_deliveries.go"
+      ]
     },
     {
       "endpoint": "GET /rate_limit",
@@ -965,9 +968,9 @@
       "coverage": "Usage ZIP member with response_headers and rate_limit_api rows (run 50514225694); quota rollover and UAS github_api.rate_limit link not modeled."
     }
   ],
-  "last_run_id": "52683097135",
+  "last_run_id": "53004088286",
   "note": "Run 51333257527: added org Actions variables list/detail. Run 51247435343: added repo Actions variables/secrets and inherited org variables/secrets reads. Run 51116510508: added workflow run approvals (empty history).",
   "last_checked_run_id": "52857701892",
-  "last_run_note": "Run 52857701892: realism-only change (routing classifier proxy request in UAS); no endpoint, header or artifact-route change since 58cf58d.",
+  "last_run_note": "Run 53004088286: added GET /app/hook/deliveries; POST /app/hook/deliveries/{id}/attempts and GET detail remain missing.",
   "note_52862119084": "No API-surface refresh this run (realism run); inventory unchanged."
 }
