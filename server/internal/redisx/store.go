@@ -336,6 +336,9 @@ func (s *Store) IncrementIngestionCounter(ctx context.Context, name string) erro
 // RecordIngestionHealthEvent stores only fixed event codes and timestamps, not
 // error messages, request data, or credentials.
 func (s *Store) RecordIngestionHealthEvent(ctx context.Context, event, code string, at time.Time) error {
+	if at.IsZero() {
+		return errors.New("invalid ingestion health event time")
+	}
 	var field string
 	switch event {
 	case "failure":
