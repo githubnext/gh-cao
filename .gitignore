@@ -32,6 +32,7 @@ public/cao/
 # Agent workflow evidence (workspace-relative for upload_artifact)
 /aspire-devops-qa-evidence/
 /multi-device-docs-evidence/
+/self-care-pages-health-evidence/
 /simulator-realism-evidence/
 /svg-visual-audit-evidence/
 # SelfCare dashboard performance worker evidence (workspace-relative for upload_artifact)
