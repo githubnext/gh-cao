@@ -115,6 +115,87 @@ func TestInitFailuresWriteNothing(t *testing.T) {
 	}
 }
 
+func TestInitVersionProbeContract(t *testing.T) {
+	for _, tt := range []struct {
+		name, stdout, stderr, version, message string
+		failure                                error
+	}{
+		{name: "stdout takes precedence", stdout: "gh-aw version v1.2.3", stderr: "v9.8.7", version: "v1.2.3"},
+		{name: "prerelease on stderr", stderr: "gh-aw version v1.2.3-rc.2", version: "v1.2.3-rc.2"},
+		{name: "unrecognized version", stdout: "gh-aw version latest", message: `Unable to determine gh-aw version from "gh aw version" output`},
+		{name: "failed probe with valid version", stdout: "gh-aw version v1.2.3", stderr: "extension unavailable", failure: errors.New("failed"), message: "Unable to determine gh-aw version: extension unavailable"},
+		{name: "cancellation", failure: context.Canceled, message: "Unable to determine gh-aw version: context canceled"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			type contextKey struct{}
+			ctx := context.WithValue(context.Background(), contextKey{}, "probe")
+			var calls [][]string
+			root, stdout, stderr := testCommand(t, func(ctx context.Context, args ...string) (string, string, error) {
+				if ctx.Value(contextKey{}) != "probe" {
+					t.Fatal("version probe lost the command context")
+				}
+				calls = append(calls, args)
+				if args[0] == "aw" {
+					return tt.stdout, tt.stderr, tt.failure
+				}
+				return "owner/repo", "", nil
+			}, nil)
+			root.SetArgs([]string{"init"})
+			err := root.ExecuteContext(ctx)
+			wantCalls := [][]string{{"aw", "version"}}
+			if tt.message != "" {
+				if err == nil || err.Error() != tt.message {
+					t.Fatalf("error = %v, want %q", err, tt.message)
+				}
+				if tt.failure == context.Canceled && !errors.Is(err, context.Canceled) {
+					t.Fatal("version probe lost cancellation")
+				}
+				if _, err := os.Stat(policyPath); !errors.Is(err, os.ErrNotExist) {
+					t.Fatalf("policy created after failed version probe: %v", err)
+				}
+				if stdout.Len() != 0 {
+					t.Fatalf("failed version probe reported success: %s", stdout)
+				}
+			} else {
+				if err != nil {
+					t.Fatal(err)
+				}
+				wantCalls = append(wantCalls, []string{"repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"})
+				var result map[string]any
+				if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
+					t.Fatal(err)
+				}
+				if result["gh-aw-version"] != tt.version {
+					t.Fatalf("version = %v, want %s", result["gh-aw-version"], tt.version)
+				}
+			}
+			if !reflect.DeepEqual(calls, wantCalls) || stderr.Len() != 0 {
+				t.Fatalf("calls = %q, want %q; stderr = %q", calls, wantCalls, stderr)
+			}
+		})
+	}
+}
+
+func TestInitInvalidInput(t *testing.T) {
+	for _, args := range [][]string{{"init", "extra"}, {"init", "--unknown"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			root, stdout, stderr := testCommand(t, func(context.Context, ...string) (string, string, error) {
+				t.Fatal("invalid input must fail before probing gh-aw")
+				return "", "", nil
+			}, nil)
+			root.SetArgs(args)
+			if err := root.Execute(); err == nil {
+				t.Fatal("expected invalid input error")
+			}
+			if stdout.Len() != 0 || stderr.Len() != 0 {
+				t.Fatalf("invalid input reported output: stdout=%q stderr=%q", stdout, stderr)
+			}
+		})
+	}
+}
+
 const testPolicy = `{
   "version": 1,
   "gh-aw-version": "v0.92.0",

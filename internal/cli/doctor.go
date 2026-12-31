@@ -107,7 +107,7 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 		add("github-cli", "fail", "GitHub CLI returned an unrecognized version.", "Check that gh on PATH is the GitHub CLI.")
 	}
 
-	execute := func(args ...string) (string, string, error) {
+	execute := func(ctx context.Context, args ...string) (string, string, error) {
 		checkCtx, cancel := context.WithTimeout(ctx, doctorTimeout)
 		defer cancel()
 		return gh(checkCtx, args...)
@@ -117,10 +117,7 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 		return report, err
 	}
 	if ghAvailable {
-		stdout, stderr, err := execute("aw", "version")
-		if err == nil {
-			compilerVersion = versionPattern.FindString(stdout + "\n" + stderr)
-		}
+		compilerVersion, _ = nativeVersion(ctx, execute)
 		if compilerVersion == "" {
 			add("gh-aw", "fail", "gh-aw is unavailable or its version could not be determined.", "Install gh-aw with gh extension install github/gh-aw --pin "+minimumGHAWVersion+" --force, or repair the existing installation.")
 		} else if nativeCompareVersions(compilerVersion, minimumGHAWVersion) < 0 {
@@ -132,7 +129,7 @@ func diagnose(ctx context.Context, version func(context.Context) (string, error)
 			return report, err
 		}
 		// Never render authentication output: gh may include credential details.
-		_, _, err = execute("auth", "status", "--hostname", githubCLIAuthHost())
+		_, _, err = execute(ctx, "auth", "status", "--hostname", githubCLIAuthHost())
 		if err != nil {
 			add("authentication", "fail", "GitHub authentication could not be verified.", "Run gh auth status --hostname HOST (use GH_HOST or github.com by default); use gh auth login --hostname HOST to authenticate.")
 		} else {

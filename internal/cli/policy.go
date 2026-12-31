@@ -133,15 +133,11 @@ func initializePolicy(ctx context.Context, gh ghExecutor) (map[string]any, error
 }
 
 func newPolicy(ctx context.Context, gh ghExecutor) (map[string]any, string, error) {
-	stdout, stderr, err := gh(ctx, "aw", "version")
+	version, err := nativeVersion(ctx, gh)
 	if err != nil {
-		return nil, "", commandError("unable to determine gh-aw version", stderr, err)
+		return nil, "", err
 	}
-	version := versionPattern.FindString(stdout + "\n" + stderr)
-	if version == "" {
-		return nil, "", errors.New(`unable to determine gh-aw version from "gh aw version" output`)
-	}
-	stdout, stderr, err = gh(ctx, "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
+	stdout, stderr, err := gh(ctx, "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")
 	if err != nil {
 		return nil, "", commandError("unable to determine control repository; run gh cao init from a GitHub repository checkout with a configured remote", stderr, err)
 	}
