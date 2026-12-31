@@ -100,9 +100,22 @@ jobs:
         if: steps.test.outcome == 'failure'
         run: exit 1
 
+  query-cost-unavailable:
+    name: Operational Postgres query cost skipped, no snapshot
+    if: inputs.full == true && vars.CAO_DASHBOARD_DATA_URL == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Report the missing snapshot
+        run: |
+          message='Operational Postgres query cost was not measured: the CAO_DASHBOARD_DATA_URL repository variable is not set.'
+          echo "::warning title=Query cost not measured::$message"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+
   query-cost:
     name: Measure operational Postgres query cost
-    if: inputs.full == true || (github.event_name != 'schedule' && vars.CAO_DASHBOARD_DATA_URL != '')
+    if: vars.CAO_DASHBOARD_DATA_URL != '' && (inputs.full == true || github.event_name != 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:

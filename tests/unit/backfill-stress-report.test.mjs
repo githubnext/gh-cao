@@ -88,5 +88,5 @@ test("daily stress includes the complete monthly agent budget scenario", () => {
   assert.match(workflow, /FAILED \/ INCOMPLETE: no completed monthly report/);
   assert.doesNotMatch(workflow.split("  backfill-stress:")[0], /secrets\.|continue-on-error:/);
   assert.equal(pkg.scripts["test:stress:monthly-budget"],
-    "CAO_MONTHLY_BUDGET_STRESS=1 go -C server test ./internal/postgresx -run '^TestMonthlyBudgetStress$' -count=1 -timeout=40m -v");
+    "CAO_MONTHLY_BUDGET_STRESS=1 go -C server test ./internal/postgresx -run '^TestMonthlyBudgetStress$' -count=1 -timeout=95m -v");
 });
