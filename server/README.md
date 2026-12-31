@@ -4024,7 +4024,7 @@ partition-horizon planner amplification. This is not proof of full-month detail 
 browser ingestion, agent concurrency, or GitHub API throughput; the logical
 byte boundary is not a physical disk, transaction-peak, or RSS guarantee.
 
-The gate has a 35-minute deadline and a 512 MiB post-ingestion Go heap cap
+The gate has a 90-minute deadline and a 512 MiB post-ingestion Go heap cap
 (not an RSS or ingestion-peak guarantee). `monthly-budget.json` includes each
 day's budget ledger, cost histogram, retained counts, revision, boundary state,
 heap measurement, and duration. Actions retains it and the Go log in

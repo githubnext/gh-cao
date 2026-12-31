@@ -102,7 +102,9 @@ test("frequent synthetic UI checks stay separate from daily operational benchmar
   assert.doesNotMatch(JSON.stringify(deployed.jobs.integration),
     /test:performance:dashboard-quer|dashboard:data:download|cao-activity-index|DASHBOARD_DATA_URL/);
   assert.equal(deployed.jobs["query-performance"], undefined);
-  assert.equal(deployed.jobs["query-cost"].if, "inputs.full == true || (github.event_name != 'schedule' && vars.CAO_DASHBOARD_DATA_URL != '')");
+  assert.equal(deployed.jobs["query-cost"].if, "vars.CAO_DASHBOARD_DATA_URL != '' && (inputs.full == true || github.event_name != 'schedule')");
+  assert.equal(deployed.jobs["query-cost-unavailable"].if, "inputs.full == true && vars.CAO_DASHBOARD_DATA_URL == ''");
+  assert.match(deployed.jobs["query-cost-unavailable"].steps[0].run, /::warning title=Query cost not measured::/);
   assert.equal(deployed.on.workflow_call.inputs.full.default, false);
   assert.deepEqual(load("ci-daily.yml").jobs.deployed.with, { full: true });
 });

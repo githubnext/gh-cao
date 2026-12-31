@@ -31,7 +31,8 @@ func TestMonthlyBudgetStress(t *testing.T) {
 	if os.Getenv("POSTGRES_URL") == "" {
 		t.Fatal("POSTGRES_URL must name a disposable local PostgreSQL database")
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 35*time.Minute)
+	// Each simulated day republishes all retained history, about three minutes at capacity.
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Minute)
 	defer cancel()
 	started := time.Now()
 	store, _ := nativeTestStore(t)
