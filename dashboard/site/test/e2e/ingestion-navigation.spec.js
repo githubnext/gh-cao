@@ -201,7 +201,8 @@ async function exerciseFirstImport({ context, page }, mobile, upgrade = false, c
   }
   await page.goto(`${origin}/`);
   const importScreen = page.getByRole('dialog', { name: 'Preparing your dashboard' });
-  await expect(importScreen).toBeVisible();
+  // The app, its worker and its database all start after the page's load event.
+  await expect(importScreen).toBeVisible({ timeout: 15_000 });
   const expectTheme = async (/** @type {'light'|'dark'} */ theme) => {
     await expect(importScreen).toHaveCSS('background-color', theme === 'dark' ? 'rgb(21, 27, 35)' : 'rgb(246, 248, 250)');
     await expect(importScreen.locator('.first-load-card')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
