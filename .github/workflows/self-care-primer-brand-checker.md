@@ -104,7 +104,7 @@ mcp-servers:
 strict: true
 max-ai-credits: 400
 max-daily-ai-credits: -1
-timeout-minutes: 25
+timeout-minutes: 40
 tracker-id: self-care-primer-brand-checker
 run-name: "SelfCare Primer brand · ${{ inputs.target_repo }} · ${{ inputs.safe_output_mode || 'review' }}"
 concurrency:
@@ -115,18 +115,34 @@ runtimes:
   node:
     version: "24"
 pre-agent-steps:
+  - name: Set up Go
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+    with:
+      go-version-file: server/go.mod
+      cache: false
+  - name: Build dashboard test host
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
   - name: Install dashboard dependencies
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
-  - name: Cache Chromium
+  - name: Cache Playwright browsers
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
-      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
-  - name: Install Chromium
+      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium-webkit
+  - name: Install Chromium and WebKit
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
-    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
+    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit
+  - name: Ensure disposable PostgreSQL tooling
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: |
+      if ! command -v pg_virtualenv || ! command -v psql || ! compgen -G '/usr/lib/postgresql/*/bin/initdb' > /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+      fi
 ---
 
 # SelfCare Primer Brand Checker
@@ -174,7 +190,7 @@ Prioritize the highest-impact, lowest-risk deviations. A focused change set is b
    npm --prefix dashboard/site run typecheck
    npm --prefix dashboard/site run lint
    npm --prefix dashboard/site test
-   npm --prefix dashboard/site run test:e2e
+   bash scripts/self-care-dashboard-e2e.sh
    npm --prefix dashboard/site run build
    ```
 

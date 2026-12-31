@@ -538,12 +538,15 @@ test('DLS-PAGE-014 DLS-PAGE-015 built-in campaigns page renders dispatches, inve
     link.focus();
     return getComputedStyle(link).outlineOffset;
   })).toBe('-3px');
-  const mobileLinkBoxes = await mobileCampaignLinks.evaluateAll((links) => links.map((link) => {
-    const box = link.getBoundingClientRect();
-    return { height: box.height, top: box.top };
-  }));
-  expect(mobileLinkBoxes.every((box) => box.height >= 44)).toBe(true);
-  expect(mobileLinkBoxes.every((box, index) => index === 0 || box.top > mobileLinkBoxes[index - 1].top)).toBe(true);
+  // The links have no box while the page redraws after the resize.
+  await expect(async () => {
+    const mobileLinkBoxes = await mobileCampaignLinks.evaluateAll((links) => links.map((link) => {
+      const box = link.getBoundingClientRect();
+      return { height: box.height, top: box.top };
+    }));
+    expect(mobileLinkBoxes.every((box) => box.height >= 44)).toBe(true);
+    expect(mobileLinkBoxes.every((box, index) => index === 0 || box.top > mobileLinkBoxes[index - 1].top)).toBe(true);
+  }).toPass({ timeout: 5000 });
 
   await campaignNavigation.getByRole('link', { name: 'Insights' }).click();
   const campaignInsights = page.locator('[data-page-id="campaign-insights"]');
