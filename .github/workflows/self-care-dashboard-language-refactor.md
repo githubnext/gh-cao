@@ -129,6 +129,9 @@ pre-agent-steps:
   - name: Build dashboard test host
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
+  - name: Install repository dependencies
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: npm ci --ignore-scripts
   - name: Install dashboard dependencies
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
@@ -191,7 +194,9 @@ After editing, run all of these commands:
 3. `npm --prefix dashboard/site test`
 4. `npm --prefix dashboard/site run validate:corpus`
 5. `bash scripts/self-care-dashboard-e2e.sh` (full E2E suite with disposable PostgreSQL)
-6. `npm test`
+6. `node --test $(ls tests/unit/dashboard-*.test.mjs | grep -v postgres-fixtures)`
+
+The full root `npm test` and `npm run compile` are not this worker's checks: they need the gh-aw compiler, which the agent sandbox does not have. Do not run them or `gh aw`, and do not treat their absence as a blocker.
 
 Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when the candidate meets the evidence threshold, the resulting abstraction is reusable and declaratively configured, and every validation command passes. Otherwise call `noop` once with a concise reason and create no visible change.
 

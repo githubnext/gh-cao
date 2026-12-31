@@ -79,13 +79,15 @@ test("SelfCare Primer brand checker audits the dashboard against retrieved guida
   assert.match(source, /dashboard\/site\/src\/\*\*\/\*\.js/);
   assert.match(source, /uses: actions\/cache@/);
   assert.match(source, /path: ~\/\.cache\/ms-playwright/);
-  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium/);
-  assert.match(source, /npm --prefix dashboard\/site run test:e2e/);
+  assert.match(source, /npm exec --prefix dashboard\/site -- playwright install --with-deps chromium webkit/);
+  assert.match(source, /go -C server build -o "\$PWD\/\.tmp\/cao-dashboard" \.\/cmd\/cao-dashboard/);
+  assert.match(source, /postgresql postgresql-client/);
+  assert.match(source, /bash scripts\/self-care-dashboard-e2e\.sh/);
   assert.match(source, /create-pull-request:\n\s+target-repo:.*\n\s+title-prefix: "Primer branding: "\n\s+draft: true/);
   assert.match(source, /Always finish by calling exactly one safe-output tool/);
   assert.match(source, /no improvement is needed for any other reason, call `noop` once with a concise plain-text reason/);
   assert.match(source, /Never finish with only a textual response/);
-  assert.equal(source.split(liveGuard).length - 1, 3);
+  assert.equal(source.split(liveGuard).length - 1, 6);
   assert.match(compiled, /\\"noop\\":\{\\"max\\":2,\\"report-as-issue\\":\\"false\\"\}/);
 });
 
@@ -425,5 +427,5 @@ test("SelfCare view reuse worker generalizes one Dashboard Language view", () =>
   assertDashboardE2EEnvironment(source);
   assert.match(source, /labels: \[self-care, self-care:dashboard-language-refactor\]/);
   assert.match(source, /title-prefix: "\[self-care:dashboard-language-refactor\] "/);
-  assert.equal(source.split(liveGuard).length - 1, 7);
+  assert.equal(source.split(liveGuard).length - 1, 8);
 });

@@ -123,6 +123,15 @@ safe-outputs:
       - "dashboard/site/src/**/*.js"
       - "dashboard/site/test/**/*.js"
 pre-agent-steps:
+  - name: Set up Go
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+    with:
+      go-version-file: server/go.mod
+      cache: false
+  - name: Build dashboard test host
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
   - name: Install repository dependencies
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --ignore-scripts
@@ -180,9 +189,10 @@ After editing:
 4. Run `npm --prefix dashboard/site test`.
 5. Run `npm --prefix dashboard/site run validate:corpus` when `dashboard/site/dashboard.json` or one of its fragments changes.
 6. Run focused `npm --prefix dashboard/site run test:e2e -- <test-file>` coverage for browser-facing changes.
-7. Run `npm test`.
+7. Run `node --test $(ls tests/unit/dashboard-*.test.mjs | grep -v postgres-fixtures)` from the repository root.
 8. Run `npm run docs:build`.
-9. Run `npm run compile` when a campaign manifest changes.
+
+The full root `npm test` and `npm run compile` are not this worker's checks: they need the gh-aw compiler, which the agent sandbox does not have. Do not run them or `gh aw`, and do not treat their absence as a blocker.
 
 Review the final diff and scan every changed file for secrets. Call `create_pull_request` exactly once only when one candidate meets its evidence threshold and all applicable validation passes. Provide only the unprefixed subject because the configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix. Begin the body with a concise summary of the reactive boundary and preserved behavior, list the source evidence and validation, and include a `### Control Plane` section with correlation ID `${{ inputs.correlation_id }}`, central repository `${{ inputs.central_repo }}`, and control plane run `${{ inputs.control_plane_run_url }}`.
 
