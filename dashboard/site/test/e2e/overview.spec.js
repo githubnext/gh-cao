@@ -225,8 +225,8 @@ test('declarative Overview views preserve desktop and mobile behavior', async ({
       'Factory health', 'Repository coverage', 'Issues & PRs', 'Grader observations'
     ]);
     await expect(stations.locator('strong')).toHaveText(['50%', '50%', '5', '1']);
-    await expect(stations.nth(2).getByRole('link', { name: '5', exact: true })).toHaveAttribute('href', '#page-issues');
-    await expect(stations.nth(3).getByRole('link', { name: '1', exact: true })).toHaveAttribute('href', '#page-graders');
+    await expect(stations.nth(2).getByRole('link', { name: 'Issues & PRs: 5', exact: true })).toHaveAttribute('href', '#page-issues');
+    await expect(stations.nth(3).getByRole('link', { name: 'Grader observations: 1', exact: true })).toHaveAttribute('href', '#page-graders');
     await expect(factory.locator('.factory-stations')).toHaveCSS('grid-template-columns',
       viewport.width > 700 ? /^([\d.]+px ){3}[\d.]+px$/ : /^[\d.]+px [\d.]+px$/);
     await expect(factory.locator(':scope > [data-view-id="overview-campaigns"]')).toHaveCount(0);
