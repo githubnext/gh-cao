@@ -38,7 +38,7 @@ jobs:
     name: ${{ matrix.device }}
     runs-on: ubuntu-latest
     # Pixel 7 runs four profiles in turn, each up to about 7 minutes on a slow runner.
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
