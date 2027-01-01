@@ -367,7 +367,7 @@ test("enterprise defaults, budgets, timeouts, and concurrency are finite", () =>
     "self-care-code-improvement.md": { credits: 400, timeout: 30 },
     "self-care-dashboard-data-schema.md": { credits: 100, timeout: 15 },
     "self-care-dashboard-debug-logging.md": { credits: 350, timeout: 40 },
-    "self-care-dashboard-performance.md": { credits: 400, timeout: 30 },
+    "self-care-dashboard-performance.md": { credits: 400, timeout: 75 },
     "self-care-data-acquisition-audit.md": { credits: 300, timeout: 20 },
     "self-care-dashboard-language-refactor.md": { credits: 400, timeout: 30 },
     "self-care-dashboard-review.md": { credits: 400, timeout: 30 },

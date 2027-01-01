@@ -256,9 +256,12 @@ test("SelfCare dashboard performance worker selects one highest-ROI small win", 
     /if: \$\{\{ inputs\.target_repo != 'githubnext\/gh-cao' \|\| \(inputs\.safe_output_mode \|\| 'review'\) != 'live' \}\}[\s\S]*\{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext\/gh-cao\."\}[\s\S]*>> "\$GH_AW_SAFE_OUTPUTS"/,
   );
   for (const name of [
+    "Set up Go",
+    "Build dashboard test host",
     "Install dashboard dependencies",
-    "Cache Chromium",
-    "Install Chromium",
+    "Cache Playwright browsers",
+    "Install Chromium and WebKit",
+    "Ensure disposable PostgreSQL tooling",
     "Collect baseline performance evidence",
   ]) {
     assert.ok(stepBlock(source, name).includes(liveGuard), `${name} must remain live-only`);
