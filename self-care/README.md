@@ -6,7 +6,7 @@ regardless of the control repository's fleet authentication setting.
 The campaign still requires checked-in policy admission and does not
 dispatch unless its own repository is eligible for `live`.
 
-SelfCare runs repository-local maintenance for `githubnext/gh-cao`. Its orchestrator registers twenty-three live-only workers and dispatches only enabled workers, including:
+SelfCare runs repository-local maintenance for `githubnext/gh-cao`. Its orchestrator starts each worker at most once per rolling 24 hours, except Pages Health (six hours) and Documentation Discoverability (seven days). Failed and cancelled runs count. It registers twenty-three live-only workers and dispatches only enabled workers, including:
 
 - **Accessibility Checker** audits the rendered documentation site and publishes one prioritized accessibility issue.
 - **Code Improvement** extracts one evidenced duplicated dashboard UI construct into a tested reusable component and opens one focused draft pull request.

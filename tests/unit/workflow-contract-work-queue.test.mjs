@@ -81,6 +81,10 @@ test("the enqueue tool names the registered SelfCare workers and the queue profi
   const enqueueJob = frontmatter("self-care.md")["safe-outputs"].jobs["enqueue-worker"];
   assert.deepEqual([...enqueueJob.inputs.worker.options].sort(), workers);
   assert.equal(enqueueJob.inputs.worker.type, "choice");
+  // gh-aw drops every call past max, which defaults to 1, so one run must be able to request every worker.
+  assert.equal(enqueueJob.max, workers.length);
+  const collect = parse(workflow("self-care.lock.yml")).jobs.agent.steps.find((step) => step.env?.GH_AW_SAFE_OUTPUTS_CONFIG);
+  assert.equal(JSON.parse(collect.env.GH_AW_SAFE_OUTPUTS_CONFIG)["enqueue-worker"].max, workers.length);
 
   const { cli, calls } = fakeCli();
   await maintain(cli, { repository: REPOSITORY });
@@ -96,6 +100,12 @@ test("the enqueue tool names the registered SelfCare workers and the queue profi
       },
     },
   ]);
+});
+
+test("every SelfCare worker has a cadence limit", () => {
+  // Workers have no daily AI credit cap, so one without a limit could restart on every 20-minute run.
+  const rules = workflow("self-care.md").match(/Dispatch `self-care-[^.]*? only when no run [^.]*?during the\s+preceding/g);
+  assert.deepEqual(rules.flatMap((rule) => rule.match(/self-care-[\w-]+/g)).sort(), workers);
 });
 
 test("the orchestrator's agent cannot dispatch and only the enqueue job writes", () => {
