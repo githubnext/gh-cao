@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "workflow-runtime-mobile-viewport-runs-tab-vs-runs-source",
+  "area": "workflows",
+  "task": "On a 390px viewport open a workflow runtime page from Workflows, read the runtime health header and Run health pie, then open the Runs tab and compare row counts with the direct runs source",
+  "persona": "On-call SRE checking one workflow from a phone",
+  "expected": "Header run count, pie total, Runs tab rows and direct runs source agree; no horizontal overflow",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-runtime-health-and-runs-tab",
+    "path": "workflows-inventory-to-workflow-runtime-to-runs-tab-mobile",
+    "data_condition": "mobile-viewport-390-default-simulator"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "workflow-runtime-health-window-3d-daily-observations",
+  "status": "active",
+  "created_run_id": "53131602076",
+  "runs": [
+    {
+      "run_id": "53131602076",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-11-45-00",
+      "outcome": "pass",
+      "note": "28 runs in header, pie (16/1/0/0/11) and both Runs tables match direct runs source for repo-00003; no overflow at 390px; no error spans; extension/update 404 is environment noise."
+    }
+  ]
+}
