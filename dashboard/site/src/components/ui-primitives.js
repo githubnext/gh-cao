@@ -471,6 +471,17 @@ export function renderEmptyMessage(message, extraAttrs) {
 }
 
 /**
+ * Renders a {@link renderEmptyMessage} paragraph announced as a `role="status"`
+ * live region. Shared by the chart and treemap empty states, the runtime
+ * problem detail notices, and the work queue inventory notice.
+ * @param {string} message
+ * @returns {HTMLElement}
+ */
+export function renderStatusMessage(message) {
+  return renderEmptyMessage(message, { role: 'status' });
+}
+
+/**
  * Renders the shared `<p class="empty-message">` placeholder used by
  * visualization components (chart/plot-style elements) when there is no
  * data to plot. Distinct from {@link renderEmptyMessage}'s `.empty` styling,

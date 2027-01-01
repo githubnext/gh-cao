@@ -2,7 +2,7 @@ import { h } from '../dom.js';
 import { formatNumber } from '../view-formatters.js';
 import { MAX_TREEMAP_LEAVES } from '../render-specification.js';
 import { createDebug } from '../debug.js';
-import { renderEmptyMessage, renderTooltip } from './ui-primitives.js';
+import { renderStatusMessage, renderTooltip } from './ui-primitives.js';
 import { renderSafeLink } from './link-content.js';
 import { createFactoryScope } from './factory-elements.js';
 import { tileTreemap } from './treemap-layout.js';
@@ -24,7 +24,7 @@ export function renderTreemapChart(points, valueLabel, unit, options, seriesClas
   /** @param {string} message */
   const unavailable = (message) => {
     debug({ event: 'unavailable', pointCount: points.length });
-    root.append(renderEmptyMessage(message, { role: 'status' }));
+    root.append(renderStatusMessage(message));
     return root;
   };
   if (points.length > MAX_TREEMAP_LEAVES) return unavailable(`Treemaps support at most ${MAX_TREEMAP_LEAVES} leaves. Limit the worker query.`);
@@ -123,7 +123,7 @@ export function renderTreemapChart(points, valueLabel, unit, options, seriesClas
   }
   root.append(plot);
   scope.bind(root);
-  if (omitted > 0) root.append(renderEmptyMessage(`${omitted} missing or zero-valued observations have no area.`, { role: 'status' }));
+  if (omitted > 0) root.append(renderStatusMessage(`${omitted} missing or zero-valued observations have no area.`));
   debug({ event: 'rendered', pointCount: points.length, groupCount: groups.size, omittedCount: omitted, method: options.method ?? 'squarify' });
   return root;
 }

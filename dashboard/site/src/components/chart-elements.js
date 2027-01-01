@@ -9,7 +9,7 @@ import { formatCount, formatCoveragePercent, pluralSuffix } from './count-format
 import { createFactoryScope } from './factory-elements.js';
 import { binHistogramValues } from './histogram.js';
 import { externalAnchorAttrs, renderSafeLink } from './link-content.js';
-import { renderEmptyMessage, renderLegendList } from './ui-primitives.js';
+import { renderLegendList, renderStatusMessage } from './ui-primitives.js';
 import { createDebug } from '../debug.js';
 import { renderTreemapChart } from './treemap-chart.js';
 
@@ -505,14 +505,14 @@ function renderChartWidgetShell(chartType, extraAttrs, ...children) {
  * Renders a chart widget shell containing the shared `role="status"` empty
  * placeholder message. Shared by the generic chart, heatmap, and swimlane
  * renderers, which otherwise duplicated the same
- * `renderChartWidgetShell(type, null, renderEmptyMessage(message, { role: 'status' }))`
+ * `renderChartWidgetShell(type, null, renderStatusMessage(message))`
  * wrapping.
  * @param {string} chartType
  * @param {string} message
  * @returns {HTMLElement}
  */
 function renderChartWidgetEmptyState(chartType, message) {
-  return renderChartWidgetShell(chartType, null, renderEmptyMessage(message, { role: 'status' }));
+  return renderChartWidgetShell(chartType, null, renderStatusMessage(message));
 }
 
 /**
