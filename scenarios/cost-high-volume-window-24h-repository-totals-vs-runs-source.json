@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-28-15-20-00",
       "outcome": "blocked",
       "note": "Totals match direct runs at 1w and 24h ($4.62 = 462.38 AIC); Cost per workflow run rounds to 2-cent steps (aic-per-run unit significant 2 in dashboard.json, outside allowed files); no product error spans."
+    },
+    {
+      "run_id": "53125233246",
+      "source_sha": "0f1e4962aadfd99e881a12dd38f47964538702d7",
+      "evaluated_at": "2027-01-01-10-58-00",
+      "outcome": "blocked",
+      "note": "Replay: per-repository totals match direct runs at 1w and 24h; aic unit significant 2 (dashboard.json, outside allowed-files) quantizes to 2-cent steps; backfill still collecting; no product error spans."
     }
   ]
 }
