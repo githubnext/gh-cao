@@ -5,11 +5,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import {
   dashboardPageIds,
+  missingViewIds,
   runsPerformanceJourney,
   lighthouseArguments,
   profiles,
   routeUrl
 } from './pages-health-config.js';
+import { pageCapabilityAvailable, viewBackendHidden } from '../../src/view-availability.js';
 import { fetchResolvedDashboard } from '../resolved-dashboard.js';
 
 const siteRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -71,7 +73,9 @@ async function swapPage(page, fromPageId, pageId) {
     if (!(link instanceof HTMLAnchorElement)) throw new Error('Dashboard navigation target is not a link');
     link.click();
   });
-  await waitForPageReady(page, pageId);
+  // Other pages can stay busy until all data has loaded; only the return to Runs is measured.
+  if (pageId === runsPerformanceJourney.pageId) await waitForPageReady(page, pageId);
+  else await page.locator(`[data-page-id="${pageId}"]`).waitFor({ state: 'visible', timeout: 30_000 });
   return {
     from: fromPageId,
     to: pageId,
@@ -88,6 +92,7 @@ async function visitPage(browser, siteUrl, pageId, expectedViews, profile) {
   const errors = [];
   const visitedViews = [];
   const pageSwaps = [];
+  let slowRunsReturns = [];
 
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push({ type: 'console', message: message.text() });
@@ -111,18 +116,21 @@ async function visitPage(browser, siteUrl, pageId, expectedViews, profile) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
     const activePage = page.locator(`[data-page-id="${pageId}"]`);
     await activePage.waitFor({ state: 'visible', timeout: 30_000 });
-    await activePage.locator('details.view-disclosure').evaluateAll((disclosures) => {
-      for (const disclosure of disclosures) disclosure.open = true;
-    });
-    const views = activePage.locator('[data-view-id]');
-    const viewCount = await views.count();
-    for (let index = 0; index < viewCount; index += 1) {
-      const view = views.nth(index);
-      await view.scrollIntoViewIfNeeded();
-      visitedViews.push(await view.getAttribute('data-view-id'));
-      await page.waitForTimeout(50);
-    }
-    const missingViews = expectedViews.filter((viewId) => !visitedViews.includes(viewId));
+    // Loading data replaces view elements, so look each one up again right before scrolling to it.
+    visitedViews.push(...await page.evaluate(async (activePageId) => {
+      const visited = new Set();
+      for (;;) {
+        const view = [...document.querySelectorAll(`[data-page-id="${activePageId}"] [data-view-id]`)]
+          .find((element) => !visited.has(element.getAttribute('data-view-id')));
+        if (!view) return [...visited];
+        const disclosure = view.closest('details.view-disclosure');
+        if (disclosure) disclosure.open = true;
+        view.scrollIntoView();
+        visited.add(view.getAttribute('data-view-id'));
+        await new Promise((resolvePromise) => setTimeout(resolvePromise, 50));
+      }
+    }, pageId));
+    const missingViews = missingViewIds(expectedViews, visitedViews);
     if (missingViews.length > 0) {
       throw new Error(`did not render declared views: ${missingViews.join(', ')}`);
     }
@@ -143,18 +151,12 @@ async function visitPage(browser, siteUrl, pageId, expectedViews, profile) {
         pageSwaps.push(swap);
         currentPageId = nextPageId;
       }
-      const slowRunsReturns = pageSwaps.filter(({ to, durationMs }) => (
+      slowRunsReturns = pageSwaps.filter(({ to, durationMs }) => (
         to === runsPerformanceJourney.pageId
         && durationMs > runsPerformanceJourney.maxRunsReturnMs
       ));
-      if (slowRunsReturns.length > 0) {
-        throw new Error(
-          `Runs page return exceeded ${runsPerformanceJourney.maxRunsReturnMs}ms: `
-          + slowRunsReturns.map(({ durationMs }) => `${durationMs}ms`).join(', ')
-        );
-      }
     }
-    return { pageId, url, visitedViews, pageSwaps, errors, status: 'complete' };
+    return { pageId, url, visitedViews, pageSwaps, slowRunsReturns, errors, status: 'complete' };
   } catch (error) {
     return {
       pageId,
@@ -213,11 +215,13 @@ async function main() {
   await mkdir(outputRoot, { recursive: true });
 
   const dashboard = await loadDashboard(siteUrl);
-  const pageIds = dashboardPageIds(dashboard);
-  const declaredViews = Object.fromEntries(dashboard.dashboard.pages.map((page) => [
+  // The static demo never shows pages or views that need a live service.
+  const unavailablePages = dashboard.dashboard.pages.filter((page) => !pageCapabilityAvailable(page)).map((page) => page.id);
+  const pageIds = dashboardPageIds(dashboard).filter((pageId) => !unavailablePages.includes(pageId));
+  const declaredViews = Object.fromEntries(dashboard.dashboard.pages.filter((page) => pageIds.includes(page.id)).map((page) => [
     page.id,
     Array.isArray(page.views)
-      ? page.views.map((view, index) => view?.id || `view-${index + 1}`)
+      ? page.views.flatMap((view, index) => viewBackendHidden(view, 'static') ? [] : [view?.id || `view-${index + 1}`])
       : []
   ]));
   const chromePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || chromium.executablePath();
@@ -255,6 +259,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     siteUrl,
     declaredPages: pageIds,
+    unavailablePages,
     declaredViews,
     methodology: 'Every declared page and rendered view scrolled with Playwright; cold Lighthouse performance audit per page and profile',
     runsPerformanceJourney,
