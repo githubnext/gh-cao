@@ -76,7 +76,9 @@ test("Java toolchain and durable evidence support real implementation attempts",
   const artifact = config["safe-outputs"]["upload-artifact"];
   assert.equal(artifact["max-uploads"], 1);
   assert.equal(artifact["retention-days"], 14);
-  assert.deepEqual(artifact["allowed-paths"], ["/tmp/gh-aw/agent/java-backend-reimplementation/**"]);
+  // upload_artifact rejects /tmp paths, so the evidence must live in an ignored workspace directory.
+  assert.deepEqual(artifact["allowed-paths"], ["java-backend-reimplementation-evidence/**"]);
+  assert.match(source, /\$\{\{ github\.workspace \}\}\/java-backend-reimplementation-evidence\//);
   const steps = compiled.jobs.agent.steps;
   assert.ok(steps.some(step => step.uses === setup.uses));
   assert.ok(steps.some(step => step.name === "Verify the Java build toolchain"));

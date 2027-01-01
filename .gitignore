@@ -33,6 +33,8 @@ public/cao/
 /self-care-dashboard-performance-evidence/
 # SelfCare server SOC2 worker reports (workspace-relative for upload_artifact)
 /self-care-server-soc2-evidence/
+# Java backend experiment evidence (workspace-relative for upload_artifact)
+/java-backend-reimplementation-evidence/
 
 # CAO control modules checked out during pre-activation
 /.cao/
