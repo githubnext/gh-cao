@@ -1,4 +1,7 @@
+import { createDebug } from './debug.js';
 import { dashboardHorizonHours } from './horizon.js';
+
+const debugViewDefaults = createDebug('view-defaults');
 
 /**
  * @param {unknown} view
@@ -33,7 +36,9 @@ export function resolveDashboardDefaults(defaults, horizonRange, evaluatedAt) {
     return { ...configured, time: { end: evaluatedAt } };
   }
   const evaluatedAtMs = Date.parse(evaluatedAt);
-  const start = new Date(evaluatedAtMs - dashboardHorizonHours(horizonRange) * 3_600_000).toISOString();
+  const windowHours = dashboardHorizonHours(horizonRange);
+  const start = new Date(evaluatedAtMs - windowHours * 3_600_000).toISOString();
+  debugViewDefaults({ event: 'resolve-window', range: horizonRange, windowHours });
   return {
     ...configured,
     time: { start, end: evaluatedAt }
@@ -47,18 +52,22 @@ export function resolveDashboardDefaults(defaults, horizonRange, evaluatedAt) {
  */
 function resolveViewTime(time, dashboardTime) {
   if (!isPlainObject(time) || typeof time.range !== 'string') return time;
-  if (!isPlainObject(dashboardTime) || typeof dashboardTime.end !== 'string') return time;
-  const evaluatedAt = Date.parse(dashboardTime.end);
-  if (!Number.isFinite(evaluatedAt)) return time;
+  const dashboardEnd = isPlainObject(dashboardTime) && typeof dashboardTime.end === 'string' ? dashboardTime.end : null;
+  const evaluatedAt = dashboardEnd === null ? Number.NaN : Date.parse(dashboardEnd);
+  if (!Number.isFinite(evaluatedAt)) {
+    debugViewDefaults({ event: 'view-time-unresolved', reason: dashboardEnd === null ? 'missing-dashboard-end' : 'invalid-dashboard-end' });
+    return time;
+  }
   let hours;
   try {
     hours = dashboardHorizonHours(time.range);
   } catch {
+    debugViewDefaults({ event: 'view-time-unresolved', reason: 'invalid-view-range' });
     return time;
   }
   return {
     start: new Date(evaluatedAt - hours * 3_600_000).toISOString(),
-    end: dashboardTime.end
+    end: dashboardEnd
   };
 }
 
