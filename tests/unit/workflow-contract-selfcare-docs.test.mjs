@@ -146,6 +146,8 @@ test("SelfCare documentation discoverability audits the public agent entry point
 
   assert.match(source, /^name: "SelfCare \/ Documentation Discoverability"$/m);
   assert.match(source, /campaign: self-care\n\s+role: worker\n\s+worker: documentation-discoverability/);
+  // An unprefixed title update once locked the worker out of its own issue for weeks.
+  assert.match(source, /When calling `update_issue`, send only the body and never a `title`/);
   assert.match(source, /safe_output_mode` is `live`/);
   assert.match(source, /githubnext\.github\.io\/gh-cao\/llms\.txt/);
   assert.match(source, /llms-small\.txt/);

@@ -294,6 +294,8 @@ and whose label is `self-care:documentation-discoverability`.
 - If any task fails or the public entry point was unavailable, create the stable
   issue when absent or update its body when present. Use the unprefixed title
   `Agent documentation routing defects` for creation. The configured `title-prefix` is added automatically; do not repeat it or add a semantically equivalent category prefix.
+  When calling `update_issue`, send only the body and never a `title`: the prefix is
+  not added to updates, and an issue that loses it can no longer be updated.
 - Never publish cosmetic rewrite suggestions. Recommend only bounded changes to
   authoritative Markdown, Starlight routing configuration, or broken links.
 
