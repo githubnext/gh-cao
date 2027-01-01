@@ -169,5 +169,8 @@ test("SOC2 validation and records distinguish proposal from operating effectiven
   assert.match(source, /Record-only PRs are allowed/);
   assert.match(source, /not\ndaily timestamp churn/);
   assert.match(source, /`noop`, `partial`, `incomplete`, or `proposed`/);
-  assert.match(source, /`report_incomplete` once for missing evidence\/validation/);
+  assert.match(source, /`noop` once when the upload is confirmed/);
+  assert.match(source, /`PARTIAL:`, give the unreviewed counts, and never call it complete or clean/);
+  assert.match(source, /`report_incomplete` once instead for missing evidence\/validation/);
+  assert.match(source, /stopped while its bounds still\nallowed more review/);
 });
