@@ -67,7 +67,7 @@ func ensureDashboardLogs(ctx context.Context, gh ghExecutor) error {
 		return err
 	}
 	_, _ = fmt.Fprintf(os.Stderr, "Installing gh-aw %s (%s) for streaming dashboard collection...\n", required, source)
-	if _, _, err := gh(ctx, "extension", "install", "github/gh-aw", "--pin", required, "--force"); err != nil {
+	if err := nativeInstallGhAw(ctx, gh, required); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}

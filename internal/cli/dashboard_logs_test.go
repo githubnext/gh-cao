@@ -655,3 +655,55 @@ func TestDashboardLogsPrerequisite(t *testing.T) {
 		})
 	}
 }
+
+func TestDashboardLogsInstallationPreservesContext(t *testing.T) {
+	for _, deadline := range []bool{false, true} {
+		name := "cancellation"
+		want := context.Canceled
+		if deadline {
+			name, want = "deadline", context.DeadlineExceeded
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			synctest.Test(t, func(t *testing.T) {
+				type contextKey struct{}
+				parent := context.WithValue(t.Context(), contextKey{}, "installation")
+				ctx, cancel := context.WithTimeout(parent, time.Minute)
+				defer cancel()
+				installationStarted := false
+				err := ensureDashboardLogs(ctx, func(callCtx context.Context, args ...string) (string, string, error) {
+					if installationStarted {
+						t.Fatalf("installation failure triggered another command: %v", args)
+					}
+					switch strings.Join(args, " ") {
+					case "--version":
+						return "gh version " + strings.TrimPrefix(minimumGitHubCLIVersion, "v"), "", nil
+					case "aw version":
+						return "", "unknown command", errors.New("missing")
+					case "extension install github/gh-aw --pin " + minimumGHAWVersion + " --force":
+						installationStarted = true
+						if callCtx.Value(contextKey{}) != "installation" {
+							t.Fatal("installer lost the parent context")
+						}
+						gotDeadline, _ := callCtx.Deadline()
+						wantDeadline, _ := ctx.Deadline()
+						if !gotDeadline.Equal(wantDeadline) {
+							t.Fatal("installer extended the parent deadline")
+						}
+						if !deadline {
+							cancel()
+						}
+						<-callCtx.Done()
+						return "PRIVATE_OUTPUT", "PRIVATE_DIAGNOSTIC", callCtx.Err()
+					default:
+						t.Fatalf("unexpected command: %v", args)
+						return "", "", errors.New("unexpected command")
+					}
+				})
+				if !installationStarted || !errors.Is(err, want) {
+					t.Fatalf("installation started = %t, error = %v, want %v", installationStarted, err, want)
+				}
+			})
+		})
+	}
+}
