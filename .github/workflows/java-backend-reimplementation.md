@@ -208,7 +208,8 @@ Include reproducible build/run instructions in the experimental README.
 Before any final safe output, write `summary.md`, `validation.txt` and
 `changes.patch` under `${{ github.workspace }}/java-backend-reimplementation-evidence/`
 and upload that directory with `upload_artifact`, passing it as `path`. Do not use
-a `/tmp` path, because the tool rejects it. The directory is git-ignored; never
+a `/tmp` path, because the tool rejects it. The tool is configured even though
+`<safe-output-tools>` does not list it. The directory is git-ignored; never
 commit it. Include the source SHA, selected contract,
 baseline versus result, coverage limitations and workflow run URL
 `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`.
