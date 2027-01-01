@@ -67,6 +67,13 @@
       "evaluated_at": "2026-12-28-14-30-00",
       "outcome": "blocked",
       "note": "Replay: $friction unavailable at 24h/3d/1w (legacy-friction-unavailable, real data also unsupported); no overflow at 390px, select usable; no error spans."
+    },
+    {
+      "run_id": "53138501714",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-12-40-40",
+      "outcome": "expected-empty",
+      "note": "Replay: friction-by-workflow unavailable (documented legacy-friction-unavailable, $friction 0 rows); no overflow at 390px; only 404 was extension/update env noise; no error spans."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-filtered-table-reload-keeps-filters-and-load-more-matches-source",
+  "area": "navigation",
+  "task": "On Runs Table view filter by failure conclusion and one repository, reload the browser, reopen the table and press Load more rows until done, then compare with the direct runs source",
+  "persona": "DevOps engineer who reloads a filtered failed-runs view during an incident",
+  "expected": "Filters survive the reload through the hash route; paged rows converge on the direct runs source count for the same filters",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-repository-and-conclusion-facets",
+    "path": "runs-table-facets-then-browser-reload-then-load-more",
+    "data_condition": "default-simulator-failures-for-one-repository"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-high-volume-repository-conclusion-facets-load-more-stale-token",
+  "status": "active",
+  "created_run_id": "53138501714",
+  "runs": [
+    {
+      "run_id": "53138501714",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-12-40-40",
+      "outcome": "pass",
+      "note": "Hash keeps both facets; reload opens default Chart view (view mode not persisted, no spec requirement); Table 4 of 4 then Load more gives 5 of 5 = direct source; no error spans."
+    }
+  ]
+}
