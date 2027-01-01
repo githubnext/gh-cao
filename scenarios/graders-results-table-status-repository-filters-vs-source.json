@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "graders-results-table-status-repository-filters-vs-source",
+  "area": "experiments-evals-graders",
+  "task": "On Graders switch Chart to Cards to Table, load all rows, filter Status=failed then Repository=repo-00002 and compare counts with a direct grader-observations query",
+  "persona": "ML platform engineer triaging failed grader results per repository",
+  "expected": "Unfiltered, failed-only and failed+repository row counts match direct grader-observations totals",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "grader-observations-table",
+    "path": "header-view-toggle-to-table-status-then-repository-filter",
+    "data_condition": "default-simulator-failures-only-filter"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "graders-kpi-vs-graders-page-window-switch",
+  "status": "active",
+  "created_run_id": "53144617252",
+  "runs": [
+    {
+      "run_id": "53144617252",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-13-45-00",
+      "outcome": "pass",
+      "note": "Table 47/21/12 rows match source; no error spans."
+    }
+  ]
+}
