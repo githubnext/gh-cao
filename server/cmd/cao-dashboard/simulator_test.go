@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
@@ -11,7 +12,110 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/githubnext/gh-cao/server/internal/simulator"
 )
+
+func TestSimulateWorkloadCommandOutput(t *testing.T) {
+	const content = `{"name":"command-workload","repositories":1,"seed":42,
+		"history":{"days":1,"runs_per_day":2,"as_of":"2026-12-29T20:00:00Z"}}`
+	scenario, err := simulator.LoadScenario([]byte(content))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var expected bytes.Buffer
+	if err := scenario.WriteWorkloadJSONL(&expected); err != nil {
+		t.Fatal(err)
+	}
+	for _, destination := range []string{"default", "stdout", "file"} {
+		t.Run(destination, func(t *testing.T) {
+			directory := t.TempDir()
+			path := filepath.Join(directory, "scenario.json")
+			if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			arguments := []string{"simulate-workload", "--scenario", path}
+			output := filepath.Join(directory, "workload.jsonl")
+			switch destination {
+			case "stdout":
+				arguments = append(arguments, "--output", "-")
+			case "file":
+				arguments = append(arguments, "--output", output)
+			}
+			var stdout, stderr bytes.Buffer
+			command := newRootCommand()
+			command.SetOut(&stdout)
+			command.SetErr(&stderr)
+			command.SetArgs(arguments)
+			if err := command.Execute(); err != nil {
+				t.Fatal(err)
+			}
+			actual := stdout.Bytes()
+			if destination == "file" {
+				if stdout.Len() != 0 {
+					t.Fatalf("file export wrote to stdout: %q", &stdout)
+				}
+				actual, err = fs.ReadFile(os.DirFS(directory), "workload.jsonl")
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if !bytes.Equal(actual, expected.Bytes()) || stderr.Len() != 0 {
+				t.Fatalf("export differs from shared simulator or wrote stderr: output=%q stderr=%q", actual, &stderr)
+			}
+		})
+	}
+}
+
+func TestSimulateWorkloadCommandRejectsInvalidInput(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "scenario.json")
+	if err := os.WriteFile(path, []byte(`{"name":"no-history","repositories":1,"seed":42}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name      string
+		arguments []string
+		want      string
+	}{
+		{"missing scenario", nil, "--scenario is required"},
+		{"missing flag value", []string{"--scenario"}, "flag needs an argument"},
+		{"unknown flag", []string{"--unknown"}, "unknown flag"},
+		{"positional argument", []string{"unexpected"}, "unknown command"},
+		{"missing history", []string{"--scenario", path}, "scenario history is required"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var stdout, stderr bytes.Buffer
+			command := newRootCommand()
+			command.SetOut(&stdout)
+			command.SetErr(&stderr)
+			command.SetArgs(append([]string{"simulate-workload"}, test.arguments...))
+			if err := command.Execute(); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("error = %v, want %q", err, test.want)
+			}
+			if stdout.Len() != 0 || stderr.Len() != 0 {
+				t.Fatalf("failed command wrote a result or usage: stdout=%q stderr=%q", &stdout, &stderr)
+			}
+		})
+	}
+}
+
+func TestSimulateWorkloadCommandRejectsRemovedAliases(t *testing.T) {
+	for _, alias := range []string{"simulate-export", "export-workload", "export-history"} {
+		t.Run(alias, func(t *testing.T) {
+			var output bytes.Buffer
+			command := newRootCommand()
+			command.SetOut(&output)
+			command.SetErr(&output)
+			command.SetArgs([]string{alias, "--help"})
+			if err := command.Execute(); err == nil || !strings.Contains(err.Error(), "unknown command") {
+				t.Fatalf("removed alias accepted: %v", err)
+			}
+			if output.Len() != 0 {
+				t.Fatalf("removed alias produced output: %q", &output)
+			}
+		})
+	}
+}
 
 func TestReadBoundedFileReturnsContentsWithinLimit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "scenario.json")
