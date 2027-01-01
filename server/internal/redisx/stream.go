@@ -596,6 +596,12 @@ func isBusyGroup(err error) bool {
 	return errors.As(err, &response) && len(response.message) >= 9 && response.message[:9] == "BUSYGROUP"
 }
 
+// isNoSuchKey reports the XINFO reply for a stream that was never created.
+func isNoSuchKey(err error) bool {
+	var response redisResponseError
+	return errors.As(err, &response) && strings.HasPrefix(response.message, "ERR no such key")
+}
+
 func isNoGroup(err error) bool {
 	var response redisResponseError
 	return errors.As(err, &response) && len(response.message) >= 7 && response.message[:7] == "NOGROUP"
@@ -610,7 +616,7 @@ func isNoGroup(err error) bool {
 func (s *Store) StreamBacklog(ctx context.Context, stream, group string) (int64, error) {
 	value, err := s.Client.Do(ctx, "XINFO", "GROUPS", s.Key(stream))
 	if err != nil {
-		if isNoGroup(err) {
+		if isNoGroup(err) || isNoSuchKey(err) {
 			return 0, nil
 		}
 		return 0, err
