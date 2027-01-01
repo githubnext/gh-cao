@@ -244,7 +244,7 @@ The read-only dashboard catalog of campaign packages resolved from an operator-o
 
 ## Offline workload export
 
-The deterministic, network-free JSONL stream that `gh-cao-dashboard simulate-workload` writes from a simulator scenario with `history`, with one record per synthetic workflow attempt. It projects the history simulator's existing draws rather than using a second sampler, so the same scenario and seed produce byte-identical output. Its modeled quantities are projections fitted to history observations, not live production data. See the [offline simulator workload export specification](https://github.com/githubnext/gh-cao/blob/main/specs/simulator-workload-export.md).
+The deterministic, network-free JSONL stream that `cao-dashboard simulate-workload` writes from a simulator scenario with `history`, with one record per synthetic workflow attempt. It projects the history simulator's existing draws rather than using a second sampler, so the same scenario and seed produce byte-identical output. Its modeled quantities are projections fitted to history observations, not live production data. See the [offline simulator workload export specification](https://github.com/githubnext/gh-cao/blob/main/specs/simulator-workload-export.md).
 
 ## Operator
 

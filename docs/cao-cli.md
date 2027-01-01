@@ -792,7 +792,7 @@ the operator and Node runtimes.
 `serve`, `serve-hosted`, `serve-pages`, `ingest`, `collect`,
 `backfill`, `execute-cli`, `hosted-cli queue`, `database`, `admission validate`,
 `audit`, `doctor`, `app-key-check`, `compile-queries`, `benchmark-queries`,
-`otel-smoke`, `simulate-api`, and `simulate-webhooks`. Its read-only `doctor`
+`otel-smoke`, `simulate-api`, `simulate-webhooks`, and `simulate-workload`. Its read-only `doctor`
 checks server state, data, queries, and collection; it is distinct from the
 operator installation `doctor`. File-database repair commands are removed.
 See the [server reference](https://github.com/githubnext/gh-cao/blob/main/server/README.md)
