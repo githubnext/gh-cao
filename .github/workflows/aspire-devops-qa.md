@@ -130,7 +130,7 @@ safe-outputs:
     max-uploads: 1
     retention-days: 14
     allowed-paths:
-      - "/tmp/gh-aw/agent/aspire-devops-qa/evidence/**"
+      - "aspire-devops-qa-evidence/**"
     defaults:
       if-no-files: ignore
   noop:
@@ -167,7 +167,7 @@ pre-agent-steps:
       go -C server/aspire mod download
       go -C server build ./cmd/cao-dashboard
   - name: Prepare evidence directory
-    run: mkdir -p /tmp/gh-aw/agent/aspire-devops-qa/evidence
+    run: mkdir -p aspire-devops-qa-evidence
 ---
 
 # Aspire DevOps QA
@@ -287,12 +287,12 @@ way a user would: through the visible navigation, filters, and links. Use
 `goto`, `click`, `fill`, `eval` (to read rendered text, error banners, empty
 states, and `console` errors), and `run-code` with
 `page.screenshot({ path, fullPage: true })` to save screenshots under
-`/tmp/gh-aw/agent/aspire-devops-qa/evidence/`. Capture failing network responses
+`${{ github.workspace }}/aspire-devops-qa-evidence/`. Capture failing network responses
 with `run-code` listening to `page.on('response')` for `/api/` requests with
 status at least 400.
 
 Run the replayed scenario first, then the new one. Write the user report to
-`/tmp/gh-aw/agent/aspire-devops-qa/evidence/user-report.md`, one section per
+`${{ github.workspace }}/aspire-devops-qa-evidence/user-report.md`, one section per
 scenario: its `id`, the task, each step,
 what the user expected, what happened, and every blocker. A blocker includes an
 error banner, a failed API request, a query error, a blank or empty panel whose
@@ -320,7 +320,7 @@ source directly with
 `POST /api/v1/query` and body `{"queries":[{"name":"q","from":"$<source>"}],"sourceNames":["<source>"]}`
 and compare it with what the simulator should produce.
 
-Save a concise analysis to `/tmp/gh-aw/agent/aspire-devops-qa/evidence/analysis.md`
+Save a concise analysis to `${{ github.workspace }}/aspire-devops-qa-evidence/analysis.md`
 linking each blocker to its telemetry evidence and suspected root cause.
 Distinguish product defects from simulator limitations and environment noise.
 
@@ -424,7 +424,7 @@ Writing a result in the final response does not submit it. Upload the evidence
 before the terminal decision:
 
 ```bash
-safeoutputs upload_artifact '{"path":"/tmp/gh-aw/agent/aspire-devops-qa/evidence"}'
+safeoutputs upload_artifact '{"path":"${{ github.workspace }}/aspire-devops-qa-evidence"}'
 ```
 
 If at least one confirmed blocker is fixed, the repeated journey proves it, and

@@ -38,7 +38,7 @@ safe-outputs:
     max-uploads: 1
     retention-days: 14
     allowed-paths:
-      - "/tmp/gh-aw/agent/svg-audit/screenshots/**"
+      - "svg-visual-audit-evidence/**"
 steps:
   - name: Checkout repository
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -49,7 +49,7 @@ steps:
     run: |
       set -euo pipefail
       AUDIT_ROOT=/tmp/gh-aw/agent/svg-audit
-      mkdir -p "$AUDIT_ROOT/screenshots"
+      mkdir -p "$AUDIT_ROOT" "$GITHUB_WORKSPACE/svg-visual-audit-evidence"
       git ls-files '*.svg' \
         | awk '!/(^|\/)(node_modules|dist|\.astro)\//' \
         | LC_ALL=C sort > "$AUDIT_ROOT/svg-files.txt"
@@ -84,10 +84,10 @@ Use the local checkout and manifest as the complete audit scope; do not query Gi
    - run `playwright-cli -s=svg-audit set-color-scheme light`, then navigate and capture a full-page screenshot;
    - run `playwright-cli -s=svg-audit set-color-scheme dark`, then navigate and capture a full-page screenshot.
    Use `playwright-cli -s=svg-audit goto` for navigation, `eval` to inspect the rendered DOM and computed styles, and `run-code` with `page.screenshot({ path: ..., fullPage: true })` to save each screenshot. Do not use Playwright MCP tool names as CLI commands.
-3. Save screenshots under `/tmp/gh-aw/agent/svg-audit/screenshots/` with filesystem-safe names ending in `-light.png` and `-dark.png`.
+3. Save screenshots under `${{ github.workspace }}/svg-visual-audit-evidence/` with filesystem-safe names ending in `-light.png` and `-dark.png`.
 4. Inspect the rendered DOM and screenshot in each mode. Do not infer rendered colors or geometry from SVG source alone.
 5. Close the browser and stop the server using the PID in `/tmp/gh-aw/agent/svg-audit/server.pid`.
-6. Upload the screenshot directory once with `safeoutputs upload_artifact --name "svg-visual-audit-${{ github.run_id }}" --path "/tmp/gh-aw/agent/svg-audit/screenshots"`.
+6. Upload the screenshot directory once with `safeoutputs upload_artifact --path "${{ github.workspace }}/svg-visual-audit-evidence"`.
 7. Submit exactly one check run with `safeoutputs create_check_run`, including its `conclusion`, `title`, and `summary`.
 
 Use the `playwright-cli` binary provided by the `playwright` workflow tool. Reuse the same session instead of launching a browser per file. Invoke safe outputs through the `safeoutputs` CLI.

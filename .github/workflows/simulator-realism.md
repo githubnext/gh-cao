@@ -73,7 +73,7 @@ safe-outputs:
     max-uploads: 1
     retention-days: 14
     allowed-paths:
-      - "/tmp/gh-aw/agent/simulator-realism/evidence/**"
+      - "simulator-realism-evidence/**"
     defaults:
       if-no-files: ignore
   noop:
@@ -96,7 +96,7 @@ pre-agent-steps:
     run: |
       set -u
       root=/tmp/gh-aw/agent/simulator-realism
-      mkdir -p "$root/evidence" "$root/logs"
+      mkdir -p "$GITHUB_WORKSPACE/simulator-realism-evidence" "$root/logs"
       # github/gh-aw redirects to github/gh-aw; mine each canonical repository once.
       for repo in github/gh-aw github/gh-aw; do
         canonical="$(gh repo view "$repo" --json nameWithOwner --jq .nameWithOwner 2>/dev/null || echo "$repo")"
@@ -237,7 +237,7 @@ reviewable pull request.
 5. Re-measure the simulated distribution and record before/after quantiles.
 
 Save short, non-sensitive evidence (fitted parameters, before/after quantile
-tables, test output tails) under `/tmp/gh-aw/agent/simulator-realism/evidence/`
+tables, test output tails) under `${{ github.workspace }}/simulator-realism-evidence/`
 for upload.
 
 ## 6. Persist memory and publish
@@ -258,4 +258,4 @@ Then:
   `### Next features` (top three backlog items).
 - Otherwise call `noop` once with the feature considered and the reason.
 
-Upload the evidence directory with `upload_artifact` when it contains files.
+Upload the evidence directory with `upload_artifact`, passing it as `path`, when it contains files.

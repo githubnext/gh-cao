@@ -29,6 +29,12 @@ public/cao/
 /.cao-dashboard-traces/
 /.cao-dashboard-dev-server.json
 
+# Agent workflow evidence (workspace-relative for upload_artifact)
+/aspire-devops-qa-evidence/
+/multi-device-docs-evidence/
+/self-care-pages-health-evidence/
+/simulator-realism-evidence/
+/svg-visual-audit-evidence/
 # SelfCare dashboard performance worker evidence (workspace-relative for upload_artifact)
 /self-care-dashboard-performance-evidence/
 # SelfCare server SOC2 worker reports (workspace-relative for upload_artifact)
