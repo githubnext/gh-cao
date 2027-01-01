@@ -67,6 +67,13 @@
       "evaluated_at": "2026-12-27-05-40-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: table ranked 12/11/6/5/1, totals match direct audits; chart still repository order; controls.json view order-by outside allowed-files; no product error spans."
+    },
+    {
+      "run_id": "53134669295",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-12-00-00",
+      "outcome": "blocked",
+      "note": "Replay at 10x16: table 44 matches direct audits; chart still repository order; controls.json view order-by outside allowed-files; no error spans."
     }
   ]
 }
