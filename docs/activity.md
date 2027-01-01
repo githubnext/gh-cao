@@ -10,6 +10,22 @@ GitHub App APIs, reviewed inventory, shared quota, and exact enrollment epochs.
 See [server ingestion](../specs/server-ingestion.md) for the normative
 acquisition, publication, erasure, and recovery contracts.
 
+## Workflow-metadata collection
+
+- **Workflow inventory:** a default-branch push that changes a top-level
+  `.github/workflows/*.lock.yml` file in an enrolled repository queues an
+  inventory refresh.
+- **Run evidence:** workers acquire exact run attempts through
+  installation-scoped GitHub APIs, within shared quota, size, and time bounds.
+- **Publication:** verified evidence is stored durably in PostgreSQL, then
+  projected into canonical records.
+
+Acquisition lives in `server/internal/collectnative/`; enrollment and queueing
+live in `server/internal/collect/`. Before changing either, read the
+[server ingestion specification](../specs/server-ingestion.md).
+
+## Local analysis and retired tooling
+
 The Activity JavaScript runtime, scheduled publisher, cache, CLI, and Node MCP
 image are removed. There is no compatibility command or automatic fallback.
 Workflow execution is evidence of execution, not proof of accepted outcomes.

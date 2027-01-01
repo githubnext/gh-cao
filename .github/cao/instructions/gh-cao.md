@@ -23,8 +23,11 @@ below; do not build or install the extension when the runtime or cache is absent
      [workflow runtime](gh-cao/workflow-runtime.md);
    - dashboard query cost or reuse: follow
      [dashboard query maintenance](gh-cao/dashboard-query-maintenance.md);
-   - CLI implementation work: read [CAO Commands](https://github.com/githubnext/gh-cao/blob/main/docs/cao-cli.md) and the
-     matching Go command under `internal/cli/`.
+   - CLI implementation work: follow
+     [Go extension development](https://github.com/githubnext/gh-cao/blob/main/CONTRIBUTING.md#go-extension-development).
+     Add a new command under `internal/cli/` with focused tests, register it in
+     `root.go` or its parent command, document it in `docs/cao-cli.md`, then run
+     `make check`.
 2. Run `gh cao --help` for native commands from
    the repository root. Do not guess command syntax.
 3. Use the narrowest command that answers the task. Prefer reviewed named

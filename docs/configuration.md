@@ -227,6 +227,30 @@ the target and safe-output destination to the control repository and selects
 the job-scoped `GITHUB_TOKEN`; ordinary campaign and worker rollout policy
 still applies. See [Self campaigns](authentication.md#self-campaigns).
 
+### Configure hosted Redis
+
+PostgreSQL is the default operational store, and needs no Redis. To use Redis
+for sessions, queues, and other operational state instead:
+
+1. In the reviewed [host extension](#deployment-specific-host-extensions), set
+   `operational-store.backend` to `redis` and choose a `redis.module`. Use
+   `generic` unless a provider module in the
+   [policy schema](https://github.com/githubnext/gh-cao/blob/main/.github/workflows/shared/cao.schema.json)
+   matches your service.
+2. Require TLS with `"tls": { "mode": "required" }`.
+3. Store the `rediss://` URL in the server's secret environment. The `generic`
+   module reads `REDIS_URL` by default. A Redis credential alone never
+   overrides the policy.
+4. Point `CAO_POLICY_PATH` at the extension, restart the server, and run the
+   read-only
+   [`cao-dashboard doctor`](https://github.com/githubnext/gh-cao/blob/main/server/README.md#diagnose-a-deployment)
+   check.
+
+Dashboard data always stays in PostgreSQL. For cache limits, see the
+[Redis memory budget](https://github.com/githubnext/gh-cao/blob/main/server/README.md#redis-memory-budget).
+Upstash has [extra restrictions](https://github.com/githubnext/gh-cao/blob/main/server/README.md#upstash-redis-provider),
+including a single application replica.
+
 ### Standalone Agentic Workflows
 
 Start with a regular workflow, such as

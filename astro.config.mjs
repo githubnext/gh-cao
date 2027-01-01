@@ -141,6 +141,26 @@ export default defineConfig({
               description: "Command selection, workflow invocation, and CLI development.",
             },
             {
+              label: "Change the dashboard data model",
+              url: "https://githubnext.github.io/gh-cao/dashboard-data-model/",
+              description: "Canonical entities and relationships; links the authoritative specification.",
+            },
+            {
+              label: "Implement a Dashboard Language query",
+              url: "https://githubnext.github.io/gh-cao/dashboard-language/",
+              description: "Query authoring, validation, and the query engine boundary.",
+            },
+            {
+              label: "Understand Activity and workflow-metadata collection",
+              url: "https://githubnext.github.io/gh-cao/activity/",
+              description: "How the native server collects run and workflow evidence.",
+            },
+            {
+              label: "Configure hosted Redis",
+              url: "https://githubnext.github.io/gh-cao/configuration/#configure-hosted-redis",
+              description: "Select the Redis operational store, provider, TLS, and secrets.",
+            },
+            {
               label: "Compact project context",
               url: "https://githubnext.github.io/gh-cao/llms-small.txt",
               description: "Load only when a routed skill needs project context.",
