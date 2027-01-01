@@ -222,9 +222,9 @@ validation to 12 commands, each with a five-minute timeout, within the job's
 Workflow compilation is not one of this worker's checks: it cannot edit
 workflow sources, the agent sandbox has no gh-aw compiler, and pull-request CI
 compiles workflows. Do not run `npm run compile` or `gh aw`, and do not treat
-their absence as a not-run required check. Do not install missing
-dependencies until a selected check reports them missing; if installation or
-validation cannot finish within bounds, defer the code proposal.
+their absence as a not-run required check. The sandbox can reach the Go module
+proxy, so let `go` download the modules a check needs and never set `GOPROXY=off`.
+If downloads or validation cannot finish within bounds, defer the code proposal.
 
 No validated issue means no code PR. Failed, skipped or not-run required
 regression/lint/type checks block the affected code proposal; never label
@@ -268,7 +268,8 @@ in the artifact, mark durable consolidation pending and report incomplete.
 Upload both reports with `upload_artifact` exactly once, even when an earlier
 PR remains open. Pass path `${{ github.workspace }}/self-care-server-soc2-evidence`;
 do not copy the reports under `/tmp`, because the tool rejects every `/tmp` path,
-including the staging directory its description names.
+including the staging directory its description names. The tool is configured even
+though `<safe-output-tools>` does not list it: call it, and do not report it missing.
 Require confirmation; an unconfirmed upload is incomplete.
 Never claim persistence from a local file alone. Include the safe bounded
 Markdown report in the run summary, with source/SHA, ranked/selected/deferred

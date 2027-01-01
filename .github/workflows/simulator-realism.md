@@ -258,4 +258,4 @@ Then:
   `### Next features` (top three backlog items).
 - Otherwise call `noop` once with the feature considered and the reason.
 
-Upload the evidence directory with `upload_artifact`, passing it as `path`, when it contains files.
+Upload the evidence directory with `upload_artifact`, passing it as `path`, when it contains files. The tool is configured even though `<safe-output-tools>` does not list it.
