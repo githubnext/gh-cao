@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-31-18-15-00",
       "outcome": "fixed",
       "note": "Simulator gap: every run activated one skill (synthetic-review, 68 of 100%); now a deterministic mix of four skills with rare failures; totals 120 match ranking, per-workflow and direct source; no error spans."
+    },
+    {
+      "run_id": "53121961592",
+      "source_sha": "0f1e4962aadfd99e881a12dd38f47964538702d7",
+      "evaluated_at": "2027-01-01-10-15-00",
+      "outcome": "pass",
+      "note": "Replay: ranking 68/27/13/12 = 120 = per-workflow 41/40/39 = direct skills source; simulator skill mix fix held; no journey error spans."
     }
   ]
 }

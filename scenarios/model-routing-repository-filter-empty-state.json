@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "model-routing-cost-trend-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48170315943",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "4bbd46028497e6d243f0c8fe24484291c1dd0a6d",
       "evaluated_at": "2026-12-08-22-10-00",
       "outcome": "pass",
-      "note": "Filter narrowed 39->14 picks; no-match shows empty states; no blockers."
+      "note": "Filter narrowed 39->14 picks; no-match shows empty states; no blockers. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }

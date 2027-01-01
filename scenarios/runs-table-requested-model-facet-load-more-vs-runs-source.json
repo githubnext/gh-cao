@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-table-requested-model-facet-load-more-vs-runs-source",
+  "area": "runs",
+  "task": "On Runs switch to Table view, filter by Requested Model claude-sonnet-5.5, read the result count, Load more rows until exhausted and compare with the direct runs source",
+  "persona": "FinOps engineer checking which runs used an expensive model",
+  "expected": "The facet narrows the table to runs of that model; after Load more the row count and conclusion mix equal the direct runs source",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-requested-model-facet",
+    "path": "runs-view-toggle-table-column-facet-load-more",
+    "data_condition": "multi-model-fleet-three-repositories"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-table-engine-version-facet",
+  "status": "active",
+  "created_run_id": "53121961592",
+  "runs": [
+    {
+      "run_id": "53121961592",
+      "source_sha": "0f1e4962aadfd99e881a12dd38f47964538702d7",
+      "evaluated_at": "2027-01-01-10-15-00",
+      "outcome": "pass",
+      "note": "17 loaded then 28 of 28 claude-sonnet-5.5 runs (repo-00002); conclusions 11 success/7 skipped/5 failure/5 blank match direct source; no journey error spans."
+    }
+  ]
+}

@@ -16,7 +16,7 @@
     "runs_per_day": 4
   },
   "parent_id": "model-routing-cost-trend-default",
-  "status": "active",
+  "status": "retired",
   "created_run_id": "48198557112",
   "runs": [
     {
@@ -24,7 +24,7 @@
       "source_sha": "9ad16fe2cba11ce3d27e08cd484b61b7cff75730",
       "evaluated_at": "2026-12-09-01-10-00",
       "outcome": "pass",
-      "note": "4 Problems rows; run 45 drill-down shows 12 requests, 12 attribution rows, 32 timeline events; model resolution honest empty; no error spans."
+      "note": "4 Problems rows; run 45 drill-down shows 12 requests, 12 attribution rows, 32 timeline events; model resolution honest empty; no error spans. Retired: library cap; dimensions covered by another active scenario."
     }
   ]
 }
