@@ -78,7 +78,7 @@ model: router
 strict: true
 max-ai-credits: 400
 max-daily-ai-credits: -1
-timeout-minutes: 30
+timeout-minutes: 75
 concurrency:
   group: "${{ github.workflow }}-${{ inputs.target_repo }}"
   job-discriminator: ${{ github.run_id }}
@@ -136,18 +136,34 @@ steps:
         '{"type":"noop","message":"Dashboard performance runs only in live mode for githubnext/gh-cao."}' \
         >> "$GH_AW_SAFE_OUTPUTS"
 pre-agent-steps:
+  - name: Set up Go
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+    with:
+      go-version-file: server/go.mod
+      cache: false
+  - name: Build dashboard test host
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: go -C server build -o "$PWD/.tmp/cao-dashboard" ./cmd/cao-dashboard
   - name: Install dashboard dependencies
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: npm ci --prefix dashboard/site --ignore-scripts
-  - name: Cache Chromium
+  - name: Cache Playwright browsers
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
     with:
       path: ~/.cache/ms-playwright
-      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium
-  - name: Install Chromium
+      key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('dashboard/site/package-lock.json') }}-chromium-webkit
+  - name: Install Chromium and WebKit
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
-    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium
+    run: npm exec --prefix dashboard/site -- playwright install --with-deps chromium webkit
+  - name: Ensure disposable PostgreSQL tooling
+    if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
+    run: |
+      if ! command -v pg_virtualenv || ! command -v psql || ! compgen -G '/usr/lib/postgresql/*/bin/initdb' > /dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends postgresql postgresql-client
+      fi
   - name: Collect baseline performance evidence
     if: ${{ inputs.target_repo == 'githubnext/gh-cao' && (inputs.safe_output_mode || 'review') == 'live' }}
     run: |
@@ -199,7 +215,9 @@ Collect after-change evidence into `${{ github.workspace }}/self-care-dashboard-
 
 `DASHBOARD_PERFORMANCE_OUTPUT_DIR=${{ github.workspace }}/self-care-dashboard-performance-evidence/after npm --prefix dashboard/site run test:performance`
 
-Require the selected metric or audit to improve, the performance budget suite to pass, and no persona's Lighthouse performance score to regress by more than 0.02 absolute score points. Then run, from `dashboard/site`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run test:e2e`. Review the final diff and scan changed files for secrets.
+This takes up to 20 minutes. If you run it in the background, check that it is still running after one minute and at least every two minutes after that, never with one long `sleep`: a setup error ends it within seconds.
+
+Require the selected metric or audit to improve, the performance budget suite to pass, and no persona's Lighthouse performance score to regress by more than 0.02 absolute score points. Then run, from `dashboard/site`, `npm run typecheck`, `npm run lint`, and `npm test`, and from the repository root `bash scripts/self-care-dashboard-e2e.sh`, which starts the PostgreSQL the browser suite needs. Review the final diff and scan changed files for secrets.
 
 Call `upload_artifact` once with path `${{ github.workspace }}/self-care-dashboard-performance-evidence` before the final result whenever evidence files exist. Do not pass `name`; the tool schema does not accept it. Uploads are limited to 100 MB, so first finish using the raw traces, then remove them as shown below; the compressed Lighthouse reports and summaries remain.
 
