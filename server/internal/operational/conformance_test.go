@@ -691,6 +691,73 @@ func conformance(t *testing.T, store operational.Store) {
 			t.Fatal(err)
 		}
 	})
+	t.Run("task-queue-rejects-invalid-input", func(t *testing.T) {
+		queue, admission := services.Queue, services.Admission
+		if err := queue.EnsureQueue(ctx, "invalid-input", "workers"); err != nil {
+			t.Fatal(err)
+		}
+		fields := operational.TaskFields{Repository: "octo/repo", Task: "{}"}
+		read := operational.QueueRead{Queue: "invalid-input", Group: "workers", Consumer: "one", Count: 1}
+		due := time.Now().Add(time.Hour)
+		replacement := operational.Replacement{Source: "invalid-input", Group: "workers", ID: "1-0", Destination: "invalid-input", Fields: fields}
+		withRead := func(change func(*operational.QueueRead)) operational.QueueRead {
+			request := read
+			change(&request)
+			return request
+		}
+		rejected := map[string]error{
+			"ensure blank queue":      queue.EnsureQueue(ctx, " ", "workers"),
+			"ensure blank group":      queue.EnsureQueue(ctx, "invalid-input", ""),
+			"enqueue blank queue":     second(queue.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "", Fields: fields})),
+			"enqueue empty envelope":  second(queue.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "invalid-input"})),
+			"enqueue negative cap":    second(queue.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "invalid-input", Capacity: -1, Fields: fields})),
+			"enqueue same delayed":    second(queue.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "invalid-input", Delayed: "invalid-input", Fields: fields})),
+			"enqueue zero debounce":   second(queue.EnqueueTask(ctx, operational.EnqueueRequest{Queue: "invalid-input", Debounce: "debounce", Fields: fields})),
+			"unique blank identity":   second(queue.EnqueueUniqueTask(ctx, "invalid-input", " ", 0, fields)),
+			"unique blank queue":      second(queue.EnqueueUniqueTask(ctx, "", "identity", 0, fields)),
+			"unique negative cap":     second(queue.EnqueueUniqueTask(ctx, "invalid-input", "identity", -1, fields)),
+			"admit blank delivery":    second(admission.AdmitDelivery(ctx, operational.DeliveryRequest{EnqueueRequest: operational.EnqueueRequest{Queue: "invalid-input", Fields: fields}, DeliveryTTL: time.Hour})),
+			"admit zero TTL":          second(admission.AdmitDelivery(ctx, operational.DeliveryRequest{EnqueueRequest: operational.EnqueueRequest{Queue: "invalid-input", Fields: fields}, Delivery: "invalid-delivery"})),
+			"read zero count":         second(queue.ReadTasks(ctx, withRead(func(r *operational.QueueRead) { r.Count = 0 }))),
+			"read negative block":     second(queue.ReadTasks(ctx, withRead(func(r *operational.QueueRead) { r.Block = -time.Second }))),
+			"read blank consumer":     second(queue.ReadTasks(ctx, withRead(func(r *operational.QueueRead) { r.Consumer = " " }))),
+			"claim zero count":        second(queue.ClaimTasks(ctx, withRead(func(r *operational.QueueRead) { r.Count = 0 }), time.Second)),
+			"claim negative idle":     second(queue.ClaimTasks(ctx, read, -time.Second)),
+			"complete blank id":       queue.CompleteTask(ctx, "invalid-input", "workers", ""),
+			"replace empty envelope":  queue.ReplaceTask(ctx, operational.Replacement{Source: "invalid-input", Group: "workers", ID: "1-0", Destination: "invalid-input"}),
+			"replace negative cap":    queue.ReplaceTask(ctx, withCapacity(replacement, -1)),
+			"replace blank group":     queue.ReplaceTask(ctx, withGroup(replacement, "")),
+			"replace blank delayed":   queue.ReplaceTask(ctx, operational.Replacement{Source: "invalid-input", Group: "workers", ID: "1-0", Due: due, Fields: fields}),
+			"promote zero count":      second(queue.PromoteTasks(ctx, "invalid-delayed", "invalid-input", time.Now(), 0)),
+			"promote same names":      second(queue.PromoteTasks(ctx, "invalid-input", "invalid-input", time.Now(), 1)),
+			"promote blank delayed":   second(queue.PromoteTasks(ctx, "", "invalid-input", time.Now(), 1)),
+			"delayed depth blank":     second(queue.DelayedDepth(ctx, "")),
+			"stats blank queue":       second(queue.QueueStats(ctx, " ", "workers")),
+			"stats blank group value": second(queue.QueueStats(ctx, "invalid-input", " ")),
+		}
+		for label, err := range rejected {
+			if err == nil {
+				t.Errorf("%s was accepted", label)
+			}
+		}
+		stats, err := queue.QueueStats(ctx, "invalid-input", "workers")
+		if err != nil || stats.Length != 0 || stats.Backlog != 0 || stats.Pending != 0 {
+			t.Fatalf("rejected input changed the queue: %#v, %v", stats, err)
+		}
+	})
+	t.Run("task-queue-reads-uninitialized-state-consistently", func(t *testing.T) {
+		queue := services.Queue
+		if stats, err := queue.QueueStats(ctx, "never-created", "workers"); err != nil || stats != (operational.QueueStats{}) {
+			t.Fatalf("stats for a queue that was never created: %#v, %v", stats, err)
+		}
+		read := operational.QueueRead{Queue: "never-created", Group: "workers", Consumer: "one", Count: 1}
+		if err := second(queue.ReadTasks(ctx, read)); !errors.Is(err, operational.ErrUnavailable) {
+			t.Fatalf("read without a consumer group: %v", err)
+		}
+		if err := second(queue.ClaimTasks(ctx, read, time.Second)); !errors.Is(err, operational.ErrUnavailable) {
+			t.Fatalf("claim without a consumer group: %v", err)
+		}
+	})
 	t.Run("focused-delivery-reservations", func(t *testing.T) {
 		deliveries := services.Deliveries
 		reserved, err := deliveries.ReserveDelivery(ctx, "reserved-delivery", time.Hour)
@@ -804,4 +871,14 @@ func TestCapabilitiesRejectInvalidServices(t *testing.T) {
 			}
 		})
 	}
+}
+
+func withCapacity(r operational.Replacement, capacity int64) operational.Replacement {
+	r.Capacity = capacity
+	return r
+}
+
+func withGroup(r operational.Replacement, group string) operational.Replacement {
+	r.Group = group
+	return r
 }

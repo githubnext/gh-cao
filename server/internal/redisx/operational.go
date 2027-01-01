@@ -268,27 +268,137 @@ func taskMessages(messages []StreamMessage) []operational.TaskMessage {
 	return result
 }
 
+func taskEnvelope(fields operational.TaskFields) error {
+	if fields == (operational.TaskFields{}) {
+		return fmt.Errorf("task envelope must not be empty: %w", ErrInvalid)
+	}
+	return nil
+}
+
+func enqueueInput(r operational.EnqueueRequest) error {
+	if err := collectionName(r.Queue); err != nil {
+		return err
+	}
+	if r.Delayed != "" {
+		if err := collectionName(r.Delayed); err != nil {
+			return err
+		}
+		if r.Delayed == r.Queue {
+			return fmt.Errorf("ready and delayed queues must differ: %w", ErrInvalid)
+		}
+	}
+	if r.Debounce != "" {
+		if err := collectionName(r.Debounce); err != nil {
+			return err
+		}
+		if err := positiveTTL(r.DebounceTTL); err != nil {
+			return err
+		}
+	}
+	if r.Capacity < 0 {
+		return fmt.Errorf("negative queue capacity: %w", ErrInvalid)
+	}
+	return taskEnvelope(r.Fields)
+}
+
+func positiveTTL(ttl time.Duration) error {
+	if ttl < time.Millisecond {
+		return fmt.Errorf("TTL must be at least one millisecond: %w", ErrInvalid)
+	}
+	return nil
+}
+
+func readInput(r operational.QueueRead) error {
+	if err := collectionName(r.Queue, r.Group, r.Consumer); err != nil {
+		return err
+	}
+	if r.Count <= 0 || r.Block < 0 {
+		return fmt.Errorf("read count must be positive and block non-negative: %w", ErrInvalid)
+	}
+	return nil
+}
+
+// uninitializedGroup reports a missing queue or consumer group as the shared
+// unavailable error the memory and PostgreSQL adapters return.
+func uninitializedGroup(err error) error {
+	if err != nil && isNoGroup(err) {
+		return fmt.Errorf("queue consumer group not initialized: %w", errors.Join(operational.ErrUnavailable, err))
+	}
+	return err
+}
+
 func (s *Store) EnsureQueue(ctx context.Context, queue, group string) error {
+	if err := collectionName(queue, group); err != nil {
+		return err
+	}
 	return s.StreamEnsureGroup(ctx, queue, group)
 }
 func (s *Store) EnqueueTask(ctx context.Context, r operational.EnqueueRequest) (bool, error) {
+	if err := enqueueInput(r); err != nil {
+		return false, err
+	}
 	return s.StreamEnqueue(ctx, r.Queue, r.Delayed, r.Debounce, r.DebounceTTL, r.Capacity, taskFields(r.Fields))
 }
 func (s *Store) EnqueueUniqueTask(ctx context.Context, queue, id string, capacity int64, fields operational.TaskFields) (bool, error) {
+	if err := enqueueInput(operational.EnqueueRequest{Queue: queue, Capacity: capacity, Fields: fields}); err != nil {
+		return false, err
+	}
+	if err := collectionName(id); err != nil {
+		return false, err
+	}
 	return s.StreamEnqueueUnique(ctx, queue, id, capacity, taskFields(fields))
 }
 func (s *Store) AdmitDelivery(ctx context.Context, r operational.DeliveryRequest) (operational.DeliveryAdmission, error) {
+	if err := enqueueInput(r.EnqueueRequest); err != nil {
+		return DeliveryDuplicate, err
+	}
+	if err := collectionName(r.Delivery); err != nil {
+		return DeliveryDuplicate, err
+	}
+	if err := positiveTTL(r.DeliveryTTL); err != nil {
+		return DeliveryDuplicate, err
+	}
 	return s.StreamEnqueueDelivery(ctx, r.Delivery, r.DeliveryTTL, r.Queue, r.Delayed, r.Debounce, r.DebounceTTL, r.Capacity, taskFields(r.Fields))
 }
 func (s *Store) ReadTasks(ctx context.Context, r operational.QueueRead) ([]operational.TaskMessage, error) {
+	if err := readInput(r); err != nil {
+		return nil, err
+	}
 	messages, err := s.StreamRead(ctx, r.Queue, r.Group, r.Consumer, r.Count, r.Block)
-	return taskMessages(messages), err
+	return taskMessages(messages), uninitializedGroup(err)
 }
 func (s *Store) ClaimTasks(ctx context.Context, r operational.QueueRead, idle time.Duration) ([]operational.TaskMessage, error) {
+	if err := readInput(r); err != nil {
+		return nil, err
+	}
+	if idle < 0 {
+		return nil, fmt.Errorf("claim idle duration must be non-negative: %w", ErrInvalid)
+	}
 	messages, _, err := s.StreamClaim(ctx, r.Queue, r.Group, r.Consumer, idle, "0-0", r.Count)
-	return taskMessages(messages), err
+	return taskMessages(messages), uninitializedGroup(err)
 }
 func (s *Store) ReplaceTask(ctx context.Context, r operational.Replacement) error {
+	destination := r.Destination
+	if !r.Due.IsZero() && destination == "" {
+		destination = r.Source
+	}
+	if err := collectionName(r.Source, r.Group, r.ID, destination); err != nil {
+		return err
+	}
+	if err := taskEnvelope(r.Fields); err != nil {
+		return err
+	}
+	if r.Capacity < 0 {
+		return fmt.Errorf("negative replacement capacity: %w", ErrInvalid)
+	}
+	if !r.Due.IsZero() {
+		if err := collectionName(r.Delayed); err != nil {
+			return err
+		}
+		if r.Delayed == destination {
+			return fmt.Errorf("ready and delayed queues must differ: %w", ErrInvalid)
+		}
+	}
 	fields := taskFields(r.Fields)
 	if !r.Due.IsZero() {
 		names := make([]string, 0, len(fields))
@@ -316,15 +426,35 @@ func (s *Store) ReplaceTask(ctx context.Context, r operational.Replacement) erro
 	return s.StreamReplaceAndAck(ctx, r.Source, r.Group, r.ID, r.Destination, r.Capacity, fields)
 }
 func (s *Store) CompleteTask(ctx context.Context, queue, group, id string) error {
+	if err := collectionName(queue, group, id); err != nil {
+		return err
+	}
 	return s.StreamAckAndDelete(ctx, queue, group, id)
 }
 func (s *Store) PromoteTasks(ctx context.Context, delayed, queue string, now time.Time, count int) (int64, error) {
+	if err := collectionName(delayed, queue); err != nil {
+		return 0, err
+	}
+	if count <= 0 || now.IsZero() || delayed == queue {
+		return 0, fmt.Errorf("invalid promotion count, time, or names: %w", ErrInvalid)
+	}
 	return s.StreamPromoteDue(ctx, delayed, queue, now.UnixMilli(), count)
 }
 func (s *Store) DelayedDepth(ctx context.Context, delayed string) (int64, error) {
+	if err := collectionName(delayed); err != nil {
+		return 0, err
+	}
 	return s.SortedSetLength(ctx, delayed)
 }
 func (s *Store) QueueStats(ctx context.Context, queue, group string) (operational.QueueStats, error) {
+	if err := collectionName(queue); err != nil {
+		return operational.QueueStats{}, err
+	}
+	if group != "" {
+		if err := collectionName(group); err != nil {
+			return operational.QueueStats{}, err
+		}
+	}
 	length, err := s.StreamLength(ctx, queue)
 	stats := operational.QueueStats{Length: length}
 	if err != nil || group == "" {
