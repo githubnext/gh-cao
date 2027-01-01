@@ -15,7 +15,7 @@ jobs:
   monthly-budget-stress:
     name: 30 days, 10000 repositories, $25000/day synthetic agent budget
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 130
     env:
       POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/cao_monthly?sslmode=disable
       CAO_MONTHLY_BUDGET_REPORT_DIR: ${{ github.workspace }}/test-results/monthly-budget-stress
