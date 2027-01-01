@@ -160,6 +160,12 @@ func queryCacheIntegrationStore(t testing.TB) (*Store, []string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Redis trims idle clients' buffers on a timer, which skews later memory tests.
+	t.Cleanup(func() {
+		if err := client.Close(); err != nil {
+			t.Errorf("close Redis client: %v", err)
+		}
+	})
 	store := NewStore(client, "query-cache-"+strconv.FormatInt(time.Now().UnixNano(), 36))
 	keys := []string{store.Key("{query-cache:v1}:entries"), store.Key("{query-cache:v1}:expiry")}
 	t.Cleanup(func() {
