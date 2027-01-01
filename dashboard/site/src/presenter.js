@@ -47,6 +47,7 @@ import { renderDashboardFrame } from './components/dashboard-frame.js';
 import { declaredRouteTabs, renderDeclaredRouteTabs, renderPageTabs } from './components/route-tabs.js';
 import { buildChartPoints, prepareChartPoints, prepareTableRows, toViewText } from './components/view-data.js';
 import { restoreCardListPagination } from './components/card-list-pagination.js';
+import { restoreTableRegionPagination } from './components/table-region.js';
 import { enableDashboardKeyboardNavigation, updateWithViewTransition } from './components/dashboard-interactions.js';
 import { enablePullRefresh } from './components/pull-refresh.js';
 import { resolveModeIndicator } from './components/mode-indicator.js';
@@ -1258,6 +1259,7 @@ function renderCustomPage(page, title, sources, units, dashboardDefaults, cardTe
         const active = target.ownerDocument.activeElement;
         const focusedId = active instanceof HTMLElement && target.contains(active) ? active.id : '';
         restoreCardListPagination(target, replacement);
+        restoreTableRegionPagination(target, replacement);
         if (target.parentNode) target.replaceWith(replacement);
         restoreCardFilterState(replacement, filterState);
         if (disclosure !== 'supplemental') rendered = replacement;
@@ -1931,6 +1933,7 @@ export function enableDashboardPageNavigation(root, dashboardTitle = '', renderP
           pendingQueryFocusId = '';
           renderedPage.dataset.routeValue = currentPage.dataset.routeValue ?? '';
           restoreCardListPagination(currentPage, renderedPage);
+          restoreTableRegionPagination(currentPage, renderedPage);
           currentPage.replaceWith(renderedPage);
           restoreCardFilterState(renderedPage, filterState);
           pages[pageIndex] = renderedPage;

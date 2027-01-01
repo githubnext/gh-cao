@@ -32,6 +32,70 @@ const MAX_CONTINUATION_RESTARTS = 3;
 
 const debugTableRegion = createDebug('table-region');
 
+/** @type {WeakMap<HTMLElement, (count: number) => Promise<number>>} */
+const restorers = new WeakMap();
+/** @type {WeakMap<HTMLElement, { top: number, changed: boolean }>} */
+const restoringScroll = new WeakMap();
+const RESTORE_COUNT_ATTRIBUTE = 'data-table-restore-count';
+
+/**
+ * Identifies a table region by its owning view and its position among that view's regions,
+ * so a re-rendered view can be paired with the region it replaced.
+ * @param {HTMLElement} root
+ * @returns {Map<string, HTMLElement>}
+ */
+function tableRegionsByKey(root) {
+  /** @type {Map<string, HTMLElement>} */
+  const keyed = new Map();
+  /** @type {Map<string, number>} */
+  const ordinals = new Map();
+  for (const region of root.matches('.table-region') ? [root] : root.querySelectorAll('.table-region')) {
+    if (!(region instanceof HTMLElement)) continue;
+    const viewId = region.closest('[data-view-id]')?.getAttribute('data-view-id') ?? '';
+    const ordinal = ordinals.get(viewId) ?? 0;
+    ordinals.set(viewId, ordinal + 1);
+    keyed.set(`${viewId}:${ordinal}`, region);
+  }
+  return keyed;
+}
+
+/**
+ * Restores how many rows a continuation-paged table had loaded after its view re-rendered
+ * from a live database revision or navigation. The replacement starts at the first page of
+ * the fresh result, so without this every live update would throw away the user's Load more
+ * progress and the next page would be appended to the first one again.
+ * @param {HTMLElement} previous
+ * @param {HTMLElement} replacement
+ */
+export function restoreTableRegionPagination(previous, replacement) {
+  const candidates = tableRegionsByKey(replacement);
+  for (const [key, region] of tableRegionsByKey(previous)) {
+    const count = Number(region.getAttribute(RESTORE_COUNT_ATTRIBUTE));
+    const next = candidates.get(key);
+    if (!next || !Number.isSafeInteger(count) || count <= 0) continue;
+    const restore = restorers.get(next);
+    if (!restore) continue;
+    next.setAttribute(RESTORE_COUNT_ATTRIBUTE, String(count));
+    const previousScroll = region.querySelector('.table-scroll');
+    const nextScroll = next.querySelector('.table-scroll');
+    const prior = restoringScroll.get(region);
+    const currentTop = previousScroll instanceof HTMLElement ? previousScroll.scrollTop : 0;
+    const inherit = prior && !prior.changed && currentTop === 0;
+    const saved = { top: inherit ? prior.top : currentTop, changed: false };
+    restoringScroll.set(next, saved);
+    const onScroll = () => { saved.changed = true; };
+    nextScroll?.addEventListener('scroll', onScroll);
+    void restore(count).then((loaded) => {
+      debugTableRegion({ event: 'restore-finished', restoreCount: count, loaded, restored: loaded >= count });
+      if (restoringScroll.get(next) === saved && next.isConnected && !saved.changed && nextScroll instanceof HTMLElement) {
+        nextScroll.scrollTop = saved.top;
+      }
+      nextScroll?.removeEventListener('scroll', onScroll);
+      if (restoringScroll.get(next) === saved) restoringScroll.delete(next);
+    });
+  }
+}
+
 const DEFAULT_PAGE_SIZE = 25;
 const FACET_LOOKUP_HORIZON = 1_000;
 
@@ -407,6 +471,11 @@ function enableTableFilter(region, options, rows) {
   let lazyMatchedRows = /** @type {HTMLTableRowElement[]} */ ([]);
   let lazyShown = 0;
   let continuationToken = options.continuation?.token;
+  /** @param {number} count */
+  const noteLoadedRows = (count) => {
+    const recorded = Number(region.getAttribute(RESTORE_COUNT_ATTRIBUTE)) || 0;
+    region.setAttribute(RESTORE_COUNT_ATTRIBUTE, String(Math.max(recorded, count)));
+  };
 
   // `more`'s busy/label/error-flag state and the filter result readout are
   // this control's entire visible result/continuation-load state; the
@@ -611,6 +680,7 @@ function enableTableFilter(region, options, rows) {
        }
        refreshFacets();
        continuationToken = next.continuationToken;
+       noteLoadedRows(rows.length);
        continuationLoadFailed.set(false);
        debugTableRegion({
          event: 'continuation-load',
@@ -644,6 +714,17 @@ function enableTableFilter(region, options, rows) {
    apply();
   };
  more.addEventListener('click', () => void loadMore());
+ if (options.continuation) {
+   restorers.set(region, async (count) => {
+     while (!continuationScope.signal.aborted && continuationToken && rows.length < count) {
+       const previous = rows.length;
+       await loadMore();
+       if (rows.length <= previous) break;
+     }
+     return rows.length;
+   });
+   continuationScope.signal.addEventListener('abort', () => restorers.delete(region), { once: true });
+ }
  region.addEventListener('table-sorted', () => apply(true));
  apply();
  const Observer = region.ownerDocument.defaultView?.IntersectionObserver;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderTableRegion } from '../../src/components/table-region.js';
+import { renderTableRegion, restoreTableRegionPagination } from '../../src/components/table-region.js';
 import { DataRequestWorker } from '../data-request-worker.js';
 import { h } from '../../src/dom.js';
 
@@ -855,5 +855,101 @@ describe('renderTableRegion', () => {
       expect(rendered.querySelector('.table-summary-histogram')).not.toBeNull();
     });
     vi.unstubAllGlobals();
+  });
+  describe('restoreTableRegionPagination', () => {
+    const makeRows = (/** @type {number} */ start, /** @type {number} */ count) => /** @type {HTMLTableRowElement[]} */ (
+      Array.from({ length: count }, (_, index) => h('tr', null, h('td', null, String(start + index))))
+    );
+    const render = (/** @type {(token: string) => Promise<any>} */ load) => {
+      const view = h('section', { 'data-view-id': 'runs-table' },
+        renderTableRegion({
+          tableClassName: 'custom-table',
+          emptyMessage: 'No runs available.',
+          colSpan: 1,
+          headCells: ['Run'],
+          bodyRows: makeRows(1, 5),
+          filterLabel: 'Filter runs',
+          lazyList: true,
+          pageSize: 50,
+          continuation: { token: 'page-2', totalRows: 20, load }
+        }));
+      document.body.append(view);
+      return view;
+    };
+
+    it('reloads the depth a table had reached when its view re-renders from a live revision', async () => {
+      const pages = /** @type {Record<string, { rows: HTMLTableRowElement[], continuationToken?: string }>} */ ({
+        'page-2': { rows: makeRows(6, 5), continuationToken: 'page-3' },
+        'page-3': { rows: makeRows(11, 5), continuationToken: 'page-4' },
+        'page-4': { rows: makeRows(16, 5) }
+      });
+      const load = vi.fn(async (/** @type {string} */ token) => ({ ...pages[token], rows: makeRows(Number(pages[token].rows[0].textContent), 5) }));
+      const previous = render(load);
+      const previousMore = /** @type {HTMLButtonElement} */ (previous.querySelector('[data-table-more]'));
+      previousMore.click();
+      await vi.waitFor(() => expect(previousMore.disabled).toBe(false));
+      previousMore.click();
+      await vi.waitFor(() => expect(previous.querySelectorAll('tbody tr')).toHaveLength(15));
+      await vi.waitFor(() => expect(previousMore.disabled).toBe(false));
+
+      // A live revision re-renders the view from the first page.
+      load.mockClear();
+      const replacement = render(load);
+      expect(replacement.querySelectorAll('tbody tr')).toHaveLength(5);
+      restoreTableRegionPagination(previous, replacement);
+      previous.remove();
+
+      await vi.waitFor(() => expect(replacement.querySelectorAll('tbody tr')).toHaveLength(15));
+      expect(load.mock.calls.map(([token]) => token)).toEqual(['page-2', 'page-3']);
+      const more = /** @type {HTMLButtonElement} */ (replacement.querySelector('[data-table-more]'));
+      await vi.waitFor(() => expect(more.disabled).toBe(false));
+      expect(more.hidden).toBe(false);
+      expect(more.dataset.loadError).toBeUndefined();
+
+      // Load more continues from the restored depth instead of page two.
+      more.click();
+      await vi.waitFor(() => expect(replacement.querySelectorAll('tbody tr')).toHaveLength(20));
+      expect(load.mock.calls.at(-1)?.[0]).toBe('page-4');
+
+      replacement.remove();
+    });
+
+    it('leaves a table that never loaded more rows at its first page', async () => {
+      const load = vi.fn(async () => ({ rows: makeRows(6, 5) }));
+      const previous = render(load);
+      const replacement = render(load);
+      restoreTableRegionPagination(previous, replacement);
+      await Promise.resolve();
+
+      expect(load).not.toHaveBeenCalled();
+      expect(replacement.querySelectorAll('tbody tr')).toHaveLength(5);
+
+      previous.remove();
+      replacement.remove();
+    });
+
+    it('stops restoring and keeps the retry state when a page cannot be loaded', async () => {
+      const load = vi.fn()
+        .mockResolvedValueOnce({ rows: makeRows(6, 5), continuationToken: 'page-3' })
+        .mockResolvedValueOnce({ rows: makeRows(11, 5), continuationToken: 'page-4' });
+      const previous = render(load);
+      const previousMore = /** @type {HTMLButtonElement} */ (previous.querySelector('[data-table-more]'));
+      previousMore.click();
+      await vi.waitFor(() => expect(previousMore.disabled).toBe(false));
+      previousMore.click();
+      await vi.waitFor(() => expect(previous.querySelectorAll('tbody tr')).toHaveLength(15));
+
+      load.mockReset().mockRejectedValue(new Error('network error'));
+      const replacement = render(load);
+      restoreTableRegionPagination(previous, replacement);
+      previous.remove();
+
+      const more = /** @type {HTMLButtonElement} */ (replacement.querySelector('[data-table-more]'));
+      await vi.waitFor(() => expect(more.dataset.loadError).toBe(''));
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(replacement.querySelectorAll('tbody tr')).toHaveLength(5);
+
+      replacement.remove();
+    });
   });
 });
