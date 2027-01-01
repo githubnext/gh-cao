@@ -5,7 +5,7 @@
 import { h } from '../dom.js';
 import { derived, effect, render, state, untracked } from '../reactive.js';
 import { createDebug } from '../debug.js';
-import { formatUtcDateTime, renderDlRow, renderEmptyMessage, renderLoadingMessage } from './ui-primitives.js';
+import { formatUtcDateTime, renderDlRow, renderLoadingMessage, renderStatusMessage } from './ui-primitives.js';
 import { renderModeBadge, renderStatusBadge } from './badge.js';
 import { text, titleCase } from './count-formatters.js';
 import { renderIntentAction } from './data-view.js';
@@ -118,7 +118,7 @@ export function renderProblemDetail(context) {
       partial: 'Runtime problem evidence is incomplete. This problem may not have been collected yet.',
       'not-found': 'This runtime problem is no longer present in the selected horizon.'
     };
-    return renderEmptyMessage(messages[status], { role: 'status' });
+    return renderStatusMessage(messages[status]);
   }, { signal: scope.signal });
   effect(() => {
     const status = display.get();
@@ -167,7 +167,7 @@ function renderProblem(problem, source) {
     log
   );
   render(partial, () => source.source()?.metadata?.completeness !== 'complete'
-    ? renderEmptyMessage('Runtime problem evidence is incomplete. Additional failures may not have been collected.', { role: 'status' })
+    ? renderStatusMessage('Runtime problem evidence is incomplete. Additional failures may not have been collected.')
     : null, { signal: scope.signal });
   render(summary, () => {
     const row = problem();

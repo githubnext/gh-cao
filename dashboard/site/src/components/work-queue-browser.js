@@ -4,7 +4,7 @@ import { queryRemoteWorkQueue, usesRemoteDataBackend } from '../remote-data-back
 import { bindFactorySources, createFactoryScope } from './factory-elements.js';
 import { errorMessage } from './count-formatters.js';
 import { createDebug, diagnosticErrorName } from '../debug.js';
-import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage } from './ui-primitives.js';
+import { renderEmptyMessage, renderLiveRegion, renderLoadingMessage, renderStatusMessage } from './ui-primitives.js';
 import { attachRepositoryFilePane, renderRepositoryFileButton } from './repository-file-browser.js';
 
 const debugWorkQueueBrowser = createDebug('work-queue-browser');
@@ -40,7 +40,7 @@ export function renderWorkQueueBrowser(context) {
           const suffix = status === 'declared' ? 'Work queue declared' : status === 'not-declared' ? 'No declaration' : 'Not verified by inventory';
           return h('option', { value: repository, selected: repository === selected.get() }, `${repository} (${suffix})`);
         }))),
-      source.unavailable() ? renderEmptyMessage('Repository inventory is unavailable.', { role: 'status' }) : null
+      source.unavailable() ? renderStatusMessage('Repository inventory is unavailable.') : null
     ], { signal: scope.signal });
     effect(() => {
       const repository = selected.get();
