@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "outcome-detail-high-volume-reports-counts-vs-issues-page",
+  "area": "outcome-detail",
+  "task": "From a workflow detail Reports tab read adoption status, open an outcome, and compare totals with the Issues page at high volume",
+  "persona": "Release engineer auditing safe-output delivery for one repository across a ten-repository fleet",
+  "expected": "Reports rows equal the adoption total; outcome detail agrees with its row; repository totals match the Issues page",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "workflow-reports-outcome-rows-and-issues-page",
+    "path": "workflow-detail-reports-to-outcome-detail-to-issues-page",
+    "data_condition": "high-volume-10-repos-16-runs-per-day-backfill-in-progress"
+  },
+  "data_profile": {
+    "repositories": 10,
+    "runs_per_day": 16
+  },
+  "parent_id": "outcome-detail-adoption-dispositions-after-human-resolution",
+  "status": "active",
+  "created_run_id": "53147802937",
+  "runs": [
+    {
+      "run_id": "53147802937",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-14-22-00",
+      "outcome": "pass",
+      "note": "repo-00001 Reports 17 rows = adoption 17 (11/4/2) = Issues 16 issues + 1 PR; outcome detail Accepted matches row; Issues status Unknown at cold start before lifecycle refresh; no blockers."
+    }
+  ]
+}

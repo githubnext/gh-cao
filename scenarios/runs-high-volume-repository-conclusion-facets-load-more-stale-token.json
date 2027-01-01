@@ -53,6 +53,13 @@
       "evaluated_at": "2026-12-30-01-20-00",
       "outcome": "blocked",
       "note": "Replay at 10x16: filtered Load more still oscillates 5-16 rows (live revision replaces the table-region and drops loaded depth; unlike card lists no depth restore); 11 stale-continuation 400 spans (cao_dashboard.query.execute error.type 400) all recovered, no stuck Retry; prior restore attempts flapped under backfill churn, no new fix attempted."
+    },
+    {
+      "run_id": "53147802937",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-14-20-00",
+      "outcome": "fixed",
+      "note": "Replay at 10x16: live revision dropped Load more depth (2-7 filtered rows over 40 clicks); table-region now restores loaded depth like card lists (unit tests added); restore depth reached 400 rows, stale 400s recovered, no stuck Retry."
     }
   ]
 }
