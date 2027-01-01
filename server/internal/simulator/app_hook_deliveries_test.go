@@ -238,7 +238,7 @@ func TestAppHookDeliveriesDeterministicPerSeed(t *testing.T) {
 		s.Seed = seed
 		return appHookRead(t, appHookAPI(t, s), http.MethodGet, "/app/hook/deliveries?per_page=100", appHookAuth).Body.String()
 	}
-	if body(21) != body(21) {
+	if first, second := body(21), body(21); first != second {
 		t.Fatal("same seed produced different logs")
 	}
 	if body(21) == body(22) {
