@@ -1,0 +1,14 @@
+{
+  "id": "agent-step-startup-lag",
+  "kind": "realism",
+  "run_id": "53122532324",
+  "outcome": "proposed",
+  "pr": "[simulator-realism] Model the engine startup inside the agent execution step",
+  "notes": "history_job_steps.go: separate PCG stream 0x7374617274756c; lag clamped so setup keeps >=30 s; historyChainScaleMin 0.35; topology posterior fed pre+startupLag so shares unchanged.",
+  "history": [
+    {
+      "run_id": "53122532324",
+      "outcome": "proposed"
+    }
+  ]
+}

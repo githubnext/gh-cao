@@ -1,0 +1,48 @@
+{
+  "run_id": "53122532324",
+  "outcome": "proposed",
+  "fitted_at": "2027-01-01T10:30:00Z",
+  "family": "bounded empirical quantile table (p0/p5/p25/p50/p75/p95/p100), linear interpolation, ms",
+  "parameters": {
+    "values_ms": [
+      23900,
+      24300,
+      25400,
+      28000,
+      32300,
+      41500,
+      42700
+    ],
+    "truncation_correction_s": -0.5
+  },
+  "quantiles": {
+    "p5": 24.3,
+    "p25": 25.4,
+    "p50": 28,
+    "p75": 32.3,
+    "p95": 41.5
+  },
+  "sample_size": 30,
+  "evidence_window": {
+    "start": "2027-01-01T07:00:00Z",
+    "end": "2027-01-01T10:00:00Z",
+    "basis": "successful agent attempts with execute step and first session.start/session.init/user.message"
+  },
+  "source_repositories": [
+    "One canonical public gh-aw upstream; coordinate omitted"
+  ],
+  "goodness_of_fit": {
+    "insample_ks": 0.1,
+    "split_half_ks": 0.2
+  },
+  "simulator": {
+    "before_p50_s": 0,
+    "after_quantiles_s": {
+      "p5": 24.3,
+      "p25": 25.5,
+      "p50": 28.2,
+      "p75": 32.2,
+      "p95": 41.2
+    }
+  }
+}
