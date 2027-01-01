@@ -153,6 +153,29 @@ live. Remembering or forgetting the durable marker MUST NOT remove the
 reservation; only the holder's explicit release, or expiry, ends it. The
 memory, PostgreSQL, and Redis adapters MUST preserve these semantics.
 
+The memory, PostgreSQL, and Redis adapters MUST apply the same input rules
+before changing state, so an invalid call fails with the adapter's invalid-input
+error and leaves existing records, locks, and queues unchanged:
+
+- Lock, delivery, delivery-reservation, operational-state, queue, consumer-group,
+  consumer, task-identity, and destination names MUST NOT be blank, exceed the
+  adapter's name limit, or contain NUL. The Redis and PostgreSQL limit is 1024
+  bytes.
+- Every lock, renewal, delivery, delivery-reservation, and debounce time to
+  live MUST be at least one millisecond. A non-positive or
+  sub-millisecond value MUST NOT expire or replace a live record.
+- A task envelope MUST contain at least one field. Queue, replacement, and
+  unique-task capacity MUST NOT be negative. A ready queue and its delayed
+  queue MUST differ. A claim idle duration MUST NOT be negative.
+- A queue read or claim MUST request a positive count and a non-negative block
+  duration.
+- An ingestion health event MUST carry a non-zero timestamp.
+
+Reading or claiming from a queue whose consumer group has not been initialized
+MUST fail with the provider-neutral unavailable error in every adapter, and
+queue statistics for a queue that was never created MUST be empty rather than
+an error.
+
 The PostgreSQL adapter also provides the `AuditLog` service in
 `cao_operational_audit_events`. Appends MUST serialize on the namespace row,
 assign a gap-free per-namespace sequence, and chain
