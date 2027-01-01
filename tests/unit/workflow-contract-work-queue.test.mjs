@@ -81,6 +81,10 @@ test("the enqueue tool names the registered SelfCare workers and the queue profi
   const enqueueJob = frontmatter("self-care.md")["safe-outputs"].jobs["enqueue-worker"];
   assert.deepEqual([...enqueueJob.inputs.worker.options].sort(), workers);
   assert.equal(enqueueJob.inputs.worker.type, "choice");
+  // gh-aw drops every call past max, which defaults to 1, so one run must be able to request every worker.
+  assert.equal(enqueueJob.max, workers.length);
+  const collect = parse(workflow("self-care.lock.yml")).jobs.agent.steps.find((step) => step.env?.GH_AW_SAFE_OUTPUTS_CONFIG);
+  assert.equal(JSON.parse(collect.env.GH_AW_SAFE_OUTPUTS_CONFIG)["enqueue-worker"].max, workers.length);
 
   const { cli, calls } = fakeCli();
   await maintain(cli, { repository: REPOSITORY });

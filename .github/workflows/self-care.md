@@ -135,6 +135,8 @@ safe-outputs:
   jobs:
     enqueue-worker:
       description: "Queue one SelfCare worker on the repository work queue. Call it once for each worker to run. A trusted job submits the Work, then dispatches and launches the default pool."
+      # One call per worker option. gh-aw keeps only the first call when this is unset.
+      max: 22
       runs-on: ubuntu-latest
       permissions:
         contents: write
