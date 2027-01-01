@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "repository-detail-3d-window-runs-and-insights-vs-runs-source",
+  "area": "repositories",
+  "task": "With the 3-day horizon, open a repository detail page, read Overview counts, the Insights run-health chart and the Runs tab, compare with the runs source, then widen to one week",
+  "persona": "Platform engineer checking one repository after a failure week",
+  "expected": "Overview run count, Insights daily conclusions sum, and Runs tab rows all equal the runs source for the window and follow the window change",
+  "dimensions": {
+    "time_window": "3d-then-1w",
+    "entity": "repository-detail-repo-00002",
+    "path": "workflow-runtime-to-repositories-to-detail-tabs-then-horizon-select",
+    "data_condition": "default-simulator-failures-and-blank-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "repository-detail-drilldown-default",
+  "status": "active",
+  "created_run_id": "53141150707",
+  "runs": [
+    {
+      "run_id": "53141150707",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-13-20-00",
+      "outcome": "expected-empty",
+      "note": "12/12 at 3d and 28/28 at 1w match direct runs; 2 failures then 5; blank conclusions on 4 completed runs are the known simulator draw; no error spans."
+    }
+  ]
+}
