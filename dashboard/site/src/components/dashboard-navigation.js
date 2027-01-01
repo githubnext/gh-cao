@@ -113,7 +113,7 @@ export function renderDashboardNavigation(pages, title, navigation) {
           { role: 'button', 'aria-label': 'Select view', title: 'Select view' },
           octicon('three-bars'),
           mobileStatus,
-          h('span', { className: 'nav-indicator mobile-nav-menu-indicator', hidden: true, 'aria-hidden': 'true', 'data-mobile-nav-menu-indicator': '' })
+          renderNavIndicator('data-mobile-nav-menu-indicator', 'mobile-nav-menu-indicator')
         ),
         h(
           'div',
@@ -389,6 +389,22 @@ function renderExperimentalPageLabel(page) {
     : null;
 }
 
+/**
+ * Renders the hidden, decorative attention dot that the navigation indicator
+ * effect reveals through the supplied data attribute.
+ * @param {string} dataAttribute
+ * @param {string} [extraClassName]
+ * @returns {HTMLElement}
+ */
+function renderNavIndicator(dataAttribute, extraClassName) {
+  return h('span', {
+    className: extraClassName ? `nav-indicator ${extraClassName}` : 'nav-indicator',
+    hidden: true,
+    'aria-hidden': 'true',
+    [dataAttribute]: ''
+  });
+}
+
 /** @param {Record<string, unknown>} page @param {boolean} isActive @param {boolean} mobileOverflow @param {boolean} narrowMobileOverflow */
 function renderNavItem(page, isActive, mobileOverflow, narrowMobileOverflow) {
   const title = pageTitle(page);
@@ -406,7 +422,7 @@ function renderNavItem(page, isActive, mobileOverflow, narrowMobileOverflow) {
     octicon(pageIcon(page)),
     h('span', { className: 'nav-label' }, title),
     renderExperimentalPageLabel(page),
-    hasIndicator ? h('span', { className: 'nav-indicator', hidden: true, 'aria-hidden': 'true', 'data-nav-indicator': '' }) : null
+    hasIndicator ? renderNavIndicator('data-nav-indicator') : null
   );
 }
 
@@ -427,7 +443,7 @@ function renderMobileNavItem(page, isActive) {
     octicon(pageIcon(page)),
     h('span', { className: 'mobile-nav-label' }, title),
     renderExperimentalPageLabel(page),
-    hasIndicator ? h('span', { className: 'nav-indicator', hidden: true, 'aria-hidden': 'true', 'data-nav-indicator': '' }) : null
+    hasIndicator ? renderNavIndicator('data-nav-indicator') : null
   );
 }
 
