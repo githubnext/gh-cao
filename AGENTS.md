@@ -178,7 +178,8 @@ After UI changes, when Playwright loads the full website, capture and include de
 - Read the relevant workflow source, its imports, its campaign manifest, and the effective policy before changing behavior.
 - When Playwright was used, the dashboard was populated with data, and frontend code changed, capture screenshots of the populated dashboard and publish them with the pull request using an available artifact or PR attachment mechanism; never commit screenshots to the repository. Screenshot publication is required only when all three conditions are met.
 - Always run the applicable lint and type-check commands for code changes before committing.
-- Always run `gh aw compile` if any `.md` file is modified.
-- In the catalog, follow the relevant skill under `.github/skills/` and run the narrowest tests plus `npm run compile`.
+- Run `gh aw compile` when a workflow `.md` source or a file it imports is modified. Other changes, including other `.md` files, do not need it.
+- Agentic workflow sandboxes have no gh-aw compiler, and pull request CI compiles the workflows. An agent there must not try to install it, and must not treat its absence as a missing tool or incomplete validation when it changed no workflow source.
+- In the catalog, follow the relevant skill under `.github/skills/` and run the narrowest tests, plus `npm run compile` when workflow sources changed.
 - In a control repository, validate policy JSON after editing it, reject unresolved placeholders, run `gh aw compile` after workflow-source changes, and review generated lock-file diffs.
 - Do not modify unrelated campaigns, generated files, or consumer-owned steering while updating an installed campaign.
