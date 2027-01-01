@@ -102,6 +102,12 @@ test("the enqueue tool names the registered SelfCare workers and the queue profi
   ]);
 });
 
+test("every SelfCare worker has a cadence limit", () => {
+  // Workers have no daily AI credit cap, so one without a limit could restart on every 20-minute run.
+  const rules = workflow("self-care.md").match(/Dispatch `self-care-[^.]*? only when no run [^.]*?during the\s+preceding/g);
+  assert.deepEqual(rules.flatMap((rule) => rule.match(/self-care-[\w-]+/g)).sort(), workers);
+});
+
 test("the orchestrator's agent cannot dispatch and only the enqueue job writes", () => {
   const config = frontmatter("self-care.md");
   assert.equal(config["safe-outputs"]["dispatch-workflow"], undefined);
