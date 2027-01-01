@@ -25,6 +25,13 @@
       "evaluated_at": "2026-12-31-00-35-00",
       "outcome": "fixed",
       "note": "Simulator gap: facet offered only GitHub Copilot CLI; after the engine spread it lists Claude Code/Copilot/Codex and Claude Code filter shows only repo-00002 runs; no error spans."
+    },
+    {
+      "run_id": "53128238920",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-11-12-00",
+      "outcome": "pass",
+      "note": "Replay: fix held; 28 of 28 Claude Code rows (repo-00002) match direct runs source after Load more; no error spans."
     }
   ]
 }

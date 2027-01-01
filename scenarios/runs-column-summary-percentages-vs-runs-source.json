@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "runs-column-summary-percentages-vs-runs-source",
+  "area": "runs",
+  "task": "On Runs switch to Table view, read the column-summary row (conclusion, engine, engine version, models), load all rows and compare the percentages with the direct runs source",
+  "persona": "SRE reading Runs column summaries as a fleet health snapshot",
+  "expected": "Summary percentages equal the runs source distribution; collapse/expand of summaries works",
+  "dimensions": {
+    "time_window": "default-1w",
+    "entity": "runs-table-column-summary",
+    "path": "runs-table-column-summary-load-all-collapse",
+    "data_condition": "multi-engine-fleet-blank-conclusions"
+  },
+  "data_profile": {
+    "repositories": 3,
+    "runs_per_day": 4
+  },
+  "parent_id": "runs-engine-facet-filter-multi-engine-vs-source",
+  "status": "active",
+  "created_run_id": "53128238920",
+  "runs": [
+    {
+      "run_id": "53128238920",
+      "source_sha": "fd7410073f58a830de76e29007766f2eec068e4b",
+      "evaluated_at": "2027-01-01-11-12-00",
+      "outcome": "pass",
+      "note": "Engine/version/model summaries match source; conclusion summary is over 70 observed runs (blank 16.7% not shown); table DOM windowed to 50 rows; only known extension-update 404; no error spans."
+    }
+  ]
+}
