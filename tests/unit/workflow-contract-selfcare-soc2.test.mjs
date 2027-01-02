@@ -173,4 +173,5 @@ test("SOC2 validation and records distinguish proposal from operating effectiven
   assert.match(source, /`PARTIAL:`, give the unreviewed counts, and never call it complete or clean/);
   assert.match(source, /`report_incomplete` once instead for missing evidence\/validation/);
   assert.match(source, /stopped while its bounds still\nallowed more review/);
+  assert.match(source, /keep reviewing until you\n\s+reach one of these bounds or have covered everything/);
 });
