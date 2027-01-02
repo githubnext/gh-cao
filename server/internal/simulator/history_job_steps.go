@@ -116,12 +116,25 @@ var (
 	historyJobTailMs   = [7]int{1000, 1000, 2000, 3000, 4000, 6000, 8000}
 )
 
+// historyJobStartupLagMs holds the empirical quantiles (p0/p5/p25/p50/p75/p95/
+// p100 in ms) of the time from the start of the engine execution step to the
+// first session event (session.start or session.init). Fitted from 30
+// successful agent attempts of one public gh-aw upstream across four engines,
+// 2027-01-01 07:00-10:00 UTC; the whole-second step clock truncates its start,
+// so half a second is removed from each observed gap (24.4 to 43.2 s; p50
+// 28.5 s; split-half KS 0.20). The harness boots the firewall, MCP gateway and
+// agent container inside this step before the first session event.
+var historyJobStartupLagMs = [7]int{23900, 24300, 25400, 28000, 32300, 41500, 42700}
+
 // historyJobWindow is the agent job clock and step inventory of a successful
 // attempt. Times keep millisecond precision; the API truncates them to the
 // second resolution of Actions.
 type historyJobWindow struct {
 	created, started, completed time.Time
-	steps                       []historyJobStepClock
+	// startupLag is the time from the start of the execution step to the
+	// session start, which the step clock absorbs.
+	startupLag time.Duration
+	steps      []historyJobStepClock
 }
 
 type historyJobStepClock struct {
@@ -168,6 +181,9 @@ func historyAgentJobWindow(run HistoricalRun, seed int64) (historyJobWindow, boo
 		cohort = 1
 	}
 	queue := time.Duration(historyClockQuantile(rng.Float64(), historyJobQueueMs)) * time.Millisecond
+	// A separate stream keeps the startup lag from shifting any other draw.
+	lagRNG := rand.New(rand.NewPCG(uint64(run.sessionSeed(seed))^0x7374617274756c, uint64(run.ID))) // #nosec G115,G404 -- reproducible simulation, not security.
+	lag := time.Duration(historyClockQuantile(lagRNG.Float64(), historyJobStartupLagMs)) * time.Millisecond
 	pickup := time.Duration(historyClockQuantile(rng.Float64(), historyJobPickupMs)) * time.Millisecond
 	tail := time.Duration(historyClockQuantile(rng.Float64(), historyJobTailMs)) * time.Millisecond
 	var inventory []historyJobStep
@@ -204,8 +220,13 @@ func historyAgentJobWindow(run HistoricalRun, seed int64) (historyJobWindow, boo
 		}
 		return time.Duration(float64(d) * float64(budget) / float64(total))
 	}
-	window := historyJobWindow{steps: make([]historyJobStepClock, len(inventory))}
-	cursor := times.start
+	// The execution step begins before the session does. Runs with little slack
+	// keep the minimum setup, so the lag yields first.
+	lag = max(0, min(lag, budgetBefore-historyJobMinSetup))
+	budgetBefore -= lag
+	window := historyJobWindow{startupLag: lag, steps: make([]historyJobStepClock, len(inventory))}
+	agentStart := times.start.Add(-lag)
+	cursor := agentStart
 	for i := agent - 1; i >= 0; i-- {
 		d := scale(durations[i], before, budgetBefore)
 		window.steps[i] = historyJobStepClock{name: inventory[i].name, skipped: inventory[i].skipped, started: cursor.Add(-d), ended: cursor}
@@ -216,7 +237,7 @@ func historyAgentJobWindow(run HistoricalRun, seed int64) (historyJobWindow, boo
 	if window.created.Before(run.startedAt()) {
 		window.created = run.startedAt()
 	}
-	window.steps[agent] = historyJobStepClock{name: inventory[agent].name, started: times.start, ended: times.end}
+	window.steps[agent] = historyJobStepClock{name: inventory[agent].name, started: agentStart, ended: times.end}
 	cursor = times.end
 	for i := agent + 1; i < len(inventory); i++ {
 		d := scale(durations[i], after, budgetAfter)

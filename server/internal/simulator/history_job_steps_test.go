@@ -56,8 +56,11 @@ func TestHistoryAgentJobWindowIsDeterministicAndOrdered(t *testing.T) {
 			last = step.ended
 			if step.name == historyAgentExecuteStep {
 				agents++
-				if !step.started.Equal(times.start) || !step.ended.Equal(times.end) {
-					t.Fatalf("run %d: agent step must carry the session window", run.ID)
+				if !step.started.Equal(times.start.Add(-first.startupLag)) || !step.ended.Equal(times.end) {
+					t.Fatalf("run %d: agent step must carry the session window and its startup", run.ID)
+				}
+				if first.startupLag < 0 || first.startupLag > 43*time.Second {
+					t.Fatalf("run %d: startup lag %s is outside the observed range", run.ID, first.startupLag)
 				}
 			}
 		}
@@ -167,4 +170,35 @@ func TestHistoryAttemptJobsServeStepInventory(t *testing.T) {
 	if !sawSuccess || !sawFailure {
 		t.Fatalf("scenario lacks both outcomes: success=%t other=%t", sawSuccess, sawFailure)
 	}
+}
+
+// Fitted from 30 successful agent attempts (see historyJobStartupLagMs): the
+// execution step starts 28 s (p50) and 41.5 s (p95) before the session does.
+func TestHistoryAgentJobStartupLagMatchesFittedQuantiles(t *testing.T) {
+	const runs = 8000
+	scenario := historyJobStepsScenario(runs)
+	scenario.defaults()
+	var lags []float64
+	for offset := range runs {
+		run := scenario.HistoricalRun(0, offset)
+		window, ok := historyAgentJobWindow(run, scenario.Seed)
+		if !ok {
+			continue
+		}
+		again, _ := historyAgentJobWindow(run, scenario.Seed)
+		if again.startupLag != window.startupLag {
+			t.Fatalf("run %d: startup lag is not reproducible", run.ID)
+		}
+		lags = append(lags, window.startupLag.Seconds())
+	}
+	if len(lags) < 3000 {
+		t.Fatalf("only %d modeled attempts", len(lags))
+	}
+	// Runs with little slack before the session shorten the lag, which only
+	// thins the lower tail; the bulk follows the fitted table.
+	within(t, "startup lag p50", quantileOf(lags, 0.5), 28.0, 0.15)
+	within(t, "startup lag p95", quantileOf(lags, 0.95), 41.5, 0.15)
+	within(t, "startup lag p5", quantileOf(lags, 0.05), 24.3, 0.15)
+	t.Logf("n=%d startup lag p5/p25/p50/p75/p95=%.1f/%.1f/%.1f/%.1f/%.1f", len(lags),
+		quantileOf(lags, 0.05), quantileOf(lags, 0.25), quantileOf(lags, 0.5), quantileOf(lags, 0.75), quantileOf(lags, 0.95))
 }

@@ -144,8 +144,10 @@ func TestHistoryAttemptChainMatchesFittedQuantiles(t *testing.T) {
 		within(t, historyChainNames[want.slot]+" p50", quantileOf(got, 0.5), want.p50, 0.40)
 		within(t, historyChainNames[want.slot]+" p95", quantileOf(got, 0.95), want.p95, 0.40)
 	}
-	// Pre-agent and post-agent windows are exactly those of the existing model.
-	within(t, "pre-agent p50", quantileOf(pre, 0.5), 143, 0.10)
+	// The post-agent window is that of the existing model. The pre-agent window
+	// ends 28 s earlier than before because the execution step begins that long
+	// before the session.
+	within(t, "pre-agent p50", quantileOf(pre, 0.5), 114, 0.10)
 	within(t, "post-agent p50", quantileOf(post, 0.5), 220, 0.10)
 	t.Logf("shares base/evals/prefilter=%.3f/%.3f/%.3f", base/total, evals/total, prefilter/total)
 	t.Logf("n=%d pre-agent p50/p95=%.0f/%.0f post-agent p50/p95=%.0f/%.0f", len(samples),

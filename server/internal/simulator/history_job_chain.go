@@ -85,7 +85,7 @@ const (
 	historyChainSD            float64 = 0.30
 	// The scaled durations may stretch or shrink only this far from the draw;
 	// the rest of a long window goes to the activation or conclusion job.
-	historyChainScaleMin = 0.5
+	historyChainScaleMin = 0.35
 	historyChainScaleMax = 1.6
 	historyChainMinTail  = 10 * time.Second
 )
@@ -252,7 +252,9 @@ func historyAttemptChain(run HistoricalRun, seed int64, agent historyJobWindow) 
 		return nil, false
 	}
 	preWindow, postWindow := agent.created.Sub(run.startedAt()), times.completion.Sub(agent.completed)
-	draw := historyDrawChain(run, seed, preWindow, postWindow)
+	// The topology posterior was fitted on windows that include the engine
+	// startup inside the execution step, so add it back to keep the shares.
+	draw := historyDrawChain(run, seed, preWindow+agent.startupLag, postWindow)
 	var jobs []historyChainJob
 	beforeFactor, beforeExtra, ok := historyFitChain(preWindow, func(factor float64, extra time.Duration) time.Duration {
 		return draw.before(run.startedAt(), factor, extra, nil).Sub(run.startedAt())
