@@ -313,8 +313,9 @@ async function exerciseFirstImport({ context, page }, mobile, upgrade = false, c
 
   for (let cycle = 0; cycle < 4; cycle += 1) {
     for (const [id, title] of pageDefinitions) {
-      if (id === 'repositories') {
-        await expect(page.locator('[data-nav-page-id="repositories"]')).toHaveAttribute('aria-disabled', 'true');
+      // The link is enabled early when its first check runs after a shard has stored a repository.
+      if (await page.locator(`[data-nav-page-id="${id}"]`).getAttribute('aria-disabled') === 'true') {
+        expect(id).toBe('repositories');
         continue;
       }
       await navigateToPage(page, id);
