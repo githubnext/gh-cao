@@ -67,6 +67,18 @@ export function dashboardPageIds(dashboard) {
 }
 
 /**
+ * Declared views without an id are listed as `view-N` but render under an id of
+ * their own, so each one is matched to a rendered view that no declaration names.
+ * @param {string[]} declared
+ * @param {string[]} rendered
+ * @returns {string[]}
+ */
+export function missingViewIds(declared, rendered) {
+  let unnamed = rendered.filter((id) => !declared.includes(id)).length;
+  return declared.filter((id) => !rendered.includes(id) && !(/^view-\d+$/.test(id) && unnamed-- > 0));
+}
+
+/**
  * @param {string} siteUrl
  * @param {string} pageId
  */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dashboardPageIds,
+  missingViewIds,
   runsPerformanceJourney,
   lighthouseArguments,
   profiles,
@@ -15,6 +16,13 @@ describe('Pages health collector', () => {
     expect(() => dashboardPageIds({
       dashboard: { pages: [{ id: 'overview' }, { id: 'overview' }] }
     })).toThrow(/missing or duplicate/);
+  });
+
+  it('matches unnamed views by count and reports every other missing view', () => {
+    expect(missingViewIds(['view-1'], ['run-events'])).toEqual([]);
+    expect(missingViewIds(['view-1', 'view-2'], ['run-events'])).toEqual(['view-2']);
+    expect(missingViewIds(['cost-table', 'view-2'], ['run-events'])).toEqual(['cost-table']);
+    expect(missingViewIds(['view-1'], [])).toEqual(['view-1']);
   });
 
   it('builds encoded hash routes without losing the site base path', () => {
