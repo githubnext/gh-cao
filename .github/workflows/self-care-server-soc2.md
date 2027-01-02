@@ -165,7 +165,10 @@ unavailable, truncated before the time boundary, or ambiguous, call
    Existing assessment records are starting evidence, not proof of current gaps.
 3. Reassess current registered findings and changed server boundaries, rotating
    any remaining inspection by ascending repository-relative component path.
-   Bound the pass to 40 findings, 60 source/test files and 10 normative files.
+   Bound the pass to 40 findings, 60 source/test files, 10 normative files and
+   30 minutes. Re-trace registered findings first, and keep reviewing until you
+   reach one of these bounds or have covered everything. Finding no code gap is
+   not a reason to stop early.
    Account for every component and CC1-CC9 family as reviewed, carried-forward
    with unchanged-source evidence, or unreviewed. Keep A1, PI1, C1 and P1-P8
    applicability pending where unknown. A bounded pass is not a full reassessment.
