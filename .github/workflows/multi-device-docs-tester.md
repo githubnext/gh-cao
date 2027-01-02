@@ -51,13 +51,12 @@ tools:
     - "*"
 safe-outputs:
   upload-artifact:
-    max-uploads: 3
+    max-uploads: 1
     retention-days: 30
-    skip-archive: true
     allowed-paths:
       - "multi-device-docs-evidence/**"
     defaults:
-      if-no-files: ignore
+      if-no-files: error
   create-issue:
     title-prefix: "[multi-device-docs] "
     deduplicate-by-title: true
@@ -182,7 +181,7 @@ You are a documentation testing specialist. Your task is to comprehensively test
 - Color schemes to test: light and dark
 - Working directory: ${{ github.workspace }}
 
-Call `noop` only if all required checks pass, and `create_issue` if documentation problems are found. For blocked or incomplete testing, call `report_incomplete`, never a passing `noop`. If additional screenshots were captured, call `upload_artifact` before the final result output, once per file for the three most useful, passing each file as `path`.
+Call `noop` only if all required checks pass, and `create_issue` if documentation problems are found. For blocked or incomplete testing, call `report_incomplete`, never a passing `noop`. If additional screenshots were captured, delete all but the three most useful from `${{ github.workspace }}/multi-device-docs-evidence`, then call `upload_artifact` once before the final result output, passing that directory as `path`. Do not pass single files: they lose their directory name and the upload is rejected.
 
 The lockfile-owned Playwright runner has already tested Chromium and WebKit through `npm run test:e2e:docs-media`. Its screenshots and JSON results are retained in the `documentation-media` artifact, including on failure. Browser installation and regression failures fail the workflow; do not reinterpret a failed or missing matrix as a pass. Inspect `test-results/docs-media/results.json` before exploratory testing.
 

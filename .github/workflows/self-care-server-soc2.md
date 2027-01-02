@@ -288,9 +288,13 @@ and control plane run `${{ inputs.control_plane_run_url }}`.
 Human review and merge remain required; never merge, deploy, approve risks,
 approve exclusions or close evidence gaps on behalf of the operator.
 
-If no PR is justified, call `noop` once for a complete clean/duplicate-only
-assessment, or `report_incomplete` once for missing evidence/validation,
-partial coverage, unsafe scope or unconfirmed output. Zero or fewer than
+If no PR is justified, call `noop` once when the upload is confirmed and the
+report names every component, criteria family and registered finding left
+unreviewed. A bounded pass is normally partial: start that message with
+`PARTIAL:`, give the unreviewed counts, and never call it complete or clean.
+Call `report_incomplete` once instead for missing evidence/validation, unsafe
+scope, unconfirmed output, or a pass that stopped while its bounds still
+allowed more review. Zero or fewer than
 three fixes is an honest outcome, not failure to meet a quota. The report
 must distinguish proposed code remediation from deployed effectiveness.
 
