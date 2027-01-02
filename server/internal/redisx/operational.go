@@ -495,7 +495,25 @@ local clock = redis.call("TIME")
 local now = tonumber(clock[1])*1000 + math.floor(tonumber(clock[2])/1000)
 `
 
+// sessionInput applies the memory and PostgreSQL adapters' session rules before
+// any Redis command, so an invalid identity or namespace never aliases a record.
+func sessionInput(id, value string, ttl time.Duration, prefix string) error {
+	if err := collectionName(id); err != nil {
+		return err
+	}
+	if value == "" {
+		return fmt.Errorf("session encrypted record must not be empty: %w", ErrInvalid)
+	}
+	if err := positiveTTL(ttl); err != nil {
+		return err
+	}
+	return collectionNamespace(prefix)
+}
+
 func (s *Store) SessionRecord(ctx context.Context, id string) (string, error) {
+	if err := collectionName(id); err != nil {
+		return "", err
+	}
 	value, err := s.Client.Do(ctx, "EVAL", readOAuthSession+`
 if session.expires and session.expires <= now then return false end
 return session.value`, "1", s.sessionRecordKey(id))
@@ -509,8 +527,8 @@ func (s *Store) DeleteSession(ctx context.Context, id string) error {
 	return err
 }
 func (s *Store) PutSession(ctx context.Context, id, value string, ttl time.Duration, prefix string) error {
-	if ttl.Milliseconds() <= 0 || value == "" {
-		return errors.New("session requires an encrypted value and a positive TTL")
+	if err := sessionInput(id, value, ttl, prefix); err != nil {
+		return err
 	}
 	record, index := s.revocationKeys(prefix, id)
 	_, err := s.Client.Do(ctx, "EVAL", `-- cao-session-put
@@ -522,8 +540,8 @@ return 1`, "3", s.sessionRecordKey(id), index+":sessions", record, value, fmt.Sp
 	return err
 }
 func (s *Store) CompareSession(ctx context.Context, id, expected, value string, ttl time.Duration, prefix string) (bool, error) {
-	if ttl.Milliseconds() <= 0 || value == "" {
-		return false, errors.New("session requires an encrypted value and a positive TTL")
+	if err := sessionInput(id, value, ttl, prefix); err != nil {
+		return false, err
 	}
 	script := readOAuthSession + `-- cao-session-compare
 if session.value ~= ARGV[1] or (session.expires and session.expires <= now) or (session.index and session.index ~= KEYS[2]) then return 0 end
@@ -536,6 +554,12 @@ return 1`
 	return result == int64(1), err
 }
 func (s *Store) InvalidateSession(ctx context.Context, id, expected, prefix string) (string, error) {
+	if err := collectionName(id); err != nil {
+		return "", err
+	}
+	if err := collectionNamespace(prefix); err != nil {
+		return "", err
+	}
 	script := readOAuthSession + `-- cao-session-invalidate
 if ARGV[1] ~= "" and session.value ~= ARGV[1] then return "superseded" end
 local destination = session.destination or KEYS[2]
@@ -556,12 +580,24 @@ return session.value`
 	return fmt.Sprint(value), nil
 }
 func (s *Store) QueueRevocation(ctx context.Context, id, value, prefix string) error {
+	if err := collectionName(id); err != nil {
+		return err
+	}
+	if err := collectionNamespace(prefix); err != nil {
+		return err
+	}
+	if value == "" {
+		return fmt.Errorf("revocation encrypted record must not be empty: %w", ErrInvalid)
+	}
 	record, index := s.revocationKeys(prefix, id)
 	_, err := s.Client.Do(ctx, "EVAL", `redis.call("SET", KEYS[1], ARGV[1])
 return redis.call("SADD", KEYS[2], KEYS[1])`, "2", record, index, value)
 	return err
 }
 func (s *Store) PendingRevocation(ctx context.Context, prefix string) (operational.Revocation, error) {
+	if err := collectionNamespace(prefix); err != nil {
+		return operational.Revocation{}, err
+	}
 	_, index := s.revocationKeys(prefix, "")
 	_, err := s.Client.Do(ctx, "EVAL", `-- cao-session-expire
 local clock = redis.call("TIME")
@@ -605,6 +641,12 @@ return #due`, "2", index+":sessions", index)
 	return operational.Revocation{}, nil
 }
 func (s *Store) CompleteRevocation(ctx context.Context, id, expected, prefix string) error {
+	if err := collectionName(id); err != nil {
+		return err
+	}
+	if err := collectionNamespace(prefix); err != nil {
+		return err
+	}
 	record, index := s.revocationKeys(prefix, id)
 	_, err := s.Client.Do(ctx, "EVAL", `if redis.call("GET", KEYS[1]) ~= ARGV[1] then return 0 end
 redis.call("DEL", KEYS[1])
