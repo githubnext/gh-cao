@@ -161,6 +161,62 @@ func conformance(t *testing.T, store operational.Store) {
 			t.Fatal(err)
 		}
 	})
+	t.Run("session-and-revocation-reject-invalid-input", func(t *testing.T) {
+		sessions, invalidator, revocations := services.Sessions, services.SessionInvalidator, services.Revocations
+		invalid := map[string]string{
+			"empty": "", "blank": " ", "NUL": "a\x00b", "oversized": strings.Repeat("n", 1025),
+		}
+		for label, id := range invalid {
+			rejected := map[string]error{
+				"PutSession":         sessions.PutSession(ctx, id, "sealed", time.Hour, ""),
+				"SessionRecord":      second(sessions.SessionRecord(ctx, id)),
+				"CompareSession":     second(sessions.CompareSession(ctx, id, "sealed", "next", time.Hour, "")),
+				"DeleteSession":      sessions.DeleteSession(ctx, id),
+				"InvalidateSession":  second(invalidator.InvalidateSession(ctx, id, "", "")),
+				"QueueRevocation":    revocations.QueueRevocation(ctx, id, "sealed", ""),
+				"CompleteRevocation": revocations.CompleteRevocation(ctx, id, "sealed", ""),
+			}
+			for method, err := range rejected {
+				if err == nil {
+					t.Errorf("%s accepted %s identity", method, label)
+				}
+			}
+		}
+		for label, namespace := range map[string]string{"NUL": "a\x00", "oversized": strings.Repeat("n", 1025)} {
+			rejected := map[string]error{
+				"PutSession":         sessions.PutSession(ctx, "namespace-session", "sealed", time.Hour, namespace),
+				"CompareSession":     second(sessions.CompareSession(ctx, "namespace-session", "sealed", "next", time.Hour, namespace)),
+				"InvalidateSession":  second(invalidator.InvalidateSession(ctx, "namespace-session", "", namespace)),
+				"QueueRevocation":    revocations.QueueRevocation(ctx, "namespace-session", "sealed", namespace),
+				"PendingRevocation":  second(revocations.PendingRevocation(ctx, namespace)),
+				"CompleteRevocation": revocations.CompleteRevocation(ctx, "namespace-session", "sealed", namespace),
+			}
+			for method, err := range rejected {
+				if err == nil {
+					t.Errorf("%s accepted %s namespace", method, label)
+				}
+			}
+		}
+		rejected := map[string]error{
+			"PutSession empty value":      sessions.PutSession(ctx, "invalid-value", "", time.Hour, ""),
+			"PutSession zero TTL":         sessions.PutSession(ctx, "invalid-value", "sealed", 0, ""),
+			"PutSession sub-millisecond":  sessions.PutSession(ctx, "invalid-value", "sealed", time.Microsecond, ""),
+			"CompareSession empty value":  second(sessions.CompareSession(ctx, "invalid-value", "sealed", "", time.Hour, "")),
+			"CompareSession zero TTL":     second(sessions.CompareSession(ctx, "invalid-value", "sealed", "next", 0, "")),
+			"QueueRevocation empty value": revocations.QueueRevocation(ctx, "invalid-value", "", ""),
+		}
+		for label, err := range rejected {
+			if err == nil {
+				t.Errorf("%s was accepted", label)
+			}
+		}
+		if value, err := sessions.SessionRecord(ctx, "invalid-value"); err != nil || value != "" {
+			t.Fatalf("rejected input created a session: %q, %v", value, err)
+		}
+		if record, err := revocations.PendingRevocation(ctx, ""); err != nil || record != (operational.Revocation{}) {
+			t.Fatalf("rejected input staged a revocation: %#v, %v", record, err)
+		}
+	})
 	t.Run("atomic-delivery-capacity", func(t *testing.T) {
 		queue := services.Queue
 		if err := queue.EnsureQueue(ctx, "admission", "workers"); err != nil {
